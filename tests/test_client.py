@@ -95,6 +95,9 @@ def test_get_ndr_and_pincode_cache(fake):
     client = client_of(fake)
     assert client.get_ndr(row["awb"])["ndr_id"] == row["ndr_id"]
     assert client.get_ndr("NOPE") is None
+    fake.requests.clear()
+    assert client.get_shipment(row["awb"], max_age=60)["status"] == "NDR" and not fake.requests     # an open failure says it all
+    assert client.get_shipment(row["awb"])["timeline"]                                              # unless we want it fresh
     assert client.check_pincode("560038") == tms.Pincode("560038", True, True)
     assert not client.check_pincode("744101").serviceable
     assert not client.check_pincode("12/3").valid

@@ -35,6 +35,7 @@ class FakeTms:
         self.shipments = {}     # awb -> shipment, with its timeline
         self.keys = {}          # Idempotency-Key -> saved answer, shared by the whole account
         self.webhooks = []
+        self.wrong_keys = {"wrong-key"}
         self.requests = []      # (method, path) of every request that reached the TMS
         self._used = {}         # (api key, clock minute) -> requests
         self.faults = []        # (fault, only on requests whose "METHOD path" contains this)
@@ -88,7 +89,7 @@ class FakeTms:
             raise httpx.ConnectError("reset during handshake", request=request)
         self.requests.append((request.method, path))
         api_key = request.headers.get("Authorization", "").removeprefix("Bearer ")
-        if not api_key:
+        if not api_key or api_key in self.wrong_keys:
             return self._error(401, "UNAUTHORIZED")
         now = clock.now()
         minute = (api_key, int(now.timestamp() // 60))

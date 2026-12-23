@@ -99,6 +99,11 @@ class TmsClient:
 
     def get_ndr(self, awb: str, budget: float = 15) -> dict | None:
         rows = self._retrying("GET", "/v1/ndr", budget, params={"awb": awb})["data"]
+        if rows and rows[0].get("status") == "open" and awb not in self._seen:
+            # While the TMS lists a failed delivery as open, nothing is booked and nothing is on its way back.
+            # So this also answers "what does the parcel look like?", which saves one of our 30 calls a minute.
+            parcel = {field: rows[0].get(field) for field in ("awb", "brand", "payment_mode", "cod_amount", "address")}
+            self._seen[awb] = (clock.monotonic(), parcel | {"status": "NDR", "opted_out": False, "timeline": []})
         return rows[0] if rows else None
 
     def list_open_ndrs(self) -> list[dict]:
