@@ -1,0 +1,93 @@
+"""Turns a customer's message into plain words, so that simple word lists can match it."""
+import difflib
+import re
+import unicodedata
+
+# One word, number, clause end or symbol. Indian vowel signs are not "\w" in Python, so the blocks are listed.
+_LETTER = r"[^\W\d_]|[\u0900-\u0963\u0971-\u097f\u0b80-\u0be5\u0bf0-\u0bff]"
+_TOKEN = re.compile(rf"\d+(?:[:/.\-]\d+)*|(?:{_LETTER}|['’])+|[.,;:!?।॥()\n…]+|[%₹]|[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+_CLAUSE_END = re.compile(r"[.,;:!?।॥()\n…]+$")
+
+# English words that people mistype in ways that change the result. Longer words only: short ones are too alike.
+KEY_WORDS = ("tomorrow morning afternoon evening monday tuesday wednesday thursday friday saturday sunday cancel "
+             "address delivery deliver return confirm message payment discount pincode landmark").split()
+_NOT_TYPOS = {"cancelled", "canceled", "delivered", "returned", "confirmed", "messages", "deliveries", "delivering",
+              "returning", "messaging", "messaged", "addresses", "mornings", "evenings", "payments", "messenger"}
+
+
+def clean(raw: str) -> str:
+    """Same letters, one spelling: composed Unicode, plain digits, no invisible characters."""
+    text = unicodedata.normalize("NFC", raw)
+    text = "".join(ch for ch in text if unicodedata.category(ch) != "Cf")
+    text = "".join(str(unicodedata.decimal(ch)) if ch.isdecimal() else ch for ch in text)
+    return re.sub(r"\b([ap])\. ?m\b\.?", r"\1m", text, flags=re.IGNORECASE)
+
+
+def plain(word: str) -> str:
+    """Spelling variants that mean the same: haan/han, हाँ/हां, ज़रूर/जरूर, yesss/yes, don't/dont."""
+    word = word.lower().replace("'", "").replace("’", "").replace("ँ", "ं").replace("़", "")
+    word = re.sub(r"([^\d])\1{2,}", r"\1", word)
+    return word.replace("aa", "a")
+
+
+def _fix_typo(word: str) -> str:
+    if len(word) < 6 or not word.isascii() or word in KEY_WORDS or word in _NOT_TYPOS:
+        return word
+    close = difflib.get_close_matches(word, KEY_WORDS, n=1, cutoff=0.82)
+    return close[0] if close else word
+
+
+class Words:
+    """A message as " word word | word ", where "|" marks the end of a clause.
+
+    take() finds a word list and replaces those words with "~", so lists checked later do not see them again.
+    The number of words never changes, so every word can be traced back to its place in the raw message.
+    """
+
+    def __init__(self, raw: str):
+        self.raw = clean(raw)
+        self.spans = []  # where each word sits in self.raw
+        found = []
+        for match in _TOKEN.finditer(self.raw):
+            token = match.group()
+            word = "|" if _CLAUSE_END.match(token) else _fix_typo(plain(token))
+            if word:
+                found.append(word)
+                self.spans.append(match.span())
+        self.text = " " + " ".join(found) + " "
+
+    def has(self, words: re.Pattern) -> bool:
+        return bool(words.search(self.text))
+
+    def take(self, words: re.Pattern) -> bool:
+        self.text, count = words.subn(lambda match: " ".join("~" for _ in match.group().split()), self.text)
+        return count > 0
+
+    def hide(self, places: set[int]) -> None:
+        """Marks the words at these places (0 = first word) as taken."""
+        self.text = " " + " ".join("~" if place in places else word for place, word in enumerate(self.text.split())) + " "
+
+    def places(self, words: re.Pattern) -> set[int]:
+        """Where the words of this list stand. Nothing is taken."""
+        found = set()
+        for match in words.finditer(self.text):
+            first = self.text.count(" ", 0, match.start()) - 1
+            found.update(range(first, first + len(match.group().split())))
+        return found
+
+    def left(self) -> list[str]:
+        """Words that no list has taken yet."""
+        return [word for word in self.text.split() if word not in ("|", "~")]
+
+
+EVERYDAY: set[str] = set()   # every word in our lists: ordinary talk that cannot identify anybody
+
+
+def phrases(*lists: str) -> re.Pattern:
+    """A word list as one pattern. Phrases are separated by commas; a final * allows any ending."""
+    items = {" ".join(plain(w) for w in clean(item).split()) for text in lists for item in text.replace("\n", ",").split(",")}
+    items.discard("")
+    EVERYDAY.update(word for item in items for word in item.split())
+    longest_first = sorted(items, key=len, reverse=True)
+    parts = [re.escape(item).replace(r"\ ", " ").replace(r"\*", "[^ ]*") for item in longest_first]
+    return re.compile(f"(?<= )(?:{'|'.join(parts)})(?= )")
