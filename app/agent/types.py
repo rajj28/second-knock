@@ -5,6 +5,7 @@ from datetime import date
 LANGUAGES = ("en", "hinglish", "hi", "ta")
 SLOTS = ("morning", "afternoon", "evening")
 ACTIONS = ("reattempt", "address", "prepaid", "rto")
+REASONS = ("ADDRESS_ISSUE", "COD_NOT_READY", "CUSTOMER_NOT_REACHABLE", "CUSTOMER_REFUSED", "FUTURE_DELIVERY_REQUESTED")
 
 
 @dataclass(frozen=True)
@@ -65,7 +66,7 @@ class State:
     not_slots: list = field(default_factory=list)
     # What a yes would change now: an ordered list of {"kind", "payload"}. Only filled while asked is confirm or return
     proposal: list = field(default_factory=list)
-    # confirm, return, when, address, house, landmark, pincode; desk and confirming while the customer has to wait for
+    # confirm, return, when, address, house, pincode; desk and confirming while the customer has to wait for
     # a person or for the TMS; nothing after an abusive message
     asked: str = ""
     booked: dict = field(default_factory=dict)    # {"date", "slot"} once the TMS confirmed it
