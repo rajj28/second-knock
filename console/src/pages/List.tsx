@@ -1,0 +1,116 @@
+// The queue: views, filters and rows. The address bar holds the filters.
+import { useRef } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Parcels, Row, usePoll } from '../api'
+import { Problem } from '../ui'
+import { age, day, LANGS, plain, reasonName, REASONS, rupees, STATUSES } from '../words'
+
+const VIEWS = [['needs_person', 'Needs a person'], ['waiting', 'Waiting'], ['resolved', 'Resolved'], ['all', 'All']]
+
+/** Rows already on screen keep their place when the list refreshes, so nothing moves under the pointer. */
+function useSteadyRows(rows: Row[], key: string) {
+  const order = useRef<{ key: string; ids: string[] }>({ key: '', ids: [] })
+  const known = order.current.key === key ? order.current.ids : []
+  const place = (row: Row) => (known.includes(row.ndr_id) ? known.indexOf(row.ndr_id) : known.length)
+  const sorted = [...rows].sort((a, b) => place(a) - place(b))
+  if (rows.length) order.current = { key, ids: sorted.map((r) => r.ndr_id) }
+  return sorted
+}
+
+export default function List() {
+  const [params, setParams] = useSearchParams()
+  const view = params.get('view') ?? 'needs_person'
+  const query = new URLSearchParams(params)
+  query.set('view', view)
+  const { data, error, reload } = usePoll<Parcels>(`/api/desk/parcels?${query}`, 4000)
+  // The tab counts and brand names should not blink while a new filter loads.
+  const last = useRef<Parcels>(undefined)
+  if (data) last.current = data
+  const rows = useSteadyRows(data?.rows ?? [], query.toString())
+
+  function set(key: string, value: string) {
+    const next = new URLSearchParams(params)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    if (key !== 'page') next.delete('page')
+    setParams(next, { replace: key === 'q' })
+  }
+
+  const filtered = ['reason', 'brand', 'language', 'q'].some((k) => params.get(k))
+  const select = (key: string, label: string, options: [string, string][]) => (
+    <select aria-label={label} value={params.get(key) ?? ''} onChange={(e) => set(key, e.target.value)}>
+      <option value="">{label}: any</option>
+      {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+    </select>
+  )
+
+  return (
+    <main className="page">
+      <h1 className="hidden">Parcels</h1>
+      <nav className="tabs" aria-label="Views">
+        {VIEWS.map(([key, label]) => (
+          <button key={key} aria-current={view === key ? 'page' : undefined} onClick={() => set('view', key)}>
+            {label} <span className={key === 'needs_person' && last.current?.counts[key] ? 'count signal' : 'count'}>{last.current?.counts[key] ?? ''}</span>
+          </button>
+        ))}
+      </nav>
+      <div className="filters">
+        <input type="search" aria-label="Search by name, parcel number or city" placeholder="Search name, parcel number or city" value={params.get('q') ?? ''} onChange={(e) => set('q', e.target.value)} />
+        {select('reason', 'Reason', Object.entries(REASONS))}
+        {select('brand', 'Brand', (last.current?.brands ?? []).map((b) => [b, b]))}
+        {select('language', 'Language', Object.entries(LANGS))}
+      </div>
+      {error && <Problem error={error} retry={reload} />}
+      {!data && !error && <p role="status">Loading parcels</p>}
+      {data && !rows.length && (
+        <p className="empty">
+          {filtered ? 'No parcels match these filters. Clear the search or choose "any".'
+            : view === 'needs_person' ? 'No one needs you right now. New cases appear here on their own.'
+              : <>No parcels here yet. <Link to="/">Start a test chat</Link> to make one.</>}
+        </p>
+      )}
+      {rows.length > 0 && (
+        <ul className="rows">
+          <li className="row head" aria-hidden="true">
+            <span>Customer</span><span>Parcel</span><span>Why it failed</span><span>Where it stands</span><span>Last message</span><span className="num">Open for</span>
+          </li>
+          {rows.map((row) => <ParcelRow key={row.ndr_id} row={row} />)}
+        </ul>
+      )}
+      {data && data.pages > 1 && (
+        <div className="pager">
+          <button disabled={data.page <= 1} onClick={() => set('page', String(data.page - 1))}>Previous</button>
+          <span>Page {data.page} of {data.pages}</span>
+          <button disabled={data.page >= data.pages} onClick={() => set('page', String(data.page + 1))}>Next</button>
+        </div>
+      )}
+    </main>
+  )
+}
+
+function ParcelRow({ row }: { row: Row }) {
+  const needs = row.status === 'desk' || (row.human && row.status === 'waiting')
+  const detail = needs ? plain(row.desk_reason)
+    : row.booked ? `${day(row.booked.date)}, ${row.booked.slot}`
+      : row.arm === 'control' ? 'Worked by hand (control group)' : plain(row.outcome)
+  const cells = (
+    <>
+      <span className="customer"><strong>{row.customer}</strong><small>{row.city}, {row.language ? LANGS[row.language] ?? row.language : 'language unknown'}</small></span>
+      <span><span>{row.brand}, {rupees(row.amount)}</span><small>{row.item}</small></span>
+      <span>{reasonName(row.reason)}</span>
+      <span className="state">
+        <b className={needs ? 'signal' : row.status === 'resolved' ? 'ok' : ''}>{row.human ? 'With a person' : STATUSES[row.status] ?? plain(row.status)}</b>
+        <small>{detail}</small>
+      </span>
+      <span className="last" dir="auto">{row.last_message ? `${row.last_message.sender === 'customer' ? '' : 'Us: '}${row.last_message.text}` : 'No message yet'}</span>
+      <span className="num">{age(row.minutes_open)}</span>
+    </>
+  )
+  return (
+    <li>
+      {row.conversation_id
+        ? <Link className={needs ? 'row needs' : 'row'} to={`/desk/parcel/${row.conversation_id}`}>{cells}</Link>
+        : <div className="row">{cells}</div>}
+    </li>
+  )
+}

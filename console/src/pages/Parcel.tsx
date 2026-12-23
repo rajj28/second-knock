@@ -1,0 +1,169 @@
+// One parcel: the chat on one side, facts and history on the other.
+import { FormEvent, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { api, Detail, Replayed, usePoll } from '../api'
+import { Bubbles, Facts, Problem, Timeline } from '../ui'
+import { ACTIONS, day, LANGS, plain, reasonName, rupees, STATUSES, when } from '../words'
+import Actions from './Actions'
+
+export default function Parcel() {
+  const { conversationId } = useParams()
+  const base = `/api/desk/conversations/${conversationId}`
+  const { data, error, reload } = usePoll<Detail>(base, 3000)
+  const [tab, setTab] = useState('chat')
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState<Error>()
+
+  if (!data) {
+    return (
+      <main className="page">
+        <Link to="/desk">Back to parcels</Link>
+        {error ? <Problem error={error} retry={reload} /> : <p role="status">Opening the parcel</p>}
+      </main>
+    )
+  }
+  const { parcel } = data
+
+  /** Returns what went wrong in the server's words, or '' when it worked. */
+  async function post(path: string, body: unknown) {
+    setBusy(true)
+    setFailed(undefined)
+    try {
+      await api(base + path, body)
+      await reload()
+      return ''
+    } catch (e) {
+      setFailed(e as Error)
+      return (e as Error).message
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function reply(event: FormEvent) {
+    event.preventDefault()
+    if (!(await post('/reply', { text: text.trim() }))) setText('')
+  }
+
+  return (
+    <main className="page parcel">
+      <div className="parcel-head">
+        <Link to="/desk">Back to parcels</Link>
+        <h1>{parcel.customer}, {parcel.brand}</h1>
+        <span className={parcel.status === 'desk' ? 'signal' : parcel.status === 'resolved' ? 'ok' : 'muted'}>
+          {parcel.human ? 'With a person' : STATUSES[parcel.status] ?? plain(parcel.status)}
+          {parcel.status === 'desk' && parcel.desk_reason && `: ${plain(parcel.desk_reason)}`}
+        </span>
+        <button className={parcel.human ? '' : 'primary'} disabled={busy} onClick={() => post('/takeover', { on: !parcel.human })}>
+          {parcel.human ? 'Hand back to the agent' : 'Take over'}
+        </button>
+      </div>
+      {error && <Problem error={error} retry={reload} />}
+      {failed && <Problem error={failed} />}
+      <div className="tabs narrow-only">
+        {['chat', 'details'].map((t) => <button key={t} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>{plain(t)}</button>)}
+      </div>
+      <div className="split" data-tab={tab}>
+        <section className="chat-pane" aria-label="Chat">
+          <Bubbles messages={data.messages} mine="desk" why />
+          {parcel.human ? (
+            <form className="composer" onSubmit={reply}>
+              <input aria-label="Reply to the customer" placeholder={`Reply in ${LANGS[parcel.language] ?? parcel.language}`} value={text} onChange={(e) => setText(e.target.value)} />
+              <button className="primary" disabled={busy || !text.trim()}>Send</button>
+            </form>
+          ) : <p className="muted composer">The agent is replying. Take over to write to the customer yourself.</p>}
+        </section>
+        <section className="details-pane" aria-label="Details">
+          <Actions detail={data} busy={busy} write={async (kind, payload) => {
+            // The server only accepts changes from the person who has the chat.
+            const problem = parcel.human ? '' : await post('/takeover', { on: true })
+            return problem || post('/write', { kind, payload })
+          }} />
+          {failed && <Problem error={failed} />}
+          <h2>Parcel</h2>
+          <dl className="grid">
+            {[
+              ['Parcel number', parcel.awb], ['Item', parcel.item], ['Amount', `${rupees(parcel.amount)}, ${parcel.payment_mode === 'COD' ? 'cash on delivery' : plain(parcel.payment_mode)}`],
+              ['Why it failed', reasonName(parcel.reason)], ['Courier note', parcel.remark], ['Delivery attempt', parcel.attempt_no],
+              ['Phone', parcel.phone_masked], ['Language', LANGS[parcel.language] ?? parcel.language],
+              ['Booked', parcel.booked ? `${day(parcel.booked.date)}, ${parcel.booked.slot}` : 'Not yet'], ['AI and message cost', rupees(data.cost_inr)],
+            ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            <div><dt>Address</dt><dd>{typeof parcel.address === 'string' ? parcel.address : Object.values(parcel.address ?? {}).filter(Boolean).join(', ')}</dd></div>
+          </dl>
+          {data.writes.length > 0 && (
+            <>
+              <h2>Changes sent to the courier system</h2>
+              <ul className="write-list">
+                {data.writes.map((w) => (
+                  <li key={w.id}>
+                    <strong>{ACTIONS[w.kind] ?? w.kind}</strong>
+                    <span className={w.status === 'confirmed' ? 'ok' : w.status === 'rejected' ? 'signal' : 'warn'}> {plain(w.status)}</span>
+                    <small>Sent {w.attempts === 1 ? 'once' : `${w.attempts} times`} by {w.by === 'desk' ? 'the desk' : 'the agent'}{w.error && `. ${w.error}`}</small>
+                    <Facts data={w.payload} />
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <h2>History</h2>
+          <Timeline entries={data.timeline} />
+          <Review base={base} name={`${reasonName(parcel.reason)}, ${LANGS[parcel.language] ?? parcel.language}, ${when(parcel.first_seen_at)}`} />
+        </section>
+      </div>
+    </main>
+  )
+}
+
+function Review({ base, name }: { base: string; name: string }) {
+  const [result, setResult] = useState<Replayed>()
+  const [title, setTitle] = useState(name)
+  const [note, setNote] = useState('')
+  const [error, setError] = useState<Error>()
+
+  async function run(action: () => Promise<void>) {
+    setError(undefined)
+    setNote('')
+    await action().catch(setError)
+  }
+  const replay = () => run(async () => setResult(await api<Replayed>(`${base}/replay`, {})))
+  const keep = (event: FormEvent) => {
+    event.preventDefault()
+    run(async () => {
+      await api(`${base}/keep`, { name: title.trim() })
+      setNote('Saved. The agent must now pass this conversation every time it is tested.')
+    })
+  }
+  const changed = result?.turns.filter((t) => !t.same).length
+
+  return (
+    <div className="review">
+      <h2>Check the agent's work</h2>
+      <p className="muted">Replay runs the same customer messages through today's code. Nothing is sent to the customer or the courier system.</p>
+      <button onClick={replay}>Replay with today's code</button>
+      {result && (
+        <>
+          <p role="status" className={changed ? 'warn' : 'ok'}>
+            {changed ? `${changed} of ${result.turns.length} replies would be different today.` : 'Today the agent would do exactly the same.'}
+          </p>
+          <ol className="replay">
+            {result.turns.map((turn, i) => (
+              <li key={i}>
+                <strong dir="auto">{turn.text}</strong>
+                {turn.same ? <Facts data={turn.now} /> : (
+                  <div className="compare"><div><small>Then</small><Facts data={turn.then} /></div><div><small>Now</small><Facts data={turn.now} /></div></div>
+                )}
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+      <form className="keep" onSubmit={keep}>
+        <label>Name for this test<input required value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+        <button>Keep as a test</button>
+      </form>
+      <p className="ok" role="status">{note}</p>
+      {error && <Problem error={error} />}
+    </div>
+  )
+}

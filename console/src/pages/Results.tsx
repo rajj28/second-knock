@@ -1,0 +1,137 @@
+// What the agent has achieved, the pilot against the control group, and test results.
+import { useState } from 'react'
+import { api, Metrics, Pilot, usePoll } from '../api'
+import { Problem } from '../ui'
+import { age, plain, reasonName, rupees } from '../words'
+import Evals, { EvalRun } from './Evals'
+
+// A share of nothing is unknown, not 0%.
+const percent = (part: number, whole: number) => (whole ? `${Math.round((part / whole) * 100)}%` : '–')
+const width = (part: number, whole: number) => `${whole ? (part / whole) * 100 : 0}%`
+const share = (value: number | null) => (value === null ? '' : ` (${Math.round(value)}%)`)
+const minutes = (value: number | null) => (value === null ? 'No data yet' : age(value))
+
+function headline(m: Metrics): [string, string, string][] {
+  return [
+    ['Rescued', `${m.rescued}${share(m.rescued_percent)}`, 'Parcels with a new delivery booked, out of those contacted.'],
+    ['Contacted', `${m.contacted} of ${m.received}`, 'Failed deliveries where we sent a first message.'],
+    ['Reached', `${m.replied}${share(m.reached_percent)}`, 'Customers who replied or pressed a key on a call, out of those contacted.'],
+    ['Resolved', `${m.resolved}`, 'Parcels settled: a chat marked resolved, or a confirmed return.'],
+    ['Time to resolve', minutes(m.median_minutes_to_resolve), 'Middle value from the failed delivery reaching us to it being resolved.'],
+    ['Time to first message', minutes(m.median_minutes_to_first_message), 'Middle value from the failed delivery reaching us to our first message.'],
+    ['Cost per rescue', m.cost_per_rescue_inr === null ? 'No data yet' : rupees(m.cost_per_rescue_inr), 'AI, message and call cost divided by rescued parcels.'],
+    ['Double bookings', `${m.double_bookings}`, 'Parcels booked more than once by us. This must stay at zero.'],
+    ['Needs a person', `${m.needs_person}`, 'Chats waiting for the delivery desk.'],
+    ['Returned', `${m.returned}`, 'Parcels the customer asked to send back.'],
+    ['Asked us to stop', `${m.opted_out}`, 'Customers who opted out. They get no more messages.'],
+    ['Nobody came', `${m.nobody_came}`, 'Customers who say the rider never visited.'],
+  ]
+}
+
+export default function Results() {
+  const metrics = usePoll<Metrics>('/api/desk/metrics?days=7', 15000)
+  const pilot = usePoll<Pilot>('/api/desk/pilot', 15000)
+  const evals = usePoll<EvalRun>('/api/desk/evals')
+  const m = metrics.data
+  const [failed, setFailed] = useState<Error>()
+
+  const [asking, setAsking] = useState(false)
+
+  async function pause(paused: boolean) {
+    setAsking(false)
+    setFailed(undefined)
+    await api('/api/desk/pilot', { paused }).then(pilot.reload, setFailed)
+  }
+  const most = Math.max(1, ...(m?.by_reason.map((r) => r.contacted) ?? []))
+
+  return (
+    <main className="page results">
+      <h1>Results, last 7 days</h1>
+      {metrics.error && <Problem error={metrics.error} retry={metrics.reload} />}
+      {!m && !metrics.error && <p role="status">Adding up the numbers</p>}
+      {m && m.simulated > 0 && <p className="simulated">These numbers include {m.simulated} simulated customers. They are not real delivery results.</p>}
+      {m && m.received === 0 && <p className="empty">No failed deliveries in this period yet. Numbers appear once parcels arrive.</p>}
+      {m && (
+        <>
+          <dl className="numbers">
+            {headline(m).map(([label, value, meaning]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd className={label === 'Double bookings' ? (m.double_bookings ? 'signal' : 'ok') : ''}>{value}</dd>
+                <dd>{meaning}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="muted">
+            Courier system writes: {m.writes.confirmed} confirmed, {m.writes.unclear} still being checked, {m.writes.rejected} refused. Lost answers recovered: {m.writes.answers_lost}.
+            Cost: AI {rupees(m.model_cost_inr)}, messages {rupees(m.message_cost_inr)}, calls {rupees(m.call_cost_inr)}.
+          </p>
+          <h2>By reason</h2>
+          <div className="scroll">
+            <table>
+              <thead><tr><th>Why it failed</th><th className="bar-cell">Contacted, with rescued in green</th><th className="num">Contacted</th><th className="num">Rescued</th><th className="num">Returned</th></tr></thead>
+              <tbody>
+                {m.by_reason.map((r) => (
+                  <tr key={r.reason}>
+                    <td>{reasonName(r.reason)}</td>
+                    <td className="bar-cell" aria-hidden="true"><div className="bar" style={{ width: width(r.contacted, most) }}><div style={{ width: width(r.rescued, r.contacted) }} /></div></td>
+                    <td className="num">{r.contacted}</td><td className="num">{r.rescued} ({percent(r.rescued, r.contacted)})</td><td className="num">{r.returned}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+      <h2>Pilot group against control group</h2>
+      <p className="muted">The agent handles the pilot group. The desk works the control group by hand.</p>
+      {pilot.error && <Problem error={pilot.error} retry={pilot.reload} />}
+      {pilot.data && (
+        <>
+          {pilot.data.paused && <p className="signal">The pilot is paused. No new chats are started until someone resumes it.</p>}
+          {asking ? (
+            <p className="confirm">
+              {pilot.data.paused ? 'Resume the pilot? New chats will start again.' : 'Pause the pilot? No new chats will start.'}
+              <button className="primary" onClick={() => pause(!pilot.data!.paused)}>{pilot.data.paused ? 'Yes, resume' : 'Yes, pause'}</button>
+              <button onClick={() => setAsking(false)}>Cancel</button>
+            </p>
+          ) : <p><button onClick={() => setAsking(true)}>{pilot.data.paused ? 'Resume the pilot' : 'Pause the pilot'}</button></p>}
+          {failed && <Problem error={failed} />}
+          {pilot.data.note && <p className="muted">{pilot.data.note}</p>}
+          {!pilot.data.brands.length && <p className="empty">No parcels in the pilot yet.</p>}
+          {pilot.data.brands.length > 0 && (
+            <div className="scroll">
+              <table>
+                <thead><tr><th>Brand</th><th className="num">Handled by agent</th><th className="num">Pilot rescued</th><th className="num">Control rescued</th><th className="num">Pilot returned</th><th className="num">Control returned</th></tr></thead>
+                <tbody>
+                  {pilot.data.brands.map((b) => (
+                    <tr key={b.brand}>
+                      <td>{b.brand}</td><td className="num">{b.rollout_percent}%</td>
+                      {(['rescued', 'returned'] as const).flatMap((key) => [b.agent, b.control].map((g, i) => (
+                        <td className="num" key={key + i}>{g.parcels ? `${percent(g[key], g.parcels)} of ${g.parcels}` : 'No parcels'}</td>
+                      )))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <h2>Stop rules</h2>
+          <ul className="rules">
+            {pilot.data.stop_rules.map((rule) => (
+              <li key={rule.name}>
+                <b className={rule.ok ? 'ok' : 'signal'}>{rule.ok ? 'OK' : 'Broken'}</b>
+                <span>{plain(rule.name)}</span>
+                <span className="muted">now {rule.value ?? '–'}, limit {rule.limit}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <h2>Test results</h2>
+      <p className="muted">How often the agent reached the right outcome on saved sample conversations.</p>
+      {evals.error && <Problem error={evals.error} retry={evals.reload} />}
+      {evals.data && <Evals run={evals.data} />}
+    </main>
+  )
+}
