@@ -14,7 +14,7 @@ class FakeClock:
         self._start = self.time
 
     def now(self):
-        return self.time
+        return clock.pinned.get() or self.time
 
     def monotonic(self):
         return (self.time - self._start).total_seconds()

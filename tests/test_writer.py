@@ -99,7 +99,7 @@ def test_no_second_post_until_the_parcel_has_been_read(world):
     assert writer.send(write_id).status == "unclear"
     assert posts(world) == 1
     world.chaos(seed=0, rate=0)
-    world._queue.clear()
+    world.faults.clear()
     assert writer.send(write_id).status == "confirmed"
     assert posts(world) == 1 and len(world.bookings(conversation.awb)) == 1
 
@@ -177,7 +177,7 @@ def test_old_unclear_address_never_overwrites_a_newer_one(world):
     world.fail("server_error", on="POST")
     world.fail(*["server_error"] * 100, on="GET")
     assert writer.send(old).status == "unclear"
-    world._queue.clear()
+    world.faults.clear()
     newer = {**PAYLOADS["address"], "line1": "9 Canal Road"}
     writer.send(plan(conversation, "address", newer))
     assert writer.send(old).status == "superseded"

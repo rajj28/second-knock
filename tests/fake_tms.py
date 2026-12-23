@@ -37,7 +37,7 @@ class FakeTms:
         self.webhooks = []
         self.requests = []      # (method, path) of every request that reached the TMS
         self._used = {}         # (api key, clock minute) -> requests
-        self._queue = []        # (fault, only on requests whose "METHOD path" contains this)
+        self.faults = []        # (fault, only on requests whose "METHOD path" contains this)
         self._random = None
 
     # ---- what tests use ----
@@ -70,7 +70,7 @@ class FakeTms:
     def fail(self, *faults: str, on: str = "") -> None:
         """Queue faults. Each hits the next request whose "METHOD path" contains `on`."""
         assert set(faults) <= set(FAULTS), faults
-        self._queue += [(fault, on) for fault in faults]
+        self.faults += [(fault, on) for fault in faults]
 
     def chaos(self, seed: int, rate: float, faults=FAULTS) -> None:
         """Random faults on every request from now on. rate=0 turns them off."""
@@ -111,9 +111,9 @@ class FakeTms:
         return response
 
     def _next_fault(self, line: str) -> str:
-        for i, (fault, on) in enumerate(self._queue):
+        for i, (fault, on) in enumerate(self.faults):
             if on in line:
-                del self._queue[i]
+                del self.faults[i]
                 return fault
         if self._random:
             dice, rate, faults = self._random

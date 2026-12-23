@@ -1,5 +1,4 @@
 """The ladder for a customer who does not reply: one reminder, one voice call, then the desk."""
-import hashlib
 import logging
 import threading
 
@@ -25,12 +24,6 @@ def quiet_now() -> bool:
     return hour >= QUIET_FROM or hour < QUIET_UNTIL
 
 
-def opted_out(db, tenant_id: str, phone: str, awb: str) -> bool:
-    who = [awb, hashlib.sha256(phone.encode()).hexdigest()]
-    query = select(store.OptOut.id).where(store.OptOut.tenant_id == tenant_id, store.OptOut.who.in_(who))
-    return db.scalars(query).first() is not None
-
-
 def _next_step(conversation_id: str, wait: bool) -> str:
     """Decides the step. With wait=True it is "nothing" until the brand's waiting time has passed."""
     with store.session() as db:
@@ -38,7 +31,7 @@ def _next_step(conversation_id: str, wait: bool) -> str:
         if not chat or chat.human or chat.status != "waiting":
             return "nothing"
         ndr = db.get(store.Ndr, chat.ndr_id)
-        if opted_out(db, chat.tenant_id, ndr.phone, ndr.awb):
+        if store.opted_out(db, chat.tenant_id, ndr.phone, ndr.awb):
             return "nothing"
         brand = db.get(store.Brand, ndr.brand)
         remind_after = brand.remind_after_min if brand else 45

@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterator, Optional
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Index, TypeDecorator, create_engine, event, text
+from sqlalchemy import JSON, DateTime, ForeignKey, Index, TypeDecorator, create_engine, event, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from app import clock
@@ -143,6 +143,7 @@ class TmsWrite(Base):
     by: Mapped[str] = mapped_column(default="agent")         # agent | desk
     created_at: Mapped[datetime] = mapped_column(default=lambda: clock.now())
     settled_at: Mapped[Optional[datetime]]
+    told: Mapped[bool] = mapped_column(default=False)    # the customer knows how it ended
 
 
 # The rule couriers care about most, enforced by the database itself:
@@ -234,6 +235,22 @@ def session() -> Iterator[Session]:
 
 def tenant_id_for(api_key: str) -> str:
     return hashlib.sha256(api_key.encode()).hexdigest()[:12]
+
+
+def identity(phone: str, awb: str) -> str:
+    """Who a STOP counts for: the phone number, as a hash. Sandbox parcels (DLVS...) all share one number, so there it is the parcel."""
+    return awb if awb.startswith("DLVS") or not phone else hashlib.sha256(phone.encode()).hexdigest()
+
+
+def opted_out(db: Session, tenant_id: str, phone: str, awb: str) -> bool:
+    who = [awb, hashlib.sha256(phone.encode()).hexdigest()]
+    return db.scalars(select(OptOut.id).where(OptOut.tenant_id == tenant_id, OptOut.who.in_(who))).first() is not None
+
+
+def default_brand(name: str = "") -> Brand:
+    """The settings a brand has until somebody changes them. Not saved."""
+    defaults = {c.name: c.default for c in Brand.__table__.columns if c.default is not None}
+    return Brand(name=name, **{key: d.arg(None) if d.is_callable else d.arg for key, d in defaults.items()})
 
 
 def log_event(db: Session, tenant_id: str, awb: str, kind: str, conversation_id: str | None = None, /, **detail) -> None:

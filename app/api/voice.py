@@ -76,7 +76,7 @@ def _reserve_call(conversation_id: str, phone: str) -> str:
             raise HTTPException(409, "This parcel no longer needs a call.")
         ndr = db.get(store.Ndr, chat.ndr_id)
         stopped = db.scalars(select(store.OptOut.id).where(store.OptOut.who == who)).first()
-        if stopped or followup.opted_out(db, chat.tenant_id, ndr.phone, ndr.awb):
+        if stopped or store.opted_out(db, chat.tenant_id, ndr.phone, ndr.awb):
             raise HTTPException(409, "Calls were stopped for this number or parcel.")
         query = select(store.Call).where(store.Call.carrier == "twilio",
                                          store.Call.created_at > clock.now() - timedelta(days=1))

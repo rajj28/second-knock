@@ -26,6 +26,10 @@ _locks: dict[int, threading.Lock] = {}
 class AlreadyDecided(ValueError):
     """This delivery is already booked or returned (or may be). A person has to change it."""
 
+    def __init__(self, earlier: TmsWrite):
+        super().__init__("this delivery is already booked or returned")
+        self.earlier = earlier
+
 
 def _rivals(kind: str) -> tuple:
     return BOOK_OR_RETURN if kind in BOOK_OR_RETURN else (kind,)
@@ -37,22 +41,22 @@ def _same(kind: str, old: dict, new: dict) -> bool:
     return old == new
 
 
-def plan(db, conversation, kind: str, payload: dict, by="agent", replace=False) -> TmsWrite:
+def plan(db, conversation, kind: str, payload: dict, by="agent", replace=False, after: int | None = None) -> TmsWrite:
     """Add the write in the caller's transaction. Asking twice for the same thing returns the same row.
 
-    replace=True is a person changing a booking: it is allowed to overwrite what the parcel shows."""
+    replace=True is a person changing a booking: it is allowed to overwrite what the parcel shows.
+    after is the write that has to succeed first: no booking to an address the TMS has not accepted."""
     if replace and by != "desk":
         raise ValueError("only a person can replace a booking")
     of_ndr = select(TmsWrite).where(TmsWrite.ndr_id == conversation.ndr_id).order_by(TmsWrite.id)
     rows = db.scalars(of_ndr).all()
     mine = [row for row in rows if row.kind == kind]
     if mine and mine[-1].status in OPEN + ("confirmed",) and _same(kind, mine[-1].payload, payload):
+        if after and mine[-1].status == "planned":
+            mine[-1].reply = {**(mine[-1].reply or {}), "after": after}
         return mine[-1]
     confirmed = sum(row.status == "confirmed" for row in mine)
-    # "planned" means nothing has reached the TMS, so it is safe to drop.
-    db.execute(update(TmsWrite).where(TmsWrite.ndr_id == conversation.ndr_id, TmsWrite.status == "planned",
-                                      TmsWrite.kind.in_(_rivals(kind)))
-               .values(status="superseded", settled_at=clock.now()))
+    cancel_planned(db, conversation.ndr_id, _rivals(kind))
     # The TMS would accept a second booking, or a booking after a return. We must not.
     old = None
     if kind == "reattempt":
@@ -62,7 +66,7 @@ def plan(db, conversation, kind: str, payload: dict, by="agent", replace=False) 
             old.status = "superseded"
             db.flush()              # frees the one live booking this delivery may have
         elif live:
-            raise AlreadyDecided("this delivery is already booked or returned")
+            raise AlreadyDecided(live[-1])
     digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:8]
     base = key = f"{conversation.ndr_id}:{conversation.awb}:{kind}:{digest}:{confirmed}"
     used = {row.key for row in rows}
@@ -72,11 +76,24 @@ def plan(db, conversation, kind: str, payload: dict, by="agent", replace=False) 
         key = f"{base}.{extra}"
     write = TmsWrite(tenant_id=conversation.tenant_id, ndr_id=conversation.ndr_id, awb=conversation.awb,
                      conversation_id=conversation.id, kind=kind, payload=payload, key=key, by=by,
-                     status="planned", attempts=0, reply={"replaces": old and old.id} if replace else {})
+                     status="planned", attempts=0,
+                     reply={"replaces": old and old.id} if replace else {"after": after} if after else {})
     db.add(write)
     db.flush()
     _log(db, write, "WRITE_PLANNED", payload=payload)
     return write
+
+
+def cancel_planned(db, ndr_id: str, kinds: tuple | None = None) -> None:
+    """Drops writes that were never sent. "planned" means the TMS has seen nothing of them."""
+    rows = update(TmsWrite).where(TmsWrite.ndr_id == ndr_id, TmsWrite.status == "planned")
+    db.execute((rows.where(TmsWrite.kind.in_(kinds)) if kinds else rows).values(status="superseded", settled_at=clock.now()))
+
+
+def send_in_order(write_ids: list[int], budget: float) -> list[TmsWrite]:
+    """Sends one after the other. All of them share the time."""
+    deadline = clock.monotonic() + budget
+    return [send(write_id, deadline - clock.monotonic()) for write_id in write_ids]
 
 
 def send(write_id: int, budget: float = 20.0) -> TmsWrite:
@@ -87,7 +104,7 @@ def send(write_id: int, budget: float = 20.0) -> TmsWrite:
         while True:
             write, faults = _load(write_id)
             left = deadline - clock.monotonic()
-            if write.status not in OPEN or left < 1:
+            if write.status not in OPEN or left < 1 or _held_back(write):
                 return write
             client = tms.client_for(write.tenant_id, faults)
             try:
@@ -109,6 +126,18 @@ def finish_unsettled() -> int:
         ids = db.scalars(select(TmsWrite.id).where(TmsWrite.status.in_(OPEN),
                          TmsWrite.created_at < clock.now() - timedelta(seconds=30)).order_by(TmsWrite.id)).all()
     return sum(send(write_id).status not in OPEN for write_id in ids)
+
+
+def _held_back(write: TmsWrite) -> bool:
+    """True while the write this one depends on is not confirmed. If that one failed, this one is dropped."""
+    first = write.status == "planned" and (write.reply or {}).get("after")
+    if not first:
+        return False
+    status = _load(first)[0].status
+    if status not in OPEN + ("confirmed",):
+        _settle(write, "superseded")
+        write.status = "superseded"
+    return status != "confirmed"
 
 
 def _look_first(client, write: TmsWrite, budget: float) -> bool:
