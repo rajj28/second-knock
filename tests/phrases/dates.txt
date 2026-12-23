@@ -1,0 +1,85 @@
+# message | day of December, or -, then the part of the day. x22 = not on the 22nd, !morning = not in the morning. Today is Monday 21 Dec, 10:00.
+day after tomorrow evening|23 evening
+Yes I want it. tomorrow morning works|22 morning
+I was travelling. Deliver tomorrow in the afternoon please|22 afternoon
+Main ghar pe nahi tha, parso subah theek hai|23 morning
+Sorry phone band tha. parso shaam ko bhej do|23 evening
+Haan chahiye. kal subah mein aa jao bhaiya|22 morning
+हाँ चाहिए, परसों शाम में आ जाइए।|23 evening
+माफ़ कीजिए, फ़ोन बंद था। कल शाम को भेज दीजिए।|22 evening
+ஆம் வேண்டும். நாளை மறுநாள் மாலை வாருங்கள்.|23 evening
+மன்னிக்கவும், போன் எடுக்கவில்லை. நாளை மதியம் அனுப்புங்கள்.|22 afternoon
+busy tomorrow, come on wednesday|23 - x22
+kal nahi, parso shaam|23 evening x22
+kal mat aana parso aana|23 - x22
+kal main bahar hu parso subah aana|23 morning x22
+nahi parso|23 -
+no, wednesday evening|23 evening
+kal aaye the koi nahi mila, ab kal bhejo|22 -
+I am out of station till wednesday|24 -
+wednesday tak bahar hu|24 -
+tomorrow after 5pm|22 evening
+tomorrow between 2 and 4 pm|22 afternoon
+kal 11 baje|22 morning
+kal shaam 7 baje ke baad|22 evening
+tomorrow at 7|22 evening
+kal subah 7 baje|22 morning
+kal dopahar ke baad|22 afternoon
+morning not possible, evening ok|- evening !morning
+tomorrow morning I am not home, come in the evening|22 evening !morning
+24 dec evening|24 evening
+24th morning|24 morning
+24 tarikh ko shaam|24 evening
+24/12|24 -
+14/2 Lakshmi Nivas|- -
+on christmas|25 -
+Christmas ke baad|26 -
+christmas ke din mat aana|- - x25
+2 din baad|23 -
+after 2 days|23 -
+in three days|24 -
+day after tomorrow or thursday|23 -
+tuesday nahi wednesday|23 - x22
+not tomorrow, wednesday morning please|23 morning x22
+dont come tomorrow|- - x22
+instead of tomorrow come on thursday|24 - x22
+tomorrow my wife will be home, I am out|22 -
+kal mummy ghar pe rahengi, main bahar hu|22 -
+today evening|21 evening
+aaj shaam ko|21 evening
+இன்னைக்கு சாயங்காலம் வாங்க|21 evening
+நாளைக்கு வேண்டாம், புதன்கிழமை காலையில வாங்க|23 morning x22
+naalaiku kaalaila vaanga|22 morning
+naalaiku venam, naalanikku saayangaalam vaanga|23 evening x22
+naalai maalai 5 manikku mela|22 evening
+நாளை மாலை 5 மணிக்கு மேல்|22 evening
+कल 11 बजे के बाद|22 afternoon
+कल नहीं, परसों सुबह|23 morning x22
+शनिवार शाम को|26 evening
+sunday ko bhejo|27 -
+next monday|28 -
+Budhwar Peth, Pune|- -
+I live near Friday market|- -
+at 14 Gandhi Road|- -
+flat 24 2nd floor|- -
+my order was delivered yesterday to someone|- -
+tmrw mrng|22 morning
+tomoro evng|22 evening
+Friday evening works, Thursday doesn't|25 evening x24
+Thursday I can't, Friday evening|25 evening x24
+i can't take it tomorrow|- - x22
+kal nahi ho payega|- - x22
+kal office mein hu, parso ghar pe hu|23 - x22
+subah nahi shaam ko|- evening !morning
+shaam ko mat bhejna subah bhejna|- morning !evening
+morning ke alawa kabhi bhi|- - !morning
+evening is better than morning|- evening
+Not morning. Afternoon tomorrow|22 afternoon !morning
+come by 5pm tomorrow|22 afternoon
+kal 12 baje tak|22 morning
+kal raat 9 baje|22 evening
+I'll be home tomorrow after office|22 evening
+tomorrow is fine but not in the morning, afternoon please|22 afternoon !morning
+let's do Wednesday afternoon instead of tomorrow evening|23 afternoon
+actually make it Thursday instead of Wednesday|24 - x23
+rather than tomorrow, Wednesday|23 - x22

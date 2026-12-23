@@ -18,7 +18,9 @@ TAMIL_IN_ENGLISH = phrases("""nalai*, nalak*, naalai*, kalai*, malai*, malaila, 
     dhan, enakku, enaku, unga, ungal, veetla, veetu, kudunga*, kodunga*, nandri, vanakkam, konjam, romba, mudiyathu, mudiyadhu, mudiyuma, poi, vandhu*, vanthu*, pakkathula, pathu, mani, manikku, theriyala, solren, solunga, nalla, inniku, innaiku*, innaikku*, marunal*, order pannala, thappu, kasu, panam, evlo, evalo, yaru, yaar""")
 ENGLISH = phrases("""the, is, are, was, i, im, ill, ive, my, me, you, your, it, its, this, that, please, want, need, dont, do, not, have, will, can, could, would, should, what, when, where, why, how, who, which, send, deliver, come, tomorrow, morning, evening, afternoon, today, to, at, for, of, and, but, with, order, parcel, am, be, there, here, we, no, yes, on, in, thank, thanks, sorry""")
 _CANCEL = phrases("cancel*, रद्द*, कैंसिल*, कैंसल*, केंसल*, ரத்து*, கேன்சல்*")
+_POLITE = phrases("bhai, bhaiya, yaar, please, pls, plz, ji, sir, ye, yeh, ab, abhi, sab, ये, यह, अब, भाई, जी, यार, प्लीज, कृपया")
 _VENDAM_ALONE = phrases("வேண்டாம், வேணாம், வேணா, வேண்டா, vendam, venam, venda, vena, vendaam")
+_JOINERS = phrases("and, then, but, also, aur, phir, fir, par, lekin, bas, और, फिर, पर, लेकिन, बस, மற்றும், பிறகு, அப்புறம், ஆனா, ஆனால், appuram, aana")
 _QUESTIONS = (("open_box", w.ASK_OPEN_BOX), ("when", w.ASK_WHEN), ("why", w.ASK_WHY), ("amount", w.ASK_AMOUNT), ("item", w.ASK_ITEM), ("who", w.ASK_WHO), ("where", w.ASK_WHERE))
 
 
@@ -38,7 +40,10 @@ def says_stop(message: str) -> bool:
         rest.take(w.FILLER)
         if w.STOP_ALONE.search(original) and not rest.left():
             return True
-    return False
+    whole = Words(message)
+    closing = whole.take(w.CLOSE_IT)
+    whole.take(_POLITE)
+    return closing and not whole.left()
 
 
 def read(message: str, expecting: str = "", language: str = "en", cod_amount: int = 0) -> Reading:
@@ -46,13 +51,20 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     words = Words(message)
     out = Reading(language=language_of(words, language), stop=says_stop(message))
     asks = out.asks
-    words.take(w.NEUTRAL)
-    words.take(w.NOT_STOP if out.stop else w.STOP)
+    if out.stop:
+        _hide_stop(words)
 
+    if words.has(w.PINCODE_WRONG):
+        asks |= {"address", "pincode"}
+    if words.has(w.ADDRESS_OK):
+        asks.add("address_ok")
+    if words.take(w.NO_LANDMARK):
+        asks.add("no_landmark")
     when = read_when(words)
     out.day, out.slot, out.not_days, out.not_slots = when.day, when.slot, when.not_days, when.not_slots
     out.address, used = read_address(words, when, expecting)
     words.hide(used)
+    details = when.places | used | words.places(w.PREPAID)
     if any((out.address.line1, out.address.landmark, out.address.pincode)):
         asks.add("address")
     dated = _clauses_of(words, when.places)           # clauses that name a day or a time
@@ -63,14 +75,19 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
 
     if words.take(w.CALL_FIRST):
         asks.add("call_first")
+    words.take(w.NEUTRAL)
     amounts = [int(number) for match in MONEY.findall(words.text) for number in re.findall(r"\d+", match)]
     discount = words.take(w.DISCOUNT) or any(cod_amount and amount < cod_amount for amount in amounts)
     if discount and not (cod_amount and cod_amount in amounts):
         asks.add("discount")
     if words.take(w.KEEP):
         asks.add("keep")
+    if words.take(w.ADDRESS_WRONG):                   # before the wrong phone number: "wrong house number"
+        asks.add("address")
     if words.take(w.WRONG_NUMBER):
         asks.add("wrong_number")
+    if words.take(w.DAMAGED):
+        asks.add("damaged")
     if words.take(w.PAID):
         out.question = "paid"
     if words.take(w.NOT_PREPAID):
@@ -92,7 +109,11 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
             asks.add("keep")                          # "வேண்டாம் விடுங்க, அம்மா வேணும்னு சொல்றாங்க": now they want it
         elif not moved and (alone or expecting != "return"):   # to "shall I send it back?" it could mean either
             asks.add("return")
-    if "return" in asks and "keep" in asks:           # "don't cancel, I want it" is no return
+    words.take(w.IF_POSSIBLE)
+    condition = words.has(w.CONDITION)
+    if returning and condition and out.not_days and not out.day:   # "if not by tomorrow, cancel": they want tomorrow
+        out.day, out.not_days = min(out.not_days), set()
+    if "keep" in asks or condition or ("discount" in asks and words.has(w.OTHERWISE)):   # "50% off or I cancel"
         asks.discard("return")
 
     if words.take(w.NO_CASH):
@@ -105,8 +126,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.add("cod")
     if words.take(w.NOBODY_CAME):
         asks.add("nobody_came")
-    if words.take(w.ADDRESS_WRONG):
-        asks.add("address")
+    waiting = words.take(w.STILL_WAITING)             # "great, still not delivered" is no yes
+    out.question = out.question or ("where" if waiting else "")
     anytime = words.take(w.ANYTIME)
     for name, pattern in _QUESTIONS:
         if words.take(pattern) and not out.question:
@@ -129,29 +150,47 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     if anytime:
         asks.add("anytime")
     if out.reply != "no":
-        out.reply = _yes_or_no(words)
+        out.reply = _yes_or_no(words, details)
     coming = _clauses_of(words, words.places(w.DELIVER))
     if coming - paying and "return" not in asks:          # "send me a UPI link" is not "send the parcel"
         asks.add("deliver")
     if words.take(w.THANKS):
         asks.add("thanks")
-    if "discount" in asks:
-        out.reply = "" if out.reply == "yes" else out.reply   # "ok, but I pay only 300" is not a yes
+    # A yes with a doubt is not a yes: "ok, but I pay only 300", "yes, if my husband agrees", "ok, who is this?"
+    depends = condition and not asks & {"call_first", "someone_else"}
+    if out.reply == "yes" and (depends or waiting or out.question == "who" or asks & {"later", "discount"}):
+        out.reply = ""
     return out
 
 
-def _yes_or_no(words: Words) -> str:
+def _hide_stop(words: Words) -> None:
+    """The stop itself says nothing about the parcel, and neither do the words tied to it: "don't message me tomorrow
+    evening" gives no delivery time. A wish in front of it stays: "send it on Friday and stop messaging me"."""
+    tokens = words.text.split()
+    stop = words.places(w.STOP) | words.places(w.STOP_ALONE)
+    ends = {place for place, token in enumerate(tokens) if token == "|"} | words.places(_JOINERS)
+    after = {place for place in range(len(tokens)) if place not in stop | ends and
+             any(s < place and not any(s < end < place for end in ends) for s in stop)}
+    before = {place for place in range(len(tokens)) if place not in stop | ends and
+              any(place < s and not any(place < end < s for end in ends) for s in stop)}
+    wish = words.places(w.DELIVER) | words.places(w.RETURN) | words.places(w.PREPAID)
+    words.hide(stop | after | (set() if before & wish else before))
+
+
+def _yes_or_no(words: Words, details: set) -> str:
     fine = words.places(w.NOT_WORRIED)
     words.take(w.NOT_WORRIED)
     no = words.places(w.NO)
     words.take(w.NO)
-    yes = {place for place in words.places(w.YES) if not _is_question(words, place)} | fine
+    yes = {place for place in words.places(w.YES) | _orders(words, details) if not _is_question(words, place)} | fine
     words.take(w.YES)
+    words.take(w.DO_IT)
     condition = words.take(w.BUT)
     words.take(w.GREETING)
     rest = Words(words.text.replace("~", " ").replace("|", " "))
     rest.take(w.THANKS)
     rest.take(w.FILLER)
+    rest.take(w.DELIVER)
     if not yes and not no:
         weak = rest.has(w.WEAK_YES)
         rest.take(w.WEAK_YES)
@@ -161,14 +200,19 @@ def _yes_or_no(words: Words) -> str:
     return "yes" if yes and (not no or max(yes) > max(no)) else "no"
 
 
+def _orders(words: Words, details: set) -> set:
+    """Where "kar do" (do it) means yes: alone or next to a day or a payment, not in "complaint kar do"."""
+    orders = words.places(w.DO_IT)
+    known = orders | details | words.places(w.YES) | words.places(w.FILLER) | words.places(w.GREETING) | words.places(w.THANKS)
+    busy = _clauses_of(words, {place for place, token in enumerate(words.text.split()) if token != "|" and place not in known})
+    return {place for place in orders if _clause_at(words, place) not in busy}
+
+
 def _is_question(words: Words, place: int) -> bool:
-    """True if the clause ends in "?" and says more than the yes itself ("sahi time pe aaoge?")."""
+    """True if the clause ends in "?": "sahi time pe aaoge?", "yes?"."""
     tokens = words.text.split()
     end = next((p for p in range(place, len(tokens)) if tokens[p] == "|"), None)
-    if end is None or "?" not in words.raw[words.spans[end][0]:words.spans[end][1]]:
-        return False
-    start = max((p for p in range(place) if tokens[p] == "|"), default=-1) + 1
-    return end - start > 2
+    return end is not None and "?" in words.raw[words.spans[end][0]:words.spans[end][1]]
 
 
 def _clause_at(words: Words, place: int) -> int:

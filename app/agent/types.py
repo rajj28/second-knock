@@ -25,14 +25,16 @@ class Parcel:
     items: str = ""
     brand: str = ""
     allowed: tuple = ACTIONS
+    awb: str = ""                      # the customer sees only its last four characters
 
 
 @dataclass
 class Reading:
     """What one customer message says. Filled by the rules reader or the model reader."""
     reply: str = ""                        # "yes" or "no" to our last question
-    # deliver, anytime, address, prepaid, cod, no_cash, return, not_ordered, keep, desk, later, discount,
-    # nobody_came, wrong_number, call_first, someone_else, thanks
+    # deliver, anytime, address (new, or the one we have is wrong), pincode (the one we have is wrong), prepaid, cod,
+    # no_cash, return, not_ordered, keep, desk, damaged, later, discount, nobody_came, wrong_number, other_parcel,
+    # call_first, someone_else, thanks
     asks: set = field(default_factory=set)
     day: date | None = None
     slot: str = ""
@@ -61,12 +63,16 @@ class State:
     prepaid: bool = False
     not_days: list = field(default_factory=list)
     not_slots: list = field(default_factory=list)
-    # What we asked the customer to say yes to: an ordered list of {"kind", "payload"}
+    # What a yes would change now: an ordered list of {"kind", "payload"}. Only filled while asked is confirm or return
     proposal: list = field(default_factory=list)
-    asked: str = ""                        # confirm, return, when, address, house, landmark, pincode, nothing
+    # confirm, return, when, address, house, landmark, pincode; desk and confirming while the customer has to wait for
+    # a person or for the TMS; nothing after an abusive message
+    asked: str = ""
     booked: dict = field(default_factory=dict)    # {"date", "slot"} once the TMS confirmed it
     returned: bool = False
-    misses: int = 0                        # messages in a row that we did not understand
+    stranger: bool = False                 # they said it is the wrong number: no more details about the order
+    no_landmark: bool = False              # they said there is none, so we stop asking
+    misses: int = 0                        # messages in a row that brought us no further
     bad_pincodes: int = 0
 
     def to_json(self) -> dict:

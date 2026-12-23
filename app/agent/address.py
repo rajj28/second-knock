@@ -14,7 +14,7 @@ CITY_OF_PINCODE = {"110": "Delhi", "226": "Lucknow", "400": "Mumbai", "411": "Pu
                    "600": "Chennai", "641": "Coimbatore", "700": "Kolkata", "800": "Patna"}
 CITIES = phrases("""new delhi, delhi, dilli, lucknow, mumbai, bombay, pune, hyderabad, bengaluru, bangalore, chennai, madras, coimbatore, kovai, kolkata, patna, gurgaon, gurugram, noida,
     maharashtra, karnataka, tamil nadu, tamilnadu, telangana, uttar pradesh, bihar, west bengal, port blair, andaman, india,
-    नई दिल्ली, दिल्ली, लखनऊ, मुंबई, पुणे, हैदराबाद, बेंगलुरु, बैंगलोर, चेन्नई, कोयंबटूर, कोलकाता, पटना, महाराष्ट्र, बिहार, உत்தர பிரதேசம்,
+    नई दिल्ली, दिल्ली, लखनऊ, मुंबई, पुणे, हैदराबाद, बेंगलुरु, बैंगलोर, चेन्नई, कोयंबटूर, कोलकाता, पटना, महाराष्ट्र, बिहार, உத்தர பிரதேசம்,
     சென்னை, கோயம்புத்தூர், கோவை, மும்பை, பெங்களூரு, பெங்களூர், டெல்லி, புனே, ஹைதராபாத், தமிழ்நாடு""")
 PLACE = phrases("""flat, house, hno, plot, door, dno, shop, room, floor, flor, flr, block, building, bldg, tower, wing, apartment*, apartmnt*, apt, apts, appartment*, society, soc, residency, residence, villa, villas, heights,
     enclave, complex, colony, nagar, ngr, sector, sec, phase, street, st, strt, road, rd, lane, gali, galli, cross, layout, extension, extn, extention, marg, chowk, mohalla, vihar, bazar, bagh, hostel, pg, village, vill, gaon, gav, gram, taluk, taluka, tehsil, dist, district,
@@ -45,9 +45,16 @@ FACING_AFTER = re.compile(r"(?<= )(?:(?:ke|k) (?:samne|same|piche|peeche|pichhe|
                           r"எதிரில்|எதிர்ல|எதிரே|எதிர்புறம்|எதிர்|பின்னாடி|பின்னால்|பின்புறம்|பின்னால|மேல்|ethiril|ethirla|ethire|ethir|edhirla|edhiril|pinnadi|pinnaadi|pinpuram)(?= )")
 _UNIT = re.compile(r"^(?:(?:flat|house|plot|door|shop|room|h|d|hno|dno|unit|villa|block|tower|wing|f|makan|ghar|फ्लैट|मकान|घर|प्लॉट|பிளாட்|வீட்டு|கதவு)\.? ?-?)?(?:(?:no|number|nos|num|नंबर|எண்|en)\b\.? ?:? ?-?)?"
                    r"(?:[a-z]{1,2}[ -]?)?\d+(?:st|nd|rd|th)?(?:[ ]?[a-z])?(?:[/-]\w+)*$", re.IGNORECASE)
+_LEADING_UNIT = re.compile(_UNIT.pattern[:-1] + r"(?=[ ,]|$)", re.IGNORECASE)
 _NUMBER_IS = re.compile(r"^(?:my |mera |meri |मेरा )?(?:(flat|plot|shop|room)|house|door|ghar|makan|h|मकान|घर|வீட்டு|கதவு|veetu|kathavu|kadhavu)\.? ?(?:ka |का )?(?:no|number|num|नंबर|எண்|en|nambar)?\.?(?: is| hai| है| :|:) ?(?=\S*\d|[a-z]\b)", re.IGNORECASE)
 
-EDGE_TALK = phrases("""pta, naya pta, pata likho, tha, thi, था, थी, थे, sorry, actually, correct, right, exact, full, complete, proper, current, new, updated, our, write, note, use, take, add, here, here is, heres, below, following, mistake, missing, was, were, wrong, incomplete, only, but, because,
+_NUMBER = r"(?:(?:flat|house|door|plot|shop|room|no|number|h|d|makan|ghar|फ्लैट|मकान|घर|नंबर) )*(?:[a-z]{1,2}[ -]?)?\d{1,4}(?: ?[a-z](?= ))?(?:[/-]\w+)*"
+_NOT = r"(?:nahi|nahin|nhi|nai|नहीं|नही|illa|illai|இல்ல|இல்லை)(?: (?:hai|है))?"
+_NOT_THAT_NUMBER = (re.compile(rf"(?<= ){_NUMBER} (?:\| )?(not {_NUMBER})(?= )"),                          # "12C not 12B"
+                    re.compile(rf"(?<= )(not {_NUMBER})(?= (?:\| )?(?:but |its |it is |is )*{_NUMBER} )"),   # "not 12B, 12C"
+                    re.compile(rf"(?<= )((?:{_NUMBER}|[a-z]) {_NOT})(?= (?:\| )?{_NUMBER} )"),               # "12B nahi 12C hai"
+                    re.compile(rf"(?<= ){_NUMBER} (?:hai |है )?(?:\| )?({_NUMBER} {_NOT})(?= )"))            # "12C hai, 12B nahi"
+EDGE_TALK = phrases("""pta, wala, wali, vala, vali, wale, वाला, वाली, वाले, naya pta, pata likho, tha, thi, था, थी, थे, sorry, actually, correct, right, exact, full, complete, proper, current, new, updated, our, write, note, use, take, add, here, here is, heres, below, following, mistake, missing, was, were, wrong, incomplete, only, but, because,
     i stay at, i stay in, i live at, i live in, i am at, staying at, living at, located at, come to, deliver to, send to, bring to, change to, change it to, make it, note down, write down, should be, will be, as follows, now, instead,
     maf kijiye, maf karna, sorry ji, galti se, likh lo, likho, likhiye, likh lijiye, note karo, note kar lo, note kijiye, pura, poora, sahi wala, rehta hu, rehti hu, rehte hai, rahta hu, par bhejo, pe bhejo, par bhej do, pe bhej do, yaha, yahan, isko, usko, ye raha, yeh raha,
     माफ कीजिए, माफ कीजिये, माफ करना, सॉरी, गलती से, लिख लो, लिखो, लिखिए, लिख लीजिए, नोट करो, नोट कर लीजिए, पूरा, सही, नया, मेरा, हमारा, रहता हूं, रहती हूं, पर भेज दो, पर भेजिए, यहां, यह रहा, ये रहा, इस पते पर, इस पर,
@@ -58,10 +65,12 @@ _PART_OF_NAME = {"main", "new", "old", "the", "नया", "मेन"}      # "
 
 
 def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address, set[int]]:
-    """The address in the message and the places of its words. expecting: "address", "house" or "landmark" if we just asked for it."""
+    """The address in the message and the places of its words. expecting: what we just asked for."""
     tokens = words.text.split()
     asked = expecting in ("address", "house")
     pincode, used = _find_pincode(words.text, tokens)
+    denied = _denied_numbers(words.text)
+    asked, used = asked or bool(denied), used | denied
     cut = used | when.places | words.places(PHONE) | words.places(MONEY)
     talk = set().union(*(words.places(pattern) for pattern in _TALK))
     streets, landmark, city, started = [], "", "", False
@@ -106,11 +115,20 @@ def merge(old: Address, new: Address, adding: bool = False) -> Address:
     elif new.line1 and old.line1:
         first, _, rest = old.line1.partition(",")
         if _UNIT.match(new.line1):
-            line1 = f"{new.line1}, {rest.strip()}" if _UNIT.match(first.strip()) and rest else new.line1 if _UNIT.match(old.line1) else f"{new.line1}, {old.line1}"
+            line1 = f"{new.line1}, {rest.strip()}" if _UNIT.match(first.strip()) and rest else _swap_unit(old.line1, new.line1)
         elif _UNIT.match(old.line1) and not re.search(r"\d", new.line1.split(",")[0]):
             line1 = f"{old.line1}, {new.line1}"
     merged = Address(line1, new.landmark or old.landmark, new.city or old.city, new.pincode or old.pincode)
     return Address(merged.line1, merged.landmark, city_for(merged), merged.pincode)
+
+
+def _swap_unit(line1: str, unit: str) -> str:
+    """"65" turns "house 56 Teachers Colony" into "house 65 Teachers Colony". "Flat 6" goes in front of "12 Lake Road"."""
+    old, label = _LEADING_UNIT.match(line1), re.match(r"\D{3,}", unit)
+    if not old or (label and not re.match(r"\D{3,}", old.group())):
+        return f"{unit}, {line1}"
+    kept = re.match(r"\D{3,}", old.group())
+    return (kept.group() if kept and not label else "") + unit + line1[old.end():]
 
 
 def has_house(line1: str) -> bool:
@@ -147,6 +165,13 @@ def _find_pincode(text: str, tokens: list) -> tuple[str, set[int]]:
             last = min(places) - 1                     # "pincode six lakh twenty, that is 600020"
         places.update(range(first, last + 1))
     return best, places
+
+
+def _denied_numbers(text: str) -> set[int]:
+    """Places of a house number the customer rules out: the "12B" in "12C, not 12B"."""
+    found = [match for pattern in _NOT_THAT_NUMBER for match in pattern.finditer(text)]
+    return {place for match in found[:1] for place in
+            range(text.count(" ", 0, match.start(1)) - 1, text.count(" ", 0, match.end(1)))}
 
 
 def _digits_from_words(text: str) -> str:

@@ -1,0 +1,65 @@
+"""The word rules against the phrases in tests/phrases. We wrote the phrases; none are from the client's samples."""
+from pathlib import Path
+
+import pytest
+
+from app.agent import rules
+from app.agent.address import read_address
+from app.agent.text import Words
+from app.agent.when import read_when
+
+PHRASES = Path(__file__).parent / "phrases"
+
+
+def rows(name: str) -> list[str]:
+    lines = (PHRASES / name).read_text(encoding="utf-8").splitlines()
+    return [line for line in lines if line and not line.startswith("#")]
+
+
+@pytest.mark.parametrize("row", rows("dates.txt"))
+def test_dates(row, fake_clock):
+    message, wanted = row.split("|")
+    found = read_when(Words(message))
+    got = f"{found.day.day if found.day else '-'} {found.slot or '-'}"
+    got += "".join(f" x{day.day}" for day in sorted(found.not_days)) + "".join(f" !{slot}" for slot in sorted(found.not_slots))
+    assert got == wanted
+
+
+@pytest.mark.parametrize("row", rows("addresses.txt"))
+def test_addresses(row, fake_clock):
+    message, *wanted = row.split("|")
+    words = Words(message)
+    address, _ = read_address(words, read_when(words), "house")
+    assert [address.line1, address.landmark, address.pincode] == wanted
+
+
+def test_stop_and_its_look_alikes():
+    text = (PHRASES / "stop.txt").read_text(encoding="utf-8")
+    _, stops, others = text.split("# These")
+    for block, wanted in ((stops, True), (others, False)):
+        for message in block.splitlines()[1:]:
+            assert rules.says_stop(message) is wanted, message
+
+
+YES = ["yes", "Yes, correct", "haan sahi hai", "ji haan", "हाँ, सही है", "ஆம், சரி", "aama", "ok", "👍", "yes please do it"]
+SPOILERS = ["but ask my wife first", "if my husband agrees", "lekin abhi nahi", "soch ke bataunga", "लेकिन पहले पूछ कर बताऊँगा",
+            "ஆனா வீட்ல இல்ல", "but only if you open the box", "but in the evening", "but bring it on Friday", "par paise kam karo"]
+
+
+@pytest.mark.parametrize("yes", YES)
+def test_a_clear_yes_is_a_yes(yes, fake_clock):
+    assert rules.read(yes, "confirm").reply == "yes"
+
+
+@pytest.mark.parametrize("spoiler", SPOILERS)
+@pytest.mark.parametrize("yes", YES)
+def test_a_yes_with_a_condition_is_not_a_plain_yes(yes, spoiler, fake_clock):
+    """Either the yes is gone, or the message carries a new wish, and then nothing is written before it is shown."""
+    said = rules.read(f"{yes}, {spoiler}", "confirm", cod_amount=799)
+    assert said.reply != "yes" or said.day or said.slot or "later" in said.asks
+
+
+@pytest.mark.parametrize("message", ["great, still not delivered", "theek nahi hai", "ok who is this", "are you sure?", "yes?", "thanks",
+                                     "good morning", "Ok, but I will pay only 300", "haan pata nahi", "done with you"])
+def test_these_are_not_a_yes(message, fake_clock):
+    assert rules.read(message, "confirm", cod_amount=799).reply != "yes"

@@ -1,27 +1,7 @@
 """Every word the voice call says, in English, Hindi and Tamil. Both phones (browser and Twilio) use this."""
-from datetime import date
+from app.agent.texts import when
 
 LOCALE = {"en": "en-IN", "hi": "hi-IN", "ta": "ta-IN"}
-
-WEEKDAYS = {  # Monday first, as in date.weekday()
-    "en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-    "hi": ["सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"],
-    "ta": ["திங்கட்கிழமை", "செவ்வாய்க்கிழமை", "புதன்கிழமை", "வியாழக்கிழமை", "வெள்ளிக்கிழமை", "சனிக்கிழமை",
-           "ஞாயிற்றுக்கிழமை"],
-}
-MONTHS = {
-    "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
-           "November", "December"],
-    "hi": ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
-    "ta": ["ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்",
-           "நவம்பர்", "டிசம்பர்"],
-}
-DAY = {"en": "{weekday}, {day} {month}", "hi": "{weekday}, {day} {month}", "ta": "{weekday}, {month} {day}"}
-SLOT = {
-    "en": {"morning": "morning", "afternoon": "afternoon", "evening": "evening"},
-    "hi": {"morning": "सुबह", "afternoon": "दोपहर", "evening": "शाम"},
-    "ta": {"morning": "காலை", "afternoon": "மதியம்", "evening": "மாலை"},
-}
 
 LINES = {
     "en": {
@@ -76,14 +56,6 @@ def voice_language(language: str) -> str:
     """Hinglish is Hindi in Latin letters, so those customers hear Hindi."""
     language = "hi" if language == "hinglish" else language
     return language if language in LINES else "en"
-
-
-def when(offer: dict, language: str) -> str:
-    """The day and part of day as spoken. Never clock hours: the TMS gives none."""
-    day = date.fromisoformat(offer["date"])
-    spoken = DAY[language].format(weekday=WEEKDAYS[language][day.weekday()], day=day.day,
-                                  month=MONTHS[language][day.month - 1])
-    return f"{spoken}, {SLOT[language][offer['slot']]}"
 
 
 def say(key: str, language: str, **words) -> dict:

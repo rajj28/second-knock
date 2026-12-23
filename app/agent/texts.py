@@ -1,0 +1,407 @@
+"""Every sentence the agent can send, in the four languages, in this order: English, Hinglish, Hindi, Tamil.
+
+The AI never writes to a customer. It only reads; the words below are the only ones that go out."""
+from datetime import date
+
+WEEKDAYS = {  # Monday first, as in date.weekday()
+    "en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    "hi": ["सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"],
+    "ta": ["திங்கட்கிழமை", "செவ்வாய்க்கிழமை", "புதன்கிழமை", "வியாழக்கிழமை", "வெள்ளிக்கிழமை", "சனிக்கிழமை",
+           "ஞாயிற்றுக்கிழமை"],
+}
+MONTHS = {
+    "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+           "November", "December"],
+    "hi": ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
+    "ta": ["ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்",
+           "நவம்பர்", "டிசம்பர்"],
+}
+SLOTS = {
+    "en": {"morning": "morning", "afternoon": "afternoon", "evening": "evening"},
+    "hinglish": {"morning": "subah", "afternoon": "dopahar", "evening": "shaam"},
+    "hi": {"morning": "सुबह", "afternoon": "दोपहर", "evening": "शाम"},
+    "ta": {"morning": "காலை", "afternoon": "மதியம்", "evening": "மாலை"},
+}
+
+
+def weekday(day: date, language: str) -> str:
+    return WEEKDAYS.get(language, WEEKDAYS["en"])[day.weekday()]
+
+
+def day_text(day: date, language: str) -> str:
+    """Tuesday, 22 December. Hinglish uses the English names."""
+    month = MONTHS.get(language, MONTHS["en"])[day.month - 1]
+    return f"{weekday(day, language)}, " + (f"{month} {day.day}" if language == "ta" else f"{day.day} {month}")
+
+
+def when(offer: dict, language: str) -> str:
+    """The day and part of the day. Never clock hours: the TMS gives none."""
+    return f"{day_text(date.fromisoformat(offer['date']), language)}, {SLOTS[language][offer['slot']]}"
+
+
+TEXTS = {
+    # --- The first message ------------------------------------------------------------------------------------
+    "hello": (
+        "Hi! This is the automated assistant of the {brand} delivery desk.",
+        "Hi! Yeh {brand} delivery desk ka automated assistant hai.",
+        "नमस्ते! यह {brand} डिलीवरी डेस्क का ऑटोमेटेड असिस्टेंट है।",
+        "வணக்கம்! இது {brand} டெலிவரி பிரிவின் தானியங்கி உதவியாளர்."),
+    "hello_formal": (
+        "Hello. This is the automated assistant of the {brand} delivery desk.",
+        "Namaste. Yeh {brand} delivery desk ka automated assistant hai.",
+        "नमस्कार। यह {brand} डिलीवरी डेस्क का ऑटोमेटेड असिस्टेंट है।",
+        "வணக்கம். இது {brand} டெலிவரி பிரிவின் தானியங்கி உதவியாளர்."),
+    "not_delivered": (
+        "We could not deliver your parcel.",
+        "Aapka parcel deliver nahi ho paya.",
+        "आपका पार्सल डिलीवर नहीं हो पाया।",
+        "உங்கள் பார்சலை டெலிவரி செய்ய முடியவில்லை."),
+    "why_CUSTOMER_NOT_REACHABLE": (
+        "The courier noted that they could not reach you.",
+        "Courier ne likha hai ki aapse contact nahi ho paya.",
+        "कूरियर ने लिखा है कि आपसे संपर्क नहीं हो पाया।",
+        "உங்களைத் தொடர்புகொள்ள முடியவில்லை என்று கூரியர் குறிப்பிட்டுள்ளார்."),
+    "why_ADDRESS_ISSUE": (
+        "The courier noted a problem with the address.",
+        "Courier ne likha hai ki address mein dikkat thi.",
+        "कूरियर ने लिखा है कि पते में दिक्कत थी।",
+        "முகவரியில் சிக்கல் இருந்ததாகக் கூரியர் குறிப்பிட்டுள்ளார்."),
+    "why_COD_NOT_READY": (
+        "The courier noted that the cash was not ready.",
+        "Courier ne likha hai ki cash ready nahi tha.",
+        "कूरियर ने लिखा है कि नकद तैयार नहीं था।",
+        "பணம் தயாராக இல்லை என்று கூரியர் குறிப்பிட்டுள்ளார்."),
+    "why_CUSTOMER_REFUSED": (
+        "The courier noted that the parcel was not accepted at the door.",
+        "Courier ne likha hai ki parcel door par accept nahi hua.",
+        "कूरियर ने लिखा है कि दरवाज़े पर पार्सल नहीं लिया गया।",
+        "பார்சல் வாசலில் ஏற்கப்படவில்லை என்று கூரியர் குறிப்பிட்டுள்ளார்."),
+    "why_FUTURE_DELIVERY_REQUESTED": (
+        "The courier noted that you asked for another day.",
+        "Courier ne likha hai ki aapne kisi aur din ke liye kaha tha.",
+        "कूरियर ने लिखा है कि आपने किसी और दिन के लिए कहा था।",
+        "வேறொரு நாளில் வரச் சொன்னீர்கள் என்று கூரியர் குறிப்பிட்டுள்ளார்."),
+    "open_CUSTOMER_NOT_REACHABLE": (
+        "When should we come again? Tell us a day, and morning, afternoon or evening.",
+        "Dobara kab aayein? Din batayein, aur subah, dopahar ya shaam.",
+        "दोबारा कब आएँ? दिन बताइए, और सुबह, दोपहर या शाम।",
+        "மீண்டும் எப்போது வரலாம்? நாள், காலை, மதியம் அல்லது மாலை என்று சொல்லுங்கள்."),
+    "open_FUTURE_DELIVERY_REQUESTED": (
+        "Which day suits you? Tell us the day, and morning, afternoon or evening.",
+        "Kaun sa din theek rahega? Din batayein, aur subah, dopahar ya shaam.",
+        "कौन सा दिन ठीक रहेगा? दिन बताइए, और सुबह, दोपहर या शाम।",
+        "எந்த நாள் வசதியாக இருக்கும்? நாள், காலை, மதியம் அல்லது மாலை என்று சொல்லுங்கள்."),
+    "open_COD_NOT_READY": (
+        "You can pay online instead, or tell us a day when the cash will be ready. Which do you prefer?",
+        "Aap online pay kar sakte hain, ya batayein cash kis din ready hoga. Aap kya chahenge?",
+        "आप ऑनलाइन भुगतान कर सकते हैं, या बताइए कि नकद किस दिन तैयार रहेगा। आप क्या चाहेंगे?",
+        "நீங்கள் ஆன்லைனில் செலுத்தலாம், அல்லது பணம் எந்த நாளில் தயாராக இருக்கும் என்று சொல்லுங்கள். எது வசதி?"),
+    "open_cash_only": (
+        "Which day will the cash be ready? Tell us the day, and morning, afternoon or evening.",
+        "Cash kis din ready hoga? Din batayein, aur subah, dopahar ya shaam.",
+        "नकद किस दिन तैयार रहेगा? दिन बताइए, और सुबह, दोपहर या शाम।",
+        "பணம் எந்த நாளில் தயாராக இருக்கும்? நாள், காலை, மதியம் அல்லது மாலை என்று சொல்லுங்கள்."),
+    "open_CUSTOMER_REFUSED": (
+        "Do you still want it? If yes, tell us a day. If not, we can send it back.",
+        "Kya aapko parcel abhi bhi chahiye? Agar haan, to din batayein. Agar nahi, to hum ise wapas bhej sakte hain.",
+        "क्या आपको पार्सल अब भी चाहिए? अगर हाँ, तो दिन बताइए। अगर नहीं, तो हम इसे वापस भेज सकते हैं।",
+        "உங்களுக்கு இந்தப் பார்சல் இன்னும் வேண்டுமா? வேண்டும் என்றால் ஒரு நாளைச் சொல்லுங்கள். வேண்டாம் என்றால் திருப்பி அனுப்பலாம்."),
+    "open_end": (
+        "Parcel: {items}, number ending {tail}{cash}.\n"
+        "Reply STOP and we will not message you again. We never ask for an OTP or card details.",
+        "Parcel: {items}, number ke aakhri ank {tail}{cash}.\n"
+        "STOP likhein to hum dobara message nahi karenge. Hum kabhi OTP ya card details nahi maangte.",
+        "पार्सल: {items}, नंबर के आख़िरी अंक {tail}{cash}।\n"
+        "STOP लिखिए तो हम दोबारा मैसेज नहीं करेंगे। हम कभी OTP या कार्ड की जानकारी नहीं माँगते।",
+        "பார்சல்: {items}, எண்ணின் கடைசி இலக்கங்கள் {tail}{cash}.\n"
+        "STOP என்று பதில் அனுப்பினால் மீண்டும் செய்தி அனுப்ப மாட்டோம். OTP அல்லது கார்டு விவரங்களை நாங்கள் ஒருபோதும் கேட்க மாட்டோம்."),
+    "open_cash": (
+        ", ₹{amount} cash on delivery", ", ₹{amount} cash on delivery", ", डिलीवरी पर ₹{amount} नकद",
+        ", டெலிவரியின்போது ₹{amount} பணம்"),
+    "reminder": (
+        "A reminder: your parcel is still waiting for your answer.",
+        "Yaad dilane ke liye: aapka parcel abhi aapke jawab ka intezaar kar raha hai.",
+        "याद दिलाने के लिए: आपका पार्सल अभी आपके जवाब का इंतज़ार कर रहा है।",
+        "நினைவூட்டல்: உங்கள் பார்சல் இன்னும் உங்கள் பதிலுக்காகக் காத்திருக்கிறது."),
+    # --- Questions --------------------------------------------------------------------------------------------
+    "ask_when": (
+        "Which day should we come? We can come on {days}. Tell us the day, and morning, afternoon or evening.",
+        "Kis din aayein? Hum {days} ko aa sakte hain. Din batayein, aur subah, dopahar ya shaam.",
+        "किस दिन आएँ? हम {days} को आ सकते हैं। दिन बताइए, और सुबह, दोपहर या शाम।",
+        "எந்த நாள் வரலாம்? {days} ஆகிய நாட்களில் வர முடியும். நாள், காலை, மதியம் அல்லது மாலை என்று சொல்லுங்கள்."),
+    "ask_address": (
+        "Please send the full address: house or flat number with the street, a nearby landmark and the pincode.",
+        "Please poora address bhejein: house ya flat number aur gali, paas ka landmark aur pincode.",
+        "कृपया पूरा पता भेजिए: मकान या फ़्लैट नंबर और गली, पास का लैंडमार्क और पिनकोड।",
+        "முழு முகவரியை அனுப்புங்கள்: வீட்டு எண், தெரு, அருகில் உள்ள அடையாளம், பின்கோடு."),
+    "ask_house": (
+        "What is your house or flat number, and the street?",
+        "Aapka house ya flat number aur gali kya hai?",
+        "आपका मकान या फ़्लैट नंबर और गली क्या है?",
+        "உங்கள் வீட்டு எண், தெரு என்ன?"),
+    "ask_pincode": (
+        "Please send your 6-digit pincode.",
+        "Please apna 6 digit ka pincode bhejein.",
+        "कृपया अपना 6 अंकों का पिनकोड भेजिए।",
+        "உங்கள் 6 இலக்கப் பின்கோடை அனுப்புங்கள்."),
+    "ask_return": (
+        "Should we send the parcel back to the seller? This can't be undone. "
+        "Reply YES to send it back, or tell us a day to deliver it.",
+        "Kya hum parcel seller ko wapas bhej dein? Iske baad ise badla nahi ja sakta. "
+        "Wapas bhejne ke liye HAAN likhein, ya delivery ke liye din batayein.",
+        "क्या हम पार्सल विक्रेता को वापस भेज दें? इसके बाद इसे बदला नहीं जा सकता। "
+        "वापस भेजने के लिए हाँ लिखिए, या डिलीवरी के लिए दिन बताइए।",
+        "பார்சலை விற்பனையாளருக்குத் திருப்பி அனுப்பவா? அதன் பிறகு இதை மாற்ற முடியாது. "
+        "திருப்பி அனுப்ப ஆம் என்று பதில் அனுப்புங்கள், அல்லது டெலிவரிக்கு ஒரு நாளைச் சொல்லுங்கள்."),
+    "ask_desk": (
+        "A person on our team will write to you here. You can keep writing in this chat.",
+        "Hamari team ka ek person aapko yahin likhega. Aap isi chat mein likhte rah sakte hain.",
+        "हमारी टीम का एक व्यक्ति आपको यहीं लिखेगा। आप इसी चैट में लिखते रह सकते हैं।",
+        "எங்கள் குழுவில் ஒருவர் உங்களுக்கு இங்கேயே எழுதுவார். நீங்கள் இதே சாட்டில் தொடர்ந்து எழுதலாம்."),
+    # --- "Is this right?" -------------------------------------------------------------------------------------
+    "confirm_start": ("Please check this:", "Ek baar check kar lein:", "एक बार देख लीजिए:", "ஒருமுறை சரிபாருங்கள்:"),
+    "confirm_address": ("Address: {address}", "Address: {address}", "पता: {address}", "முகவரி: {address}"),
+    "check_pincode": (
+        "The pincode is from your order, so please check it too.",
+        "Pincode aapke order se liya hai, isliye use bhi check kar lein.",
+        "पिनकोड आपके ऑर्डर से लिया है, इसलिए उसे भी देख लीजिए।",
+        "பின்கோடு உங்கள் ஆர்டரில் இருந்து எடுத்தது, அதையும் சரிபாருங்கள்."),
+    "add_landmark": (
+        "If there is a landmark nearby, please add it, for example: near City Hospital.",
+        "Agar paas mein koi landmark hai, to woh bhi likhein, jaise: City Hospital ke paas.",
+        "अगर पास में कोई लैंडमार्क है, तो वह भी लिखिए, जैसे: सिटी हॉस्पिटल के पास।",
+        "அருகில் ஏதாவது அடையாளம் இருந்தால் அதையும் எழுதுங்கள், உதாரணமாக: சிட்டி ஹாஸ்பிடல் அருகில்."),
+    "confirm_prepaid": (
+        "Payment: online instead of cash. We will send a payment link.",
+        "Payment: cash ki jagah online. Hum payment link bhejenge.",
+        "भुगतान: नकद की जगह ऑनलाइन। हम पेमेंट लिंक भेजेंगे।",
+        "கட்டணம்: பணத்திற்குப் பதிலாக ஆன்லைன். கட்டண இணைப்பை அனுப்புவோம்."),
+    "confirm_reattempt": ("Delivery: {when}", "Delivery: {when}", "डिलीवरी: {when}", "டெலிவரி: {when}"),
+    "confirm_cash": (
+        "Cash to keep ready: ₹{amount}", "Cash ready rakhein: ₹{amount}", "नकद तैयार रखिए: ₹{amount}",
+        "தயாராக வைக்க வேண்டிய பணம்: ₹{amount}"),
+    "note_call": (
+        "Note for the courier: please call before coming",
+        "Courier ke liye note: aane se pehle call karein",
+        "कूरियर के लिए नोट: आने से पहले कॉल करें",
+        "கூரியருக்குக் குறிப்பு: வருவதற்கு முன் அழைக்கவும்"),
+    "note_someone": (
+        "Note for the courier: someone else will receive the parcel",
+        "Courier ke liye note: parcel koi aur lega",
+        "कूरियर के लिए नोट: पार्सल कोई और लेगा",
+        "கூரியருக்குக் குறிப்பு: வேறொருவர் பார்சலைப் பெறுவார்"),
+    "confirm_end": (
+        "Is this right? Reply YES, or tell us what to change.",
+        "Kya yeh sahi hai? HAAN likhein, ya batayein kya badalna hai.",
+        "क्या यह सही है? हाँ लिखिए, या बताइए क्या बदलना है।",
+        "இது சரியா? ஆம் என்று பதில் அனுப்புங்கள், அல்லது எதை மாற்ற வேண்டும் என்று சொல்லுங்கள்."),
+    # --- Results ----------------------------------------------------------------------------------------------
+    "booked": (
+        "Done! Your delivery is booked: {when}. Thank you.",
+        "Ho gaya! Aapki delivery book ho gayi hai: {when}. Dhanyavaad.",
+        "हो गया! आपकी डिलीवरी बुक हो गई है: {when}। धन्यवाद।",
+        "முடிந்தது! உங்கள் டெலிவரி பதிவாகிவிட்டது: {when}. நன்றி."),
+    "booked_formal": (
+        "Your delivery is booked: {when}. Thank you.",
+        "Aapki delivery book ho gayi hai: {when}. Dhanyavaad.",
+        "आपकी डिलीवरी बुक हो गई है: {when}। धन्यवाद।",
+        "உங்கள் டெலிவரி பதிவாகிவிட்டது: {when}. நன்றி."),
+    "already_booked": (
+        "Your delivery is booked: {when}.",
+        "Aapki delivery book hai: {when}.",
+        "आपकी डिलीवरी बुक है: {when}।",
+        "உங்கள் டெலிவரி பதிவாகியுள்ளது: {when}."),
+    "change_booked": (
+        "Your delivery is booked: {when}. Only a person can move a booked delivery, so we have passed this on. "
+        "They will write to you here.",
+        "Aapki delivery book hai: {when}. Booked delivery ko sirf ek person badal sakta hai, isliye humne yeh aage de "
+        "diya hai. Woh aapko yahin likhenge.",
+        "आपकी डिलीवरी बुक है: {when}। बुक हो चुकी डिलीवरी को सिर्फ़ एक व्यक्ति बदल सकता है, इसलिए हमने यह आगे दे दिया है। "
+        "वे आपको यहीं लिखेंगे।",
+        "உங்கள் டெலிவரி பதிவாகியுள்ளது: {when}. பதிவான டெலிவரியை ஒருவரால் மட்டுமே மாற்ற முடியும், அதனால் இதை எங்கள் குழுவிடம் "
+        "ஒப்படைத்துள்ளோம். அவர்கள் உங்களுக்கு இங்கேயே எழுதுவார்கள்."),
+    "address_saved": (
+        "Your new address is saved.", "Aapka naya address save ho gaya hai.", "आपका नया पता सेव हो गया है।",
+        "உங்கள் புதிய முகவரி சேமிக்கப்பட்டது."),
+    "prepaid_sent": (
+        "Your order is changed to online payment. You can pay here: {link}",
+        "Aapka order ab online payment par hai. Yahan pay karein: {link}",
+        "आपका ऑर्डर अब ऑनलाइन भुगतान पर है। यहाँ भुगतान कीजिए: {link}",
+        "உங்கள் ஆர்டர் ஆன்லைன் கட்டணத்திற்கு மாற்றப்பட்டது. இங்கே செலுத்துங்கள்: {link}"),
+    "prepaid_noted": (
+        "Your order is changed to online payment.",
+        "Aapka order ab online payment par hai.",
+        "आपका ऑर्डर अब ऑनलाइन भुगतान पर है।",
+        "உங்கள் ஆர்டர் ஆன்லைன் கட்டணத்திற்கு மாற்றப்பட்டது."),
+    "returned": (
+        "The parcel will go back to the seller. You don't need to do anything.",
+        "Parcel seller ko wapas jayega. Aapko kuch karne ki zaroorat nahi hai.",
+        "पार्सल विक्रेता को वापस जाएगा। आपको कुछ करने की ज़रूरत नहीं है।",
+        "பார்சல் விற்பனையாளருக்குத் திரும்பிச் செல்லும். நீங்கள் எதுவும் செய்ய வேண்டாம்."),
+    "returned_already": (
+        "The return of this parcel is already booked.",
+        "Is parcel ka return pehle se book hai.",
+        "इस पार्सल की वापसी पहले से बुक है।",
+        "இந்தப் பார்சலைத் திருப்பி அனுப்புவது ஏற்கனவே பதிவாகிவிட்டது."),
+    "ask_confirming": (
+        "We have noted this, but the delivery system is slow and has not confirmed it yet. "
+        "We will write here as soon as it does. You don't need to do anything.",
+        "Humne yeh note kar liya hai, par delivery system slow hai aur abhi confirm nahi hua hai. "
+        "Confirm hote hi hum yahin likhenge. Aapko kuch karne ki zaroorat nahi hai.",
+        "हमने यह लिख लिया है, पर डिलीवरी सिस्टम धीमा है और अभी पक्का नहीं हुआ है। "
+        "पक्का होते ही हम यहीं लिखेंगे। आपको कुछ करने की ज़रूरत नहीं है।",
+        "இதைக் குறித்துக்கொண்டோம், ஆனால் டெலிவரி சிஸ்டம் மெதுவாக உள்ளது, இன்னும் உறுதியாகவில்லை. "
+        "உறுதியானதும் இங்கேயே எழுதுவோம். நீங்கள் எதுவும் செய்ய வேண்டாம்."),
+    "stopped": (
+        "Done. We will not message you again.",
+        "Ho gaya. Ab hum aapko message nahi karenge.",
+        "हो गया। अब हम आपको मैसेज नहीं करेंगे।",
+        "சரி. இனி உங்களுக்குச் செய்தி அனுப்ப மாட்டோம்."),
+    # --- When something is not possible -----------------------------------------------------------------------
+    "unserviceable": (
+        "Sorry, we can't deliver to pincode {pincode}. Please check the number, or give an address in another area.",
+        "Maaf kijiye, hum pincode {pincode} par delivery nahi kar sakte. Number check karein, ya kisi aur area ka "
+        "address dein.",
+        "माफ़ कीजिए, हम पिनकोड {pincode} पर डिलीवरी नहीं कर सकते। नंबर जाँचिए, या किसी और इलाके का पता दीजिए।",
+        "மன்னிக்கவும், {pincode} என்ற பின்கோடுக்கு எங்களால் டெலிவரி செய்ய முடியாது. எண்ணைச் சரிபாருங்கள், அல்லது வேறு பகுதியின் "
+        "முகவரியைத் தாருங்கள்."),
+    "bad_pincode": (
+        "{pincode} is not a valid pincode.", "{pincode} sahi pincode nahi hai.", "{pincode} सही पिनकोड नहीं है।",
+        "{pincode} சரியான பின்கோடு இல்லை."),
+    "sunday": (
+        "We don't deliver on Sundays. The nearest day is {day}.",
+        "Hum Sunday ko delivery nahi karte. Sabse paas ka din {day} hai.",
+        "हम रविवार को डिलीवरी नहीं करते। सबसे पास का दिन {day} है।",
+        "ஞாயிற்றுக்கிழமை டெலிவரி இல்லை. அருகில் உள்ள நாள் {day}."),
+    "too_far": (
+        "We can't book that far ahead. The nearest day we have is {day}.",
+        "Hum itne aage ki booking nahi kar sakte. Sabse paas ka din {day} hai.",
+        "हम इतने आगे की बुकिंग नहीं कर सकते। सबसे पास का दिन {day} है।",
+        "அவ்வளவு நாட்களுக்கு முன்பே பதிவு செய்ய முடியாது. அருகில் உள்ள நாள் {day}."),
+    "slot_gone": (
+        "That time is no longer open, so here is the next one.",
+        "Woh samay ab available nahi hai, yeh agla samay hai.",
+        "वह समय अब उपलब्ध नहीं है, यह अगला समय है।",
+        "அந்த நேரம் இப்போது இல்லை, இது அடுத்த நேரம்."),
+    "slot_refused": (
+        "The courier can't come at that time.", "Courier us samay nahi aa sakta.", "कूरियर उस समय नहीं आ सकता।",
+        "அந்த நேரத்தில் கூரியர் வர முடியாது."),
+    "no_discount": (
+        "Sorry, we can't change the price of this order or promise any money back.",
+        "Maaf kijiye, hum is order ki keemat nahi badal sakte aur paise wapas karne ka vaada nahi kar sakte.",
+        "माफ़ कीजिए, हम इस ऑर्डर की कीमत नहीं बदल सकते और पैसे वापस करने का वादा नहीं कर सकते।",
+        "மன்னிக்கவும், இந்த ஆர்டரின் விலையை மாற்றவோ, பணத்தைத் திருப்பித் தருவதாக உறுதி அளிக்கவோ எங்களால் முடியாது."),
+    "redirect": (
+        "Sorry, we can only help with this delivery here.",
+        "Maaf kijiye, hum yahan sirf is delivery mein madad kar sakte hain.",
+        "माफ़ कीजिए, हम यहाँ सिर्फ़ इस डिलीवरी में मदद कर सकते हैं।",
+        "மன்னிக்கவும், இங்கே இந்த டெலிவரிக்கு மட்டுமே உதவ முடியும்."),
+    "not_understood": (
+        "Sorry, we did not understand that.",
+        "Maaf kijiye, hum samajh nahi paaye.",
+        "माफ़ कीजिए, हम समझ नहीं पाए।",
+        "மன்னிக்கவும், எங்களுக்குப் புரியவில்லை."),
+    "no_secrets": (
+        "Please don't send OTPs or card numbers here. We never need them, and we have hidden yours.",
+        "Please yahan OTP ya card number na bhejein. Humein inki zaroorat nahi hoti, aur humne ise chhupa diya hai.",
+        "कृपया यहाँ OTP या कार्ड नंबर न भेजिए। हमें इनकी ज़रूरत नहीं होती, और हमने इसे छिपा दिया है।",
+        "இங்கே OTP அல்லது கார்டு எண்ணை அனுப்ப வேண்டாம். அவை எங்களுக்குத் தேவையில்லை, நீங்கள் அனுப்பியதை மறைத்துவிட்டோம்."),
+    # --- Answers to questions ---------------------------------------------------------------------------------
+    "answer_amount": (
+        "₹{amount} is due on delivery.", "Delivery par ₹{amount} dena hai.", "डिलीवरी पर ₹{amount} देने हैं।",
+        "டெலிவரியின்போது ₹{amount} செலுத்த வேண்டும்."),
+    "answer_paid": (
+        "There is nothing to pay on delivery for this order.",
+        "Is order mein delivery par kuch nahi dena hai.",
+        "इस ऑर्डर में डिलीवरी पर कुछ नहीं देना है।",
+        "இந்த ஆர்டருக்கு டெலிவரியின்போது எதுவும் செலுத்த வேண்டியதில்லை."),
+    "paid_check": (
+        "Our record says ₹{amount} is still due on delivery. If you have already paid, reply DESK and a person will check.",
+        "Hamare record mein delivery par ₹{amount} abhi baaki hai. Agar aap pay kar chuke hain, to DESK likhein, ek "
+        "person check karega.",
+        "हमारे रिकॉर्ड में डिलीवरी पर ₹{amount} अभी बाकी है। अगर आप भुगतान कर चुके हैं, तो DESK लिखिए, एक व्यक्ति जाँच करेगा।",
+        "எங்கள் பதிவில் டெலிவரியின்போது ₹{amount} இன்னும் செலுத்த வேண்டியுள்ளது. ஏற்கனவே செலுத்தியிருந்தால் DESK என்று பதில் "
+        "அனுப்புங்கள், ஒருவர் சரிபார்ப்பார்."),
+    "answer_item": (
+        "The parcel is from {brand}: {items}.",
+        "Yeh {brand} ka parcel hai: {items}.",
+        "यह {brand} का पार्सल है: {items}।",
+        "இது {brand} பார்சல்: {items}."),
+    "answer_who": (
+        "This is the automated assistant of the {brand} delivery desk. We are writing about a parcel for this number.",
+        "Yeh {brand} delivery desk ka automated assistant hai. Is number ke ek parcel ke baare mein hum likh rahe hain.",
+        "यह {brand} डिलीवरी डेस्क का ऑटोमेटेड असिस्टेंट है। हम इस नंबर के एक पार्सल के बारे में लिख रहे हैं।",
+        "இது {brand} டெலிவரி பிரிவின் தானியங்கி உதவியாளர். இந்த எண்ணுக்கான ஒரு பார்சல் பற்றி எழுதுகிறோம்."),
+    "answer_open_box": (
+        "We don't know if the box can be opened before you pay. Reply DESK and a person will tell you.",
+        "Payment se pehle box khol sakte hain ya nahi, yeh humein pata nahi. DESK likhein, ek person aapko batayega.",
+        "भुगतान से पहले बॉक्स खोल सकते हैं या नहीं, यह हमें पता नहीं। DESK लिखिए, एक व्यक्ति आपको बताएगा।",
+        "பணம் செலுத்தும் முன் பெட்டியைத் திறக்கலாமா என்று எங்களுக்குத் தெரியாது. DESK என்று பதில் அனுப்புங்கள், ஒருவர் சொல்வார்."),
+    "answer_where": (
+        "The parcel is with our delivery team. It goes out again on the day you choose.",
+        "Parcel hamari delivery team ke paas hai. Jo din aap chunenge, us din yeh dobara niklega.",
+        "पार्सल हमारी डिलीवरी टीम के पास है। जो दिन आप चुनेंगे, उस दिन यह दोबारा निकलेगा।",
+        "பார்சல் எங்கள் டெலிவரி குழுவிடம் உள்ளது. நீங்கள் தேர்ந்தெடுக்கும் நாளில் மீண்டும் அனுப்பப்படும்."),
+    "answer_other": (
+        "We can't answer that here. Reply DESK and a person will write to you.",
+        "Iska jawab hum yahan nahi de sakte. DESK likhein, ek person aapko likhega.",
+        "इसका जवाब हम यहाँ नहीं दे सकते। DESK लिखिए, एक व्यक्ति आपको लिखेगा।",
+        "இதற்கு இங்கே பதில் சொல்ல முடியாது. DESK என்று பதில் அனுப்புங்கள், ஒருவர் உங்களுக்கு எழுதுவார்."),
+    "nobody_came": (
+        "Sorry about that. The courier's note says something else, so we have marked this to be checked.",
+        "Iske liye maaf kijiye. Courier ke note mein kuch aur likha hai, isliye humne ise check ke liye mark kiya hai.",
+        "इसके लिए माफ़ कीजिए। कूरियर के नोट में कुछ और लिखा है, इसलिए हमने इसे जाँच के लिए दर्ज किया है।",
+        "இதற்கு மன்னிக்கவும். கூரியரின் குறிப்பில் வேறு விதமாக உள்ளது, அதனால் இதைச் சரிபார்க்கக் குறித்துள்ளோம்."),
+    # --- Small replies ----------------------------------------------------------------------------------------
+    "kept": (
+        "OK, we will not send the parcel back.", "Theek hai, parcel wapas nahi bheja jayega.",
+        "ठीक है, पार्सल वापस नहीं भेजा जाएगा।", "சரி, பார்சல் திருப்பி அனுப்பப்படாது."),
+    "nothing_changed": (
+        "OK, nothing has been changed.", "Theek hai, kuch badla nahi gaya hai.", "ठीक है, कुछ बदला नहीं गया है।",
+        "சரி, எதுவும் மாற்றப்படவில்லை."),
+    "later_ok": (
+        "No problem. Write here when you know. We can come on {days}.",
+        "Koi baat nahi. Jab pata ho, yahin likh dein. Hum {days} ko aa sakte hain.",
+        "कोई बात नहीं। जब पता हो, यहीं लिख दीजिए। हम {days} को आ सकते हैं।",
+        "பரவாயில்லை. தெரிந்ததும் இங்கேயே எழுதுங்கள். {days} ஆகிய நாட்களில் வர முடியும்."),
+    "welcome": ("You're welcome.", "Aapka swagat hai.", "आपका स्वागत है।", "நன்றி."),
+    "abuse_close": (
+        "We understand that you are upset, and we will leave it here. If you want help with this parcel, reply DESK and a "
+        "person will write to you.",
+        "Hum samajhte hain ki aap pareshan hain, isliye hum yahin rukte hain. Is parcel mein madad chahiye to DESK "
+        "likhein, ek person aapko likhega.",
+        "हम समझते हैं कि आप परेशान हैं, इसलिए हम यहीं रुकते हैं। इस पार्सल में मदद चाहिए तो DESK लिखिए, एक व्यक्ति आपको लिखेगा।",
+        "உங்கள் வருத்தம் எங்களுக்குப் புரிகிறது, இத்துடன் நிறுத்திக்கொள்கிறோம். இந்தப் பார்சலுக்கு உதவி வேண்டும் என்றால் DESK என்று பதில் "
+        "அனுப்புங்கள், ஒருவர் உங்களுக்கு எழுதுவார்."),
+    # --- Over to a person -------------------------------------------------------------------------------------
+    "desk": (
+        "We are passing this to a person on our team. They will write to you here.",
+        "Yeh hum apni team ke ek person ko de rahe hain. Woh aapko yahin likhenge.",
+        "यह हम अपनी टीम के एक व्यक्ति को दे रहे हैं। वे आपको यहीं लिखेंगे।",
+        "இதை எங்கள் குழுவில் ஒருவரிடம் ஒப்படைக்கிறோம். அவர் உங்களுக்கு இங்கேயே எழுதுவார்."),
+    "failed": (
+        "The delivery system did not accept this change. A person on our team will check it and write to you here.",
+        "Delivery system ne yeh change accept nahi kiya. Hamari team ka ek person ise check karke aapko yahin likhega.",
+        "डिलीवरी सिस्टम ने यह बदलाव स्वीकार नहीं किया। हमारी टीम का एक व्यक्ति इसे जाँचकर आपको यहीं लिखेगा।",
+        "டெலிவரி சிஸ்டம் இந்த மாற்றத்தை ஏற்கவில்லை. எங்கள் குழுவில் ஒருவர் சரிபார்த்து உங்களுக்கு இங்கேயே எழுதுவார்."),
+    "wrong_number": (
+        "Sorry for the trouble. A person on our team will check this number. You don't need to do anything.",
+        "Pareshani ke liye maaf kijiye. Hamari team ka ek person yeh number check karega. Aapko kuch karne ki zaroorat "
+        "nahi hai.",
+        "परेशानी के लिए माफ़ कीजिए। हमारी टीम का एक व्यक्ति यह नंबर जाँचेगा। आपको कुछ करने की ज़रूरत नहीं है।",
+        "சிரமத்திற்கு மன்னிக்கவும். எங்கள் குழுவில் ஒருவர் இந்த எண்ணைச் சரிபார்ப்பார். நீங்கள் எதுவும் செய்ய வேண்டாம்."),
+    "other_parcel": (
+        "This chat is only about the parcel ending {tail}, so nothing was changed. A person on our team will look at the "
+        "other parcel and write to you here.",
+        "Yeh chat sirf us parcel ke baare mein hai jiske aakhri ank {tail} hain, isliye kuch badla nahi gaya. Doosra "
+        "parcel hamari team ka ek person dekhega aur aapko yahin likhega.",
+        "यह चैट सिर्फ़ उस पार्सल के बारे में है जिसके आख़िरी अंक {tail} हैं, इसलिए कुछ बदला नहीं गया। दूसरा पार्सल हमारी टीम का एक "
+        "व्यक्ति देखेगा और आपको यहीं लिखेगा।",
+        "இந்த சாட் {tail} என்று முடியும் பார்சலுக்கு மட்டுமே, அதனால் எதுவும் மாற்றப்படவில்லை. மற்ற பார்சலை எங்கள் குழுவில் ஒருவர் பார்த்து "
+        "உங்களுக்கு இங்கேயே எழுதுவார்."),
+    "replaced": (
+        "There is a newer chat about this parcel. Please write there.",
+        "Is parcel ki ek nayi chat hai. Please wahan likhein.",
+        "इस पार्सल की एक नई चैट है। कृपया वहाँ लिखिए।",
+        "இந்தப் பார்சலுக்கு ஒரு புதிய சாட் உள்ளது. அங்கே எழுதுங்கள்."),
+}
