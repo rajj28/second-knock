@@ -14,9 +14,11 @@ from app.store import Brand, Conversation, Event, Ndr, OptOut, Tenant
 from app.tms import client as tms
 
 FIRST_HOUR, LAST_HOUR = 8, 21       # in India; nobody is messaged at night
-RECENT = timedelta(days=3)
+RECENT = timedelta(hours=14)        # a night and a bit. Older failures belong to the desk, which is already on them
+READ_ALL_EVERY = timedelta(hours=1)
 log = logging.getLogger(__name__)
 _starting = threading.Lock()
+_read_all_at: dict[str, datetime] = {}      # tenant -> when a poll last read every page
 
 
 def our_tenant() -> str | None:
@@ -56,25 +58,32 @@ def save_ndr(db, tenant_id: str, row: dict, source: str) -> Ndr:
 
 
 def poll() -> int:
-    """Read every open NDR of our account. Returns how many were new."""
+    """Bring in failures the webhook missed. Returns how many were new.
+
+    New ones are on the last pages, so a poll reads backwards until a page holds nothing new. Once an hour it
+    reads every page, which also shows what has been closed. (Every page every time would eat up our requests.)
+    """
     tenant_id = our_tenant()
     if not tenant_id:
         return 0
     started = clock.now()
-    rows = tms.client_for(tenant_id).list_open_ndrs()
+    read_all = tenant_id not in _read_all_at or started - _read_all_at[tenant_id] >= READ_ALL_EVERY
     ours = select(Ndr.id).where(Ndr.tenant_id == tenant_id)
     with store.session() as db:
         known = set(db.scalars(ours))
-    for first in range(0, len(rows), 100):      # short transactions, so chats are not kept waiting
+    seen = set()
+    for page in tms.client_for(tenant_id).open_ndrs():
         with store.session() as db:
-            for row in rows[first:first + 100]:
-                save_ndr(db, tenant_id, row, "poll")
-    open_ids = {f"{tenant_id}:{row['ndr_id']}" for row in rows}
+            on_page = {save_ndr(db, tenant_id, row, "poll").id for row in page}
+        seen |= on_page
+        if not read_all and on_page <= known:
+            return len(seen - known)
     # Gone from the open list means closed in the TMS. Rows that arrived during this poll are left alone.
     with store.session() as db:
-        gone = set(db.scalars(ours.where(Ndr.closed_at.is_(None), Ndr.first_seen_at < started))) - open_ids
+        gone = set(db.scalars(ours.where(Ndr.closed_at.is_(None), Ndr.first_seen_at < started))) - seen
         db.execute(update(Ndr).where(Ndr.id.in_(gone)).values(closed_at=clock.now()))
-    return len(open_ids - known)
+    _read_all_at[tenant_id] = started
+    return len(seen - known)
 
 
 def listen() -> None:

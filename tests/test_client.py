@@ -85,9 +85,8 @@ def test_pagination_does_not_miss_rows_while_ndrs_close(fake):
         return response
 
     client = tms.TmsClient("key-a", transport=httpx.MockTransport(close_some_after_each_page))
-    seen = [row["ndr_id"] for row in client.list_open_ndrs()]
-    assert len(seen) == len(set(seen))
-    assert {i for i in ids if fake.ndrs[i]["status"] == "open"} <= set(seen)
+    seen = {row["ndr_id"] for page in client.open_ndrs() for row in page}       # some come twice, which does no harm
+    assert {i for i in ids if fake.ndrs[i]["status"] == "open"} <= seen
 
 
 def test_get_ndr_and_pincode_cache(fake):

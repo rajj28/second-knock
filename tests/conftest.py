@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from app import clock, store
+from app import clock, intake, store
 from app.tms import client as tms
 from tests.fake_tms import FakeTms
 
@@ -42,6 +42,7 @@ def database(tmp_path):
 def world(fake_clock, database, monkeypatch):
     """The whole app against a TMS that lives in memory."""
     tms.reset_caches()
+    intake._read_all_at.clear()
     fake = FakeTms()
     fake.clock = fake_clock
     monkeypatch.setattr(tms, "default_transport", fake.transport())
@@ -49,3 +50,4 @@ def world(fake_clock, database, monkeypatch):
         db.add(store.Tenant(id="t1", api_key="key-a"))
     yield fake
     tms.reset_caches()
+    intake._read_all_at.clear()

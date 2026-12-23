@@ -106,19 +106,16 @@ class TmsClient:
             self._seen[awb] = (clock.monotonic(), parcel | {"status": "NDR", "opted_out": False, "timeline": []})
         return rows[0] if rows else None
 
-    def list_open_ndrs(self) -> list[dict]:
-        """All pages, last page first: closing an NDR moves later rows to earlier pages,
-        so reading backwards can see a row twice but cannot miss it."""
+    def open_ndrs(self):
+        """The open failures page by page, newest page first. Closing one moves later rows to earlier pages,
+        so reading backwards can bring a row twice but cannot miss one."""
         def fetch(page):
             return self._retrying("GET", "/v1/ndr", 120, background=True,
                                   params={"status": "open", "page": page, "per_page": 50})
         first = fetch(1)
-        rows = {}
         last_page = max(1, -(-first["total"] // 50))
         for page in range(last_page, 0, -1):
-            for row in (first if last_page == 1 else fetch(page))["data"]:
-                rows[row["ndr_id"]] = row
-        return [rows[ndr_id] for ndr_id in sorted(rows)]
+            yield (first if last_page == 1 else fetch(page))["data"]
 
     def get_shipment(self, awb: str, budget: float = 15, max_age: float = 0) -> dict:
         """max_age: a copy read or written up to that many seconds ago is good enough."""

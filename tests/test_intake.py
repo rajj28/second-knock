@@ -73,7 +73,7 @@ def test_rollout_percent_sets_the_arm(world):
 def test_poll_counts_new_rows_and_marks_closed_ones(world, fake_clock):
     rows = [world.add_ndr() for _ in range(60)]
     assert intake.poll() == 60
-    fake_clock.sleep(120)
+    fake_clock.sleep(3600)
     world.ndrs[rows[0]["ndr_id"]]["status"] = "closed"
     world.add_ndr()
     assert intake.poll() == 1
@@ -82,8 +82,19 @@ def test_poll_counts_new_rows_and_marks_closed_ones(world, fake_clock):
     assert closed == [rows[0]["awb"]]
 
 
+def test_most_polls_read_only_the_newest_pages(world, fake_clock):
+    for _ in range(230):
+        world.add_ndr()
+    assert intake.poll() == 230
+    fake_clock.sleep(300)
+    world.requests.clear()
+    new = [world.add_ndr()["awb"] for _ in range(3)]
+    assert intake.poll() == 3 and set(new) <= set(all_of(Ndr.awb))
+    assert len(world.requests) == 3                 # the count, the page with the new ones, one page we know
+
+
 def test_starts_only_recent_newest_first_and_a_few_at_a_time(world):
-    old = world.add_ndr(attempted_at=ago(days=4))
+    old = world.add_ndr(attempted_at=ago(hours=15))
     recent = [world.add_ndr(attempted_at=ago(hours=n)) for n in (5, 1, 3)]
     intake.poll()
     assert intake.start_waiting(limit=2) == 2
