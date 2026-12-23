@@ -6,7 +6,7 @@ Each chunk is then a landmark ("near X", "X ke paas"), a city, part of the stree
 import re
 
 from app.agent import words as w
-from app.agent.text import Words, phrases
+from app.agent.text import Words, phrases, plain
 from app.agent.types import Address
 from app.agent.when import NUMBERS, When
 
@@ -16,7 +16,7 @@ CITIES = phrases("""new delhi, delhi, dilli, lucknow, mumbai, bombay, pune, hyde
     maharashtra, karnataka, tamil nadu, tamilnadu, telangana, uttar pradesh, bihar, west bengal, port blair, andaman, india,
     नई दिल्ली, दिल्ली, लखनऊ, मुंबई, पुणे, हैदराबाद, बेंगलुरु, बैंगलोर, चेन्नई, कोयंबटूर, कोलकाता, पटना, महाराष्ट्र, बिहार, உत்தர பிரதேசம்,
     சென்னை, கோயம்புத்தூர், கோவை, மும்பை, பெங்களூரு, பெங்களூர், டெல்லி, புனே, ஹைதராபாத், தமிழ்நாடு""")
-PLACE = phrases("""flat, house, hno, plot, door, dno, shop, room, floor, block, building, bldg, tower, wing, apartment*, apartmnt*, apt, apts, appartment*, society, soc, residency, residence, villa, villas, heights,
+PLACE = phrases("""flat, house, hno, plot, door, dno, shop, room, floor, flor, flr, block, building, bldg, tower, wing, apartment*, apartmnt*, apt, apts, appartment*, society, soc, residency, residence, villa, villas, heights,
     enclave, complex, colony, nagar, ngr, sector, sec, phase, street, st, strt, road, rd, lane, gali, galli, cross, layout, extension, extn, extention, marg, chowk, mohalla, vihar, bazar, bagh, hostel, pg, village, vill, gaon, gav, gram, taluk, taluka, tehsil, dist, district,
     ward, quarter, quarters, bungalow, chawl, basti, para, pally, salai, theru, veedhi, veethi, nivas, niwas, bhavan, bhawan, sadan, kunj, puram, avenue, garden, gardens, manzil, makan, ka ghar, ke ghar, ka makan, c o, s o, w o, care of, ghar no, ghar number, kothi, dukan, godown, office no, post office, near,
     veetu en, vittu en, kathavu en, kadhavu en, madi, kudiyiruppu,
@@ -29,6 +29,7 @@ _DIGIT = {word: str(number) for word, number in NUMBERS.items() if number < 10} 
 _DOUBLE = {"double", "डबल", "டபுள்"}
 _AFTER_CUE = re.compile(rf" {PIN_CUE}{_FILL} (\d[\d ]*\d)(?= )")
 _ALONE = re.compile(r" ([1-9]\d{5}|[1-9]\d\d[ -]\d{3})(?= )")
+_SPELLED = re.compile(r" ([1-9](?: \d){5})(?= )")                     # one digit at a time, or number words
 _SHORT_PIN = re.compile(r"(?<=\D) ([1-9]\d{4}|[1-9]\d{6})(?=(?: \|)* $)")
 _NOT_A_PIN = re.compile(r" (?:order|awb|otp|id|ref|reference|rs|₹|phone|mobile|not|instead of) (?:no |number |is |id )?$")
 _DENIED = re.compile(r"^ (?:nahi|nahin|nhi|is wrong|is not|galat|wrong|नहीं|गलत|இல்ல|இல்லை|தப்பு|தவறு)(?! (?:mila|milega))")
@@ -46,7 +47,7 @@ _UNIT = re.compile(r"^(?:(?:flat|house|plot|door|shop|room|h|d|hno|dno|unit|vill
                    r"(?:[a-z]{1,2}[ -]?)?\d+(?:st|nd|rd|th)?(?:[ ]?[a-z])?(?:[/-]\w+)*$", re.IGNORECASE)
 _NUMBER_IS = re.compile(r"^(?:my |mera |meri |मेरा )?(?:(flat|plot|shop|room)|house|door|ghar|makan|h|मकान|घर|வீட்டு|கதவு|veetu|kathavu|kadhavu)\.? ?(?:ka |का )?(?:no|number|num|नंबर|எண்|en|nambar)?\.?(?: is| hai| है| :|:) ?(?=\S*\d|[a-z]\b)", re.IGNORECASE)
 
-EDGE_TALK = phrases("""tha, thi, था, थी, थे, sorry, actually, correct, right, exact, full, complete, proper, current, new, updated, our, write, note, use, take, add, here, here is, heres, below, following, mistake, missing, was, were, wrong, incomplete, only, but, because,
+EDGE_TALK = phrases("""pta, naya pta, pata likho, tha, thi, था, थी, थे, sorry, actually, correct, right, exact, full, complete, proper, current, new, updated, our, write, note, use, take, add, here, here is, heres, below, following, mistake, missing, was, were, wrong, incomplete, only, but, because,
     i stay at, i stay in, i live at, i live in, i am at, staying at, living at, located at, come to, deliver to, send to, bring to, change to, change it to, make it, note down, write down, should be, will be, as follows, now, instead,
     maf kijiye, maf karna, sorry ji, galti se, likh lo, likho, likhiye, likh lijiye, note karo, note kar lo, note kijiye, pura, poora, sahi wala, rehta hu, rehti hu, rehte hai, rahta hu, par bhejo, pe bhejo, par bhej do, pe bhej do, yaha, yahan, isko, usko, ye raha, yeh raha,
     माफ कीजिए, माफ कीजिये, माफ करना, सॉरी, गलती से, लिख लो, लिखो, लिखिए, लिख लीजिए, नोट करो, नोट कर लीजिए, पूरा, सही, नया, मेरा, हमारा, रहता हूं, रहती हूं, पर भेज दो, पर भेजिए, यहां, यह रहा, ये रहा, इस पते पर, इस पर,
@@ -67,7 +68,9 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
     for chunk in _chunks(words, tokens, cut):
         rest, mark, mark_places = _split_landmark(words, tokens, chunk, talk)
         if mark and not landmark:
-            landmark, used = mark, used | mark_places
+            town = CITIES.search(f" {plain(mark)} ")
+            landmark = mark if not town or town.start() < 2 or town.end() < len(plain(mark)) else mark.rsplit(" ", 1)[0]
+            used = used | mark_places
         text = _text(tokens, rest)
         town = CITIES.search(text)
         if town and not text[town.end():].strip():        # a city at the end is not part of the street
@@ -79,7 +82,8 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
         text = _text(tokens, rest)
         has_number = any(re.match(r"\d{1,4}(?!\d)", tokens[place]) for place in rest)
         is_place = bool(PLACE.search(text)) and (has_number or started or bool(pincode or landmark) or asked)
-        unknown_name = (pincode or landmark) and asked and not any(place in talk or tokens[place][0].isdigit() for place in rest)
+        area = expecting == "pincode" and town and rest        # "Peelamedu Coimbatore" while we ask for the pincode
+        unknown_name = (area or (pincode or landmark) and asked) and not any(place in talk or tokens[place][0].isdigit() for place in rest)
         if started or is_place or unknown_name or (has_number and (asked or re.search(r" [a-z]{1,2} \d| \d+[/-]\d", text))):
             started = True
             streets.append(_tidy(_raw(words, rest)))
@@ -93,10 +97,13 @@ def city_for(address: Address) -> str:
     return CITY_OF_PINCODE.get(address.pincode[:3]) or address.city
 
 
-def merge(old: Address, new: Address) -> Address:
-    """Adds what a new message says to what we already know. "No, flat 6" changes only the flat."""
+def merge(old: Address, new: Address, adding: bool = False) -> Address:
+    """Adds what a new message says to what we already know. "No, flat 6" changes only the flat.
+    adding: we only miss the pincode, so an area name is more of the same address and not a new one."""
     line1 = new.line1 or old.line1
-    if new.line1 and old.line1:
+    if adding and new.line1 and old.line1 and not re.search(r"\d", new.line1):
+        line1 = f"{old.line1}, {new.line1}"
+    elif new.line1 and old.line1:
         first, _, rest = old.line1.partition(",")
         if _UNIT.match(new.line1):
             line1 = f"{new.line1}, {rest.strip()}" if _UNIT.match(first.strip()) and rest else new.line1 if _UNIT.match(old.line1) else f"{new.line1}, {old.line1}"
@@ -120,7 +127,7 @@ def _find_pincode(text: str, tokens: list) -> tuple[str, set[int]]:
     text = _digits_from_words(text)
     text = PHONE.sub(lambda m: re.sub(r"\d", "x", m.group()), text)
     best, places = "", set()
-    for pattern in (_ALONE, _AFTER_CUE):
+    for pattern in (_ALONE, _SPELLED, _AFTER_CUE):
         for match in pattern.finditer(text):
             digits = re.sub(r"\D", "", match.group(1))
             if not 3 <= len(digits) <= 8 or _NOT_A_PIN.search(text[:match.start() + 1]) or _DENIED.match(text[match.end():]):
@@ -135,8 +142,10 @@ def _find_pincode(text: str, tokens: list) -> tuple[str, set[int]]:
             best, places = match.group(1), {text.count(" ", 0, match.start())}
     cue = re.compile(rf"(?<= ){PIN_CUE}(?= )")
     for match in cue.finditer(text):
-        places.add(text.count(" ", 0, match.start()) - 1)
-        places.add(text.count(" ", 0, match.end()) - 1)
+        first, last = text.count(" ", 0, match.start()) - 1, text.count(" ", 0, match.end()) - 1
+        if best and last < min(places) <= last + 8 and "|" not in tokens[last:min(places)]:
+            last = min(places) - 1                     # "pincode six lakh twenty, that is 600020"
+        places.update(range(first, last + 1))
     return best, places
 
 
@@ -147,7 +156,7 @@ def _digits_from_words(text: str) -> str:
         if token in _DIGIT or token in _DOUBLE or (run and re.fullmatch(r"\d", token)):
             run.append(place)
             continue
-        if sum(tokens[p] in _DIGIT for p in run) >= 4:
+        if len(run) >= 4:
             for p in reversed(run):                    # "double four" is two fours, and still two words
                 tokens[p] = tokens[p + 1] if tokens[p] in _DOUBLE else _DIGIT.get(tokens[p], tokens[p])
         run = []
@@ -186,11 +195,9 @@ def _split_landmark(words: Words, tokens: list, chunk: list, talk: set) -> tuple
             cue = _places(text, match, chunk)
             before = chunk[:chunk.index(cue[0])]
             start = 0                                  # the landmark starts after the last street word or number
-            for index, place in enumerate(before):
-                if any(ch.isdigit() for ch in tokens[place]) or PLACE.fullmatch(f" {tokens[place]} ", 1, len(tokens[place]) + 1):
-                    start = index + 1
-            if start >= len(before):
-                start = 0
+            for index, place in enumerate(before[:-1]):    # the word right before "ke paas" always belongs to the landmark
+                if any(ch.isdigit() for ch in tokens[place]) or PLACE.search(f" {tokens[place]} "):
+                    start = min(index + (2 if tokens[place] in ("gram", "ग्राम") else 1), len(before) - 1)
             name = _strip_talk(tokens, before[start:], talk)
             if name:
                 return before[:start] + chunk[chunk.index(cue[-1]) + 1:], _raw(words, name + (cue if keep else [])), set(cue + name)
@@ -223,6 +230,7 @@ def _tidy(street: str) -> str:
     match = _NUMBER_IS.match(street)
     if match:
         street = f"{match.group(1).capitalize()} {street[match.end():]}" if match.group(1) else street[match.end():]
+    street = re.sub(r"(?<=\d) ?(?:by|bata|बटा|बाई|பை) ?(?=\d)", "/", street)
     return re.sub(r"\s+", " ", street).strip(" ,.-")
 
 

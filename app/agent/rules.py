@@ -88,6 +88,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         moved = (out.day or out.slot) and not (returning - cancelling and _clause_at(words, min(returning)) in dated)
         if expecting == "confirm" and not alone:
             out.reply = "no"                          # "வேண்டாம்" to "shall we come tomorrow?"
+        elif expecting == "return" and not returning and words.has(w.DELIVER):
+            asks.add("keep")                          # "வேண்டாம் விடுங்க, அம்மா வேணும்னு சொல்றாங்க": now they want it
         elif not moved and (alone or expecting != "return"):   # to "shall I send it back?" it could mean either
             asks.add("return")
     if "return" in asks and "keep" in asks:           # "don't cancel, I want it" is no return

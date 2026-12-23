@@ -26,12 +26,16 @@ address, details, detail, time, slot, date, day, plan, booking, message, deliver
 
 # --- Stop writing to me -----------------------------------------------------------------------------------------
 NOT_STOP = phrases("""
+message karo call mat*, message kar do call mat*, message karo phone mat*, msg karo call mat*, msg karo phone mat*, मैसेज करो कॉल मत*, मैसेज करो फोन मत*,
 bus stop*, metro stop*, auto stop*, last stop, next stop, non stop, nonstop, dont stop, do not stop, stop at, stop near, stop by, stop asking*, stop wasting*,
 stop the delivery, stop delivery, stop this delivery, stop my delivery, stop the parcel, stop my parcel, stop this parcel, stop the order, stop my order, stop this order,
 stop sending the parcel, stop sending this parcel, stop sending my parcel, stop sending the order, stop sending this order, stop sending it, stop the shipment,
 stop lying*, stop shouting*, stop giving*, stop making*, cant stop*, stop joking*,
 delivery stop*, parcel stop*, order stop*, delivery band*, parcel band*, order band*, delivery rok*""")
 STOP = phrases("""
+message .. niruth*, messages .. niruth*, msg .. niruth*, whatsapp .. niruth*, whatsapp .. mat bhej*, whatsapp .. mat kar*, message .. mat bhej*, message .. mat kar*, msg .. mat bhej*, msg .. mat kar*, aage se .. mat bhej*, is number pe .. mat bhej*, is number par .. mat bhej*, is no pe .. mat bhej*, is no | pe .. mat bhej*,
+enough with the messages, enough with the msgs, enough with these messages, enough messages, enough of these messages, no more of these messages,
+व्हाट्सएप .. मत भेज*, व्हाट्सएप .. मत कर*, व्हाट्सएप मत*, मैसेज .. मत भेज*, मैसेज .. मत कर*, आगे से .. मत भेज*, மெசேஜ் .. நிறுத்*, வாட்ஸ்அப் .. அனுப்பாதீ*, வாட்ஸப் .. அனுப்பாதீ*,
 unsubscribe*, opt out, opt me out, optout, opting out, remove my number*, remove my no, remove my contact*, delete my number*, delete my contact*, lose my number*, remove me from*, take me off*, take my number off*,
 dont message*, do not message*, dont text*, do not text*, dont msg*, do not msg*, dont contact*, do not contact*, dont write to me*, never message*, never contact*, never text*, dont ever message*, dont ever contact*,
 dont send me messages, dont send messages, dont send any messages, dont send me any message*, dont send me any msg*, dont send more messages, dont send any more messages, dont send me any more*, do not send me messages, do not send messages, do not send any messages, do not send me any more*, dont call or message*, do not call or message*,
@@ -82,7 +86,7 @@ vendam*, venam*, venda, vendaam*, vena, anuppath*, anuppadh*, kondu varath*, kon
 DISCOUNT = phrases("""
 discount*, refund*, cashback, cash back, coupon*, offer do*, offer hai*, offer chahiye, any offer, give offer, some offer, less price, reduce*, lower the price, lower price, price kam*, rate kam*, paise kam*, amount kam*, kam kar*, kam karo, thoda kam*, kuch kam*, half price, half payment, half amount, for free, free delivery, free mein*, free me*, free of cost, muft*, compensation*, compensate*, money back, my money back, paisa wapas*, paise wapas*, paisa vapas*, paise vapas*, pay only*, only pay*, will pay only*, will only pay*, will give only*, sirf * dunga, sirf * de sakta, sasta*, best price, % off, percent off, waive*,
 छूट*, डिस्काउंट*, रिफंड*, पैसे वापस*, पैसा वापस*, रिफ़ंड*, पैसे कम*, दाम कम*, रेट कम*, कीमत कम*, कम कर*, कम करो, कुछ कम*, थोड़ा कम*, मुफ्त*, फ्री में*, कैशबैक*, मुआवजा*, सस्ता*, ऑफर दो*, ऑफर दी*,
-தள்ளுபடி*, டிஸ்கவுண்ட்*, டிஸ்கௌண்ட்*, டிஸ்கவுன்ட்*, ரீஃபண்ட்*, ரீபண்ட்*, பணத்தை திருப்பி*, பணத்தை திரும்ப*, பணம் திருப்பி*, பணம் திரும்ப*, காசு திருப்பி*, காச திருப்பி*, விலை குறை*, விலையை குறை*, விலைய குறை*, குறைச்சு*, குறைத்து*, கம்மி*, இலவச*, ஃப்ரீ*, இழப்பீடு*,
+தள்ளுபடி*, டிஸ்கவுண்ட்*, டிஸ்கௌண்ட்*, டிஸ்கவுன்ட்*, ரீஃபண்ட்*, ரீபண்ட்*, பணத்தை திருப்பி*, பணத்தை திரும்ப*, பணம் திருப்பி*, பணம் திரும்ப*, காசு திருப்பி*, காச திருப்பி*, விலை குறை*, விலையை குறை*, விலைய குறை*, குறைச்சு*, குறைத்து*, கம்மி*, இலவச*, ஃப்ரீ டெலிவரி*, ஃப்ரீயா*, ஃப்ரீ .. குடு*, ஃப்ரீ .. கொடு*, ஃப்ரீ .. தா*, இழப்பீடு*,
 kammi*, koraich*, kuraich*, kurachu*, vilai kura*, thallupadi*, ilavasa*, panam thirupp*, panatha thirupp*, kasu thirupp*""")
 NOT_PREPAID = phrases("""
 cant pay online, cannot pay online, dont want to pay online, wont pay online, will not pay online, not pay online, not paying online, not online, no online*, no upi, no gpay, dont have upi*, dont have gpay*, dont use upi*, dont use gpay*, dont have online*, no advance*, not in advance, wont pay in advance, will not pay in advance, cant pay in advance, dont send link, dont send a link, dont send me a link, dont send any link, no link, not upi, dont want link, dont want upi*, dont want online*,
@@ -170,6 +174,7 @@ what*, how*, which*, can you*, could you*, will you*, do you*, does*, is it*, is
 NOT_WORRIED = phrases("""
 no problem*, no prob*, no issue*, not a problem*, not an issue, why not, no objection*, np, koi baat nahi*, koi bat nahi*, koi dikkat nahi*, koi problem nahi*, koi issue nahi*, koi pareshani nahi*, koi nahi, कोई बात नहीं*, कोई दिक्कत नहीं*, कोई परेशानी नहीं*, कोई समस्या नहीं*, பரவாயில்லை*, பரவால்ல*, பரவாயில்ல*, paravalla*, paravailla*, paravayilla*, parava illa*, problem illa*""")
 YES = phrases("""
+yahi, yahi hai, ji yahi, यही, यही है, जी यही, athe than, athe dhan, adhe than, adhe dhan, அதே தான், அதேதான், அதே, சரியா தான்*, சரியாத் தான்*, ம்ம் போடு*, ok podu*, podunga, போடுங்க,
 yes, yeah, yea, yep, yup, yess, yaa, yah, ys, yes please, yes yes, correct, thats correct, that is correct, thats right, that is right, its right, its correct, all correct, looks right, confirm*, go ahead*, proceed*, please do, do it, do that, book it, book that, sure*, sounds good, sounds fine, looks good, looks fine, works for me, that works, it works, this works, perfect*, absolutely, definitely, certainly, ok, okay, okey, okk, oke, okie, okays, okey dokey, alright, all right, of course, agree*, agreed, exactly, thats fine, that is fine, its fine, this is fine, thats ok, its ok, thats okay, that is okay, all good, its good, thats good, great, done deal, affirmative, as you said, y, noted, make it so, update it, 👍, 👌, ✅, ✔, 💯, 🆗, 🤝,
 han, ha, hanji, hanjee, haji, han ji, ji han, ji ha, ha ji, jee han, haan han, hn, hnji, hmm han, sahi, sahi hai, sahi h, bilkul*, bilkool*, theek, theek hai, theek h, thik, thik hai, thik h, tik, tik hai, tik h, theekh, teek hai, thek hai, kar do, kardo, krdo, kr do, kar dijiye, kar dijie, kardijiye, kar de, karo, kar dena, kr dijiye, pakka*, zarur*, zaroor*, jarur*, jaroor*, chalega*, chalegi*, chal jayega*, manzur*, manjur*, yes ji, wahi, usi din, usi time, theek rahega*, thik rahega*, sahi rahega*, book kar do, book kardo, book karo, confirm karo, confirm hai, update kar do, update kardo, update karo, done hai, sab sahi*, sab theek*, sab thik*,
 हां, हा, जी हां, हां जी, हांजी, हाजी, सही, सही है, बिल्कुल*, बिलकुल*, ठीक, ठीक है, ठीक हैं, कर दो, कर दीजिए, कर दीजिये, करिए, कीजिए, करो, कर देना, पक्का*, जरूर*, चलेगा*, चल जाएगा*, ओके, यस, कन्फर्म*, कंफर्म*, मंजूर*, वही, उसी दिन, सही रहेगा*, ठीक रहेगा*, बुक कर*, अपडेट कर*, सब सही*, सब ठीक*, येस,
@@ -177,6 +182,7 @@ han, ha, hanji, hanjee, haji, han ji, ji han, ji ha, ha ji, jee han, haan han, h
 ama, amam, amanga, amaam, amaanga, sari, seri, saringa, seringa, sari than, sari dhan, seri than, sariya iruk*, correct ah iruk*, correct than, correct dhan, correct ah, kandippa*, kandipa*, nichayam*, nichayama*, pannunga*, pannidunga*, panidunga*, panunga*, seinga*, seiyunga*, adhe, okay nga, ok nga, okvaa""")
 # Too vague to act on, unless the whole message says nothing else.
 WEAK_YES = phrases("""
+h, ह,
 k, kk, ji, jee, hm, hmm, hmmm, hmn, good, fine, right, done, cool, nice, great, acha, accha, achha, badhiya, badiya, chalo, chalo theek, ho jayega, am, ya, yaa,
 जी, अच्छा, हम्म, हूं, बढ़िया, हो जाएगा, चलो, நல்லது, நல்ல, நல்லா, ம், ம்ம், ஹ்ம், nalladhu, nallathu, mm, 🙏, 😊, 🙂""")
 NO = phrases("""

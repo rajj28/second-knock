@@ -84,10 +84,12 @@ EVERYDAY: set[str] = set()   # every word in our lists: ordinary talk that canno
 
 
 def phrases(*lists: str) -> re.Pattern:
-    """A word list as one pattern. Phrases are separated by commas; a final * allows any ending."""
-    items = {" ".join(plain(w) for w in clean(item).split()) for text in lists for item in text.replace("\n", ",").split(",")}
-    items.discard("")
-    EVERYDAY.update(word for item in items for word in item.split())
+    """A word list as one pattern. Items are separated by commas. A final * allows any ending, " .. " allows up to three
+    other words in between, and /.../ is a spelling rule, because romanised Hindi and Tamil have no fixed spelling."""
+    items = {item.strip() for text in lists for item in text.replace("\n", ",").split(",")}
+    rules = [item[1:-1] for item in items if item.startswith("/")]
+    items = {" ".join(plain(w) for w in clean(item).split()) for item in items if not item.startswith("/")} - {""}
+    EVERYDAY.update(word for item in items for word in item.split() if word != "..")
     longest_first = sorted(items, key=len, reverse=True)
-    parts = [re.escape(item).replace(r"\ ", " ").replace(r"\*", "[^ ]*") for item in longest_first]
-    return re.compile(f"(?<= )(?:{'|'.join(parts)})(?= )")
+    parts = [re.escape(item).replace(r"\ \.\.\ ", "(?: [^ |]+){0,3} ").replace(r"\ ", " ").replace(r"\*", "[^ ]*") for item in longest_first]
+    return re.compile(f"(?<= )(?:{'|'.join(parts + rules)})(?= )")

@@ -27,6 +27,8 @@ def opening(parcel: Parcel) -> Decision:
 def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[str], bool | None]) -> Decision:
     """serviceable(pincode) is the TMS pincode check: True, False, or None if the TMS did not answer."""
     out = Decision(copy.deepcopy(state))
+    if state.asked == "nothing" and not said.abusive:       # they calmed down after an abusive message
+        out.state.asked = ""
     if said.stop:
         return _stop(out, said, parcel)
     if "wrong_number" in said.asks:
@@ -113,7 +115,7 @@ def _return(out: Decision, said: Reading, parcel: Parcel) -> bool:
         return False
     if "rto" not in parcel.allowed:
         _to_desk(out, "desk", "The customer wants a return, which this brand handles by hand")
-    elif asked_before:
+    elif asked_before and not (said.day or said.slot or said.asks & {"deliver", "keep"}):
         out.writes, out.because = state.proposal, "The customer confirmed the return"
     else:
         state.proposal = [_change("rto", reason=RETURN_REASON["not_ordered" in said.asks])]
@@ -135,7 +137,7 @@ def _yes(out: Decision, said: Reading, parcel: Parcel) -> bool:
             out.say.append(("already_booked", state.booked))
             out.status, out.because = "resolved", "A second yes changes nothing"
             return True
-        if state.asked in ("when", ""):
+        if state.asked in ("when", "") and not _new_details(said):
             said.asks.add("deliver")                                # "When should we come?" "Yes, please"
         elif not _new_details(said):
             out.because = "A yes, but the address is still missing"
@@ -342,7 +344,7 @@ def _agrees(state: State, said: Reading) -> bool:
 
 def _remember(state: State, said: Reading) -> None:
     if said.address != Address():
-        known = merge(Address(state.line1, state.landmark, state.city, state.pincode), said.address)
+        known = merge(Address(state.line1, state.landmark, state.city, state.pincode), said.address, adding=state.asked == "pincode")
         state.line1, state.landmark, state.city, state.pincode = known.line1, known.landmark, known.city, known.pincode
     ruled_out = {day.isoformat() for day in said.not_days}
     state.not_days = sorted(set(state.not_days) | ruled_out)
