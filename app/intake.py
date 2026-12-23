@@ -1,0 +1,104 @@
+"""Bringing failed deliveries in from the TMS, and deciding who to message."""
+import hashlib
+import logging
+import threading
+from datetime import datetime, timedelta
+
+from sqlalchemy import select, update
+from sqlalchemy.dialects.sqlite import insert
+
+from app import clock, pilot, store
+from app.agent import turn
+from app.config import settings
+from app.store import Brand, Conversation, Ndr, OptOut, Tenant
+from app.tms import client as tms
+
+FIRST_HOUR, LAST_HOUR = 8, 21       # in India; nobody is messaged at night
+RECENT = timedelta(days=3)
+log = logging.getLogger(__name__)
+_starting = threading.Lock()
+
+
+def our_tenant() -> str | None:
+    """The tenant for our own TMS key, created on first use."""
+    if not settings.tms_api_key:
+        return None
+    tenant_id = store.tenant_id_for(settings.tms_api_key)
+    with store.session() as db:
+        db.execute(insert(Tenant).values(id=tenant_id, api_key=settings.tms_api_key, is_ours=True)
+                   .on_conflict_do_nothing())
+    return tenant_id
+
+
+def save_ndr(db, tenant_id: str, row: dict, source: str) -> Ndr:
+    """Insert or update one TMS row. Safe when the webhook and the poll bring it at the same moment."""
+    ndr_id = f"{tenant_id}:{row['ndr_id']}"
+    db.execute(insert(Brand).values(name=row["brand"]).on_conflict_do_nothing())
+    rollout = db.get(Brand, row["brand"]).rollout_percent
+    added = db.execute(insert(Ndr).values(id=ndr_id, tenant_id=tenant_id, awb=row["awb"], brand=row["brand"],
+                                          reason=row["reason_code"], source=source,
+                                          arm=pilot.arm_for(row["awb"], rollout)).on_conflict_do_nothing()).rowcount
+    ndr = db.get(Ndr, ndr_id)
+    customer, address = row.get("customer") or {}, row.get("address") or {}
+    attempted = row.get("attempted_at")
+    ndr.brand, ndr.reason, ndr.remark = row["brand"], row["reason_code"], row.get("courier_remark") or ""
+    ndr.attempt_no = row.get("attempt_no") or 1
+    ndr.attempted_at = datetime.fromisoformat(attempted) if attempted else None
+    ndr.payment_mode, ndr.cod_amount = row.get("payment_mode") or "COD", row.get("cod_amount") or 0
+    ndr.customer_name, ndr.phone = customer.get("name") or "", customer.get("phone") or ""
+    ndr.preferred_language = customer.get("preferred_language")
+    ndr.line1, ndr.city = address.get("line1") or "", address.get("city") or ""
+    ndr.pincode, ndr.items = address.get("pincode") or "", row.get("items") or []
+    ndr.closed_at = (ndr.closed_at or clock.now()) if row.get("status") == "closed" else None
+    if added:
+        store.log_event(db, tenant_id, ndr.awb, "NDR_RECEIVED", source=source)
+    return ndr
+
+
+def poll() -> int:
+    """Read every open NDR of our account. Returns how many were new."""
+    tenant_id = our_tenant()
+    if not tenant_id:
+        return 0
+    started = clock.now()
+    rows = tms.client_for(tenant_id).list_open_ndrs()
+    ours = select(Ndr.id).where(Ndr.tenant_id == tenant_id)
+    with store.session() as db:
+        known = set(db.scalars(ours))
+    for first in range(0, len(rows), 100):      # short transactions, so chats are not kept waiting
+        with store.session() as db:
+            for row in rows[first:first + 100]:
+                save_ndr(db, tenant_id, row, "poll")
+    open_ids = {f"{tenant_id}:{row['ndr_id']}" for row in rows}
+    # Gone from the open list means closed in the TMS. Rows that arrived during this poll are left alone.
+    with store.session() as db:
+        gone = set(db.scalars(ours.where(Ndr.closed_at.is_(None), Ndr.first_seen_at < started))) - open_ids
+        db.execute(update(Ndr).where(Ndr.id.in_(gone)).values(closed_at=clock.now()))
+    return len(open_ids - known)
+
+
+def start_waiting(limit: int = 5) -> int:
+    """Message the newest recent failures that nobody has contacted yet, a few at a time."""
+    tenant_id = our_tenant()
+    if not tenant_id or not FIRST_HOUR <= clock.now().astimezone(clock.IST).hour < LAST_HOUR:
+        return 0
+    with _starting:                             # so one parcel never gets two conversations
+        if pilot.paused():
+            return 0
+        with store.session() as db:
+            opted_out = set(db.scalars(select(OptOut.who).where(OptOut.tenant_id == tenant_id)))
+            waiting = db.scalars(select(Ndr).where(
+                Ndr.tenant_id == tenant_id, Ndr.arm == "agent", Ndr.closed_at.is_(None),
+                Ndr.source.in_(("poll", "webhook")),    # "try" and "eval" start their own conversation
+                Ndr.attempted_at >= clock.now() - RECENT,
+                Ndr.id.not_in(select(Conversation.ndr_id))).order_by(Ndr.attempted_at.desc())).all()
+        allowed = [ndr.id for ndr in waiting
+                   if ndr.awb not in opted_out and hashlib.sha256(ndr.phone.encode()).hexdigest() not in opted_out]
+        started = 0
+        for ndr_id in allowed[:limit]:
+            try:
+                turn.start(ndr_id)
+                started += 1
+            except Exception as error:          # one bad parcel must not stop the rest
+                log.warning("could not start %s: %s", ndr_id, type(error).__name__)
+        return started
