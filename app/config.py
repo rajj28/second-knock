@@ -3,8 +3,8 @@ import os
 from dataclasses import dataclass
 
 
-def _flag(name: str) -> bool:
-    return os.getenv(name, "").strip().lower() in ("1", "true", "yes", "on")
+def _flag(name: str, default: str = "") -> bool:
+    return os.getenv(name, default).strip().lower() in ("1", "true", "yes", "on")
 
 
 @dataclass(frozen=True)
@@ -26,6 +26,8 @@ class Settings:
     webhook_secret: str = os.getenv("WEBHOOK_SECRET", "")
 
     desk_passcode: str = os.getenv("DESK_PASSCODE", "second-knock")
+    # All parcels are synthetic, so the sign-in page may hand reviewers the passcode. Turn off for real data.
+    show_demo_passcode: bool = _flag("SHOW_DEMO_PASSCODE", "1")
     session_secret: str = os.getenv("SESSION_SECRET", "local-development-only")
 
     twilio_account_sid: str = os.getenv("TWILIO_ACCOUNT_SID", "")

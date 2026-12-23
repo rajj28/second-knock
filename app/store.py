@@ -38,7 +38,7 @@ class Tenant(Base):
     id: Mapped[str] = mapped_column(primary_key=True)  # start of sha256(key), safe to show
     api_key: Mapped[str]                               # never logged, never sent to a browser
     is_ours: Mapped[bool] = mapped_column(default=False)
-    created_at: Mapped[datetime] = mapped_column(default=clock.now)
+    created_at: Mapped[datetime] = mapped_column(default=lambda: clock.now())
 
 
 class Brand(Base):
@@ -76,7 +76,7 @@ class Ndr(Base):
     items: Mapped[list] = mapped_column(default=list)
     source: Mapped[str] = mapped_column(default="poll")  # poll | webhook | eval | try
     arm: Mapped[str] = mapped_column(default="agent")    # agent | control (desk works it by hand)
-    first_seen_at: Mapped[datetime] = mapped_column(default=clock.now)
+    first_seen_at: Mapped[datetime] = mapped_column(default=lambda: clock.now())
     closed_at: Mapped[Optional[datetime]]
 
 
@@ -95,7 +95,7 @@ class Conversation(Base):
     outcome: Mapped[Optional[str]]
     desk_reason: Mapped[Optional[str]]
     faults: Mapped[list] = mapped_column(default=list)      # simulated TMS faults, "Try it" page only
-    created_at: Mapped[datetime] = mapped_column(default=clock.now)
+    created_at: Mapped[datetime] = mapped_column(default=lambda: clock.now())
     last_customer_at: Mapped[Optional[datetime]]
     last_agent_at: Mapped[Optional[datetime]]
     reminded_at: Mapped[Optional[datetime]]
@@ -110,7 +110,7 @@ class Message(Base):
     sender: Mapped[str]  # customer | agent | desk
     text: Mapped[str]
     why: Mapped[dict] = mapped_column(default=dict)  # customer: what we read and decided. agent: which text
-    at: Mapped[datetime] = mapped_column(default=clock.now)
+    at: Mapped[datetime] = mapped_column(default=lambda: clock.now())
 
 
 class Event(Base):
@@ -122,7 +122,7 @@ class Event(Base):
     conversation_id: Mapped[Optional[str]] = mapped_column(index=True)
     kind: Mapped[str]
     detail: Mapped[dict] = mapped_column(default=dict)
-    at: Mapped[datetime] = mapped_column(default=clock.now)
+    at: Mapped[datetime] = mapped_column(default=lambda: clock.now())
 
 
 class TmsWrite(Base):
@@ -141,7 +141,7 @@ class TmsWrite(Base):
     error: Mapped[Optional[str]]
     reply: Mapped[dict] = mapped_column(default=dict)
     by: Mapped[str] = mapped_column(default="agent")         # agent | desk
-    created_at: Mapped[datetime] = mapped_column(default=clock.now)
+    created_at: Mapped[datetime] = mapped_column(default=lambda: clock.now())
     settled_at: Mapped[Optional[datetime]]
 
 
@@ -160,7 +160,7 @@ class Call(Base):
     offer: Mapped[dict] = mapped_column(default=dict)       # {"date", "slot"} read out on the call
     pressed: Mapped[str] = mapped_column(default="")
     provider_id: Mapped[Optional[str]]
-    created_at: Mapped[datetime] = mapped_column(default=clock.now)
+    created_at: Mapped[datetime] = mapped_column(default=lambda: clock.now())
     ended_at: Mapped[Optional[datetime]]
 
 
@@ -170,7 +170,7 @@ class OptOut(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     tenant_id: Mapped[str]
     who: Mapped[str] = mapped_column(index=True)  # hash of the phone number, or the AWB for sandbox parcels
-    at: Mapped[datetime] = mapped_column(default=clock.now)
+    at: Mapped[datetime] = mapped_column(default=lambda: clock.now())
 
 
 class ModelCall(Base):
@@ -184,7 +184,7 @@ class ModelCall(Base):
     output_tokens: Mapped[int] = mapped_column(default=0)
     cost_inr: Mapped[float] = mapped_column(default=0)
     ms: Mapped[int] = mapped_column(default=0)
-    at: Mapped[datetime] = mapped_column(default=clock.now)
+    at: Mapped[datetime] = mapped_column(default=lambda: clock.now())
 
 
 class SavedCase(Base):
@@ -197,7 +197,7 @@ class SavedCase(Base):
     turns: Mapped[list] = mapped_column(default=list)
     expected: Mapped[dict] = mapped_column(default=dict)
     conversation_id: Mapped[Optional[str]]
-    created_at: Mapped[datetime] = mapped_column(default=clock.now)
+    created_at: Mapped[datetime] = mapped_column(default=lambda: clock.now())
 
 
 _make_session = sessionmaker(expire_on_commit=False)
@@ -236,5 +236,6 @@ def tenant_id_for(api_key: str) -> str:
     return hashlib.sha256(api_key.encode()).hexdigest()[:12]
 
 
-def log_event(db: Session, tenant_id: str, awb: str, kind: str, conversation_id: str | None = None, **detail) -> None:
+def log_event(db: Session, tenant_id: str, awb: str, kind: str, conversation_id: str | None = None, /, **detail) -> None:
+    """The slash keeps the first five arguments by position, so a detail may also be called "kind"."""
     db.add(Event(tenant_id=tenant_id, awb=awb, kind=kind, conversation_id=conversation_id, detail=detail))
