@@ -22,7 +22,8 @@ class Settings:
     model_enabled: bool = bool(os.getenv("ANTHROPIC_API_KEY"))
     model_daily_limit_inr: float = float(os.getenv("MODEL_DAILY_LIMIT_INR", "150"))
 
-    public_url: str = os.getenv("PUBLIC_URL", "")
+    public_url: str = os.getenv("PUBLIC_URL", "").rstrip("/")
+    client_ip_header: str = os.getenv("CLIENT_IP_HEADER", "")   # the host's proxy puts the visitor's address here
     webhook_secret: str = os.getenv("WEBHOOK_SECRET", "")
 
     desk_passcode: str = os.getenv("DESK_PASSCODE", "second-knock")

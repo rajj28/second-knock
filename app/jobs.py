@@ -1,0 +1,46 @@
+"""Background work. Each job has its own thread, so a slow one does not hold up the others."""
+import logging
+import threading
+
+from app import clock, followup, intake
+from app.agent import turn
+from app.tms import writer
+
+log = logging.getLogger(__name__)
+_stop = threading.Event()
+last_run: dict[str, float] = {}         # job -> when it last finished without an error, for the health page
+
+
+def settle() -> None:
+    """Finish the writes a slow TMS or a restart has left open, then tell those customers how it ended."""
+    writer.finish_unsettled()
+    turn.tell_settled()
+
+
+# name, seconds between two runs, what to do
+JOBS = [("settle", 10, settle), ("follow-ups", 20, followup.tick), ("contact", 60, intake.start_waiting),
+        ("poll", 300, intake.poll), ("webhook", 600, intake.listen)]
+
+
+def run(name: str, work) -> None:
+    try:
+        work()
+        last_run[name] = clock.now().timestamp()
+    except Exception as error:          # it runs again soon. Only the type: the text could hold customer details
+        log.warning("job %s failed: %s", name, type(error).__name__)
+
+
+def _run_forever(name: str, seconds: int, work) -> None:
+    while not _stop.is_set():
+        run(name, work)
+        _stop.wait(seconds)
+
+
+def start() -> None:
+    _stop.clear()
+    for job in JOBS:
+        threading.Thread(target=_run_forever, args=job, name=job[0], daemon=True).start()
+
+
+def stop() -> None:
+    _stop.set()

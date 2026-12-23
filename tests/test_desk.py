@@ -198,7 +198,7 @@ def test_takeover_reply_and_write(client, monkeypatch):
     booking = {"kind": "reattempt", "payload": {"date": "2026-12-23", "slot": "evening"}}
     assert client.post("/api/desk/conversations/c4/write", json=booking).status_code == 409
     taken = client.post("/api/desk/conversations/c4/takeover", json={"on": True}).json()
-    assert taken == {"human": True, "status": "desk"}
+    assert taken == {"human": True, "taken_by": "Ravi", "status": "desk"}
     assert client.post("/api/desk/conversations/c4/write", json=booking).json()["by"] == "desk"
     assert client.post("/api/desk/conversations/c4/reply", json={"text": "Hi"}).status_code == 200
     assert sent == [("c4", "Hi")]
@@ -211,7 +211,7 @@ def test_takeover_reply_and_write(client, monkeypatch):
     assert len(written) == 2 and written[1]["replace"] is True
 
     handed = client.post("/api/desk/conversations/c4/takeover", json={"on": False}).json()
-    assert handed == {"human": False, "status": "waiting"}
+    assert handed == {"human": False, "taken_by": None, "status": "waiting"}
     timeline = client.get("/api/desk/conversations/c4").json()["timeline"]
     assert [e["detail"] for e in timeline if e["kind"] in ("TAKEN_OVER", "HANDED_BACK")] == ["by: Ravi"] * 2
 

@@ -9,7 +9,6 @@ from app.agent import turn
 
 log = logging.getLogger(__name__)
 
-TICK_SECONDS = 20
 ANSWERED_CALL_SECONDS = 300  # longer than any call, so a closed browser tab cannot hold the ladder for ever
 QUIET_FROM, QUIET_UNTIL = 21, 8  # hours in India
 NO_REPLY_AFTER_CALL = "No reply after a reminder and a call"
@@ -80,7 +79,8 @@ def _step(conversation_id: str, wait: bool) -> str:
     with _one_step_at_a_time:
         step = _next_step(conversation_id, wait)
         if step == "reminder":
-            turn.remind(conversation_id)
+            if not turn.remind(conversation_id):
+                return "nothing"    # a change is still on its way to the TMS, so there is nothing to ask yet
             # Marked only after it was sent, so a failure is tried again.
             with store.session() as db:
                 db.get(store.Conversation, conversation_id).reminded_at = clock.now()
@@ -110,16 +110,3 @@ def tick() -> None:
         except Exception as error:  # one broken chat must not stop the others
             # Only the type: the message could carry a customer's details.
             log.warning("follow-up failed for %s: %s", conversation_id, type(error).__name__)
-
-
-def _run_forever() -> None:
-    while True:
-        clock.sleep(TICK_SECONDS)
-        try:
-            tick()
-        except Exception as error:
-            log.warning("follow-up tick failed: %s", type(error).__name__)
-
-
-def start_background() -> None:
-    threading.Thread(target=_run_forever, name="followup", daemon=True).start()

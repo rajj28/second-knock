@@ -10,7 +10,7 @@ from sqlalchemy.dialects.sqlite import insert
 from app import clock, pilot, store
 from app.agent import turn
 from app.config import settings
-from app.store import Brand, Conversation, Ndr, OptOut, Tenant
+from app.store import Brand, Conversation, Event, Ndr, OptOut, Tenant
 from app.tms import client as tms
 
 FIRST_HOUR, LAST_HOUR = 8, 21       # in India; nobody is messaged at night
@@ -75,6 +75,21 @@ def poll() -> int:
         gone = set(db.scalars(ours.where(Ndr.closed_at.is_(None), Ndr.first_seen_at < started))) - open_ids
         db.execute(update(Ndr).where(Ndr.id.in_(gone)).values(closed_at=clock.now()))
     return len(open_ids - known)
+
+
+def listen() -> None:
+    """Ask the TMS to tell us about new failures. Once per address, or every restart would add another copy."""
+    tenant_id = our_tenant()
+    if not (tenant_id and settings.public_url and settings.webhook_secret):
+        return
+    url = f"{settings.public_url}/api/webhooks/tms/{settings.webhook_secret}"
+    mark = {"mark": hashlib.sha256(url.encode()).hexdigest()[:16]}      # the address holds a secret, so we keep a mark of it
+    with store.session() as db:
+        if mark in db.scalars(select(Event.detail).where(Event.kind == "WEBHOOK_REGISTERED")).all():
+            return
+    tms.client_for(tenant_id).register_webhook(url)
+    with store.session() as db:
+        store.log_event(db, tenant_id, "", "WEBHOOK_REGISTERED", **mark)
 
 
 def start_waiting(limit: int = 5) -> int:

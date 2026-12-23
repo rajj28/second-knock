@@ -41,8 +41,11 @@ def start(ndr_id: str, channel: str = "web", faults=()) -> tuple[str, list[str]]
     with _lock(ndr_id):
         with store.session() as db:
             ndr = db.get(Ndr, ndr_id)
+            earlier = db.scalar(select(Conversation.id).where(Conversation.ndr_id == ndr_id).limit(1))
+        # A tester's failed delivery was read a moment ago. If it is new to us, there is nothing more to look up.
+        max_age = 60 if channel == "eval" and not earlier else 0
         try:
-            shipment = tms.client_for(ndr.tenant_id, list(faults)).get_shipment(ndr.awb, budget=10)
+            shipment = tms.client_for(ndr.tenant_id, list(faults)).get_shipment(ndr.awb, budget=10, max_age=max_age)
         except TMS_ERRORS:
             shipment = {}                       # the failed-delivery record is enough to start with
         with store.session() as db:
@@ -163,6 +166,14 @@ def to_desk(conversation_id: str, reason: str) -> None:
         store.log_event(db, chat.tenant_id, chat.awb, "SENT_TO_DESK", chat.id, reason=reason)
 
 
+def give_up(conversation_id: str) -> list[str]:
+    """Our own code failed on a message. The customer gets an answer and a person takes over."""
+    with _lock(conversation_id):
+        state = _load(conversation_id)[1]
+        state.asked, state.proposal = "desk", []
+        return _finish(conversation_id, Decision(state, [("desk", {})], status="desk", desk_reason="The agent failed on the last message"))
+
+
 # --- What a person on the desk can do -------------------------------------------------------------------------
 
 def desk_reply(conversation_id: str, text: str) -> None:
@@ -197,7 +208,7 @@ def hand_back(conversation_id: str) -> None:
         chat = db.get(Conversation, conversation_id)
         state = State.from_json(chat.state)
         state.asked, state.proposal, state.misses, state.stranger = "", [], 0, False
-        chat.human, chat.state = False, state.to_json()
+        chat.human, chat.taken_by, chat.state = False, None, state.to_json()
         if chat.status != "opted_out":
             chat.status, chat.desk_reason = "closed" if state.returned else "resolved" if state.booked else "waiting", None
         for row in _untold(db, chat.id):
@@ -352,7 +363,8 @@ def _news(conversation_id: str, seconds: float) -> list[str]:
 
 def _finish(conversation_id: str, out: Decision, rows=(), language: str = "", heard: tuple | None = None,
             last_words=False, by_person=False, also: tuple | None = None) -> list[str]:
-    """Saves the state, the events and the answer in one go. No answer after a STOP or while a person has taken over."""
+    """Saves the state, the events and the answer in one go. No answer after a STOP. While a person has the chat,
+    the customer only hears about the changes that this person makes."""
     with store.session() as db:
         chat = db.get(Conversation, conversation_id)
         ndr, brand, parcel = _about(db, chat)
@@ -362,7 +374,7 @@ def _finish(conversation_id: str, out: Decision, rows=(), language: str = "", he
             message_id, why = heard
             db.get(Message, message_id).why = why
         _record(db, chat, out, rows, by_person)
-        silent = chat.human or store.opted_out(db, ndr.tenant_id, ndr.phone, ndr.awb)
+        silent = (chat.human and not by_person) or store.opted_out(db, ndr.tenant_id, ndr.phone, ndr.awb)
         if not out.say or (silent and not last_words):
             return []
         text = say.render(out.say, _spoken(chat.language, brand), parcel, brand.tone)

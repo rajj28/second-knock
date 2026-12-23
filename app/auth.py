@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from app import clock
 from app.config import settings
+from app.limits import visitor
 
 router = APIRouter(prefix="/api")
 COOKIE, HOURS = "desk", 12
@@ -19,6 +20,7 @@ _wrong: dict[str, list[float]] = {}  # address -> times of wrong passcodes; a re
 class Login(BaseModel):
     passcode: str
     name: str
+
 
 def _sign(body: str) -> str:
     # The default secret is in the source, so on a public address anyone could forge a cookie with it.
@@ -43,7 +45,7 @@ def demo_passcode():
 
 @router.post("/login")
 def login(form: Login, request: Request, response: Response):
-    address, now = request.client.host if request.client else "", clock.now().timestamp()
+    address, now = visitor(request), clock.now().timestamp()
     recent = [at for at in _wrong.get(address, []) if now - at < WINDOW_SECONDS]
     if len(recent) >= MAX_WRONG:
         raise HTTPException(429, "Too many wrong passcodes. Try again in 10 minutes.")

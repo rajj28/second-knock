@@ -19,7 +19,7 @@ def sent(monkeypatch):
         with store.session() as db:
             db.get(store.Conversation, conversation_id).status = "desk"
 
-    monkeypatch.setattr(turn, "remind", lambda conversation_id: done.append(("reminder", conversation_id)) or [])
+    monkeypatch.setattr(turn, "remind", lambda conversation_id: done.append(("reminder", conversation_id)) or ["Still there?"])
     monkeypatch.setattr(turn, "to_desk", to_desk)
     return done
 

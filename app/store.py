@@ -91,6 +91,7 @@ class Conversation(Base):
     # waiting: for the customer. desk: needs a person. closed: ended politely or by return.
     status: Mapped[str] = mapped_column(default="waiting")  # waiting | resolved | desk | closed | opted_out
     human: Mapped[bool] = mapped_column(default=False)      # a desk agent has taken over
+    taken_by: Mapped[Optional[str]]                         # and this is who
     state: Mapped[dict] = mapped_column(default=dict)       # app.agent.types.State as JSON
     outcome: Mapped[Optional[str]]
     desk_reason: Mapped[Optional[str]]
@@ -208,7 +209,8 @@ def open_db(path: str = settings.db_path) -> None:
     """Create the file and tables if needed, and point every session at it."""
     if path != ":memory:":
         Path(path).parent.mkdir(parents=True, exist_ok=True)
-    engine = create_engine(f"sqlite:///{path}", connect_args={"check_same_thread": False, "timeout": 10})
+    engine = create_engine(f"sqlite:///{path}", connect_args={"check_same_thread": False, "timeout": 10},
+                           hide_parameters=True)            # or an error would print what a customer wrote
 
     @event.listens_for(engine, "connect")
     def _pragmas(connection, _record):
