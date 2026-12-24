@@ -117,6 +117,19 @@ def test_the_daily_limit(world, ai, monkeypatch):
     assert not model.available("eval")
 
 
+def test_the_limit_per_minute(world, ai, monkeypatch):
+    use(monkeypatch, anthropic_api_key="test", model="claude-haiku-5-5", model_calls_per_minute=10)
+    for _ in range(6):
+        model.read("hello", State(), PARCEL)
+    assert not model.available("web") and model.available("eval")
+    world.clock.sleep(61)
+    assert model.available("web")
+
+
+def test_simulated_customers_do_not_use_the_ai(world, ai):
+    assert model.available("web") and not model.available("simulated")
+
+
 def test_every_call_is_logged_with_its_cost(world, ai):
     model.read("hello", State(), PARCEL, None)
     [call] = calls()

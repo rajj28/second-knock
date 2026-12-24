@@ -97,12 +97,16 @@ _rest_until = 0.0           # after two failures in a row we leave the provider 
 
 
 def available(channel: str = "") -> bool:
-    if not settings.model_enabled or time.monotonic() < _rest_until:
+    # Simulated customers say what our samples say: they would only use up the day's limit.
+    if channel == "simulated" or not settings.model_enabled or time.monotonic() < _rest_until:
         return False
-    limit = settings.model_daily_limit_inr * (1 if channel == "eval" else 0.6)     # visitors cannot use up what the test hooks need
-    midnight = clock.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    share = 1 if channel == "eval" else 0.6         # visitors cannot use up what the test hooks need
+    now = clock.now()
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
     with store.session() as db:
-        return (db.scalar(select(func.sum(store.ModelCall.cost_inr)).where(store.ModelCall.at >= midnight)) or 0) < limit
+        spent = db.scalar(select(func.sum(store.ModelCall.cost_inr)).where(store.ModelCall.at >= midnight)) or 0
+        last_minute = db.scalar(select(func.count()).where(store.ModelCall.at > now - timedelta(seconds=60)))
+    return spent < settings.model_daily_limit_inr * share and last_minute < settings.model_calls_per_minute * share
 
 
 def read(shown: str, state: State, parcel: Parcel, conversation_id: str | None = None) -> dict | None:

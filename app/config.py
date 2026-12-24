@@ -25,6 +25,7 @@ class Settings:
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
     model: str = os.getenv("MODEL") or ("gemini-3.5-flash-lite" if os.getenv("GEMINI_API_KEY") else "claude-opus-5-6")
     model_daily_limit_inr: float = float(os.getenv("MODEL_DAILY_LIMIT_INR", "150"))
+    model_calls_per_minute: int = int(os.getenv("MODEL_CALLS_PER_MINUTE", "300"))
 
     public_url: str = os.getenv("PUBLIC_URL", "").rstrip("/")
     client_ip_header: str = os.getenv("CLIENT_IP_HEADER", "")   # the host's proxy puts the visitor's address here

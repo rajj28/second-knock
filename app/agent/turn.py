@@ -259,7 +259,7 @@ def replay(conversation_id: str) -> list[dict]:
         if stopped:
             continue
         with clock.at(message.at):              # "tomorrow" means the day after they wrote it
-            said, _ = reader.read(message.text, state, language, parcel, _private(ndr, parcel))
+            said, _ = reader.read(message.text, state, language, parcel, _private(ndr, parcel), channel=chat.channel)
             out = decide.decide(state, said, parcel, _pincode_check(chat))
             turn["writes"] = out.writes
             if out.writes:
