@@ -34,4 +34,4 @@ Where each demand is met and what proves it. "Test" names are functions in `test
 | **Client** never write after STOP, no phone numbers to the AI | see M6 | see M6 |
 | dates: today to 3 days ahead, no Sundays, three slots | `agent/calendar.py`, `agent/when.py` | `test_edge_cases.py` on every weekday |
 | "If they insist, we mark RTO" | `agent/decide.py` | group `rto` in `evals/` |
-| **Hooks** exact paths and shapes, answer after the write | `api/hooks.py` | `test_the_hooks_have_exactly_the_shape_from_the_brief`, `test_the_hooks_talk_at_night_and_ignore_the_pilot`, `test_twelve_customers_at_once_on_one_key_all_get_their_booking` |
+| **Hooks** exact paths and shapes, answer after the write | `api/hooks.py` | `test_the_hooks_have_exactly_the_shape_from_the_brief`, `test_the_hooks_talk_at_night_and_ignore_the_pilot`, `test_twelve_customers_at_once_on_one_key_all_get_their_booking`; against the live link: `python -m evals.live <link>` plays ten customers and reads the TMS |

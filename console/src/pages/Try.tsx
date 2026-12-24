@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api, Chat, Trace, usePoll } from '../api'
 import CallScreen from '../call/CallScreen'
 import { Example, EXAMPLES, NO_REPLY } from '../examples'
-import { suggestions, withDays } from '../replies'
+import { Settled, suggestions, withDays } from '../replies'
 import { Bubbles, Facts, Logo, Problem, Timeline } from '../ui'
 import { ACTIONS, LANGS, REASONS, rupees } from '../words'
 
@@ -165,6 +165,8 @@ function Live({ id, steps, reason, language, phone }: LiveProps) {
     setPending('')
   }
 
+  const done = (kind: string) => trace.data?.writes.filter((w) => w.kind === kind && w.status === 'confirmed').at(-1)
+  const settled: Settled = { stopped: !!data?.opted_out, returned: !!done('rto'), slot: String(done('reattempt')?.payload?.slot ?? '') }
   // The server saves a message before the agent has finished with it, so it can arrive here while we still wait.
   const saved = data?.messages.slice(before).some((m) => m.sender === 'customer')
   const skip = () => run(async () => setNote(NEXT[(await api<{ did: string }>(`/api/chat/${id}/skip-wait`, {})).did] ?? ''))
@@ -207,7 +209,7 @@ function Live({ id, steps, reason, language, phone }: LiveProps) {
               ) : (
                 <>
                   <div className="suggestions" aria-label="Suggested replies">
-                    {suggestions(data.asking, reason, language, data.pays_online).map((s) => <button key={s} disabled={!!pending} onClick={() => send(s)}>{s}</button>)}
+                    {suggestions(data.asking, reason, language, data.pays_online, settled).map((s) => <button key={s} disabled={!!pending} onClick={() => send(s)}>{s}</button>)}
                   </div>
                   <form onSubmit={(e) => { e.preventDefault(); send(text) }}>
                     <input aria-label="Your reply" placeholder="Type any reply" value={text} onChange={(e) => setText(e.target.value)} />

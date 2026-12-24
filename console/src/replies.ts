@@ -7,14 +7,15 @@ const DAYS: Record<string, string[]> = {
   hi: ['कल', 'परसों', 'सोमवार', 'मंगलवार'], ta: ['நாளை', 'நாளை மறுநாள்', 'திங்கட்கிழமை', 'செவ்வாய்க்கிழமை'],
 }
 
-/** Fills in {1} and {2}, the next two days a courier works. On a Saturday "tomorrow" would be a Sunday, which nobody can book. */
+/** Fills in {1} and {2}, the next two days a courier works. On a Saturday "tomorrow" would be a Sunday, which nobody can book.
+    A line that starts with a day gets a capital. Every other line stays exactly as it is, also the "no reply" of an example. */
 export function withDays(line: string, language: string): string {
   const today = new Date().toLocaleDateString('en', { weekday: 'short', timeZone: 'Asia/Kolkata' })
   const [tomorrow, dayAfter, monday, tuesday] = DAYS[language] ?? DAYS.en
   const first = today === 'Sat' ? monday : tomorrow
   const second = today === 'Sat' ? tuesday : today === 'Fri' ? monday : dayAfter
   const filled = line.replace('{1}', first).replace('{2}', second)
-  return filled[0].toUpperCase() + filled.slice(1)
+  return line.startsWith('{') ? filled[0].toUpperCase() + filled.slice(1) : filled
 }
 
 const yes: Said = { en: 'Yes', hinglish: 'Haan', hi: 'हाँ', ta: 'ஆமாம்' }
@@ -43,6 +44,11 @@ const neverOrdered: Said = { en: 'I never ordered this', hinglish: 'Maine order 
 const keep: Said = { en: 'No, I want it', hinglish: 'Nahi, mujhe chahiye', hi: 'नहीं, मुझे चाहिए', ta: 'இல்லை, எனக்கு வேணும்' }
 const nobodyCame: Said = { en: 'Nobody came!', hinglish: 'Koi aaya hi nahi!', hi: 'कोई आया ही नहीं!', ta: 'யாரும் வரவே இல்ல!' }
 const change: Said = { en: 'Change it to the morning', hinglish: 'Subah kar do', hi: 'सुबह कर दीजिए', ta: 'காலையில் மாத்துங்க' }
+const changeToEvening: Said = { en: 'Change it to the evening', hinglish: 'Shaam ko kar do', hi: 'शाम को कर दीजिए', ta: 'சாயங்காலம் மாத்துங்க' }
+const wantItNow: Said = { en: 'I changed my mind, I want it', hinglish: 'Mann badal gaya, mujhe chahiye', hi: 'मेरा मन बदल गया, मुझे चाहिए', ta: 'மனசு மாறிடுச்சு, எனக்கு வேணும்' }
+const thanks: Said = { en: 'Thank you', hinglish: 'Thank you ji', hi: 'धन्यवाद', ta: 'நன்றி' }
+const hello: Said = { en: 'Hello?', hinglish: 'Hello?', hi: 'हैलो?', ta: 'ஹலோ?' }
+const start: Said = { en: 'START', hinglish: 'START', hi: 'START', ta: 'START' }
 const isBot: Said = { en: 'Are you a bot?', hinglish: 'Kya aap bot ho?', hi: 'क्या आप बॉट हैं?', ta: 'நீங்க ரோபோவா?' }
 const person: Said = { en: 'Can I talk to a person?', hinglish: 'Kisi insaan se baat karni hai', hi: 'किसी इंसान से बात करनी है', ta: 'ஒரு ஆளிடம் பேச வேண்டும்' }
 const stop: Said = { en: 'STOP', hinglish: 'STOP', hi: 'STOP', ta: 'STOP' }
@@ -61,9 +67,13 @@ const AWKWARD: Record<string, Said[]> = {
   ADDRESS_ISSUE: [],
 }
 
+/** What the courier system already holds for this parcel. */
+export type Settled = { stopped: boolean; returned: boolean; slot: string }
+
 /** asking: the question the agent is waiting on. Empty when it waits for nothing, for example after a booking. */
-export function suggestions(asking: string, reason: string, language: string, paysOnline: boolean): string[] {
-  const answers = ANSWERS[asking] ?? [change, isBot]
+export function suggestions(asking: string, reason: string, language: string, paysOnline: boolean, settled: Settled): string[] {
+  const answers = ANSWERS[asking] ?? [settled.slot === 'morning' ? changeToEvening : change, isBot]
   const awkward = asking === 'return' ? [person] : [...(AWKWARD[reason] ?? [nobodyCame]), discount, person]
-  return [...answers, ...awkward, stop].map((said) => (paysOnline && said === online ? linkFails : said)).map((said) => withDays(said[language as keyof Said] ?? said.en, language))
+  const fitting = settled.stopped ? [hello, start] : settled.returned ? [wantItNow, thanks, person, stop] : [...answers, ...awkward, stop]
+  return fitting.map((said) => (paysOnline && said === online ? linkFails : said)).map((said) => withDays(said[language as keyof Said] ?? said.en, language))
 }
