@@ -19,6 +19,8 @@
 | We expected the AI to read better than our word rules, and asked it about every message | 80 new chats, played with and without it: 73 right without, 72 with | The AI is asked only when the rules find nothing or the message is long |
 | The contest hooks would have been silent at night and for parcels in the control group | Going through the brief line by line | The hooks always talk, and a test holds that |
 | "Not before 8 AM" and "within 30 minutes" cannot both be true: 45% of failures are logged at night | Counting the hours in the data | The target is now "30 minutes, or by 8:30 AM" |
+| After a customer had switched to online payment, the recap still said "keep cash ready". All tests were green | Playing the Tamil payment example in the browser | The conversation knows about the switch, no text asks for cash after it, and a test holds that |
+| Our own safety table looked as if the idempotency key did the work | Taking the protections away one at a time | Reading the parcel does most of it. README says so |
 | A test of the simulated customers passed or failed by chance | It failed on the second run | Fixed random seed, a looser threshold |
 
 ## What was not checked by a person yet

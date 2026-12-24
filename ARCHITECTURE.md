@@ -37,6 +37,13 @@ The chat, the phone keys, the console and the contest hooks all use this same pa
 Nothing is written without a yes to exactly what we showed. "Yes, but only after 6", "yes if you give me 100 off" and "hmm" are not a yes. When details come together with a yes, we show the new version and ask again.
 The exceptions are asked for by the brief: STOP is written at once, and so is a clear wish in the same message as the STOP.
 
+What else the conversation holds to:
+- A question gets its answer first, then the open question again. We answer only what we know: amount, brand, item, days, slots. For the rest, such as "can I open the box first?", we say that we do not know and offer a person.
+- An upset customer gets one apology and help. If they are upset a second time, a person takes over. Rude riders, a demand for extra money, "marked as delivered" and "nobody came" are kept as events and counted on Results.
+- "At 9 PM" or "at 6 in the morning" is outside the three slots. We say so and offer the nearest one.
+- After the switch to online payment no text asks for cash any more. The link can be sent again. We cannot see whether it was paid, and say so.
+- Three messages in a row that nobody understands → a person. While a person has the chat, the agent is silent; after the hand-back it answers what was written meanwhile.
+
 ## Exactly-once writes
 The TMS sometimes does the work and loses the answer. A blind retry then books twice; giving up leaves the customer without a delivery.
 
@@ -80,8 +87,10 @@ Kept-open connections; reads are retried with growing, random waits and obey `Re
 
 ## Safety
 - `safety.py` hides names, phones, emails, addresses and pincodes before the AI sees a message, and masks every log line, also inside error traces. It finds names by rules (the name on the parcel, words after "my name is", unknown words with a capital), so a rare name in small letters can slip through.
-- All customer texts are fixed templates in four languages. The AI cannot write to a customer, so it cannot promise anything. A person's reply on the console passes a word filter for money promises before it goes out. The filter can miss unusual wording.
-- STOP is found by rules alone, never left to the AI. After it: one confirmation, then silence, for that phone number on all its parcels.
+- What the agent says is fixed templates in four languages. The AI never answers a customer, so it cannot promise anything. A person's reply on the console passes a word filter for money promises before it goes out. The filter can miss unusual wording.
+- The desk can use the AI to translate: the customer's messages into English, and its own reply into the customer's language. Customer messages are masked first. A reply that holds a name, a phone number or an address is refused, not masked. A translation in which a number changed is thrown away, and a person reads every translated reply before sending it.
+- The CSV download holds no names, phones or addresses.
+- STOP is found by rules alone, never left to the AI. After it: one confirmation, then silence, for that phone number on all its parcels. If they write again, even START, a person sees it; the TMS has no way to undo an opt-out.
 
 ## Why it is built this way
 | Choice | Instead of | Because |
@@ -110,6 +119,7 @@ Kept-open connections; reads are retried with growing, random waits and obey `Re
 - "Rescued" means that the TMS confirmed the new attempt. The sandbox never reports a delivery.
 - The locks live in memory, so this runs as **one** process. More machines need Postgres and database locks.
 - The key that a tester sends to the hooks is stored in our database unencrypted, because an unfinished write must be finished after a restart. It is never shown or logged.
+- Whether an online payment arrived is not in the TMS sandbox. The agent sends the link and cannot confirm the payment.
 - A customer who wants another day *after* the booking goes to the desk. The agent does not move bookings by itself.
 - The control group is compared by what is in our database. We do not see how the desk's own calls ended.
 - Without an AI key the word rules read alone. They know many ways to say a thing, not all: see the first-sight rows in `evals/HISTORY.md`.

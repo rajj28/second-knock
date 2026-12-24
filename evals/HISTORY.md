@@ -67,3 +67,19 @@ here thought of. 80 chats are few, and the 77 are no longer first sight.
 
 **The three that are still wrong.** One pincode sent in two messages ("600", then "020"). Two customers name a day, then choose to pay
 online: we book both after they see both and say yes, the labels want only the payment.
+
+## What does each protection against double booking do? (24 December)
+
+The 300 sample chats, while three in ten TMS requests fail, each time with one protection taken away (`python -m evals.ablation`).
+
+| How a lost answer is handled | Right | Booked twice | Told "booked", but it is not | Booked, but not told |
+|---|---|---|---|---|
+| As built: same key, and the parcel is read before sending again | 300 | 0 | 0 | 0 |
+| Same key, sent again without reading | 292 | 5 | 0 | 0 |
+| Reading only, a new key each time | 300 | 0 | 0 | 0 |
+| Neither | 263 | 17 | 0 | 0 |
+| No second try: a lost answer counts as a failure | 286 | 0 | 0 | 16 |
+| A lost answer counts as a success | 286 | 0 | 6 | 0 |
+
+We had expected the key to do most of the work. It is the reading. The key alone fails only when the TMS forgets keys. Our test TMS does
+that on purpose; we have not seen the sandbox do it.

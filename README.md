@@ -4,14 +4,14 @@ When a cash-on-delivery parcel cannot be delivered, Second Knock writes to the c
 
 Built for Dellivery's failed-delivery (NDR) desk: AccioJob India AI Open, Round 2, Forward Deployed Engineer.
 
-**Live:** https://second-knock.fly.dev (desk: [/desk](https://second-knock.fly.dev/desk), passcode `second-knock`)
+**Live:** https://second-knock.fly.dev (desk: [/desk](https://second-knock.fly.dev/desk), then **Open the demo desk**; test login: passcode `second-knock`)
 
 ## See it in three minutes
-1. Open the live link. Pick a reason and a language and press start. You are the customer; a real test parcel is created in the TMS sandbox.
-2. Answer in English, Hinglish, हिन्दी or தமிழ். Beside the chat you see what the agent understood and every request to the TMS.
-3. Tick **"Lose the answer to a successful write"**, start again and book. The parcel is still booked once.
+1. Open the live link and press one of the ten examples. It plays by itself on a real test parcel in the TMS sandbox. Beside the chat you see every request to the TMS and what the agent understood.
+2. Now be the customer: pick a reason and a language, press **Start the chat**, and answer in English, Hinglish, हिन्दी or தமிழ்.
+3. Play **"The courier system loses an answer"**. The TMS books, its answer gets lost, and the parcel is still booked once.
 4. Press **"Customer does not reply: skip the wait"** to go through the reminder, the phone call (it rings in your browser: keys 1, 2, 3, 9) and the hand-over to the desk.
-5. Open **/desk** and press the demo sign-in (passcode `second-knock`). Take over a conversation, reply, book, hand back. **Results** shows the numbers, the pilot switch and the test scores.
+5. Follow the link under the chat to the same parcel on the delivery desk. Take over, answer in English and have it translated, book, hand back. **Results** shows the way from message to booking, where it works and where not, the pilot switch and the test scores.
 
 Most conversations on the live desk come from *simulated customers*, who answer with lines from the 300 sample chats. They show that the system runs, not how real people behave, and the console says so.
 
@@ -34,7 +34,7 @@ The answer comes after the write to the TMS is settled. The hooks exist only wit
 | M2 TMS client: retries, limit, paging, no double booking | done | `app/tms/` | `test_client.py`, `test_writer.py` (600 random fault runs) |
 | M3 Conversation per reason, four languages, read-back, one reminder, polite end | done | `app/agent/`, `app/followup.py` | `test_reader.py`, `test_edge_cases.py`, `evals/` |
 | M4 Write-back and timeline | done | `app/tms/writer.py`, desk view | `test_turn.py`, `test_desk.py` |
-| M5 Console: list, filters, takeover, metrics | done | `console/`, `app/api/desk.py`, `app/metrics.py` | `test_desk.py`, `test_api.py` |
+| M5 Console: list, filters, takeover, replies in the customer's language, metrics, CSV | done | `console/`, `app/api/desk.py`, `app/metrics.py` | `test_desk.py`, `test_api.py` |
 | M6 Masking, no promises, STOP | done | `app/safety.py` | `test_safety.py`, `test_texts.py` |
 | G1 Test runner and cost per rescue | done | `evals/run.py`, `evals/ablation.py` | [evals/HISTORY.md](evals/HISTORY.md) |
 | G2 Settings per brand | done | desk → Brands | `test_desk.py` |
@@ -89,7 +89,7 @@ set -a && . ./.env && set +a
 python -m app.main                                # http://localhost:8000
 ```
 ```bash
-python -m pytest                                  # about 1,470 tests, no network needed
+python -m pytest                                  # about 1,530 tests, no network needed
 python -m evals.run --show 10                     # the scores above, and ten misses
 docker build -t second-knock . && docker run --env-file .env -p 8000:8000 second-knock
 ```
