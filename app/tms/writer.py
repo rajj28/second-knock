@@ -6,6 +6,7 @@ A booking or a return is also checked before the first send: the TMS would accep
 """
 import hashlib
 import json
+import logging
 import random
 import threading
 from datetime import timedelta
@@ -15,6 +16,8 @@ from sqlalchemy import select, update
 from app import clock, store
 from app.store import TmsWrite
 from app.tms import client as tms
+
+log = logging.getLogger(__name__)
 
 # A new decision of one of these kinds replaces an unsent one of the same group.
 BOOK_OR_RETURN = ("reattempt", "rto")
@@ -125,7 +128,13 @@ def finish_unsettled() -> int:
     with store.session() as db:
         ids = db.scalars(select(TmsWrite.id).where(TmsWrite.status.in_(OPEN),
                          TmsWrite.created_at < clock.now() - timedelta(seconds=30)).order_by(TmsWrite.id)).all()
-    return sum(send(write_id).status not in OPEN for write_id in ids)
+    settled = 0
+    for write_id in ids:
+        try:
+            settled += send(write_id).status not in OPEN
+        except Exception as error:      # one bad row must not hold up the others
+            log.error("write %s could not be settled: %s", write_id, type(error).__name__)
+    return settled
 
 
 def _held_back(write: TmsWrite) -> bool:

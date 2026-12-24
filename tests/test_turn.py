@@ -631,3 +631,9 @@ def test_trouble_with_change_ends_in_a_payment_link_and_no_visit(world):
 def test_a_reason_we_do_not_know_is_not_made_up(world):
     chat = Chat(world, "OUT_OF_DELIVERY_AREA")
     assert "could not reach you" not in str(chat.opening) and "did not note a clear reason" in str(chat.opening)
+
+
+def test_a_stop_at_the_end_of_a_very_long_message_counts(world):
+    chat = Chat(world, "ADDRESS_ISSUE")
+    chat.says("the parcel was late and nobody told me anything " * 40 + ". STOP")
+    assert chat.writes == ["stop"]

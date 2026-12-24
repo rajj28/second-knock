@@ -420,3 +420,19 @@ def test_no_key_or_phone_in_any_response(client, monkeypatch):
     for response in responses:
         assert response.status_code == 200
         assert PHONE not in response.text and KEY not in response.text, response.url
+
+
+@pytest.mark.parametrize("kind, payload", [
+    ("reattempt", {}), ("reattempt", {"date": "2026-12-23"}), ("reattempt", {"date": "2026-12-23", "slot": " "}),
+    ("reattempt", {"date": {"a": 1}, "slot": "evening"}), ("address", {"line1": "12 MG Road"}),
+    ("address", {"line1": "12 MG Road", "pincode": "411021", "landmark": ["x"]})])
+def test_an_incomplete_change_is_refused_and_never_saved(client, kind, payload):
+    client.post("/api/desk/conversations/c4/takeover", json={"on": True})
+    before = count_writes()
+    assert client.post("/api/desk/conversations/c4/write", json={"kind": kind, "payload": payload}).status_code == 422
+    assert count_writes() == before
+
+
+def count_writes():
+    with store.session() as db:
+        return len(db.query(TmsWrite).all())

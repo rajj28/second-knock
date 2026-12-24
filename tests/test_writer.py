@@ -376,3 +376,13 @@ def test_600_random_fault_runs(fake_clock, monkeypatch):
         seen.update(method for method, _ in fake.requests)
         seen["unclear"] += events(conversation).count("WRITE_UNCLEAR") > 0
     assert seen["unclear"] > 100        # the faults really did hit the writes
+
+
+def test_one_broken_row_does_not_hold_up_the_others(world, fake_clock):
+    broken, good = conversation_for(world), conversation_for(world)
+    with store.session() as db:
+        writer.plan(db, broken, "reattempt", {}, by="desk")
+    write_id = plan(good, "reattempt")
+    fake_clock.sleep(60)
+    assert writer.finish_unsettled() == 1
+    assert write_of(write_id).status == "confirmed" and len(world.bookings(good.awb)) == 1

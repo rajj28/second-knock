@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
@@ -43,6 +43,15 @@ class Reply(BaseModel):
 class Write(BaseModel):
     kind: Literal["reattempt", "address", "prepaid", "rto", "opt_out"]
     payload: dict = {}
+
+    @model_validator(mode="after")
+    def complete(self):
+        """A change with a part missing must never be saved: the TMS would refuse it for ever."""
+        needed = {"reattempt": ("date", "slot"), "address": ("line1", "pincode")}.get(self.kind, ())
+        texts = {name: value for name, value in self.payload.items() if name != "replace" and value is not None}
+        if not all(isinstance(value, str) for value in texts.values()) or not all(texts.get(n, "").strip() for n in needed):
+            raise ValueError("This change is not complete.")
+        return self
 
 
 class Keep(BaseModel):
