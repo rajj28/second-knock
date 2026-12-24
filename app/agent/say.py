@@ -52,7 +52,7 @@ def _line(key: str, values: dict, language: str, parcel: Parcel, tone: str) -> s
     if key in ("ask_when", "later_ok"):
         days = [day for day in calendar.delivery_days() if calendar.open_slots(day)]
         days = [day for day in days if day.isoformat() not in values.get("not_days", ())] or days
-        known["days"] = ", ".join(f"{weekday(day, language)} {day.day}" for day in days)
+        known["days"] = _one_of([f"{weekday(day, language)} {day.day}" for day in days], language)
     if values.get("date"):
         known["day"] = day_text(date.fromisoformat(values["date"]), language)
         known["when"] = when(values, language) if values.get("slot") else known["day"]
@@ -80,6 +80,12 @@ def _confirm(values: dict, language: str) -> str:
 def _notes(note: str, language: str) -> list[str]:
     """The note is written in English for the courier. The customer reads it in their own language."""
     return [text(wish, language) for wish, english in COURIER_NOTES.items() if english in note]
+
+
+def _one_of(names: list[str], language: str) -> str:
+    """"Friday 25 or Saturday 26". The Tamil sentence says "these days" after a plain list."""
+    word = {"en": " or ", "hinglish": " ya ", "hi": " या "}.get(language, ", ")
+    return word.join(filter(None, [", ".join(names[:-1]), *names[-1:]]))
 
 
 def _address(address: dict) -> str:

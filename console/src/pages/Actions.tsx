@@ -45,10 +45,12 @@ export default function Actions({ detail, write, busy }: Props) {
   }
 
   const slots = days.find((d) => d.iso === payload.date)?.slots ?? []
+  const done = (what: string) => detail.writes.some((w) => w.kind === what && w.status === 'confirmed')
+  if (done('rto')) return <p className="muted">This parcel is on its way back to the seller, so nothing more can be changed.</p>
 
   return (
     <div className="actions">
-      {['reattempt', 'address', 'prepaid', 'rto'].map((k) => <button key={k} onClick={() => open(k)}>{ACTIONS[k]}</button>)}
+      {['reattempt', 'address', 'prepaid', 'rto'].filter((k) => k !== 'prepaid' || (detail.parcel.payment_mode === 'COD' && !done('prepaid'))).map((k) => <button key={k} onClick={() => open(k)}>{ACTIONS[k]}</button>)}
       <dialog ref={dialog} aria-labelledby="action-title">
         <form onSubmit={submit}>
           <h2 id="action-title">{ACTIONS[kind]}</h2>
