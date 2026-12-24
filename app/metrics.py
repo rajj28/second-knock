@@ -10,6 +10,8 @@ A parcel is one failed delivery. Parcels received in the last `days` days are co
   reached %       replied / contacted
   time to resolve and time to first message
                   from attempted_at, or first_seen_at if the courier gave none (median, minutes), for new failures only
+  nine in ten     the time within which 90% of them were resolved
+  groups          the same counts by reason, language, brand and city (the twelve cities with the most chats)
   day failures    first message time without parcels that failed 21:00 to 08:00 IST, when we do not message
   test_conversations  eval conversations, which are in no other number
   double_bookings parcels with more than one confirmed re-attempt that was not superseded, or with more
@@ -20,6 +22,7 @@ A parcel is one failed delivery. Parcels received in the last `days` days are co
 simulated       parcels from simulated customers, so demo data is labelled
 A number with nothing to divide by is null, not 0.
 """
+import math
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import timedelta
@@ -162,9 +165,36 @@ def first_message_minutes(parcels: list[Parcel], day_only=True) -> float | None:
                     for p in parcels if p.contacted and (_failed_in_day(p) or not day_only)])
 
 
-def resolve_minutes(parcels: list[Parcel]) -> float | None:
-    return _median([_minutes_from_failure(p, p.conversation.resolved_at)
-                    for p in parcels if p.resolved and p.conversation.resolved_at])
+def resolve_minutes(parcels: list[Parcel], part=0.5) -> float | None:
+    """The time within which this part of them was settled: half of them, or nine in ten."""
+    minutes = sorted(_minutes_from_failure(p, p.conversation.resolved_at)
+                     for p in parcels if p.resolved and p.conversation.resolved_at)
+    if part == 0.5 or not minutes:
+        return _median(minutes)
+    return round(minutes[math.ceil(part * len(minutes)) - 1], 1)
+
+
+GROUPS = {
+    "reason": lambda p: p.ndr.reason,
+    "language": lambda p: p.conversation.language if p.conversation else "",
+    "brand": lambda p: p.ndr.brand,
+    "city": lambda p: p.ndr.city,
+}
+CITIES = 12
+
+
+def groups(parcels: list[Parcel]) -> dict[str, list[dict]]:
+    """Where it works and where it does not. Only parcels that got a message, the largest group first."""
+    result = {}
+    for name, key in GROUPS.items():
+        counts = defaultdict(Counter)
+        for p in parcels:
+            if p.contacted:
+                counts[key(p) or "unknown"].update(contacted=1, replied=int(p.replied), rescued=int(p.rescued), returned=int(p.returned),
+                                                   nobody_came=int(p.has_event("NOBODY_CAME")))
+        rows = [{"name": group, **{k: c[k] for k in ("contacted", "replied", "rescued", "returned", "nobody_came")}} for group, c in counts.items()]
+        result[name] = sorted(rows, key=lambda row: (-row["contacted"], row["name"]))[:CITIES if name == "city" else None]
+    return result
 
 
 def _test_conversations(db, since) -> int:
@@ -189,17 +219,13 @@ def metrics(db, days: int = 7) -> dict:
     total = model + messages + calls
     statuses = Counter(w.status for p in parcels for w in p.writes)
     found = Counter(w.compared for p in parcels for w in p.writes)
-    by_reason, by_day = defaultdict(Counter), defaultdict(Counter)
-    for p in parcels:
-        day = p.ndr.first_seen_at.astimezone(clock.IST).date().isoformat()
-        for group in (by_reason[p.ndr.reason], by_day[day]):
-            group.update(contacted=int(p.contacted), rescued=int(p.rescued), returned=int(p.returned))
     return {
         "received": len(parcels), "contacted": len(contacted),
         "replied": sum(p.replied for p in parcels), "resolved": sum(p.resolved for p in parcels),
         "rescued": rescued, "rescued_percent": _percent(rescued, len(contacted)),
         "reached_percent": _percent(sum(p.replied for p in parcels), len(contacted)),
         "median_minutes_to_resolve": resolve_minutes(timed),
+        "nine_in_ten_minutes_to_resolve": resolve_minutes(timed, 0.9),
         "median_minutes_to_first_message": first_message_minutes(timed, day_only=False),
         "median_minutes_to_first_message_day_failures": first_message_minutes(timed),
         "test_conversations": _test_conversations(db, since),
@@ -213,8 +239,6 @@ def metrics(db, days: int = 7) -> dict:
         "compared": {k: found[k] for k in ("same", "moved", "double")},
         "writes": {**{k: statuses[k] for k in ("confirmed", "unclear", "rejected")},
                    "answers_lost": sum(e.kind == "WRITE_UNCLEAR" for p in parcels for e in p.events)},
-        "by_reason": [{"reason": reason, **{k: c[k] for k in ("contacted", "rescued", "returned")}}
-                      for reason, c in sorted(by_reason.items())],
-        "by_day": [{"date": day, "contacted": c["contacted"], "rescued": c["rescued"]} for day, c in sorted(by_day.items())],
+        "groups": groups(parcels),
         "simulated": sum(any(c.channel == "simulated" for c in p.conversations) for p in contacted),
     }

@@ -1,8 +1,8 @@
 // What the agent has achieved, the pilot against the control group, and test results.
 import { useState } from 'react'
-import { api, Metrics, Pilot, usePoll } from '../api'
+import { api, Metrics, Pilot, Split, usePoll } from '../api'
 import { Problem } from '../ui'
-import { age, plain, reasonName, rupees } from '../words'
+import { age, LANGS, plain, reasonName, rupees } from '../words'
 import Evals, { EvalRun } from './Evals'
 
 // A share of nothing is unknown, not 0%.
@@ -17,7 +17,7 @@ function headline(m: Metrics): [string, string, string][] {
     ['Contacted', `${m.contacted} of ${m.received}`, 'Failed deliveries where we sent a first message. Those that were over 14 hours old when they came in stay with the desk.'],
     ['Reached', `${m.replied}${share(m.reached_percent)}`, 'Customers who replied or pressed a key on a call, out of those contacted.'],
     ['Resolved', `${m.resolved}`, 'Parcels settled: a chat marked resolved, or a confirmed return.'],
-    ['Time to resolve', minutes(m.median_minutes_to_resolve), 'Middle value, from the failed delivery to the confirmed outcome. Only failures since the agent was switched on.'],
+    ['Time to resolve', minutes(m.median_minutes_to_resolve), `Middle value, from the failed delivery to the confirmed outcome. Nine in ten: within ${minutes(m.nine_in_ten_minutes_to_resolve)}. Only failures since the agent was switched on.`],
     ['Time to first message', minutes(m.median_minutes_to_first_message), `Middle value, from the failed delivery. Failures between 8 AM and 9 PM: ${minutes(m.median_minutes_to_first_message_day_failures)}. Target: 30 min.`],
     ['Cost per rescue', m.cost_per_rescue_inr === null ? 'No data yet' : rupees(m.cost_per_rescue_inr), 'AI, message and call cost divided by rescued parcels.'],
     ['Double bookings', `${m.double_bookings}`, 'Parcels booked more than once by us. This must stay at zero.'],
@@ -43,7 +43,6 @@ export default function Results() {
     setFailed(undefined)
     await api('/api/desk/pilot', { paused }).then(pilot.reload, setFailed)
   }
-  const most = Math.max(1, ...(m?.by_reason.map((r) => r.contacted) ?? []))
 
   return (
     <main className="page results">
@@ -68,21 +67,7 @@ export default function Results() {
             Courier system writes: {m.writes.confirmed} confirmed, {m.writes.unclear} still being checked, {m.writes.rejected} refused. Lost answers recovered: {m.writes.answers_lost}.
             Cost: AI {rupees(m.model_cost_inr)}, messages {rupees(m.message_cost_inr)}, calls {rupees(m.call_cost_inr)}.
           </p>
-          <h2>By reason</h2>
-          <div className="scroll">
-            <table>
-              <thead><tr><th>Why it failed</th><th className="bar-cell">Contacted, with rescued in green</th><th className="num">Contacted</th><th className="num">Rescued</th><th className="num">Returned</th></tr></thead>
-              <tbody>
-                {m.by_reason.map((r) => (
-                  <tr key={r.reason}>
-                    <td>{reasonName(r.reason)}</td>
-                    <td className="bar-cell" aria-hidden="true"><div className="bar" style={{ width: width(r.contacted, most) }}><div style={{ width: width(r.rescued, r.contacted) }} /></div></td>
-                    <td className="num">{r.contacted}</td><td className="num">{r.rescued} ({percent(r.rescued, r.contacted)})</td><td className="num">{r.returned}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Splits groups={m.groups} />
         </>
       )}
       {pilot.data && (
@@ -150,5 +135,42 @@ export default function Results() {
       {evals.error && <Problem error={evals.error} retry={evals.reload} />}
       {evals.data && <Evals run={evals.data} />}
     </main>
+  )
+}
+
+const SPLITS: [Split, string, (name: string) => string][] = [
+  ['reason', 'Why it failed', reasonName], ['language', 'Language', (name) => LANGS[name] ?? plain(name)],
+  ['brand', 'Brand', (name) => name], ['city', 'City', (name) => name],
+]
+
+/** The same parcels, split four ways: where does the agent work well, and where does it not? */
+function Splits({ groups }: { groups: Metrics['groups'] }) {
+  const [by, setBy] = useState<Split>('reason')
+  const [, title, name] = SPLITS.find(([key]) => key === by)!
+  const rows = groups[by]
+  const most = Math.max(1, ...rows.map((r) => r.contacted))
+  return (
+    <>
+      <h2>Where it works, and where it does not</h2>
+      <div className="tabs" role="group" aria-label="Split by">
+        {SPLITS.map(([key, label]) => <button key={key} aria-current={by === key ? 'true' : undefined} onClick={() => setBy(key)}>{label}</button>)}
+      </div>
+      <div className="scroll">
+        <table>
+          <thead><tr><th>{title}</th><th className="bar-cell">Contacted, with rescued in green</th><th className="num">Contacted</th><th className="num">Replied</th><th className="num">Rescued</th><th className="num">Returned</th><th className="num">Nobody came</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.name}>
+                <td>{name(r.name)}</td>
+                <td className="bar-cell" aria-hidden="true"><div className="bar" style={{ width: width(r.contacted, most) }}><div style={{ width: width(r.rescued, r.contacted) }} /></div></td>
+                <td className="num">{r.contacted}</td><td className="num">{percent(r.replied, r.contacted)}</td>
+                <td className="num">{r.rescued} ({percent(r.rescued, r.contacted)})</td><td className="num">{r.returned}</td><td className="num">{r.nobody_came}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {by === 'city' && <p className="muted">The twelve cities with the most chats. "Nobody came" counts customers who say the rider never visited: worth a call to that hub.</p>}
+    </>
   )
 }

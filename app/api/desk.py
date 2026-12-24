@@ -1,11 +1,13 @@
 """Everything the ops console reads and does. All of it needs the desk sign-in."""
+import csv
+import io
 import json
 import math
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -76,7 +78,7 @@ def _row(p: Parcel) -> dict:
         "human": c.human if c else False, "taken_by": c.taken_by if c else None, "outcome": c.outcome if c else None, "desk_reason": c.desk_reason if c else None, "opted_out": p.opted_out,
         "booked": {k: booked[-1].payload.get(k) for k in ("date", "slot")} if booked and not p.returned else None,
         "last_message": {"text": last.text, "sender": last.sender, "at": iso(last.at)} if last else None,
-        "first_seen_at": iso(ndr.first_seen_at), "minutes_open": int((end - failed_at(p)).total_seconds() // 60),
+        "first_seen_at": iso(ndr.first_seen_at), "minutes_open": max(0, int((end - failed_at(p)).total_seconds() // 60)),
         "arm": ndr.arm, "source": "simulated" if c and c.channel == "simulated" else ndr.source,
     }
 
@@ -86,26 +88,59 @@ def _activity(p: Parcel):
     return max(times)
 
 
-@router.get("/parcels")
-def parcels(view: Literal["all", "needs_person", "waiting", "resolved", "closed"] = "all", reason: str = "",
-            brand: str = "", language: str = "", q: str = "", page: int = Query(1, ge=1)):
+class Filters(BaseModel):
+    view: Literal["all", "needs_person", "waiting", "resolved", "closed"] = "all"
+    reason: str = ""
+    brand: str = ""
+    language: str = ""
+    q: str = ""
+
+
+def _found(filters: Filters) -> tuple[list[tuple[str, dict]], list[str]]:
+    """The parcels that match, the latest first, each with the view it belongs to. And all brand names."""
     with store.session() as db:
         everything = load_parcels(db)
-    needle = q.strip().lower()
+    needle = filters.q.strip().lower()
     found = []
     for p in sorted(everything, key=_activity, reverse=True):
         row = _row(p)
-        wanted = (("reason", reason), ("brand", brand), ("language", language))
+        wanted = (("reason", filters.reason), ("brand", filters.brand), ("language", filters.language))
         if any(value and row[key] != value for key, value in wanted):
             continue
         if needle and not any(needle in row[key].lower() for key in ("awb", "customer", "city")):
             continue
         found.append((p.view, row))
-    rows = [row for row_view, row in found if view in ("all", row_view)]
+    return found, sorted({p.ndr.brand for p in everything})
+
+
+@router.get("/parcels")
+def parcels(filters: Filters = Depends(), page: int = Query(1, ge=1)):
+    found, brand_names = _found(filters)
+    rows = [row for view, row in found if filters.view in ("all", view)]
     counts = {"all": len(found), **{name: sum(v == name for v, _ in found) for name in VIEWS}}
     return clean({"rows": rows[(page - 1) * PAGE_SIZE:page * PAGE_SIZE], "total": len(rows), "page": page,
                   "pages": max(1, math.ceil(len(rows) / PAGE_SIZE)), "counts": counts,
-                  "brands": sorted({p.ndr.brand for p in everything})})
+                  "brands": brand_names})
+
+
+COLUMNS = ("awb", "brand", "item", "amount", "city", "reason", "language", "status", "desk_reason", "outcome", "booked_date", "booked_slot",
+           "minutes_open", "arm", "source")
+
+
+@router.get("/parcels.csv")
+def parcels_csv(filters: Filters = Depends()):
+    """The list as a sheet, for a report. A file travels further than a page, so it holds no name, phone or address."""
+    out = io.StringIO()
+    sheet = csv.DictWriter(out, COLUMNS, extrasaction="ignore")
+    sheet.writeheader()
+    for view, row in _found(filters)[0]:
+        if filters.view in ("all", view):
+            booked = row["booked"] or {}
+            cells = {**row, "booked_date": booked.get("date"), "booked_slot": booked.get("slot")}
+            # A cell that starts like a formula would run in Excel.
+            sheet.writerow({key: "'" + value if isinstance(value, str) and value[:1] in "=+-@" and value else value for key, value in cells.items()})
+    name = f"second-knock-{filters.view}-{clock.today()}.csv"
+    return Response("\ufeff" + out.getvalue(), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 
 def _find(db, conversation_id: str) -> Conversation:

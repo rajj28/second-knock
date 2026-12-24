@@ -239,6 +239,18 @@ def test_refused_writes_are_explained(client, monkeypatch):
     assert "still being checked" in client.post("/api/desk/conversations/c5/write", json=body).json()["detail"]
 
 
+def test_the_list_as_a_sheet_names_no_customer(client):
+    with store.session() as db:
+        db.get(Ndr, "t1:5").brand = "=cmd()"
+        names = [ndr.customer_name for ndr in db.query(Ndr) if ndr.customer_name]
+    answer = client.get("/api/desk/parcels.csv")
+    lines = answer.text.lstrip("\ufeff").splitlines()
+    assert answer.headers["content-type"].startswith("text/csv") and len(lines) == 1 + client.get("/api/desk/parcels").json()["total"]
+    assert names and not any(name in answer.text for name in names) and "phone" not in lines[0]
+    assert "'=cmd()" in answer.text
+    assert len(client.get("/api/desk/parcels.csv?brand=nothing").text.splitlines()) == 1
+
+
 def test_no_message_after_stop(client, monkeypatch):
     monkeypatch.setattr(turn, "desk_reply", lambda cid, text: pytest.fail("sent after STOP"))
     with store.session() as db:
@@ -258,13 +270,15 @@ def test_metrics_by_hand(seeded):
     assert (m["received"], m["contacted"], m["replied"], m["resolved"], m["rescued"]) == (6, 5, 3, 3, 2)
     assert (m["rescued_percent"], m["reached_percent"], m["returned"], m["needs_person"]) == (40.0, 60.0, 1, 1)
     # resolved 130 and 140 minutes after the failed attempt for parcels 1 and 2; parcel 3 has no resolved_at
-    assert m["median_minutes_to_resolve"] == 135.0
+    assert m["median_minutes_to_resolve"] == 135.0 and m["nine_in_ten_minutes_to_resolve"] == 140.0
     assert m["model_cost_inr"] == 2.0 and m["message_cost_inr"] == 0.58 and m["call_cost_inr"] == 9.2
     assert m["cost_per_rescue_inr"] == 5.89  # (2 + 5 x 0.115 + 2 x 4.6) / 2
     assert m["double_bookings"] == 0 and m["simulated"] == 1
     assert m["writes"] == {"confirmed": 3, "unclear": 0, "rejected": 0, "answers_lost": 1}
-    assert m["by_reason"][0] == {"reason": "bad_address", "contacted": 1, "rescued": 0, "returned": 0}
-    assert m["by_day"] == [{"date": "2026-12-21", "contacted": 5, "rescued": 2}]
+    for rows in m["groups"].values():           # every way to split them adds up to the same totals
+        assert [sum(row[k] for row in rows) for k in ("contacted", "replied", "rescued", "returned")] == [5, 3, 2, 1]
+        assert [row["contacted"] for row in rows] == sorted((row["contacted"] for row in rows), reverse=True)
+    assert {"name": "bad_address", "contacted": 1, "replied": 0, "rescued": 0, "returned": 0, "nobody_came": 0} in m["groups"]["reason"]
 
 
 def test_time_counts_from_the_failed_attempt(seeded):
@@ -292,7 +306,7 @@ def test_metrics_with_no_data(database, fake_clock):
     with store.session() as db:
         m = metrics(db)
     assert m["received"] == 0 and m["rescued_percent"] is None and m["cost_per_rescue_inr"] is None
-    assert m["median_minutes_to_resolve"] is None and m["by_day"] == []
+    assert m["median_minutes_to_resolve"] is None and not any(m["groups"].values())
 
 
 def test_pilot_results_and_stop_rules(client, fake_clock):

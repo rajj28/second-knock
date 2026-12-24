@@ -28,11 +28,12 @@ export type Metrics = Record<
   'returned' | 'nobody_came' | 'complaints' | 'model_cost_inr' | 'message_cost_inr' | 'call_cost_inr' | 'double_bookings' | 'simulated', number
 > & {
   rescued_percent: number | null; reached_percent: number | null
-  median_minutes_to_resolve: number | null; median_minutes_to_first_message: number | null; median_minutes_to_first_message_day_failures: number | null; cost_per_rescue_inr: number | null
+  median_minutes_to_resolve: number | null; nine_in_ten_minutes_to_resolve: number | null; median_minutes_to_first_message: number | null; median_minutes_to_first_message_day_failures: number | null; cost_per_rescue_inr: number | null
   compared: { same: number; moved: number; double: number }
   writes: { confirmed: number; unclear: number; rejected: number; answers_lost: number }
-  by_reason: { reason: string; contacted: number; rescued: number; returned: number }[]
+  groups: Record<Split, { name: string; contacted: number; replied: number; rescued: number; returned: number; nobody_came: number }[]>
 }
+export type Split = 'reason' | 'language' | 'brand' | 'city'
 type Group = { parcels: number; rescued: number; returned: number }
 export type Pilot = {
   brands: { brand: string; rollout_percent: number; agent: Group; control: Group }[]

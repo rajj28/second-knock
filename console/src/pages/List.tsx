@@ -66,6 +66,7 @@ export default function List() {
         {select('reason', 'Reason', Object.entries(REASONS))}
         {select('brand', 'Brand', (last.current?.brands ?? []).map((b) => [b, b]))}
         {select('language', 'Language', Object.entries(LANGS))}
+        {!!data?.total && <a href={`/api/desk/parcels.csv?${query}`} download title="Without names, phone numbers and addresses">Download as CSV</a>}
       </div>
       {error && <Problem error={error} retry={reload} />}
       {!data && !error && <p role="status">Loading parcels</p>}
