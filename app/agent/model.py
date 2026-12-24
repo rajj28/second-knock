@@ -50,6 +50,9 @@ ASKS = {
     "someone_else": "another person will take the parcel",
     "thanks": "only says thanks or goodbye",
 }
+# What the rules saw stays, even if the AI does not mention it: a complaint must not get lost, and some have no word above.
+KEPT = {"address", "pincode", "address_ok", "no_landmark", "other_parcel", "discount", "wrong_number", "received", "exchange", "only_day",
+        "send_link", "missing", "extra_money", "rude", "collect", "bereaved"}
 QUESTIONS = {
     "item": "what is in the parcel", "amount": "how much they have to pay", "when": "when it will come", "why": "why it was not delivered",
     "who": "who we are, or whether this is a fraud", "open_box": "may they open it before paying", "where": "where the parcel is now",
@@ -139,7 +142,7 @@ def combine(rules: Reading, form: dict) -> Reading:
     """What counts when both have read the message. The AI knows more ways to say things; the rules guard what must not go wrong.
 
     Addresses, the language and a clear STOP always come from the rules. A yes needs both: one says yes, the other sees nothing against it."""
-    kept = rules.asks & {"address", "pincode", "address_ok", "no_landmark", "other_parcel", "discount", "wrong_number", "received", "exchange", "only_day", "send_link"}
+    kept = rules.asks & KEPT
     said = replace(rules, source="model", asks=set(form["asks"]) | kept, day=_day(form["day"]), slot=_word(form["slot"]),
                    not_days={day for day in map(_day, form["not_days"]) if day}, not_slots=set(form["not_slots"]),
                    question=_word(form["question"]), abusive=form["abusive"], off_topic=form["off_topic"], reply=_word(form["reply"]))

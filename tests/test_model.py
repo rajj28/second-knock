@@ -178,7 +178,8 @@ def test_the_address_always_comes_from_the_rules(world):
 
 
 @pytest.mark.parametrize("message, kept", [("I already received the parcel", "received"), ("wrong size, I want a replacement", "exchange"),
-                                           ("only Sunday, no other day works", "only_day"), ("Rs 100 less and I take it", "discount")])
+                                           ("only Sunday, no other day works", "only_day"), ("Rs 100 less and I take it", "discount"),
+                                           ("the rider was so rude to my mother", "rude"), ("he asked 50 rupees extra from me", "extra_money")])
 def test_what_the_rules_saw_and_the_ai_has_no_word_for_is_kept(world, message, kept):
     assert kept in both(message, expecting="when").asks
 
