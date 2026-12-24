@@ -54,36 +54,38 @@ def answer() -> None:
     if not settings.simulate:
         return
     with store.session() as db:
-        chats = db.scalars(select(Conversation.id).where(
+        chats = db.execute(select(Conversation, Ndr).join(Ndr, Ndr.id == Conversation.ndr_id).where(
             Conversation.channel == "simulated", Conversation.status != "opted_out", Conversation.created_at >= clock.now() - WATCHED)).all()
+        said = defaultdict(list)            # all chats in one query: most are finished and need nothing
+        for one, sender, at in db.execute(select(Message.conversation_id, Message.sender, Message.at).where(
+                Message.conversation_id.in_([chat.id for chat, _ in chats])).order_by(Message.id)):
+            said[one].append((sender, at))
         calls = db.scalars(select(Call.id).join(Conversation).where(
             Conversation.channel == "simulated", Call.status.in_(("ringing", "answered")))).all()
-    for work, ids in ((_write, chats), (_phone, calls)):
-        for one in ids:
-            try:
-                work(one)
-            except Exception as error:          # one broken chat must not silence the others
-                log.warning("simulated customer %s: %s", one, type(error).__name__)
+    for work, about in [(_write, (chat, ndr, said[chat.id])) for chat, ndr in chats] + [(_phone, (call_id,)) for call_id in calls]:
+        try:
+            work(*about)
+        except Exception as error:              # one broken chat must not silence the others
+            log.warning("simulated customer: %s", type(error).__name__)
 
 
-def _write(conversation_id: str) -> None:
-    with store.session() as db:
-        chat = db.get(Conversation, conversation_id)
-        messages = db.scalars(select(Message).where(Message.conversation_id == chat.id).order_by(Message.id)).all()
-        lines = _lines(db.get(Ndr, chat.ndr_id))
-    if not messages or messages[-1].sender == "customer":
+def _write(chat: Conversation, ndr: Ndr, said: list[tuple]) -> None:
+    """Their next message, if it is their turn and its time has come. `said`: who wrote each message so far, and when."""
+    if not said or said[-1][0] == "customer":
         return
-    written = sum(message.sender == "customer" for message in messages)
-    waited = (clock.now() - messages[-1].at).total_seconds()
+    last, at = said[-1]
+    lines = _lines(ndr)
+    written = sum(sender == "customer" for sender, _ in said)
+    waited = (clock.now() - at).total_seconds()
     if chat.human:
-        if messages[-1].sender == "desk" and waited > 30:
+        if last == "desk" and waited > 30:
             turn.receive(chat.id, THANKS[chat.language])
     elif written < len(lines) and waited > _between(20, 400 if not written else 60, chat.awb, written):
         turn.receive(chat.id, lines[written])
     elif chat.status == "waiting" and lines and len(lines) <= written < len(lines) + 3 and waited > _between(20, 90, chat.awb, written):
-        said = ANSWERS.get(chat.state.get("asked"))
-        if said and _between(1, 10, chat.awb, "stays") <= 7:        # the others stop answering here and get the reminder
-            turn.receive(chat.id, said[chat.language])
+        answer_to_it = ANSWERS.get(chat.state.get("asked"))
+        if answer_to_it and _between(1, 10, chat.awb, "stays") <= 7:        # the others stop answering here and get the reminder
+            turn.receive(chat.id, answer_to_it[chat.language])
 
 
 def _phone(call_id: str) -> None:

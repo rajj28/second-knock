@@ -153,6 +153,8 @@ th.num { text-align: right; }
 .count { margin-left: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .count.signal { color: var(--signal); font-weight: 700; }
 .filters { display: grid; grid-template-columns: minmax(200px, 1fr) repeat(3, minmax(130px, 200px)) auto; align-items: center; gap: 8px; margin-bottom: 12px; }
+.order { margin: 0 0 8px; font-size: 0.85rem; }
+.row > .num { white-space: nowrap; }
 .rows { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
 .rows li + li { border-top: 1px solid var(--line); }
 .row { display: grid; grid-template-columns: 1.1fr 1.3fr 1.1fr 1.2fr 1.7fr 76px; gap: 14px; align-items: center; min-height: 62px; padding: 8px 12px 8px 9px; border-left: 3px solid transparent; color: inherit; text-decoration: none; }

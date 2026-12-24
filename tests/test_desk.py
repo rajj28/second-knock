@@ -150,6 +150,12 @@ def test_ten_wrong_passcodes_then_wait(app, fake_clock):
     assert web.post("/api/login", json=right).status_code == 200
 
 
+def test_who_wrote_to_us_comes_first_on_the_desk():
+    rows = [{"replied": False, "minutes_open": 5}, {"replied": True, "minutes_open": 20}, {"replied": False, "minutes_open": 1},
+            {"replied": True, "minutes_open": 90}]
+    assert [row["minutes_open"] for row in sorted(rows, key=desk._who_first)] == [90, 20, 1, 5]
+
+
 def test_list_filters_and_counts(client):
     body = client.get("/api/desk/parcels").json()
     assert body["total"] == 6 and body["pages"] == 1 and body["brands"] == ["Kiva", "Nilam"]

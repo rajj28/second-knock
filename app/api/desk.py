@@ -78,6 +78,7 @@ def _row(p: Parcel) -> dict:
         "human": c.human if c else False, "taken_by": c.taken_by if c else None, "outcome": c.outcome if c else None, "desk_reason": c.desk_reason if c else None, "opted_out": p.opted_out,
         "booked": {k: booked[-1].payload.get(k) for k in ("date", "slot")} if booked and not p.returned else None,
         "last_message": {"text": last.text, "sender": last.sender, "at": iso(last.at)} if last else None,
+        "replied": any(m.sender == "customer" for m in p.messages),
         "first_seen_at": iso(ndr.first_seen_at), "minutes_open": max(0, int((end - failed_at(p)).total_seconds() // 60)),
         "arm": ndr.arm, "source": "simulated" if c and c.channel == "simulated" else ndr.source,
     }
@@ -86,6 +87,11 @@ def _row(p: Parcel) -> dict:
 def _activity(p: Parcel):
     times = [failed_at(p)] + [c.created_at for c in p.conversations] + [m.at for m in p.messages]
     return max(times)
+
+
+def _who_first(row: dict) -> tuple:
+    """Who wrote to us waits for an answer: the longest wait first. Who never replied comes after, the freshest first."""
+    return (0, -row["minutes_open"]) if row["replied"] else (1, row["minutes_open"])
 
 
 class Filters(BaseModel):
@@ -117,6 +123,8 @@ def _found(filters: Filters) -> tuple[list[tuple[str, dict]], list[str]]:
 def parcels(filters: Filters = Depends(), page: int = Query(1, ge=1)):
     found, brand_names = _found(filters)
     rows = [row for view, row in found if filters.view in ("all", view)]
+    if filters.view == "needs_person":
+        rows.sort(key=_who_first)
     counts = {"all": len(found), **{name: sum(v == name for v, _ in found) for name in VIEWS}}
     return clean({"rows": rows[(page - 1) * PAGE_SIZE:page * PAGE_SIZE], "total": len(rows), "page": page,
                   "pages": max(1, math.ceil(len(rows) / PAGE_SIZE)), "counts": counts,

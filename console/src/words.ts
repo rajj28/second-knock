@@ -45,7 +45,7 @@ export const day = (iso: string) => {
 export const withDays = (text: string) => text.replace(/\b\d{4}-\d{2}-\d{2}\b(?!T)/g, (iso) => day(iso))
 export const rupees = (value: number) => `₹${value.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
 export const age = (minutes: number) =>
-  minutes < 60 ? `${Math.round(minutes)} min` : minutes < 1440 ? `${Math.floor(minutes / 60)} h ${Math.round(minutes % 60)} min` : `${Math.floor(minutes / 1440)} d`
+  minutes < 60 ? `${Math.round(minutes)} min` : minutes < 600 ? `${Math.floor(minutes / 60)} h ${Math.round(minutes % 60)} min` : minutes < 1440 ? `${Math.floor(minutes / 60)} h` : `${Math.floor(minutes / 1440)} d`
 
 /** The days the courier system accepts: today to three days ahead, never a Sunday. Today only before the slot starts. */
 export function deliveryDays() {

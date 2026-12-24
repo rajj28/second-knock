@@ -77,6 +77,9 @@ export default function List() {
               : <>No parcels here yet. <Link to="/">Start a test chat</Link> to make one.</>}
         </p>
       )}
+      {view === 'needs_person' && rows.length > 1 && (
+        <p className="muted order">Customers who wrote to us come first, the longest wait on top. Below them: no reply yet, the newest on top.</p>
+      )}
       {rows.length > 0 && (
         <ul className="rows">
           <li className="row head" aria-hidden="true">
