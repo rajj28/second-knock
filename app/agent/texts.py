@@ -392,6 +392,11 @@ TEXTS = {
         "Yeh {brand} ka parcel hai: {items}.",
         "यह {brand} का पार्सल है: {items}।",
         "இது {brand} பார்சல்: {items}."),
+    "answer_trust": (
+        "Good that you ask. This is the automated assistant of the {brand} delivery desk, about your order: {items}. We never ask for an OTP, a PIN or card details in this chat.",
+        "Achha kiya aapne poocha. Yeh {brand} delivery desk ka automated assistant hai, aapke order ke baare mein: {items}. Hum is chat mein kabhi OTP, PIN ya card details nahi maangte.",
+        "अच्छा किया आपने पूछा। यह {brand} डिलीवरी डेस्क का ऑटोमेटेड असिस्टेंट है, आपके ऑर्डर के बारे में: {items}। हम इस चैट में कभी OTP, PIN या कार्ड की जानकारी नहीं माँगते।",
+        "கேட்டது நல்லது. இது {brand} டெலிவரி பிரிவின் தானியங்கி உதவியாளர், உங்கள் ஆர்டர் பற்றி: {items}. இந்த சாட்டில் நாங்கள் ஒருபோதும் OTP, PIN அல்லது கார்டு விவரங்களைக் கேட்க மாட்டோம்."),
     "answer_who": (
         "This is the automated assistant of the {brand} delivery desk. We are writing about a parcel for this number.",
         "Yeh {brand} delivery desk ka automated assistant hai. Is number ke ek parcel ke baare mein hum likh rahe hain.",

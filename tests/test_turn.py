@@ -130,6 +130,20 @@ def test_a_question_about_the_visit_we_showed_is_no_yes_and_no_no(world, asks):
     assert chat.booked == [(TUESDAY, "morning")]
 
 
+def test_as_soon_as_you_can_gets_the_first_free_slot_and_any_time_gets_tomorrow(world):
+    chat, other = Chat(world), Chat(world)
+    assert "21" in chat.says("asap please") and "earliest we can come" in chat.says("earlier possible?")
+    assert "22" in other.says("any time is fine")
+
+
+@pytest.mark.parametrize("fear", ["is this a scam?", "do i have to give an otp", "fraud hai kya", "मुझे भरोसा नहीं है"])
+def test_a_careful_customer_hears_that_we_never_ask_for_secrets(world, fear):
+    chat = Chat(world)
+    assert "OTP" in chat.says("tomorrow morning", fear) and chat.booked == []
+    chat.says("yes")
+    assert chat.booked == [(TUESDAY, "morning")]
+
+
 def test_earlier_and_a_day_later_count_from_the_visit_we_showed(world):
     chat = Chat(world)
     assert "23" in chat.says("tomorrow morning", "ek din baad")

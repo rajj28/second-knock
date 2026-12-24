@@ -27,7 +27,7 @@ WEEKDAYS = [phrases(names) for names in (
     "wednesday*, wed, weds, budhwar*, budhvar*, budh ko, budh, बुधवार*, बुध को, बुध, वेडनेसडे*, புதன்*, pudhan*, puthan*, budhan*",
     "thursday*, thu, thur, thurs, guruwar*, guruvar*, veervar*, virvar*, brihaspativar*, brihaspatiwar*, गुरुवार*, गुरूवार*, बृहस्पतिवार*, वीरवार*, थर्सडे*, வியாழன்*, வியாழக்*, /v[iy]+a(?:zh|z|l)a[^ ]*/",
     "friday*, fri, shukrawar*, shukravar*, shukarwar*, sukrawar*, jumma*, शुक्रवार*, फ्राइडे*, जुम्मे*, வெள்ளி*, ஃப்ரைடே*, velli*",
-    "saturday*, sat, shaniwar*, shanivar*, sanivar*, शनिवार*, शनि को, सैटरडे*, சனி*, sani, /sani ?k[ie](?:zh|z|l)a[^ ]*/",
+    "saturday*, sat, weekend*, वीकेंड*, வீக்கெண்ட்*, shaniwar*, shanivar*, sanivar*, शनिवार*, शनि को, सैटरडे*, சனி*, sani, /sani ?k[ie](?:zh|z|l)a[^ ]*/",
     "sunday*, itwar*, itvar*, raviwar*, ravivar*, रविवार*, इतवार*, संडे*, ஞாயிறு*, ஞாயிற்று*, சண்டே*, nayiru*, nyayiru*, gnayiru*",
 )]
 PLACE_AFTER = re.compile(r"(?= (?:peth|peeth|market|bazar|bazaar|road|nagar|colony|lane|पेठ|बाजार|मार्केट|रोड|नगर|சந்தை|நகர்))")
@@ -199,6 +199,9 @@ _TIME_IN_NAME = re.compile(r"(?<= )(?:morning|evening|sunday|monday) (?:star|glo
 def read_when(words: Words, expecting: str = "") -> When:
     text = TYPING.sub(lambda m: " ".join("|" for _ in m.group().split()), words.text)
     text = _TIME_IN_NAME.sub("~ ~", text)
+    for match in OTHERWISE.finditer(text):           # "Friday, if not then Saturday": two choices, the first one counts
+        if _find(text[:match.start()]) and _find(" " + text[match.end():].lstrip()):
+            text = text[:match.start()] + "~ or" + text[match.end():]
     text = OTHERWISE.sub("| |", text)
     text = _UNTIL_NIGHT.sub(r" \g<1>~ ", _UNTIL_NIGHT_TAK.sub(r" ~ \1 ", text))
     text = _HALF_DAY.sub(lambda m: f" {'first' if m.group(1) == '1' else 'second'} half ~ ", text)

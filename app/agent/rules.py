@@ -40,7 +40,7 @@ _NUMBER_NO = re.compile(r"(?<= )(gate|flat|lift|door|shop|room|house|tower|block
 _AT_A_PLACE = re.compile(r"(?<= )(ghar|gate|geat|phone|number|time|samay|address|adress|pata|pate|pte|office|shop|dukan|dukaan|whatsapp|jagah|darwaze|darwaza|society|desk|"
                          r"घर|गेट|फोन|फ़ोन|नंबर|समय|टाइम|पता|पते|ऑफिस|दुकान|जगह|दरवाजे|दरवाज़े|सोसाइटी|व्हाट्सएप) (?:par|pr|पर)(?= )")
 _WHY_NOT = re.compile(r"(?<= )why not(?= (?:\||$))")          # "Why not" says yes, "why not today?" asks
-_QUESTIONS = (("open_box", w.ASK_OPEN_BOX), ("rider", w.ASK_RIDER), ("which_address", w.ASK_WHICH_ADDRESS), ("hour", w.ASK_HOUR), ("when", w.ASK_WHEN), ("why", w.ASK_WHY), ("amount", w.ASK_AMOUNT), ("item", w.ASK_ITEM), ("who", w.ASK_WHO), ("where", w.ASK_WHERE), ("explain", w.NOT_CLEAR))
+_QUESTIONS = (("trust", w.NO_TRUST), ("open_box", w.ASK_OPEN_BOX), ("rider", w.ASK_RIDER), ("which_address", w.ASK_WHICH_ADDRESS), ("hour", w.ASK_HOUR), ("when", w.ASK_WHEN), ("why", w.ASK_WHY), ("amount", w.ASK_AMOUNT), ("item", w.ASK_ITEM), ("who", w.ASK_WHO), ("where", w.ASK_WHERE), ("explain", w.NOT_CLEAR))
 
 
 _STOP_MISTYPED = re.compile(r"\W*(?:stpo|sotp|stopp+|sto+op|sttop|tsop|st0p|stp|sstop|stop[a-z])\W*", re.IGNORECASE)      # the word alone
@@ -103,6 +103,9 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     if language is not None:
         out.language = language or out.language
         asks.add("language" if language else "other_language")
+    words.take(w.GOOD_DAY)
+    if words.take(w.TRACK_LINK):
+        out.question = "where"
     words.take(w.ON_TIME)                             # before the day is read: "tomorrow, but don't ring the bell"
     if words.take(w.NO_BELL):
         asks.add("no_bell")
@@ -159,6 +162,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         if words.take(pattern):
             asks.add(name)
     not_now = "bereaved" in asks and words.has(w.NOT_NOW)
+    if words.take(w.SOONEST):
+        asks |= {"soonest", "anytime"}
     words.take(w.NEUTRAL)
     if words.take(w.ASK_CHANGE):
         out.question = "change"
@@ -289,7 +294,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     rude = _clauses_of(words, words.places(w.ABUSE))
     out.abusive = words.take(w.ABUSE)
     words.hide(_places_in(words, rude))               # the "karo" in "pareshan mat karo" is no yes
-    if out.abusive and out.question in ("why", "who"):   # "why do you keep messaging, idiots"
+    if out.abusive and out.question in ("why", "who", "trust"):   # "why do you keep messaging, idiots"
         out.question = ""
     out.off_topic = words.take(w.OFF_TOPIC) or bool(chatter)
     if anytime:
@@ -323,7 +328,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     # A yes with a doubt is not a yes: "ok, but I pay only 300", "yes, if my husband agrees", "ok, who is this?"
     depends = condition and not asks & (set(COURIER_NOTES) | {"keep"})
     away = "missed_it" in asks and words_said.has(w.AWAY_NOW)
-    out.doubt = bool(depends or away or waiting or never or when.several or words_said.has(w.UNSURE) or out.question in ("who", "wrong_amount", "explain") or asks & {"later", "discount"})
+    out.doubt = bool(depends or away or waiting or never or when.several or words_said.has(w.UNSURE) or out.question in ("who", "trust", "wrong_amount", "explain") or asks & {"later", "discount"})
     if "not_then" in asks and asks & {"someone_else", "return", "not_ordered"}:         # "nobody will be home, leave it with the guard"
         asks -= {"not_then", "all_day"}
     if out.reply == "yes" and (out.doubt or asks & {"not_then", "earlier", "day_later"}):
@@ -375,8 +380,9 @@ _NO_LANGUAGE = _language_words(
 def _only_hello(message: str) -> bool:
     """"Hello?", "good morning sir" or a lone "?": they want an answer, and there is nothing to misunderstand."""
     words = Words(message)
-    hello = words.take(w.HELLO)
-    for pattern in (w.GREETING, w.FILLER):
+    hello = words.take(w.GOOD_DAY)
+    hello = words.take(w.HELLO) or hello
+    for pattern in (w.GREETING, w.FILLER, _POLITE):
         words.take(pattern)
     return (hello or "?" in message) and not words.left()
 

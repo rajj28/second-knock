@@ -343,7 +343,7 @@ def _details(out: Decision, said: Reading, parcel: Parcel, serviceable) -> bool:
         _to_desk(out, "away", "The customer is away until after the last day we can book", {"date": delivery_days()[-1].isoformat()})
         return True
     if (wanted["reattempt"] or state.day) and not state.booked:
-        _choose_slot(out)
+        _choose_slot(out, "soonest" in said.asks)
     if wanted["address"] and _address_question(out, said, parcel, serviceable):
         return True
     state.proposal = _proposal(state, parcel)
@@ -619,14 +619,14 @@ def _remember(state: State, said: Reading) -> None:
         state.prepaid = "prepaid" in said.asks
 
 
-def _choose_slot(out: Decision) -> None:
+def _choose_slot(out: Decision, soonest: bool = False) -> None:
     """Turns "tomorrow", "evening" or "any time" into one slot that can be booked, and says so if we had to change it."""
     state, today = out.state, clock.today()
     wanted = date.fromisoformat(state.day) if state.day else None
     free = {day: [slot for slot in open_slots(day) if slot not in state.not_slots]
             for day in delivery_days() if day.isoformat() not in state.not_days}
     free = {day: slots for day, slots in free.items() if slots}
-    first = wanted or today + timedelta(days=1)
+    first = wanted or (today if soonest else today + timedelta(days=1))
     days = [day for day in free if day >= first] or list(free)[-1:]
     if state.slot:
         days = [day for day in days if state.slot in free[day]] or days

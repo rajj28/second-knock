@@ -425,8 +425,8 @@ when|robot ho kya|who
 when|तुम रोबोट हो?|who
 when|நீங்க ரோபோவா|who
 when|kaun bol raha hai|who
-when|यह स्कैम है क्या|who
-when|இது ஏமாத்து வேலையா|who
+when|यह स्कैम है क्या|trust
+when|இது ஏமாத்து வேலையா|trust
 when|Rs 100 less and I take it|discount
 when|100 less and I will take it|discount
 when|50 rs kam kar do to le lunga|discount
@@ -776,3 +776,67 @@ confirm|konjam seekiram anuppunga|!earlier
 confirm|no, a day later|day_later
 when|hindi nahi aati, tamil me bolo|language !no
 when|main pehle hi paise bhar dunga|!paid
+when|good morning|hello !morning
+when|Good morning sir, tomorrow evening please|tue evening !morning
+when|good evening|hello !evening
+when|gm|hello
+when|tomorrow good morning time|tue morning
+when|merry christmas|hello !fri
+when|happy new year|hello
+when|merry christmas, come on 26th|sat !fri
+when|காலை வணக்கம்|hello !morning
+when|after new year|!hello
+when|friday, if not then saturday|fri !sat
+when|friday, nahi to saturday|fri !sat
+when|call me, nahi to kal shaam ko|tue evening
+when|kal subah, nahi to shaam|tue
+when|weekend|sat
+when|this weekend evening|sat evening
+when|you decide|anytime
+when|jab aap chaho|anytime
+when|aapki marzi|anytime
+when|up to you|anytime
+when|unga ishtam|anytime
+when|in 1 hour|anytime
+when|within 2 hours|anytime
+when|now|anytime
+when|right now please|anytime
+when|abhi|anytime
+when|not now|later
+when|i am not home right now|!anytime
+when|tracking link|where !prepaid
+when|send me the tracking link|where !prepaid
+when|track karne ka link bhejo|where !prepaid
+when|send the payment link|prepaid
+when|order number?|item
+when|awb?|item
+when|delivery boy lied|nobody_came
+when|he is lying, i was home|nobody_came
+when|wo jhooth bol raha hai, main ghar pe tha|nobody_came
+when|i dont trust this|trust
+when|why should i trust you|trust
+when|how do i know this is real|trust
+when|bharosa nahi hai mujhe|trust !no
+when|i cant trust online payment, cash only|cod
+confirm|good morning, yes|yes
+when|i cant trust online payment, cash only|cod !trust
+when|is this a scam|trust
+when|fraud hai kya|trust
+when|scam lag raha hai|trust
+when|who is this|who
+when|delivery boy is a fraud|!trust
+when|what is the otp|trust
+when|otp kya hai|trust
+when|do i need to give otp|trust
+when|otp mat maango|trust
+when|my card number is 4111 1111 1111 1111|trust
+when|मुझे भरोसा नहीं है|trust !no
+when|நம்பிக்கை இல்ல|trust !no
+confirm|is this real?|trust !yes !no
+confirm|yes but is this genuine?|trust !yes
+when|i dont use upi or gpay|cod !prepaid
+when|asap|soonest anytime
+when|jaldi se jaldi bhejo|soonest anytime
+when|kabhi bhi|anytime !soonest
+when|deliver it right now|soonest
+confirm|as you wish|anytime !no
