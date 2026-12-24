@@ -78,7 +78,7 @@ export default function List() {
         </p>
       )}
       {view === 'needs_person' && rows.length > 1 && (
-        <p className="muted order">Customers who wrote to us come first, the longest wait on top. Below them: no reply yet, the newest on top.</p>
+        <p className="muted order">First the customers who need an answer from you, the longest wait on top. Below them those who went quiet, the newest on top.</p>
       )}
       {rows.length > 0 && (
         <ul className="rows">

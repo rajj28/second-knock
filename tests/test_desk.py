@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from app import auth, casefile, clock, pilot, store
+from app import auth, casefile, clock, followup, pilot, store
 from app.agent import turn
 from app.api import desk
 from app.metrics import metrics
@@ -150,10 +150,12 @@ def test_ten_wrong_passcodes_then_wait(app, fake_clock):
     assert web.post("/api/login", json=right).status_code == 200
 
 
-def test_who_wrote_to_us_comes_first_on_the_desk():
-    rows = [{"replied": False, "minutes_open": 5}, {"replied": True, "minutes_open": 20}, {"replied": False, "minutes_open": 1},
-            {"replied": True, "minutes_open": 90}]
-    assert [row["minutes_open"] for row in sorted(rows, key=desk._who_first)] == [90, 20, 1, 5]
+def test_who_needs_an_answer_comes_first_on_the_desk():
+    def row(minutes, reason, at):
+        return {"minutes_open": minutes, "desk_reason": reason, "last_message": {"at": f"2026-12-21T{at}+05:30"}}
+    rows = [row(5, followup.NO_REPLY_AFTER_CALL, "09:00:00"), row(20, "The customer asked for a person", "09:50:00"),
+            row(1, followup.NO_REPLY_NO_CALL, "08:00:00"), row(90, "Damaged", "09:55:00")]
+    assert [r["minutes_open"] for r in sorted(rows, key=desk._who_first)] == [20, 90, 1, 5]      # by how long they wait for us
 
 
 def test_list_filters_and_counts(client):

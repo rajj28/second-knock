@@ -13,6 +13,7 @@ ANSWERED_CALL_SECONDS = 300  # longer than any call, so a closed browser tab can
 QUIET_FROM, QUIET_UNTIL = 21, 8  # hours in India
 NO_REPLY_AFTER_CALL = "No reply after a reminder and a call"
 NO_REPLY_NO_CALL = "No reply after a reminder"  # eval chats and brands with calls off never ring
+WENT_QUIET = (NO_REPLY_AFTER_CALL, NO_REPLY_NO_CALL)
 
 # The 20 second thread and the "skip the wait" button must not both take the same step.
 _one_step_at_a_time = threading.Lock()

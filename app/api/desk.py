@@ -78,7 +78,6 @@ def _row(p: Parcel) -> dict:
         "human": c.human if c else False, "taken_by": c.taken_by if c else None, "outcome": c.outcome if c else None, "desk_reason": c.desk_reason if c else None, "opted_out": p.opted_out,
         "booked": {k: booked[-1].payload.get(k) for k in ("date", "slot")} if booked and not p.returned else None,
         "last_message": {"text": last.text, "sender": last.sender, "at": iso(last.at)} if last else None,
-        "replied": any(m.sender == "customer" for m in p.messages),
         "first_seen_at": iso(ndr.first_seen_at), "minutes_open": max(0, int((end - failed_at(p)).total_seconds() // 60)),
         "arm": ndr.arm, "source": "simulated" if c and c.channel == "simulated" else ndr.source,
     }
@@ -90,8 +89,11 @@ def _activity(p: Parcel):
 
 
 def _who_first(row: dict) -> tuple:
-    """Who wrote to us waits for an answer: the longest wait first. Who never replied comes after, the freshest first."""
-    return (0, -row["minutes_open"]) if row["replied"] else (1, row["minutes_open"])
+    """Who needs an answer from us, the longest wait first. Who only went quiet comes after them, the freshest first."""
+    if row["desk_reason"] in followup.WENT_QUIET:
+        return 1, row["minutes_open"]
+    since = row["last_message"]["at"] if row["last_message"] else row["first_seen_at"]
+    return 0, datetime.fromisoformat(since).timestamp()
 
 
 class Filters(BaseModel):
