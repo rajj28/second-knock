@@ -199,6 +199,8 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
             out.say.append(("answer_saved_address", {"address": asdict(_full_address(out.state, parcel))}))
     elif said.question == "location" and "address" in said.asks and said.address != Address():
         pass                                                # they wrote it out as well, and that is what we show
+    elif said.question == "where" and (out.state.booked or out.state.returned):    # no day is left to choose
+        out.say.append(("answer_where_set", {}))
     elif said.question and said.question != "link":         # no link was sent yet: "cash is fine" is all this can mean
         out.say.append(("answer_" + said.question, {}))
 

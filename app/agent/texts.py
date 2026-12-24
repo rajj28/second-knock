@@ -412,6 +412,11 @@ TEXTS = {
         "Parcel hamari delivery team ke paas hai. Jo din aap chunenge, us din yeh dobara niklega.",
         "पार्सल हमारी डिलीवरी टीम के पास है। जो दिन आप चुनेंगे, उस दिन यह दोबारा निकलेगा।",
         "பார்சல் எங்கள் டெலிவரி குழுவிடம் உள்ளது. நீங்கள் தேர்ந்தெடுக்கும் நாளில் மீண்டும் அனுப்பப்படும்."),
+    "answer_where_set": (
+        "The parcel is with our delivery team.",
+        "Parcel hamari delivery team ke paas hai.",
+        "पार्सल हमारी डिलीवरी टीम के पास है।",
+        "பார்சல் எங்கள் டெலிவரி குழுவிடம் உள்ளது."),
     "answer_change": (
         "Please keep ₹{amount} ready. We don't know if the rider has change.",
         "₹{amount} ready rakhein. Rider ke paas change hoga ya nahi, yeh humein pata nahi.",

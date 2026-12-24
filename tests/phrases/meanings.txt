@@ -941,3 +941,14 @@ confirm|i would like to change it|change
 confirm|i want to change it to cash|!yes
 confirm|i want to change my mind|!yes
 confirm|i want to change my phone number|!yes
+when|is it out for delivery?|where
+when|has my parcel been shipped|where
+|is it on the way|where
+|parcel nikal gaya kya|where
+|kya parcel raste me hai|where
+|dispatch hua kya|where
+|पार्सल निकल गया क्या|where
+|பார்சல் அனுப்பிட்டீங்களா|where
+when|I am on the way home, come tomorrow|tue deliver !where
+when|main raste me hu kal bhej do|tue deliver !where
+confirm|yes ship it|yes !where

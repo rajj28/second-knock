@@ -375,6 +375,9 @@ if i miss*, if we miss*, miss it again*, missed again*, if im not*, if i am not*
 ASK_WHICH_ADDRESS = phrases("""
 which address*, what address*, what is the address*, whats the address*, what is my address*, whats my address*, address do you have*, address you have*, confirm the address*, confirm my address*, tell me the address*, tell me my address*, send me the address*, show me the address*, show address*, kaunsa address*, konsa address*, kaun sa address*, kon sa address*, kaunse address*, konse address*, kis address*, address kya*, address kaunsa*, address konsa*, kya address*, कौन सा पता*, कौनसा पता*, किस पते*, पता क्या*, कौन सा एड्रेस*, कौनसा एड्रेस*, एड्रेस क्या*, எந்த அட்ரஸ்*, எந்த முகவரி*, என்ன அட்ரஸ்*, என்ன முகவரி*, entha address*, endha address*, enna address*""")
 ASK_WHERE = phrases("""
+/(?:is|was|has|did) (?:it|the parcel|my parcel|the order|my order|parcel|order) (?:already |now |been |get |go )*(?:out for delivery|shipped|dispatched|sent out|out today|on the way|on its way|in transit)/,
+/(?:out for delivery|dispatch|ship|transit me|raste me|nikla|nikal gaya|nikal chuka) (?:hai |h |ho gaya |hua |hui |gaya )*(?:kya|ya nahi)/, /kya (?:parcel |order )?(?:nikal gaya|nikal chuka|dispatch|raste me|out for delivery)[^ ]*/,
+रास्ते में है क्या, निकल गया क्या, निकल चुका है क्या, क्या पार्सल निकल*, கிளம்பிடுச்சா*, அனுப்பிட்டீங்களா*, அனுப்பியாச்சா*,
 parcel safe*, is it safe, order safe*, पार्सल सुरक्षित*, parcel surakshit*, பார்சல் பத்திர*,
 where is*, wheres*, where are*, where did*, track*, tracking*, current status, order status, parcel status, status*, kahan*, kaha*, kidhar*, कहां*, कहाँ*, किधर*, स्टेटस*, எங்கே*, எங்க இருக்கு*, எங்கு*, ஸ்டேட்டஸ்*, enga iruk*, enga*""")
 # "Send me the tracking link" is no wish to pay online.
