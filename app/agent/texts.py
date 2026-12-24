@@ -347,6 +347,29 @@ TEXTS = {
         "Parcel hamari delivery team ke paas hai. Jo din aap chunenge, us din yeh dobara niklega.",
         "पार्सल हमारी डिलीवरी टीम के पास है। जो दिन आप चुनेंगे, उस दिन यह दोबारा निकलेगा।",
         "பார்சல் எங்கள் டெலிவரி குழுவிடம் உள்ளது. நீங்கள் தேர்ந்தெடுக்கும் நாளில் மீண்டும் அனுப்பப்படும்."),
+    "answer_change": (
+        "Please keep ₹{amount} ready. We don't know if the rider has change.",
+        "₹{amount} ready rakhein. Rider ke paas change hoga ya nahi, yeh humein pata nahi.",
+        "₹{amount} तैयार रखिए। राइडर के पास छुट्टे होंगे या नहीं, यह हमें पता नहीं।",
+        "₹{amount} தயாராக வைத்திருங்கள். ரைடரிடம் சில்லறை இருக்குமா என்று எங்களுக்குத் தெரியாது."),
+    "answer_hour": (
+        "We can only book a part of the day, not an exact time.",
+        "Hum sirf din ka hissa book kar sakte hain, exact time nahi.",
+        "हम सिर्फ़ दिन का हिस्सा बुक कर सकते हैं, ठीक समय नहीं।",
+        "நாளின் ஒரு பகுதியை மட்டுமே பதிவு செய்ய முடியும், சரியான நேரத்தை அல்ல."),
+    "answer_rider": (
+        "We don't have the rider's name or number here.", "Rider ka naam ya number hamare paas nahi hai.",
+        "राइडर का नाम या नंबर हमारे पास नहीं है।", "ரைடரின் பெயரோ எண்ணோ எங்களிடம் இல்லை."),
+    "answer_next_time": (
+        "If nobody can take the parcel, it may go back to the seller. If your plans change, write to us here before the delivery.",
+        "Agar koi parcel nahi le paya, to woh seller ke paas wapas ja sakta hai. Plan badle to delivery se pehle yahin likh dein.",
+        "अगर कोई पार्सल नहीं ले पाया, तो वह विक्रेता के पास वापस जा सकता है। योजना बदले तो डिलीवरी से पहले यहीं लिख दीजिए।",
+        "யாரும் பார்சலை வாங்க முடியாவிட்டால், அது விற்பனையாளருக்குத் திரும்பிப் போகலாம். திட்டம் மாறினால், டெலிவரிக்கு முன் இங்கேயே எழுதுங்கள்."),
+    "answer_which_address": (
+        "To protect your privacy, we don't write the address here. If it has changed, send the full new address with the pincode.",
+        "Aapki privacy ke liye hum address yahan nahi likhte. Agar address badal gaya hai, to pincode ke saath poora naya address bhejein.",
+        "आपकी निजता के लिए हम पता यहाँ नहीं लिखते। अगर पता बदल गया है, तो पिनकोड के साथ पूरा नया पता भेजिए।",
+        "உங்கள் தனியுரிமைக்காக முகவரியை இங்கே எழுதுவதில்லை. முகவரி மாறியிருந்தால், பின்கோடுடன் முழு புதிய முகவரியை அனுப்புங்கள்."),
     "answer_other": (
         "We can't answer that here. Reply DESK and a person will write to you.",
         "Iska jawab hum yahan nahi de sakte. DESK likhein, ek person aapko likhega.",
@@ -372,6 +395,9 @@ TEXTS = {
         "Iske liye maaf kijiye. Aapko parcel khud lene jaane ki zaroorat nahi hai. Courier use aapke address par laata hai.",
         "इसके लिए माफ़ कीजिए। आपको पार्सल ख़ुद लेने जाने की ज़रूरत नहीं है। कूरियर उसे आपके पते पर लाता है।",
         "இதற்கு மன்னிக்கவும். பார்சலை நீங்களே சென்று வாங்க வேண்டியதில்லை. கூரியர் அதை உங்கள் முகவரிக்குக் கொண்டு வருவார்."),
+    "sorry_trouble": (
+        "We are sorry for the trouble this has caused you.", "Aapko jo pareshani hui, uske liye maaf kijiye.",
+        "आपको जो परेशानी हुई, उसके लिए माफ़ कीजिए।", "உங்களுக்கு ஏற்பட்ட சிரமத்திற்கு மன்னிக்கவும்."),
     "sorry_loss": (
         "We are very sorry for your loss.", "Aapke dukh mein hum aapke saath hain.",
         "आपके दुख में हम आपके साथ हैं।", "உங்கள் இழப்புக்கு எங்கள் ஆழ்ந்த இரங்கல்."),
@@ -390,6 +416,10 @@ TEXTS = {
         "Iske liye maaf kijiye. Courier ke note mein kuch aur likha hai, isliye humne ise check ke liye mark kiya hai.",
         "इसके लिए माफ़ कीजिए। कूरियर के नोट में कुछ और लिखा है, इसलिए हमने इसे जाँच के लिए दर्ज किया है।",
         "இதற்கு மன்னிக்கவும். கூரியரின் குறிப்பில் வேறு விதமாக உள்ளது, அதனால் இதைச் சரிபார்க்கக் குறித்துள்ளோம்."),
+    "missed_ok": (
+        "No problem, we can come again.", "Koi baat nahi, hum dobara aa sakte hain.", "कोई बात नहीं, हम दोबारा आ सकते हैं।",
+        "பரவாயில்லை, நாங்கள் மீண்டும் வர முடியும்."),
+    "hello_again": ("Hello!", "Namaste!", "नमस्ते!", "வணக்கம்!"),
     # --- Small replies ----------------------------------------------------------------------------------------
     "kept": (
         "OK, we will not send the parcel back.", "Theek hai, parcel wapas nahi bheja jayega.",

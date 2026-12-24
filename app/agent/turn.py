@@ -112,7 +112,7 @@ def receive(conversation_id: str, text: str) -> list[str]:
 def _wants_something(text: str, language: str) -> bool:
     """A customer who said STOP writes "START" or "send it tomorrow". Not "ok" or "thanks"."""
     said = rules.read(text, "", language)
-    return rules.says_start(text) or bool(said.day or said.slot or said.question or said.asks - {"thanks"})
+    return rules.says_start(text) or bool(said.day or said.slot or said.question or said.asks - {"thanks", "hello", "missed_it"})
 
 
 def _answer(conversation_id: str, message_id: int, text: str, first_stop: bool = False, secret: bool = False) -> list[str]:
@@ -229,11 +229,22 @@ def give_up(conversation_id: str) -> list[str]:
 
 def desk_reply(conversation_id: str, text: str) -> None:
     """A person writes to the customer. They may not promise money either."""
-    if safety.promises_money(text):
-        raise safety.MoneyPromise("Nobody may promise a refund, a discount or free delivery. Please say it differently.")
+    safety.no_money(text)
     with store.session() as db:
         db.add(Message(conversation_id=conversation_id, sender="desk", text=text))
         db.get(Conversation, conversation_id).last_agent_at = clock.now()
+
+
+def in_their_language(conversation_id: str, text: str) -> str | None:
+    """What a person wrote, in the customer's language. They check it before it goes out. None if the AI cannot do it now."""
+    safety.no_money(text)
+    with store.session() as db:
+        chat = db.get(Conversation, conversation_id)
+        ndr, _, parcel = _about(db, chat)
+        if safety.HIDDEN in safety.for_model(text, private=_private(ndr, parcel)):
+            raise safety.Private("Names, phone numbers and addresses never go to the AI. Leave them out, or write this one in their language yourself.")
+        language = chat.language
+    return model.translate_reply(text, language, conversation_id) if model.available() else None
 
 
 def in_english(conversation_id: str) -> bool:

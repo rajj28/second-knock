@@ -509,3 +509,55 @@ confirm|yes flat no 7|yes
 when|நாளைக்கு சாயங்காலம் வாங்க, ஆனா ரைடர் ரொம்ப மோசமா பேசினார்|evening rude !abusive
 |delivery boy romba mosama pesinaaru|rude !abusive
 |டெலிவரி பையன் என்னை திட்டினான்|rude !abusive
+# Upset with the service is no insult
+when|3 baar aaya hi nahi, kab tak wait karu|nobody_came upset
+when|how many messages will you send|!upset
+when|pathetic service|upset
+when|pathetic delivery boy|abusive
+when|very bad experience, bring it on friday|upset fri
+when|i am fed up of waiting|upset
+when|how long should i wait?|upset
+when|disappointed with your service|upset
+when|fed up, stop messaging me|STOP
+when|itna wait kaun karta hai|upset
+when|परेशान हो गया हूँ मैं|upset
+when|तीन बार आ चुके हो, कब तक इंतज़ार करूँ|upset
+when|வெறுத்துப் போச்சு|upset
+when|evlo neram wait pannanum|upset
+when|deliver only the second time if you can|!upset
+when|my third time slot is evening|!upset
+when|poor network, evening ok|!upset evening
+when|bad weather, come on friday|!upset fri
+when|system is down in office, come saturday|!upset sat
+when|do baar bell bajana, kal subah aana|!upset tue morning
+when|kitni baar call karoge|!upset
+when|i was not happy with the size, return it|return
+when|wait karunga kal tak|!upset
+when|gusse me hu, order cancel karo|return
+# Why nobody opened: neither a no nor a return
+when|i was not home at that time|missed_it
+when|mai ghar pe nahi thi|missed_it
+when|मैं घर पर नहीं थी|missed_it
+when|நான் வீட்டுல இல்ல|missed_it
+when|naan veetla illa|missed_it
+when|my phone was on silent|missed_it
+when|sorry i was in a meeting|missed_it
+when|ghar pe koi nahi tha|missed_it
+when|was out, come tomorrow evening|missed_it tue evening
+when|rider said nobody at home but i was at home|nobody_came
+when|subah main ghar pe nahi rehta|!morning
+confirm|yes, sorry i was not at home|yes
+confirm|haan par main ghar pe nahi hu|!yes
+# Small questions about the next visit
+when|kitne baje aayega|hour
+when|எத்தனை மணிக்கு வரும்|hour
+when|rider ka number do|rider
+when|will the same rider come|rider
+when|do you have change for 500|change !discount
+when|500 ka khulla hoga kya|change !discount
+when|agar main ghar pe nahi hua to kya hoga?|next_time
+when|which address do you have|which_address
+when|kaunsa address hai aapke paas|which_address
+when|hello?|hello
+when|வணக்கம்|hello
+when|any day after 7pm works for me|!wed evening

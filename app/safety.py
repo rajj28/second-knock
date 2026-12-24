@@ -43,6 +43,10 @@ class MoneyPromise(ValueError):
     """Nobody may promise a refund, a discount or free delivery, on the desk either."""
 
 
+class Private(ValueError):
+    """The text holds something that may not go to the AI."""
+
+
 def hide_secrets(message: str) -> tuple[str, bool]:
     """Takes card numbers, OTPs and passwords out before the message is saved. The second value says if there were any."""
     text = _CARD.sub(HIDDEN, message)
@@ -57,6 +61,11 @@ def promises_money(message: str) -> bool:
     words.take(_COMFORT)
     clauses = [f" {part.strip()} " for clause in words.text.split("|") for part in _NEW_SENTENCE.split(clause)]
     return any((_MONEY.search(clause) or _AMOUNT_OFF.search(clause)) and not _REFUSING.search(clause) for clause in clauses)
+
+
+def no_money(message: str) -> None:
+    if promises_money(message):
+        raise MoneyPromise("Nobody may promise a refund, a discount or free delivery. Please say it differently.")
 
 
 def for_model(message: str, asked: str = "", private: str = "") -> str:

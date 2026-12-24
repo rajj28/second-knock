@@ -266,6 +266,20 @@ def reply(conversation_id: str, body: Reply, name: str = Depends(require_desk)):
     return {"ok": True}
 
 
+@router.post("/conversations/{conversation_id}/translate")
+def translate(conversation_id: str, body: Reply, name: str = Depends(require_desk)):
+    """A reply written in English, in the customer's language. Nothing is sent: the person reads it first."""
+    with store.session() as db:
+        _mine(db, conversation_id, name)
+    try:
+        text = turn.in_their_language(conversation_id, body.text)
+    except (safety.MoneyPromise, safety.Private) as error:
+        raise HTTPException(422, str(error))
+    if text is None:
+        raise HTTPException(503, "The AI cannot translate just now. Use a ready-made reply, or try again in a minute.")
+    return {"text": text}
+
+
 @router.post("/conversations/{conversation_id}/english")
 def english(conversation_id: str):
     """For a person who does not read the customer's language."""

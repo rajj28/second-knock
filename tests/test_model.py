@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from app import store
+from app import safety, store
 from app.agent import model, rules, turn
 from app.agent.types import Parcel, State
 from app.config import settings
@@ -215,6 +215,26 @@ def test_the_desk_reads_a_chat_in_english(world, ai):
         assert [m.why["english"] for m in messages if m.sender == "customer"] == ["My name is [hidden], [hidden]", "Thank you"]
         ours = [m.why["english"] for m in messages if m.sender == "agent"]
         assert ours[0].replace("₹", "").isascii() and all(ours)
+
+
+def test_a_reply_written_in_english_comes_back_in_their_language(world, ai):
+    chat = Chat(world, "CUSTOMER_NOT_REACHABLE", "hi", customer_name="Priya Sharma")
+    chat.says("कल शाम को भेज दो")
+    before = chat.writes, chat.row.status
+    ai.answers = [{"translation": "राइडर 24 तारीख को आएगा।"}, {"translation": "राइडर 25 तारीख को आएगा।"}]
+    assert turn.in_their_language(chat.id, "The rider will come on the 24th.") == "राइडर 24 तारीख को आएगा।"
+    assert turn.in_their_language(chat.id, "The rider will come on the 24th.") is None       # another day than the person wrote
+    assert (chat.writes, chat.row.status) == before                                          # nothing was sent
+
+
+@pytest.mark.parametrize("text, problem", [
+    ("We will refund you today.", safety.MoneyPromise), ("Hello Priya, please wait.", safety.Private), ("Call me on 9876543210.", safety.Private)])
+def test_what_the_desk_may_not_have_translated(world, ai, text, problem):
+    chat = Chat(world, "CUSTOMER_NOT_REACHABLE", "hi", customer_name="Priya Sharma")
+    ai.questions.clear()
+    with pytest.raises(problem):
+        turn.in_their_language(chat.id, text)
+    assert ai.questions == []
 
 
 def test_no_english_when_the_ai_is_away_or_answers_badly(world, ai):

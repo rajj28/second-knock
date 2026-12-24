@@ -15,7 +15,7 @@ DAYS = {
     0: phrases("""today, tdy, 2day, tonight, aj, आज, இன்று*, இன்னைக்*, இன்னிக்*, இன்றைக்*, innaik*, innik*, inniku*, indru*"""),
     1: phrases("""tomorrow*, tmrw*, tmrow, tomo, tmr, tmw, tomm, 2moro, 2mrw, 2morrow, next day, kal, kl, कल, நாளை, நாளைக்கு*, நாளைக்கி*, நாளக்கி*, நாளக்கு*, நாளைக்கே, நாளைய,
         nalai*, nalak*, nalek*, nalik*, nale, naley"""),
-    2: phrases("""day after tomorrow*, day after tmrw*, day after tmr, /day after(?! (?:that|it) )/, dayafter*, overmorrow, parso*, parson, parsu, prso*, kal ke bad, kal ke agle din,
+    2: phrases("""day after tomorrow*, day after tmrw*, day after tmr, /(?<! any )day after(?! (?:that|it) )/, dayafter*, overmorrow, parso*, parson, parsu, prso*, kal ke bad, kal ke agle din,
         परसों*, परसो*, कल के बाद, நாளைக்கு மறுநாள்*, நாளை மறுநாள்*, நாளைக்கு மறுநாள்*, நாளை மறுதினம்*, மறுநாள்*, நாளன்*, நாளானி*, நாளான்*, நாளைக்கழித்து*,
         nalai marunal*, nalaiku marunal*, nalaikku marunal*, nalai maru nal*, marunal*, maru nal*, nalanik*, nalannik*, nalaniku*, /nal+[ai]*n+[ai]+k+[ui]?(?:than|dhan)?/"""),
     3: phrases("""narso*, tarso*, tarson, नरसों*, तरसों*"""),

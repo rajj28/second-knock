@@ -45,7 +45,10 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
     """serviceable(pincode) is the TMS pincode check: True, False, or None if the TMS did not answer."""
     out, said = Decision(copy.deepcopy(state)), copy.deepcopy(said)
     if state.asked == "nothing" and not said.abusive:       # they calmed down after an abusive message
-        out.state.asked = ""
+        if "upset" in said.asks and not _new_details(said):    # still scolding
+            said.abusive = True
+        else:
+            out.state.asked = ""
     if said.stop:
         return _stop(out, said, parcel, serviceable)
     if state.stranger or "wrong_number" in said.asks:
@@ -74,6 +77,8 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
         if not (said.day or said.slot or said.asks & {"deliver", "return", "anytime"}):
             return _to_desk(out, "condolence", "There was a death in the family, so a person handles this with care")
         out.say.append(("sorry_loss", {}))
+    if "upset" in said.asks and state.sorry and state.asked != "desk" and not (_new_details(said) or said.reply or said.question or "return" in said.asks):
+        return _to_desk(out, "desk", "The customer is upset and has said so twice")
     _notes(out, said, parcel)
     if state.returned:
         return _after_return(out, said)
@@ -84,6 +89,11 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
     if understood and not same_question:
         out.state.misses = 0
         return out
+    if not understood and not out.say and ("missed_it" in said.asks or "hello" in said.asks and not state.greeted):
+        out.state.greeted = out.state.greeted or "hello" in said.asks
+        out.say.append(("missed_ok" if "missed_it" in said.asks else "hello_again", {}))
+        out.because = "Says why the parcel was missed, so we ask for a day" if "missed_it" in said.asks else "Only a greeting"
+        return _ask_again(out, parcel)
     if not understood and (out.say or said.off_topic):      # a question, a discount or small talk: back to the delivery
         out.because = out.because or ("Answered, then back to the delivery" if out.say else "Off topic, so back to the delivery")
         out.say = out.say or [("redirect", {})]
@@ -139,6 +149,12 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
             out.say.append((complaint, {}))
             out.events.append((event, {}))
             out.because = "A complaint about the rider, which is noted for the team"
+    if "upset" in said.asks and not out.state.sorry and not said.abusive:
+        out.state.sorry = True
+        out.events.append(("UPSET", {}))
+        if not out.say:                                     # else we have just said sorry
+            out.say.append(("sorry_trouble", {}))
+        out.because = out.because or "The customer is upset: one apology, then the delivery"
     if said.odd_hour and (said.day or said.slot) and not out.state.booked:
         out.say.append(("no_such_hour", {}))
     if "no_landmark" in said.asks:
@@ -158,7 +174,11 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
         out.say.append(("paid_check", {"amount": parcel.cod_amount}) if parcel.cod_amount else ("answer_paid", {}))
     elif said.question == "why":
         out.say.append(("why_" + parcel.reason, {}))
-    elif said.question == "when":                           # "When will it come?" is answered with a slot to agree to
+    elif said.question == "change":
+        out.say.append(("answer_change", {"amount": parcel.cod_amount}) if parcel.cod_amount else ("answer_paid", {}))
+    elif said.question in ("when", "hour"):                 # "When will it come?" is answered with a slot to agree to
+        if said.question == "hour":
+            out.say.append(("answer_hour", {}))
         said.asks |= set() if "later" in said.asks else {"deliver"}
     elif said.question:
         out.say.append(("answer_" + said.question, {}))
@@ -311,6 +331,12 @@ def _details(out: Decision, said: Reading, parcel: Parcel, serviceable) -> bool:
 
 def _no(out: Decision, said: Reading, parcel: Parcel) -> bool:
     state = out.state
+    if said.reply == "no" and state.booked and state.asked in ("", "confirm"):
+        state.proposal, state.asked = [], ""
+        out.say.append(("nothing_changed", {}))
+        out.because = "The customer said no, so nothing is written"
+        _ask_again(out, parcel)
+        return True
     if said.reply != "no" or state.booked or state.asked in ADDRESS_QUESTIONS or "discount" in said.asks:
         return False
     if state.asked == "return":                 # "Shall we send it back?" "No"

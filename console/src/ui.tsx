@@ -66,7 +66,7 @@ export function Facts({ data }: { data: unknown }) {
 const tone = (kind: string) =>
   ['WRITE_CONFIRMED', 'RESOLVED'].includes(kind) ? 'ok'
     : ['WRITE_UNCLEAR', 'WRITE_CHECKED', 'PINCODE_REJECTED', 'REMINDER_SENT', 'CALL_STARTED'].includes(kind) ? 'warn'
-      : ['WRITE_REJECTED', 'SENT_TO_DESK', 'OPTED_OUT', 'NOBODY_CAME', 'MISSING_PARCEL', 'EXTRA_MONEY', 'RUDE_RIDER', 'TOLD_TO_COLLECT'].includes(kind) ? 'signal' : ''
+      : ['WRITE_REJECTED', 'SENT_TO_DESK', 'OPTED_OUT', 'NOBODY_CAME', 'UPSET', 'MISSING_PARCEL', 'EXTRA_MONEY', 'RUDE_RIDER', 'TOLD_TO_COLLECT'].includes(kind) ? 'signal' : ''
 
 export function Timeline({ entries }: { entries: Entry[] }) {
   return (

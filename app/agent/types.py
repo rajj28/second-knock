@@ -35,7 +35,7 @@ class Reading:
     """What one customer message says. Filled by the rules reader or the model reader."""
     reply: str = ""                        # "yes" or "no" to our last question
     # deliver, anytime, address (new, or the one we have is wrong), pincode (the one we have is wrong), prepaid, cod,
-    # no_cash, return, not_ordered, keep, desk, damaged, received (it is already there), exchange, only_day (no other day is possible), later, discount, nobody_came, wrong_number, other_parcel,
+    # no_cash, return, not_ordered, keep, desk, damaged, received (it is already there), exchange, only_day (no other day is possible), later, discount, nobody_came, missed_it, upset, hello, wrong_number, other_parcel,
     # call_first, someone_else, thanks, send_link (with prepaid: they ask for the link, not only about it)
     asks: set = field(default_factory=set)
     day: date | None = None
@@ -46,7 +46,7 @@ class Reading:
     not_slots: set = field(default_factory=set)
     address: Address = Address()
     doubt: bool = False                    # "yes, if ...", "ok, but later": no yes, whatever else reads it as one
-    question: str = ""                     # item, amount, when, why, who, open_box, where, paid, other
+    question: str = ""                     # item, amount, when, hour, why, who, open_box, where, paid, change, rider, next_time, which_address, other
     stop: bool = False
     abusive: bool = False
     off_topic: bool = False
@@ -76,6 +76,8 @@ class State:
     asked: str = ""
     booked: dict = field(default_factory=dict)    # {"date", "slot"} once the TMS confirmed it
     returned: bool = False
+    sorry: bool = False                    # we have apologised for the trouble. Said once
+    greeted: bool = False                  # we answered a "hello?" once. After that it counts as a miss
     stranger: bool = False                 # they said it is the wrong number: no more details about the order
     address_ok: bool = False               # they said the saved address is right, whatever the courier wrote
     no_landmark: bool = False              # they said there is none, so we stop asking

@@ -36,6 +36,29 @@ def test_the_greeting_uses_the_first_name_if_there_is_one(world, saved, hello):
     assert "9876501234" not in opening and "Sharma" not in opening
 
 
+def test_an_upset_customer_gets_one_apology_and_then_help(world):
+    chat, tired, rude = Chat(world), Chat(world), Chat(world)
+    assert "sorry for the trouble" in chat.says("This is the third time you failed. Pathetic service")
+    assert "sorry" not in chat.says("tomorrow evening")
+    chat.says("yes")
+    assert chat.booked == [(TUESDAY, "evening")] and chat.events.count("UPSET") == 1
+    tired.says("worst service ever", "I am fed up")
+    assert tired.row.status == "desk"                               # said twice: a person takes over
+    assert "leave it here" in rude.says("useless idiots, pathetic service")
+    assert rude.row.status == "closed" and "UPSET" not in rude.events
+
+
+def test_an_excuse_or_a_hello_gets_a_kind_word_and_no_return(world):
+    away, hello = Chat(world), Chat(world)
+    reply = away.says("main ghar pe nahi tha")
+    assert "Koi baat nahi" in reply and "wapas" not in reply
+    away.says("kal shaam ko bhej do", "haan")
+    assert away.booked == [(TUESDAY, "evening")]
+    assert "kuch badla nahi" in away.says("nahi bas") and "samajh" not in away.says("rider ka number do")
+    assert away.booked == [(TUESDAY, "evening")]                    # neither message changes the booking
+    assert "Hello!" in hello.says("hello?") and "did not understand" in hello.says("hello?")
+
+
 def test_an_address_and_a_day_go_out_in_that_order(world):
     chat = Chat(world, "ADDRESS_ISSUE")
     chat.says("Flat 4, Green Park Society, near City Mall, Pune 411021. Tomorrow morning")

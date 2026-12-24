@@ -37,13 +37,13 @@ _JOINERS = phrases("and, then, but, also, aur, phir, fir, par, lekin, bas, औ�
 _AROUND_STOP = phrases("actually, no, nope, enough, just, kindly, now, right now, everything, hey, hello, bas, abhi, bus, வேண்டாம், போதும், podhum")
 _NUMBER_NO = re.compile(r"(?<= )(gate|flat|lift|door|shop|room|house|tower|block|lane|plot|street|building) no(?= \w+ )")
 _WHY_NOT = re.compile(r"(?<= )why not(?= (?:\||$))")          # "Why not" says yes, "why not today?" asks
-_QUESTIONS = (("open_box", w.ASK_OPEN_BOX), ("when", w.ASK_WHEN), ("why", w.ASK_WHY), ("amount", w.ASK_AMOUNT), ("item", w.ASK_ITEM), ("who", w.ASK_WHO), ("where", w.ASK_WHERE))
+_QUESTIONS = (("open_box", w.ASK_OPEN_BOX), ("rider", w.ASK_RIDER), ("which_address", w.ASK_WHICH_ADDRESS), ("hour", w.ASK_HOUR), ("when", w.ASK_WHEN), ("why", w.ASK_WHY), ("amount", w.ASK_AMOUNT), ("item", w.ASK_ITEM), ("who", w.ASK_WHO), ("where", w.ASK_WHERE))
 
 
 _STOP_MISTYPED = re.compile(r"\W*(?:stpo|sotp|stopp+|sto+op|sttop|tsop|st0p|stp|sstop|stop[a-z])\W*", re.IGNORECASE)      # the word alone
 
 
-_COMPLAINTS = (("missing", w.MISSING), ("extra_money", w.EXTRA_MONEY), ("rude", w.RUDE), ("collect", w.COLLECT), ("bereaved", w.BEREAVED))
+_COMPLAINTS = (("missing", w.MISSING), ("extra_money", w.EXTRA_MONEY), ("rude", w.RUDE), ("collect", w.COLLECT), ("bereaved", w.BEREAVED), ("upset", w.UPSET))
 
 
 _START = re.compile(r"\W*(?:please |pls |plz )?(?:start|unstop|resume|restart|subscribe|शुरू|chalu)(?: (?:again|messages?|messaging|chat|karo|please|pls|plz))*\W*", re.IGNORECASE)
@@ -133,6 +133,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
             asks.add(name)
     not_now = "bereaved" in asks and words.has(w.NOT_NOW)
     words.take(w.NEUTRAL)
+    if words.take(w.ASK_CHANGE):
+        out.question = "change"
     amounts = [int(number) for match in MONEY.findall(words.text) for number in re.findall(r"\d+", match)]
     if expecting not in ("address", "house", "landmark", "pincode"):
         amounts += [int(number) for match in BID.findall(words.text) for number in match if number and int(number) >= 50]
@@ -218,6 +220,10 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.add("cod")
     if words.take(w.NOBODY_CAME):
         asks.add("nobody_came")
+    if words.has(w.ASK_NEXT_TIME) and "?" in message and not out.question:
+        out.question = "next_time"
+    if words.take(w.MISSED_IT):
+        asks.add("missed_it")
     waiting = words.take(w.STILL_WAITING)             # "great, still not delivered" is no yes
     out.question = out.question or ("where" if waiting else "")
     anytime = words.take(w.ANYTIME)
@@ -276,10 +282,22 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.discard("deliver")
     # A yes with a doubt is not a yes: "ok, but I pay only 300", "yes, if my husband agrees", "ok, who is this?"
     depends = condition and not asks & {"call_first", "someone_else"}
-    out.doubt = bool(depends or waiting or never or when.several or words_said.has(w.UNSURE) or out.question == "who" or asks & {"later", "discount"})
+    away = "missed_it" in asks and words_said.has(w.AWAY_NOW)
+    out.doubt = bool(depends or away or waiting or never or when.several or words_said.has(w.UNSURE) or out.question == "who" or asks & {"later", "discount"})
     if out.reply == "yes" and out.doubt:
         out.reply = ""
+    if not (asks or out.reply or out.day or out.slot or out.question or out.stop or out.abusive or out.off_topic) and _only_hello(message):
+        asks.add("hello")
     return out
+
+
+def _only_hello(message: str) -> bool:
+    """"Hello?", "good morning sir" or a lone "?": they want an answer, and there is nothing to misunderstand."""
+    words = Words(message)
+    hello = words.take(w.HELLO)
+    for pattern in (w.GREETING, w.FILLER):
+        words.take(pattern)
+    return (hello or "?" in message) and not words.left()
 
 
 def _hide_stop(words: Words) -> None:

@@ -17,6 +17,7 @@ export default function Parcel() {
   const [failed, setFailed] = useState<Error>()
   const [english, setEnglish] = useState(false)
   const [untranslated, setUntranslated] = useState('')
+  const [translated, setTranslated] = useState<{ from: string; to: string }>()
 
   if (!data) {
     return (
@@ -62,6 +63,21 @@ export default function Parcel() {
     if (!(await post('/reply', { text: text.trim() }))) setText('')
   }
 
+  /** The person writes English and reads the translation before anything goes out. */
+  async function translate() {
+    setBusy(true)
+    setFailed(undefined)
+    try {
+      const { text: to } = await api<{ text: string }>(`${base}/translate`, { text: text.trim() })
+      setTranslated({ from: text.trim(), to })
+      setText(to)
+    } catch (e) {
+      setFailed(e as Error)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <main className="page parcel">
       <div className="parcel-head">
@@ -96,8 +112,13 @@ export default function Parcel() {
               <div className="ready" role="group" aria-label="Ready-made replies">
                 {data.ready_replies.map((r) => <button type="button" key={r.label} title={r.text} onClick={() => setText(r.text)}>{r.label}</button>)}
               </div>
-              <input aria-label="Reply to the customer" placeholder={`Reply in ${LANGS[parcel.language] ?? parcel.language}`} value={text} onChange={(e) => setText(e.target.value)} />
+              <input aria-label="Reply to the customer" value={text} onChange={(e) => setText(e.target.value)}
+                placeholder={foreign ? `Reply in ${LANGS[parcel.language]}, or write English and translate it` : 'Reply to the customer'} />
+              {foreign && /[a-z]{2}/i.test(text) && text !== translated?.to && !data.ready_replies.some((r) => r.text === text) && (
+                <button type="button" disabled={busy} onClick={translate}>Translate to {LANGS[parcel.language]}</button>
+              )}
               <button className="primary" disabled={busy || !text.trim()}>Send</button>
+              {text && text === translated?.to && <small className="muted" role="status">Translated by AI. Nothing is sent until you press Send. You wrote: {translated.from}</small>}
             </form>
           ) : (
             <p className="muted composer">
