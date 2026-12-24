@@ -17,7 +17,7 @@ DAYS = {
         nalai*, nalak*, nalek*, nalik*, nale, naley"""),
     2: phrases("""day after tomorrow*, day after tmrw*, day after tmr, /(?<! any )day after(?! (?:that|it) )/, dayafter*, overmorrow, parso*, parson, parsu, prso*, kal ke bad, kal ke agle din,
         परसों*, परसो*, कल के बाद, நாளைக்கு மறுநாள்*, நாளை மறுநாள்*, நாளைக்கு மறுநாள்*, நாளை மறுதினம்*, மறுநாள்*, நாளன்*, நாளானி*, நாளான்*, நாளைக்கழித்து*,
-        nalai marunal*, nalaiku marunal*, nalaikku marunal*, nalai maru nal*, marunal*, maru nal*, nalanik*, nalannik*, nalaniku*, /nal+[ai]*n+[ai]+k+[ui]?(?:than|dhan)?/"""),
+        nalai marunal*, nalaiku marunal*, nalaikku marunal*, nalai maru nal*, marunal*, maru nal*, nalanik*, nalannik*, nalaniku*, /nal+[ai]*n+[ai]+k+[ui]?(?:than|dhan)?/, /nal+[ai]*n?[ -]n+[ai]+k+[ui]*(?:than|dhan)?/"""),
     3: phrases("""narso*, tarso*, tarson, नरसों*, तरसों*"""),
     7: phrases("""next week*, agle hafte*, agle week*, अगले हफ्ते*, अगले सप्ताह*, அடுத்த வாரம்*, adutha varam*, coming week"""),
 }
@@ -167,6 +167,7 @@ class Mention:
     slot: str = ""
     verdict: str = "wanted"      # wanted | ruled_out | ignored
     earliest: bool = False       # "I am out till Monday": not before this day
+    week: bool = False           # "this week", with no day named
 
 
 @dataclass
@@ -196,8 +197,13 @@ _CORRECTED = re.compile(r" no (?:sorry|wait|actually) ")
 _TIME_IN_NAME = re.compile(r"(?<= )(?:morning|evening|sunday|monday) (?:star|glory|dew|breeze|view|mist|walk|bazar|nagar|lane|colony|bakery)(?= )")
 
 
+# "कल तक लौटूँगा नहीं तो परसों भेज देना": a "not" and a "so", not an "otherwise".
+_NOT_SO = re.compile(r"( (?:tak|तक) (?:[^ |]+ ){0,3}?(?:[^ |]+(?:unga|ungi|enge|ूंगा|ूँगा|ूंगी|ूँगी|ेंगे|एंगे) )(?:nahi|nahin|nhi|नहीं|नही)) (?:to|toh|तो)(?= )")
+
+
 def read_when(words: Words, expecting: str = "") -> When:
     text = TYPING.sub(lambda m: " ".join("|" for _ in m.group().split()), words.text)
+    text = _NOT_SO.sub(r"\1 |", text)
     text = _TIME_IN_NAME.sub("~ ~", text)
     for match in OTHERWISE.finditer(text):           # "Friday, if not then Saturday": two choices, the first one counts
         if _find(text[:match.start()]) and _find(" " + text[match.end():].lstrip()):
@@ -234,6 +240,12 @@ def read_when(words: Words, expecting: str = "") -> When:
             if mention.verdict != "ignored":
                 result.not_slots |= {"evening"} if mention.verdict == "wanted" else set(SLOTS[:2])
             mention.slot, mention.verdict = "", "wanted" if mention.day and mention.verdict != "ignored" else "ignored"
+    for mention in [m for m in mentions if m.week]:     # "not this week" means Monday at the earliest, unless they name a day
+        if mention.verdict == "ruled_out" and not any(m.day and m.verdict == "wanted" for m in mentions):
+            today = clock.today()
+            mention.day, mention.earliest, mention.verdict = today + timedelta(days=7 - today.weekday()), True, "wanted"
+        else:
+            mention.verdict = "ignored"
     wanted = [m for m in mentions if m.verdict == "wanted"]
     days, slots = [m for m in wanted if m.day], [m for m in wanted if m.slot]
     gone = min((m.day for m in mentions if m.day and m.verdict == "ruled_out"), default=None)
@@ -345,6 +357,9 @@ _REMEMBERED = phrases("remember*, yaad*, yad aa*, yad ay*, yad aya*, woke up, wa
 _FUTURE = re.compile(r" (?:tomorrow|tomorow|day after tomorrow|nalai\w*|நாளை\w*|நாளைக்கு) ")
 
 
+_IF, _IS_NOT = re.compile(r" (?:if|agar|agr|अगर) $"), re.compile(r"^ (?:(?:tak|तक|ko|को) )?(?:nahi|nahin|nhi|nai|not|नहीं|नही) ")
+
+
 def _judge(mention: Mention, before: str, after: str, spoken: str = "") -> None:
     """Decides what the words around a day say about it. "before" ends at the last clause break."""
     same_clause, _, next_clause = after.partition("|")
@@ -394,6 +409,9 @@ def _judge(mention: Mention, before: str, after: str, spoken: str = "") -> None:
         mention.verdict = "ignored" if before.endswith(" than ") and "rather" not in before and "other" not in before else "ruled_out"
         return
     before = SAYS_NO.sub("", before) or " "
+    if _IF.search(before) and _IS_NOT.match(same_clause):      # "agar kal nahi aaye to cancel kar dena"
+        mention.verdict = "ruled_out"
+        return
     past, send = PAST.search(same_clause), SEND.search(same_clause)
     if past and not _FUTURE.search(spoken) and (not send or past.start() < send.start()):
         mention.verdict = "ignored"      # "kal aaye the" is yesterday
@@ -426,6 +444,16 @@ def _signals(text: str) -> list:
 _UNTIL_NIGHT = re.compile(r" ((?:till|until|upto) (?:tomorrow |(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?)(?:day)? ))(?:night|nite|nyt) ")
 _UNTIL_NIGHT_TAK = re.compile(r" ((?:kal|parso|\S+var|\S+day|कल|परसों|\S+वार)) (?:rat|raat|rath|night|रात) (?=(?:tak|तक) (?!bhej|de|la|pahu|aa|भेज|दे|ला|पहु|आ))")
 _NEXT_MONTH = phrases("next month*, agle mahin*, agle mahene*, अगले महीन*, அடுத்த மாச*, அடுத்த மாத*, adutha maas*, adutha mas*, adutha madh*, adutha math*")
+# "Out of town till January", "after New Year next year": the first day of it.
+_MONTH_NAMES = {number: phrases(names) for number, names in {
+    1: "january*, janvari*, janwari*, जनवरी*, ஜனவரி*", 2: "february*, feburary*, farvari*, farwari*, फरवरी*, फ़रवरी*, பிப்ரவரி*", 3: "month of march, march me, march mein, मार्च में, மார்ச்*",
+    4: "month of april, in april, april me, april mein, अप्रैल में, ஏப்ரல்*", 5: "month of may, in may, मई में"}.items()}
+_NEXT_YEAR = phrases("next year*, agle sal*, agle saal*, अगले साल*, अगले वर्ष*, அடுத்த வருஷ*, அடுத்த வருட*, அடுத்த ஆண்டு*, adutha varush*, adutha varusham*, adutha varud*")
+_ROAD_AFTER = re.compile(r"(?= (?:road|street|marg|nagar|chowk|lane|मार्ग|रोड|நகர்))")
+_AFTER_IT = re.compile(r" (?:ke bad|k bad|के बाद)")
+# "Not possible this week" is about every day of it.
+_THIS_WEEK = phrases("this week*, whole week, entire week, full week, this whole week, this entire week, all week, is hafte*, iss hafte*, is week*, iss week*, pura hafta, poora hafta, pure hafte*, poore hafte*, pura week, poora week, इस हफ्ते*, इस हफ़्ते*, इस सप्ताह*, पूरा हफ्ता, पूरे हफ्ते*, "
+                     "இந்த வாரம்*, இந்த வாரத்து*, வாரம் முழு*, வாரம் ஃபுல்*, indha varam*, intha varam*, inda varam*, indha vaaram*, intha vaaram*, inda vaaram*, vaaram full*, varam full*")
 _WEEKS_ON = re.compile(r"(?<= )(?:(?:in|after|for|another) (?:another )?(?P<n>\d{1,2}|[^ \d|~]+) (?:weeks?|months?)|"
                        r"(?P<m>\d{1,2}|[^ \d|~]+) (?:hafte|haftey|hafton|mahine|हफ्ते|हफ़्ते|हफ्तों|महीने|வாரம்|மாசம்|மாதம்|varam|vaaram|masam|maasam) "
                        r"(?:ke bad|ke baad|bad|baad|me|mein|बाद|के बाद|में|கழிச்சு|கழித்து|kazhichu|kalichu|kazhithu|kalithu))(?= )")
@@ -450,6 +478,9 @@ def _find(text: str, asked_when: bool = False) -> list[Mention]:
             add(match)
     for match in _NEXT_MONTH.finditer(text):
         add(match, (today.replace(day=1) + timedelta(days=32)).replace(day=1))
+        found[-1].earliest = True
+    for match in _NEXT_YEAR.finditer(text):
+        add(match, date(today.year + 1, 1, 1))
         found[-1].earliest = True
     for match in _WEEKS_ON.finditer(text):           # "in three weeks", "2 hafte baad"
         number = match["n"] or match["m"]
@@ -484,6 +515,14 @@ def _find(text: str, asked_when: bool = False) -> list[Mention]:
             day = _calendar_date(match)
             if day:
                 add(match, day)
+    for number, pattern in _MONTH_NAMES.items():
+        for match in pattern.finditer(text):
+            ahead = (number - today.month) % 12
+            if 1 <= ahead <= 4 and not _ROAD_AFTER.match(text, match.end()):    # "I ordered in November" is behind us
+                past_it = text[:match.start()].endswith(" after ") or _AFTER_IT.match(text, match.end())
+                month = today.month + ahead + bool(past_it)
+                add(match, date(today.year + (month - 1) // 12, (month - 1) % 12 + 1, 1))
+                found[-1].earliest = True
     for match in BARE_DATE.finditer(text):           # "haan 24 shaam", but not "flat 24" or "5 nahi 24"
         lead, end = text[:match.start()].split()[-1:], text[match.end():].strip(" |")
         if (not lead or lead[0] in LEADS) and (SLOT_NEXT.match(text, match.end()) or (asked_when and not end and not re.search(r"\d", text[:match.start()]))):
@@ -515,6 +554,9 @@ def _find(text: str, asked_when: bool = False) -> list[Mention]:
         named = [m.day for m in sorted(found, key=lambda m: m.start) if m.day and m.start < match.start()]
         after_what = " after " in match.group() and not named        # "the day after that": the day we showed them stays
         add(match, _next_open_day(named[-1]) if named else None if after_what else today + timedelta(days=1))
+    for match in _THIS_WEEK.finditer(text):
+        add(match)
+        found[-1].week = True
     for slot, pattern in (*SLOT_WORDS.items(), ("daytime", DAYTIME)):
         for match in pattern.finditer(text):
             if not NAME_AFTER.match(text, match.end()):
@@ -545,7 +587,7 @@ def _join(mentions: list, text: str) -> list:
     for mention in mentions:
         last = joined[-1] if joined else None
         if last and BETWEEN.match(text[last.end:mention.start]) and not (last.day and mention.day) and (mention.day or mention.slot):
-            last.end, last.day, last.slot = mention.end, last.day or mention.day, last.slot or mention.slot
+            last.end, last.day, last.slot, last.week = mention.end, last.day or mention.day, last.slot or mention.slot, False
         else:
             joined.append(mention)
     return joined

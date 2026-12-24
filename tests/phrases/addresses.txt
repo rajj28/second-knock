@@ -59,3 +59,9 @@ Shop 11, Gandhi Market, near Clock Tower, 4110|Shop 11, Gandhi Market|Clock Towe
 ek 3 zyada lag gaya tha, 411021 hai|||411021
 18, Lotus Street, Adyar, 600020|18, Lotus Street, Adyar||600020
 7A/12, Lake View Apartments, Kothrud, Pune 411021|7A/12, Lake View Apartments, Kothrud||411021
+16 Rose Garden, not 61, 560038|16 Rose Garden||560038
+16 rose garden hai, 61 nahi|16 rose garden||
+not near the school, near the post office||post office|
+dargah ke paas nahi, petrol pump ke paas||petrol pump|
+landmark is not the temple, write bus depot||bus depot|
+पास में स्कूल नहीं, पानी की टंकी लिखिए||पानी की टंकी|

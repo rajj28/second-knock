@@ -21,7 +21,7 @@ Now the numbers must be the same and 80% of the wanted words must be there (`eva
 With the old one the first two rows were 104 and 127.
 
 ## Later chats (`evals/fresh/`)
-Three more rounds, each written by AI agents that did not see our code, each played once before anything was fixed.
+More rounds, each written by AI agents that did not see our code, each played once before anything was fixed.
 
 | Round | Chats | At first sight | Now |
 |---|---|---|---|
@@ -30,6 +30,7 @@ Three more rounds, each written by AI agents that did not see our code, each pla
 | Second round, after the first fixes | 120 | 79 with the labels as written, 113 with corrected labels | 120 |
 | Third round, with short and odd wordings | 80 | 73 (91%) | 77 |
 | Fourth round, half of it Hindi and Tamil | 120 | 115 (96%) | 120 |
+| Fifth round, written the way a judge would test us | 120 | 111 (93%) | 120 |
 
 **The label problem in the second round.** 35 chats that should end without any write were labelled `close_politely`. Our judge keeps that
 label for insults and then wants the closing line. The earlier rounds used `none` for such chats, so we changed the 35 labels to `none`.
@@ -49,6 +50,12 @@ One label can be argued either way. Three are Tamil address chats where the cust
 for, none booked twice. What was wrong: "in the afternoon, I am at the office in the morning" gave the morning (twice); "I bought it from a shop"
 and "the function is over, what for now?" were not read as returns; "give it to the watchman" in Tamil became a landmark. The writer of these
 chats was a language model too, and had seen only a description of the task. Real customers will be harder.
+
+**Fifth round (24 December, code at 05c4440).** The writer was asked to test us like a judge: changes of mind, two wishes in one message, corrections.
+English 27 of 30, Hinglish 29 of 30, Hindi 27 of 30, Tamil 28 of 30, three changes nobody asked for, none booked twice. The worst miss:
+"nothing this week works for me" at the read-back was taken as "works for me" and booked. Now it is a no: we name the last day we can book and call
+a person. The others: "yes, but how much is it?" lost the yes; "the landmark is not the bus stand, write water tank" kept the bus stand;
+"24, not 42" kept both numbers; "in January" was not understood as too far away.
 
 ## Does the AI help? (24 December)
 The third round was played twice before any fix: with the word rules alone, and with Gemini 3.5 Flash-Lite reading every message as well.

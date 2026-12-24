@@ -552,3 +552,20 @@ def test_a_reminder_still_goes_out_for_a_question_after_our_own_booking(world, f
 def messages(chat) -> int:
     with store.session() as db:
         return len(db.scalars(select(Message).where(Message.conversation_id == chat.id)).all())
+
+
+@pytest.mark.parametrize("words", ["nothing this week works for me", "koi bhi din nahi chalega", "इनमें से कोई दिन ठीक नहीं है", "entha naalum set aagathu"])
+def test_when_no_day_works_we_book_nothing_and_call_a_person(world, words):
+    chat = Chat(world)
+    chat.says("tomorrow evening")                                  # we show the visit and ask for a yes
+    chat.says(words)
+    assert chat.writes == [] and chat.row.status == "desk"
+    chat.says("ok my brother can take it Wednesday morning", "yes")  # the chat stays open for a day that does work
+    assert chat.booked == [(WEDNESDAY, "morning")]
+
+
+def test_a_changed_landmark_replaces_the_refused_one(world):
+    chat = Chat(world, "ADDRESS_ISSUE")
+    assert "bus stand" in chat.says("12 Lotus Street, Adyar 600020, near the bus stand")
+    reply = chat.says("the landmark is not the bus stand, write water tank")
+    assert "water tank" in reply and "bus stand" not in reply

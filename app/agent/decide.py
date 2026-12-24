@@ -87,7 +87,7 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
     _notes(out, said, parcel)
     if state.returned:
         return _after_return(out, said)
-    understood = (_waiting(out, said, parcel) or _return(out, said, parcel) or _not_then(out, said, parcel) or _earlier(out, said, parcel) or _yes(out, said, parcel) or _change_of_booking(out, said)
+    understood = (_waiting(out, said, parcel) or _none_works(out, said) or _return(out, said, parcel) or _not_then(out, said, parcel) or _earlier(out, said, parcel) or _yes(out, said, parcel) or _change_of_booking(out, said)
                   or _abuse(out, said) or _details(out, said, parcel, serviceable) or _no(out, said, parcel)
                   or _later(out, said) or _thanks(out, said, parcel))
     same_question = understood and out.state.asked == state.asked and state.asked in ADDRESS_QUESTIONS
@@ -349,9 +349,7 @@ def _details(out: Decision, said: Reading, parcel: Parcel, serviceable) -> bool:
         _to_desk(out, "desk", f"This brand handles this by hand: {', '.join(by_hand)}")
         return True
     if said.earliest and said.day and said.day > delivery_days()[-1] and not state.booked:
-        state.day = state.slot = ""                                 # an earlier day would find nobody at home
-        _to_desk(out, "away", "The customer is away until after the last day we can book", {"date": delivery_days()[-1].isoformat()})
-        return True
+        return _away(out, "The customer is away until after the last day we can book")
     if (wanted["reattempt"] or state.day) and not state.booked:
         _choose_slot(out, "soonest" in said.asks)
     if wanted["address"] and _address_question(out, said, parcel, serviceable):
@@ -449,6 +447,19 @@ def _no(out: Decision, said: Reading, parcel: Parcel) -> bool:
     else:                                       # "When should we come?" "No"
         said.asks.add("return")
         return _return(out, said, parcel)
+    return True
+
+
+def _none_works(out: Decision, said: Reading) -> bool:
+    """"Nothing this week works for me": asking for a day again would not help."""
+    if "none_works" not in said.asks or out.state.booked or _new_details(said) or said.asks & {"return", "not_ordered", "keep", "later"}:
+        return False
+    return _away(out, "None of the days we can book works for the customer")
+
+
+def _away(out: Decision, because: str) -> bool:
+    out.state.proposal, out.state.day, out.state.slot = [], "", ""      # an earlier day would find nobody at home
+    _to_desk(out, "away", because, {"date": delivery_days()[-1].isoformat()})
     return True
 
 

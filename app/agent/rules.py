@@ -16,7 +16,8 @@ HINGLISH = phrases("""se, hua, hui, hue, galti, gaye, gayi, ne, bhi, tak, fir, b
     kya, kab, kyun, kyu, kaise, kaun, kahan, kitna, kitne, paisa, paise, wapas, mat, aana, aao, ana, dena, dijiye, lena, tha, thi, hu, hoon, raha, rahi, rahunga, gaya, theek, thik, sahi, abhi, baad, pehle, tum, tumhara, maine, bekaar, bekar, pagal, bilkul, achha, accha, acha, aaj, aj, baje, tarikh, galat,
     thoda, thodi, tabhi, lunga, lungi, lenge, dunga, dungi, denge, karunga, karungi, karenge, bataunga, bataungi, batata, batati, iske, uske, badle, wahi, jana, kaam, yaad, usse, pehle, aur, kisi, din, pata, toh, wala, chalega, jaldi, lekin, magar, agar, kuch, koi, naya, band, phir, dobara, sirf, sab, jao, lao, milega, hoga, namaste, shukriya, dhanyavad""")
 TAMIL_IN_ENGLISH = phrases("""nalai*, nalak*, naalai*, kalai*, malai*, malaila, madhiyam*, mathiyam*, sayang*, sayan*, iravu, vendam*, venam*, venum, vendum*, illa, illai, irukku, irukken, iruken, iruppen, irupen, enna, eppo, eppadi, epdi, yen, pannunga*, panunga*, pannu*, anuppunga*, anupunga*, anupp*, vanga, varunga, sari, saringa, seri, ama, amam,
-    dhan, enakku, enaku, unga, ungal, veetla, veetu, kudunga*, kodunga*, nandri, vanakkam, konjam, romba, mudiyathu, mudiyadhu, mudiyuma, poi, vandhu*, vanthu*, pakkathula, pathu, mani, manikku, theriyala, solren, solunga, nalla, inniku, innaiku*, innaikku*, marunal*, order pannala, thappu, kasu, panam, evlo, evalo, yaru, neenga, ninga, nee, naan, enga, engal""")
+    dhan, enakku, enaku, unga, ungal, veetla, veetu, kudunga*, kodunga*, nandri, vanakkam, konjam, romba, mudiyathu, mudiyadhu, mudiyuma, poi, vandhu*, vanthu*, pakkathula, pathu, mani, manikku, theriyala, solren, solunga, nalla, inniku, innaiku*, innaikku*, marunal*, order pannala, thappu, kasu, panam, evlo, evalo, yaru, neenga, ninga, nee, naan, enga, engal,
+    thayavu*, dhayavu*, senju, senji*, seinga*, intha, indha, antha, andha, niruthunga*, niruthidunga*, nirutunga*, kizhamai*, kilamai*, kelamai*, velai, velaiku, velaila, mudinju*, mudinja*, mudiyum, mudiyala, varuven, varuvom, varuvan, varen, varom, varanum, vandha, vantha, appo, appuram, aprom, ippo, ipo, summa, irukka, iruka, irukum, irukanum, irukadhu*, irukathu*, irundhu*, irunthu*, irunga, vera, yaro, mathunga*, mathidunga*, mathanum, mathidu*, pakkam, pakathula, pakkathila, ethirla, edhirla, ethirka, kovil, kattalama, kattiten*, katren, kuduthu*, kudukiren*, kudukren*, kudukanum, nanga, ooruku*, oorla, oorle, ooru, varaikum, varaikkum, athuvaraikum, adhuvaraikum, vaika, vachu*, vechu*, mudiyadha, mudiyatha, inime, inimel, inimey, kitta, pesa, pesanum, pesunga*, virumbala, oru, aal, sollunga*, sollu*, podunga*, kidaikuma, kidaikum, kidaikala, illainga, illinga, illaya, illaiya, panna, pannidunga*, pannathinga*, pannadhinga*, pannadheenga*, pannitu*, pannanum, thirupi, thiruppi, thirumba, edhuku, ethuku, ethukku, yenaku, unaku, ungaluku, ungalukku, avanga, avar, avaru, engaluku, engalukku, thambi, ponga, poitu, sendru, kaasu, vangikuren, vangikaren, vangikren, vangiduven, vangikalam, vangitten, vanguven, vangala, vandhale, seekiram, sikiram, sikram, naal, nalum, veedu, veetuku, veettu, vittu, thevai, thevaiyillai, pudikala, pudikkala, venaam, epo, epa, yaar kitta, paakanum, pakanum""")
 ENGLISH = phrases("""the, is, are, was, i, im, ill, ive, my, me, you, your, it, its, this, that, please, want, need, dont, do, not, have, will, can, could, would, should, what, when, where, why, how, who, which, send, deliver, come, tomorrow, morning, evening, afternoon, today, to, at, for, of, and, but, with, order, parcel, am, be, there, here, we, no, yes, on, in, thank, thanks, sorry""")
 _CANCEL = phrases("cancel*, रद्द*, कैंसिल*, कैंसल*, केंसल*, ரத்து*, கேன்சல்*")
 # "Back mat karo", "वापसी नहीं चाहिए", "no return": a return word with a "no" next to it is no yes to a return.
@@ -28,8 +29,14 @@ _NOT_BACK = re.compile(rf"(?<= )(?:{_BACK}(?: (?!{_NOT} |{_SEND_IT} (?:do |द�
 _DESTINATION = re.compile(r"(?<= )(?:send|deliver|bring)(?: (?:it|this|the|parcel|order|my))* (?:to|at|on)(?: (?:my|the|this|our|address|home))*(?= [~|])|"
                           r"(?<= )(?:is|इस) (?:address|adress|pate|jagah|पते|एड्रेस|जगह) (?:pe|par|pr|पे|पर) (?:bhej|bhejo|bhejna|bhejiye|deliver|भेज|भेजो|भेजना|भेजिए)(?: (?:do|dena|karo|kar|दो|देना|करो))*(?= )|"
                           r"(?<= )(?:inda|indha|intha|இந்த) (?:address|adress|அட்ரஸ்|அட்ரஸுக்கு|அட்ரஸ்க்கு|முகவரிக்கு)(?: ?ku)? (?:anup|அனுப்)[^ ]*(?= )")
+# "Naye ghar pe bhejo, <address>", "send it here: <address>": where it goes, not a wish for a day.
+_HERE_IT_IS = re.compile(r"(?<=^ )(?:(?:yes|ok|okay|han|please|ab|हां|अब) )*(?:(?:(?:mere|meri|naye|naya|nae|new|apne|मेरे|नए|नये|अपने) )*(?:ghar|office|home|shop|dukan|yaha|yahan|घर|ऑफिस|दुकान|यहां) "
+                         r"(?:(?:pe|par|pr|me|mein|per|पे|पर|में) )?(?:bhej|bhejo|bhejna|bhejiye|deliver|भेज|भेजो|भेजना|भेजिए|डिलीवर)(?: (?:do|dena|dijiye|karo|kar|karna|दो|देना|दीजिए|करो|कर|करना))*|"
+                         r"(?:send|deliver|bring)(?: (?:it|this|the|parcel|order|my))* here) \|(?= .*\d)")
 _TO_ME = phrases("me, mujhe, mujhko, humein, hume, ghar, home, office, deliver*, मुझे, मुझको, हमें, घर, डिलीवर*, डिलीवरी*, எனக்கு, எங்களுக்கு, வீட்டு*, டெலிவரி*, enaku, enakku, engaluku, vitu*, vitla*, vituku*")
 _ONCE_IT_COMES = re.compile(r"(?<= )(?:gaya|gya|gayi|गया|गयी|गई) (?:to|toh|tho|तो)(?= )")      # "mil gaya to paise dunga"
+_IF_YOU_CANT = re.compile(rf"(?<= )(?:if|agar|agr|अगर) (?!i |i[mv]|my |we |main |mai |mujhe |मैं |मुझे )(?:(?!kal |aj |parso |tomorrow |today |tonight |कल |आज |परसों )[^ |]+ ){{0,4}}?(?:cant|cannot|wont|isnt|not|nahi|nahin|nhi|नहीं|नही)(?= )")
+_BUT_THEN_ASKS = re.compile(r"(?<= )(?:but|par|pr|lekin|magar|पर|लेकिन|मगर|ஆனா|ஆனால்|ana|anal|anaal) (?:[^ |]+ ){0,4}?~[^|]*(?:\| )?$")      # a question of ours was taken out here
 _HMM = phrases("hmm, hm, umm, um, uh, ok, okay, oh, ஹ்ம், ஹ்ம்ம், हम्म, हं")
 _POLITE = phrases("bhai, bhaiya, yaar, please, pls, plz, ji, sir, ye, yeh, ab, abhi, sab, ये, यह, अब, भाई, जी, यार, प्लीज, कृपया")
 _VENDAM_ALONE = phrases("வேண்டாம், வேணாம், வேணா, வேண்டா, vendam, venam, venda, vena, vendaam")
@@ -133,6 +140,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         if not when.day and not when.not_days:        # "not Wednesday, the day after" counts from Wednesday
             words.take(w.A_DAY_LATER)
             asks.add("day_later")
+    none_works = words.take(w.NONE_WORKS)             # before the days and the yes: "nothing this week works for me"
     when = read_when(words, expecting)
     told = (_clauses_of(words, words.places(w.TELL)) - _clauses_of(words, words.places(w.DELIVER))) & _clauses_of(words, when.places)
     if told:                                          # "I will tell you tomorrow evening" says when they write
@@ -150,6 +158,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     all_fine = expecting == "confirm" and words.take(w.ALL_FINE)      # "Is this right?" "No changes needed"
     if expecting in ("confirm", "") and not (out.day or out.slot or words.has(w.NO_CHANGE)) and words.take(w.CHANGE_IT):
         asks.add("change")
+    words.text = _HERE_IT_IS.sub(lambda m: re.sub(r"[^ |]+", "~", m.group()), words.text)
     out.address, used = read_address(words, when, expecting)
     words.hide(used)
     details = when.places | used | words.places(w.PREPAID)
@@ -184,11 +193,16 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     amounts = [int(number) for match in MONEY.findall(words.text) for number in re.findall(r"\d+", match)]
     if expecting not in ("address", "house", "landmark", "pincode"):
         amounts += [int(number) for match in BID.findall(words.text) for number in match if number and int(number) >= 50]
+    if "?" not in message:
+        words.take(w.NO_DISCOUNT_FINE)
     discount = words.take(w.DISCOUNT) or any(cod_amount and amount < cod_amount for amount in amounts)
     if discount and "extra_money" not in asks and not (cod_amount and cod_amount in amounts):
         asks.add("discount")
     if words.take(w.KEEP):
         asks.add("keep")
+    if none_works:
+        asks.add("none_works")
+        out.reply = "no"
     if words.has(w.ONLY_DAY):
         asks.add("only_day")
         words.hide(_places_in(words, _clauses_of(words, words.places(w.ONLY_DAY))))    # "no other day works" is no yes
@@ -249,6 +263,10 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.add("later")
     words.take(w.IF_POSSIBLE)
     condition = words.has(w.CONDITION)
+    if returning and condition and (out.earliest or not (out.day or out.not_days)) and _IF_YOU_CANT.search(words_said.text):
+        condition = False                             # "if you can't keep it till then, send it back": asked once more anyway
+        asks.discard("keep")
+        asks.add("return")
     if returning and condition and out.not_days and not out.day:   # "if not by tomorrow, cancel": they want tomorrow
         out.day, out.not_days = min(out.not_days), set()
     if changed_mind and "keep" not in asks:
@@ -314,6 +332,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         words.hide(_places_in(words, _clauses_of(words, words_said.places(w.A_QUESTION))) & words.places(w.SURELY))
     if paid:                                          # "I already paid online" is no wish to pay online
         asks -= {"prepaid", "no_cash"}
+    if out.question == "amount" and not asks and _BUT_THEN_ASKS.search(words.text):     # "yes, but how much is it?"
+        words.text = _BUT_THEN_ASKS.sub(lambda m: re.sub(r"[^ ]", "~", m.group()), words.text)
     if out.reply != "no":
         out.reply = _yes_or_no(words, details, bool(out.day or out.slot or no_call or asks & {"call_first", "no_bell", "in_person", "keep"}) and not when.several)
     words.take(w.COURIER)

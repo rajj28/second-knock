@@ -64,10 +64,10 @@ _NUMBER_IS = re.compile(r"^(?:my |mera |meri |मेरा )?(?:(flat|plot|shop|
 
 _NUMBER = r"(?:(?:flat|house|door|plot|shop|room|no|number|h|d|makan|ghar|फ्लैट|मकान|घर|नंबर|கதவு|வீட்டு|வீடு|எண்|நம்பர்|டோர்|kathavu|kadhavu|veetu|en|nambar) )*(?:[a-z]{1,2}[ -]?)?\d{1,4}(?: ?[a-z](?= ))?(?:[/-]\w+)*"
 _NOT = r"(?:nahi|nahin|nhi|nai|नहीं|नही|illa|illai|illada|illanga|இல்ல|இல்லை|இல்லைங்க|இல்லங்க)(?: (?:hai|है))?"
-_NOT_THAT_NUMBER = (re.compile(rf"(?<= ){_NUMBER} (?:\| )?(not {_NUMBER})(?= )"),                          # "12C not 12B"
+_NOT_THAT_NUMBER = (re.compile(rf"(?<= ){_NUMBER} (?:[^ |\d]+ ){{0,4}}?(?:\| )?(not {_NUMBER})(?= )"),                          # "12C not 12B"
                     re.compile(rf"(?<= )(not {_NUMBER})(?= (?:\| )?(?:but |its |it is |is )*{_NUMBER} )"),   # "not 12B, 12C"
                     re.compile(rf"(?<= )((?:{_NUMBER}|[a-z]) {_NOT})(?= (?:\| )?{_NUMBER} )"),               # "12B nahi 12C hai"
-                    re.compile(rf"(?<= ){_NUMBER} (?:hai |है )?(?:\| )?({_NUMBER} {_NOT})(?= )"))            # "12C hai, 12B nahi"
+                    re.compile(rf"(?<= ){_NUMBER} (?:[^ |\d]+ ){{0,4}}?(?:\| )?({_NUMBER} {_NOT})(?= )"))   # "12C hai, 12B nahi"
 EDGE_TALK = phrases("""new place is, my place is, place is, new house is, new home is, new flat is, live on, live at, live in, stay on, stay at, stay in, staying at, staying in, living at, living in, padta, padta hai, padta h, padega, pdta, पड़ता है, पड़ेगा, shud, shud be, shd be, /one(?= (?:is|\\|))/, னு, ன்னு, nu, nnu, likh do, likh dijiye, likh dena, add karo, add kar do, add kardo, add karna, add karna tha, add kar dijiye, daal do, dal do, daal dijiye, लिख दो, लिख दीजिए, जोड़ दो, जोड़ दीजिए, डाल दो, சேர்த்து*, சேருங்க*, போடுங்க*, வைங்க*, pls add, kindly, pta, wala, wali, vala, vali, wale, वाला, वाली, वाले, naya pta, pata likho, tha, thi, था, थी, थे, sorry, actually, correct, right, exact, full, complete, proper, current, new, updated, our, write, note, use, take, add, here, here is, heres, below, following, mistake, missing, was, were, wrong, incomplete, only, but, because,
     i stay at, i stay in, i live at, i live in, i am at, staying at, living at, located at, come to, deliver to, send to, bring to, change to, change it to, make it, note down, write down, should be, will be, as follows, now, instead,
     maf kijiye, maf karna, sorry ji, galti se, likh lo, likho, likhiye, likh lijiye, note karo, note kar lo, note kijiye, pura, poora, sahi wala, rehta hu, rehti hu, rehte hai, rahta hu, par bhejo, pe bhejo, par bhej do, pe bhej do, yaha, yahan, isko, usko, ye raha, yeh raha,
@@ -84,7 +84,7 @@ as such, rest is same, rest same, rest all same, rest is ok, rest is correct, re
     mathathu athe, mathadhu adhe, mathathellam athe, mathathu same, mathathellam same, mathathu sari, mathathellam sari, meethi same,
     likhta*, likhti*, likh raha*, likh rahi*, bhejta hu, bhejti hu, bata raha*, bata rahi*, लिखता*, लिखती*, लिख रहा*, लिख रही*, बता रहा*, बता रही*, எழுதுறேன், அனுப்புறேன், சொல்றேன், eluthuren, solren""")
 # Shops and places whose name holds an everyday word.
-NAMES = phrases("/(?:morning|evening|sunday|monday) (?:star|glory|dew|breeze|view|mist|walk)/, bus stop*, shoppers stop, link road, /good (?:morning|evening) (?:bakery|hotel|stores?|cafe|school|sweets|medicals?)/, /(?:morning|evening|sham|subah|sandhya) (?:bazar|nagar|lane|colony|bakery)/, cafe coffee day, coffee day, easy day, big bazar, reliance fresh, reliance smart, more supermarket, more megastore, sunday market, sunday bazar, monday market, friday market, good luck, morning star, evening star, new market")
+NAMES = phrases("/(?:बस|bus) (?:अड्ड|स्टैंड|स्टैण्ड|स्टॉप|स्टाप|डिपो|स्टेशन|ad+[ae]|stand|depot|station)[^ ]*/, /(?:morning|evening|sunday|monday) (?:star|glory|dew|breeze|view|mist|walk)/, bus stop*, shoppers stop, link road, /good (?:morning|evening) (?:bakery|hotel|stores?|cafe|school|sweets|medicals?)/, /(?:morning|evening|sham|subah|sandhya) (?:bazar|nagar|lane|colony|bakery)/, cafe coffee day, coffee day, easy day, big bazar, reliance fresh, reliance smart, more supermarket, more megastore, sunday market, sunday bazar, monday market, friday market, good luck, morning star, evening star, new market")
 _TALK = [value for value in vars(w).values() if isinstance(value, re.Pattern)] + [EDGE_TALK, EDGE_TALK_TOO]
 _PART_OF_NAME = {"main", "new", "old", "the", "नया", "मेन"}      # "Main Road", "New Colony"
 _STARTS_OVER = re.compile(r" (?:wait|sorry|oops|ruko|rukiye|again|full address|fresh se|phir se|fir se|pura|puri|pora|poora|रुको|रुकिए|सॉरी|फिर से|पूरा|இருங்க|மறுபடி|முழு|முழுசா) ")
@@ -141,6 +141,17 @@ _SIGHT = phrases("""atm, bank, college, school, temple, mandir, masjid, mosque, 
 ஏடிஎம், பேங்க், வங்கி, கல்லூரி, காலேஜ், ஸ்கூல், பள்ளி, கோவில், கோயில், மசூதி, சர்ச், ஆஸ்பத்திரி, மருத்துவமனை, பார்க், பூங்கா, நிலையம், ஸ்டேஷன், ஸ்டாண்ட், மார்க்கெட், சந்தை, மால், ஹோட்டல், தியேட்டர், kovil, koil, palli, nilayam""")
 
 
+# "The landmark is not the bus stand", "bus adda ke paas nahi, paani ki tanki likhiye"
+_NOT_BEFORE_IT = re.compile(r" not (?:(?:near|the|a|by|opposite|behind|next|to|beside) )*$")
+_NOT_AFTER_IT = re.compile(rf"^ (?:(?:hai|है) )?{_NOT}(?! (?:to|toh|तो|mil[^ ]*|मिल[^ ]*|a[^ ]*|आ[^ ]*|pata|पता|dikh[^ ]*|दिख[^ ]*)) ")
+
+
+def _is_denied(tokens: list, places: set) -> bool:
+    before, after = " ".join(tokens[:min(places)]), " ".join(tokens[max(places) + 1:])
+    inside = tokens[min(places):max(places) + 1]
+    return "not" in inside or bool(_NOT_BEFORE_IT.search(f" {before} ") or _NOT_AFTER_IT.match(f" {after} "))
+
+
 def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address, set[int]]:
     """The address in the message and the places of its words. expecting: what we just asked for."""
     tokens = words.text.split()
@@ -163,6 +174,9 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
         if waiting and not mark and not _UNIT.match(_text(tokens, chunk).strip()):      # "landmark add karo: Shiv mandir"
             name = _strip_talk(tokens, chunk, names)
             rest, mark, mark_places = [], _raw(words, name) if name else "", set(name)
+        elif mark and _is_denied(tokens, mark_places):    # not that landmark: the next words may name the right one
+            mark, used, waiting = "", used | mark_places, True
+            continue
         waiting = bool(mark_places) and not mark and max(mark_places) == chunk[-1]
         numbers = any(tokens[place][0].isdigit() for place in rest)
         if mark and not (asked or pincode or numbers or started) and "?" in words.raw[words.spans[chunk[-1]][1]:words.spans[chunk[-1]][1] + 2]:

@@ -952,3 +952,24 @@ when|has my parcel been shipped|where
 when|I am on the way home, come tomorrow|tue deliver !where
 when|main raste me hu kal bhej do|tue deliver !where
 confirm|yes ship it|yes !where
+confirm|none of these days suits me|none_works !yes
+confirm|nothing works for me this week|none_works !yes
+confirm|no day is good for me|none_works !yes
+when|koi bhi din theek nahi rahega|none_works !yes
+when|इनमें से कोई दिन ठीक नहीं है|none_works !yes
+when|entha naalum set aagathu|none_works !yes
+when|வேற எந்த நாளும் வேண்டாம், புதன் மட்டும்|!none_works
+when|aur koi din nahi, sirf budhwar|wed !none_works
+confirm|koi bhi din chalega|!none_works
+confirm|sure, but what is the total|yes amount
+confirm|हाँ, लेकिन कुल कितना देना है?|yes amount
+confirm|சரி, ஆனா மொத்தம் எவ்வளவு?|yes amount
+confirm|சரிம்மா|yes
+confirm|okpa|yes
+when|not this week|earliest
+when|we come back in january|earliest
+confirm|if you cannot hold it till then, send it back|return !doubt
+confirm|agar tab tak nahi rakh sakte to wapas bhej do|return !doubt
+confirm|agar kal nahi aaye to order cancel kar dena|tue !return
+confirm|i dont want to keep it|!keep
+desk|return pannidunga|return
