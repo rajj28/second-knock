@@ -159,6 +159,16 @@ OTHERS = [
     (CASH, ["no online, cash hi dunga. kal shaam", "haan"], "book Tue evening"),
 ]
 
+NOTHING_EXTRA = [                                       # only what they asked for, whatever we had suggested
+    ("AREA_NOT_SERVICEABLE", ["send it to my office", "Flat 7, Rose Apartments, Aundh 411021", "yes"], "address 411021"),
+    ("AREA_NOT_SERVICEABLE", ["Flat 7, Rose Apartments, Aundh 411021, tomorrow evening", "yes"], "address 411021, book Tue evening"),
+    (LATER, ["please deliver it", "Flat 7, Rose Apartments, Aundh 411021", "yes"], "address 411021"),
+    (LATER, ["not to the house, send it to my office", "third floor, Sun Towers, Railway Station Road, 411021", "yes"], "address 411021"),
+    (CASH, ["no cash at home", "come tomorrow evening", "yes"], "book Tue evening"),          # our offer to pay online falls away
+    (CASH, ["I will pay online, come tomorrow evening", "forget it, I will pay cash", "yes"], "book Tue evening"),
+    (LATER, ["what is the latest day you can deliver", "ok that one, in the evening", "yes"], "book Thu evening"),
+]
+
 LANGUAGES = [
     # Away until after the last day we can book: a person writes, no earlier day is pushed
     (AWAY, ["I am out of town for 10 days"], ""),
@@ -226,7 +236,7 @@ def told(chat) -> str:
 
 @pytest.mark.parametrize("reason, messages, expected", [
     pytest.param(*case, id=" / ".join(case[1])[:70])
-    for case in SAID_AGAIN + STOP + RETURNS + YES_AND_NO + DATES + ADDRESSES + OTHERS + LANGUAGES])
+    for case in SAID_AGAIN + STOP + RETURNS + YES_AND_NO + DATES + ADDRESSES + OTHERS + NOTHING_EXTRA + LANGUAGES])
 def test_what_the_tms_was_told(world, reason, messages, expected):
     chat = Chat(world, reason)
     chat.says(*messages)

@@ -27,7 +27,7 @@ from app.tms import writer
 MAX_LETTERS = 4096      # as long as a WhatsApp message can be, so a STOP at the end is never cut off
 MAX_TRANSLATED = 30         # messages in one go
 # How long an answer may wait for the TMS. The contest tests look at the TMS right after our answer, so there we wait longer.
-SECONDS, SECONDS_IN_TESTS = 20, 50
+SECONDS, SECONDS_IN_TESTS = 20, 56
 SECONDS_ON_CALL = 8         # nobody waits longer on the phone; a later confirmation comes as a message
 LATE_SECONDS = 8            # for a change that was left over from an earlier message
 NO_REPLY = "No reply"       # start of the desk reasons for customers who went quiet

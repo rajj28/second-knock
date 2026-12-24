@@ -181,6 +181,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         if not when.day and not when.not_days:        # "not Wednesday, the day after" counts from Wednesday
             words.take(w.A_DAY_LATER)
             asks.add("day_later")
+    if words.take(w.LAST_DAY):
+        asks |= {"last_day", "deliver"}
     words.text = _WEEKDAYS_ONLY.sub(_not_on_weekends, words.text)
     none_works = words.take(w.NONE_WORKS)             # before the days and the yes: "nothing this week works for me"
     when = read_when(words, expecting)
@@ -379,6 +381,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         words.take(_OH_WAIT)
     if "return" in asks:
         words.text = _NO_IDEA_WHAT.sub(lambda m: re.sub(r"[^ ]+", "~", m.group()), words.text)
+    surely = words.places(w.SAYS_SURELY)
+    words.hide(surely & words.places(w.LATER))
     if words.take(w.LATER) and not (out.day or out.slot) and out.question != "split" and "not_ordered" not in asks and not (again and unwanted):   # "not later either, send it back"
         asks.add("later")
     if words.has(w.FORGET_IT):
@@ -398,7 +402,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     if out.question == "amount" and not asks and _BUT_THEN_ASKS.search(words.text):     # "yes, but how much is it?"
         words.text = _BUT_THEN_ASKS.sub(lambda m: re.sub(r"[^ ]", "~", m.group()), words.text)
     if out.reply != "no":
-        out.reply = _yes_or_no(words, details, bool(out.day or out.slot or no_call or asks & {"call_first", "no_bell", "in_person", "keep"}) and not when.several)
+        out.reply = _yes_or_no(words, details, bool(out.day or out.slot or no_call or asks & {"call_first", "no_bell", "in_person", "keep"}) and not when.several, surely)
     words.take(w.COURIER)
     if asks & {"no_cash", "prepaid"}:
         words.take(w.THE_DELIVERY)                        # "there is no cash for delivery" does not ask for one
@@ -515,13 +519,13 @@ _BOUGHT_ONLINE = phrases("order* it online, order* online, order* this online, o
 _EXCHANGE_SAID = re.compile(r" (?:exchang|replac|badal|badl|एक्सचेंज|बदल|रिप्लेस|எக்ஸ்சேஞ்ச்|மாத்தி|மாற்றி)")
 
 
-def _yes_or_no(words: Words, details: set, understood: bool = False) -> str:
+def _yes_or_no(words: Words, details: set, understood: bool = False, surely: set = frozenset()) -> str:
     """understood: a day, a time or "call me first" was read, so "yes, but after 6" is a yes with a detail."""
     fine = words.places(w.NOT_WORRIED)
     words.take(w.NOT_WORRIED)
     no = {place for place in words.places(w.NO) if not _is_question(words, place) or len(words.left()) < 2}   # "there is no extra charge, right?"
     words.take(w.NO)
-    yes = {place for place in words.places(w.YES) | _orders(words, details) if not _is_question(words, place)} | fine
+    yes = {place for place in words.places(w.YES) | surely | _orders(words, details) if not _is_question(words, place)} | fine
     words_before, but = words.text, words.places(w.BUT)
     words.take(w.YES)
     words.take(w.DO_IT)

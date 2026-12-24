@@ -50,6 +50,8 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
     if "day_later" in said.asks and _shown(state):          # later than the day we showed, not later than today
         shown = date.fromisoformat(state.day)
         said.day = shown + timedelta(days=2 if shown.weekday() == 5 else 1)
+    if "last_day" in said.asks and not said.day:             # "what is the latest day you can deliver?"
+        said.day = delivery_days()[-1]
     if state.asked == "nothing" and not said.abusive:       # they calmed down after an abusive message
         if "upset" in said.asks and not _new_details(said):    # still scolding
             said.abusive = True
@@ -348,8 +350,9 @@ def _details(out: Decision, said: Reading, parcel: Parcel, serviceable) -> bool:
         said.asks.add("forget_it")                                  # that day was for the cash
     state.proposal = []                                             # what we showed before no longer counts
     _remember(state, said)
-    if "no_cash" in said.asks and not said.asks & {"cod", "deliver"} and not (said.day or said.slot) and "prepaid" in parcel.allowed:
-        state.prepaid = True                                        # offered, and written only after a yes
+    if "no_cash" in said.asks and not said.asks & {"cod", "deliver"} and not (said.day or said.slot or said.not_days) and "prepaid" in parcel.allowed:
+        state.offered_online = not state.prepaid                    # offered, and written only after a yes
+        state.prepaid = True
     if state.prepaid and not parcel.cod_amount:
         state.prepaid = False
         out.say.append(("answer_paid", {}))
@@ -361,7 +364,12 @@ def _details(out: Decision, said: Reading, parcel: Parcel, serviceable) -> bool:
         return True
     if said.earliest and said.day and said.day > delivery_days()[-1] and not state.booked:
         return _away(out, "The customer is away until after the last day we can book")
-    if (wanted["reattempt"] or state.day) and not state.booked:
+    if state.guessed and "address" in said.asks and said.reply != "yes" and not (said.day or said.slot) and not state.booked:
+        state.day = state.slot = ""                                 # they answered our suggestion with a new address
+    named_a_time = said.day or said.slot or state.day or state.slot or said.asks & {"anytime", "soonest"}
+    another_change = _has_address(state) or "address" in said.asks or state.prepaid
+    if (named_a_time or wanted["reattempt"] and not another_change) and not state.booked:      # no time of our own on top of a new address
+        state.guessed = not named_a_time
         _choose_slot(out, "soonest" in said.asks)
     if wanted["address"] and _address_question(out, said, parcel, serviceable):
         return True
@@ -661,7 +669,7 @@ def _remember(state: State, said: Reading) -> None:
         else:
             state.not_slots = state.not_slots + [state.slot]
         state.day = state.slot = ""
-    if "forget_it" in said.asks and state.asked == "confirm":      # "forget it, I will pay online"
+    if "forget_it" in said.asks and state.asked == "confirm" and "cod" not in said.asks:      # "forget it, I will pay online"
         state.day = state.slot = ""
     if "address_ok" in said.asks:
         state.address_ok = True
@@ -690,8 +698,9 @@ def _remember(state: State, said: Reading) -> None:
     if said.slot:
         state.slot = said.slot
         state.not_slots = [slot for slot in state.not_slots if slot != said.slot]
-    if said.asks & {"prepaid", "cod"}:
+    if said.asks & {"prepaid", "cod"} or state.offered_online and (said.day or said.slot):    # they named a day instead of paying online
         state.prepaid = "prepaid" in said.asks
+        state.offered_online = False
 
 
 def _choose_slot(out: Decision, soonest: bool = False) -> None:

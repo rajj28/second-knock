@@ -34,6 +34,7 @@ More rounds, each written by AI agents that did not see our code, each played on
 | Sixth round, by a new writer who was asked to trip us up | 140 | 120 (86%) | 140 |
 | Seventh round, in the style of the brief's samples | 200 | 187 (94%) | 200 |
 | Eighth round, by writers playing a judge who tries to catch us out | 240 | 213 (89%) | 236 |
+| Ninth round, four writers, one for each language, asked for ordinary people with awkward wishes | 240 | 217 (90%) | 240 |
 
 **The label problem in the second round.** 35 chats that should end without any write were labelled `close_politely`. Our judge keeps that
 label for insults and then wants the closing line. The earlier rounds used `none` for such chats, so we changed the 35 labels to `none`.
@@ -81,8 +82,18 @@ customer who gives up on cash because of the change no longer gets the visit tha
 greeted with "we could not reach you"; now we say that no clear reason was noted.
 
 We changed four labels after seeing the misses: the customer said one yes to a new address and a visit shown together, and the label had only the
-address. The 213 is from before that change. Four chats stay wrong and are left as they are: in two the parcel's remark makes us ask for one more
+address. The 213 is from before that change. On 25 December we put the writers' own labels back and changed the program instead (see the ninth round). Four chats stay wrong and are left as they are: in two the parcel's remark makes us ask for one more
 detail than the script answers, in one "the day after that" can be read in two ways, and in one an "ok" follows a visit we had just shown.
+
+**The ninth round (25 December).** 23 of 240 went wrong at first sight and nine of them changed something nobody had asked for; nothing was booked
+twice. What it showed, and what we fixed: "before lunch" was read as the afternoon, "after office" was not read as the evening, "UPI is not working,
+I will pay cash" was offered an online payment again, "not to the house, send it to the office" in Tamil was read as a return, "the latest day you
+can" got the first day, and "third floor, Sun Towers" did not count as a place a courier can find, so the old street stayed next to the new landmark.
+
+The most useful finding was about our own behaviour. When a customer only gave a new address, we added a visit for tomorrow morning that they had
+never mentioned, and one yes confirmed both. Three writers, who did not know of each other, expected only the address to change. Now the address is
+saved on its own and then we ask for the day. In the eighth round we had changed four labels to fit the old behaviour; those have the writers' own
+labels again.
 
 ## Does the AI help? (24 December)
 The third round was played twice before any fix: with the word rules alone, and with Gemini 3.5 Flash-Lite reading every message as well.

@@ -1114,3 +1114,23 @@ when|நாளைக்கு இல்ல புதன் கிழமை வ�
 when|not on tuesday or wednesday morning|not-tue
 when|friday or saturday|fri
 when|not available today and tomorrow|not-tue
+when|kal khane se pehle|tue morning
+when|come before lunch tomorrow|tue morning
+when|not before lunch tomorrow|tue
+when|நாளைக்கு மதிய சாப்பாட்டுக்கு முன்னாடி|tue morning
+when|दफ्तर से आने के बाद कल|tue evening
+when|tomorrow after sunset|tue evening
+when|kal andhera hone ke baad|tue evening
+when|on duty tuesday and wednesday both days|not-tue not-wed
+when|mangal budh dono din duty hai|not-tue not-wed
+confirm|upi is not working, will pay cash|cod !prepaid
+confirm|यूपीआई नहीं चल रहा, नकद दूंगा|cod !prepaid
+|வீட்டுக்கு வேணாம் ஆபீஸ்க்கு அனுப்புங்க|address !return
+|veetuku venam office ku anupunga|address !return
+|office pe mangwa lo|address
+address|third floor, Sun Towers, Railway Station Road|address
+address|மூன்றாவது மாடி, சன் டவர்ஸ், ரயில்வே ஸ்டேஷன் ரோடு|address
+|what is the latest day you can deliver|last_day
+|sabse last din kaunsa hai|last_day
+|கடைசி நாள் எது|last_day
+|today is my last day in office|!last_day

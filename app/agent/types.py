@@ -49,7 +49,7 @@ class Reading:
     # deliver, anytime, address (new, or the one we have is wrong), pincode (the one we have is wrong), prepaid, cod,
     # no_cash, return, not_ordered, keep, desk, damaged, received (it is already there), exchange, only_day (no other day is possible), none_works (no day at all), later, discount, nobody_came, missed_it, not_then (nobody is there at the time we showed), all_day (with not_then), upset, hello, wrong_number, other_parcel,
     # call_first, someone_else, no_bell, in_person, no_call, language (they ask for another one), other_language (one we do not have),
-    # earlier, day_later (than what we showed), thanks, send_link (with prepaid: they ask for the link, not only about it)
+    # earlier, day_later (than what we showed), last_day (the last one we can offer), thanks, send_link (with prepaid: they ask for the link, not only about it)
     asks: set = field(default_factory=set)
     day: date | None = None
     slot: str = ""
@@ -81,6 +81,8 @@ class State:
     note: str = ""                         # for the courier
     missed_day: str = ""                   # the day they wished for, if we cannot book it
     prepaid: bool = False
+    offered_online: bool = False           # paying online was our idea, after "I have no cash"
+    guessed: bool = False                  # the visit we showed was our own suggestion; they named no time
     not_days: list = field(default_factory=list)
     not_slots: list = field(default_factory=list)
     # What a yes would change now: an ordered list of {"kind", "payload"}. Only filled while asked is confirm or return

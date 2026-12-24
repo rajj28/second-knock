@@ -27,6 +27,7 @@
 | "Not on 22 or 23" was read as "come on the 23rd" | A test sentence for the fix above failed for another reason | One "not" counts for the whole list of days. 56 ways to say it are tests now |
 | Ring-me could call a number that had said STOP in a chat. My first fix compared "+91..." with ten digits and would never have matched | Looked at how the TMS stores numbers before trusting the fix | Both forms are compared, with a test |
 | One incomplete change from the desk stopped the check of all unclear writes | Same reviewer | The desk refuses incomplete changes, and one bad row no longer stops the others |
+| The agent added a visit for tomorrow morning when a customer only gave a new address, and one yes confirmed both. In an earlier round we had changed four labels to fit that | Three of the ninth round's writers expected the address alone | A change without a day is saved alone, then we ask for the day. The four labels are back to what their writers wrote |
 
 ## What was not checked by a person yet
 The Hindi and Tamil texts have not been read by a native speaker. No real phone has been called.

@@ -18,14 +18,14 @@ DAYS = {
     2: phrases("""day after tomorrow*, day after tmrw*, day after tmr, /(?<! any )day after(?! (?:that|it) )/, dayafter*, overmorrow, parso*, parson, parsu, prso*, kal ke bad, kal ke agle din,
         परसों*, परसो*, कल के बाद, நாளைக்கு மறுநாள்*, நாளை மறுநாள்*, நாளைக்கு மறுநாள்*, நாளை மறுதினம்*, மறுநாள்*, நாளன்*, நாளானி*, நாளான்*, நாளைக்கழித்து*,
         nalai marunal*, nalaiku marunal*, nalaikku marunal*, nalai maru nal*, marunal*, maru nal*, nalanik*, nalannik*, nalaniku*, /nal+[ai]*n+[ai]+k+[ui]?(?:than|dhan)?/, /nal+[ai]*n?[ -]n+[ai]+k+[ui]*(?:than|dhan)?/"""),
-    3: phrases("""narso*, tarso*, tarson, नरसों*, तरसों*"""),
+    3: phrases("""narso*, tarso*, tarson, नरसों*, तरसों*, नरसो*, तरसो*"""),
     7: phrases("""next week*, agle hafte*, agle week*, अगले हफ्ते*, अगले सप्ताह*, அடுத்த வாரம்*, adutha varam*, coming week"""),
 }
 WEEKDAYS = [phrases(names) for names in (
     "monday*, mon, somwar*, somvar*, सोमवार*, मंडे*, திங்கள்*, திங்கக்*, திங்கட்*, மண்டே*, thingal*, thinga*",
-    "tuesday*, tue, tues, mangalwar*, mangalvar*, manglwar*, manglvar*, mngalwar*, mangal ko, mngl ko, mngal ko, mangl ko, mngl, mngal, मंगलवार*, मंगल को, ट्यूजडे*, செவ்வாய்*, sevvai*, sevvay*",
+    "tuesday*, tue, tues, mangalwar*, mangalvar*, manglwar*, manglvar*, mngalwar*, mangal ko, mngl ko, mngal ko, mangl ko, mngl, mngal, /mangal(?= (?:aur )?[^ ]+ dono)/, /मंगल(?= (?:और )?[^ ]+ दोनों)/, मंगलवार*, मंगल को, ट्यूजडे*, செவ்வாய்*, sevvai*, sevvay*",
     "wednesday*, wed, weds, budhwar*, budhvar*, budwar*, budvar*, bhudwar*, budhbar*, budh ko, budh, बुधवार*, बुध को, बुध, वेडनेसडे*, புதன்*, pudhan*, puthan*, budhan*",
-    "thursday*, thu, thur, thurs, guruwar*, guruvar*, gurvar*, gurwar*, gurubar*, brihaspat*, veervar*, virvar*, brihaspativar*, brihaspatiwar*, गुरुवार*, गुरूवार*, बृहस्पतिवार*, वीरवार*, थर्सडे*, வியாழன்*, வியாழக்*, /v[iy]+a(?:zh|z|l)a[^ ]*/",
+    "thursday*, thu, thur, thurs, guruwar*, guruvar*, gurvar*, gurwar*, gurubar*, brihaspat*, veervar*, virvar*, brihaspativar*, brihaspatiwar*, गुरुवार*, गुरूवार*, बृहस्पतिवार*, वीरवार*, थर्सडे*, /guru(?= (?:(?:aur )?[^ ]+ )?dono din)/, /गुरु(?= (?:(?:और )?[^ ]+ )?दोनों दिन)/, வியாழன்*, வியாழக்*, /v[iy]+a(?:zh|z|l)a[^ ]*/",
     "friday*, fri, shukrawar*, shukravar*, shukrwar*, shukrvar*, sukravar*, sukrwar*, sukrvar*, shukarvar*, shukrabar*, shukr ko, shukra ko, shukarwar*, sukrawar*, jumma*, शुक्रवार*, फ्राइडे*, जुम्मे*, வெள்ளி*, ஃப்ரைடே*, velli*",
     "saturday*, sat, weekend*, वीकेंड*, வீக்கெண்ட்*, shaniwar*, shanivar*, sanivar*, saniwar*, shanibar*, shani ko, शनिवार*, शनि को, सैटरडे*, சனி*, sani, /sani ?k[ie](?:zh|z|l)a[^ ]*/",
     "sunday*, itwar*, itvar*, raviwar*, ravivar*, रविवार*, इतवार*, संडे*, ஞாயிறு*, ஞாயிற்று*, சண்டே*, nayiru*, nyayiru*, gnayiru*",
@@ -41,12 +41,15 @@ FESTIVALS = {(12, 24): phrases("christmas eve, xmas eve"), (12, 31): phrases("ne
 
 SLOT_WORDS = {
     "morning": phrases("""first half,
+/(?<!dopahar ke )(?<!dophar ke )(?<!dopeher ke )(?<!raat ke )(?<!rat ke )(?:khane|khana|khaane) (?:se|ke) (?:pehle|pahle|phle|pehele)/, /(?<!दोपहर के )(?<!रात के )(?:खाने|भोजन) (?:से|के) पहले/, /(?<!இரவு )(?<!நைட் )(?<!மதிய )(?<!மதியம் )சாப்பாட்டுக்கு முன்[^ ]*/, /(?<!night )(?<!iravu )(?<!madhiya )(?<!mathiya )sap+a+t+[ui]+k+u mun+a[^ ]*/,
 nasht*, breakfast*, नाश्त*, டிபன் .. முடிச்ச*, மார்னிங்*, மாரனிங்*, விடியக்கால*, விடியகால*, விடியற்கால*, காலங்காத்தால*, kalangathala*, kalankathala*, vidiyakala*, vidiyarkala*, मॉर्निंग*, मार्निंग*, तड़के*, भोर*, tadke*, bhor me*,
 sbh, sbah, காத்தால*, காலயில*, kathala*, morning*, mrng, mrg, mng, mornin, forenoon, before noon, first half, subah*, subha, suba, subeh, sube, savere*, सुबह*, सुभह*, सुबे, सवेरे*, காலை*, காலைல*, kalai*, kalaila*, kalaiyil*, kalela*"""),
-    "afternoon": phrases("""second half,
+    "afternoon": phrases("""second half, லஞ்சு*, லன்சு*, லஞ்சுக்கு*,
 ஆஃப்டர்நூன்*, ஆப்டர்நூன்*, அஃப்டர்நூன்*, அப்டர்நூன்*, மத்தியான*, மத்யான*, உச்சி வெயில்*, mathiyana*, madhiyana*, mathyana*, mattiyana*, आफ्टरनून*, ऑफ्टरनून*, आफ़्टरनून*, लंच टाइम*, dupahar*, dophar*,
 afternoon*, afternon*, aftrnoon*, aftn, aftnoon, aftrn, afternn, noon, after noon, midday, lunch*, second half, /d[ou]p[aeh]+r[^ ]*/, दोपहर*, दुपहर*, लंच*, लञ्च*, லஞ்ச்*, லன்ச்*, lunch time*, /(?:दिन में|din (?:me|mein)) (?:करीब |लगभग |karib |kareeb )?(?:12|1|2|3|4|१२|१|२|३|४|बारह|एक|दो|तीन|चार|ek|do|teen|tin|char) (?:बजे|baje|bje)[^ ]*/, மதிய*, பிற்பகல்*, மத்தியா*, மதியா*, /ma[dt]h?[iy]+a[nm][^ ]*/"""),
     "evening": phrases("""
+/(?:दफ्तर|दफ़्तर|ऑफिस|ऑफ़िस|आफिस|काम|ड्यूटी|कॉलेज) (?:से )?(?:(?:घर )?(?:आने|लौटने|छूटने|निकलने) )?के बाद/, /(?:daftar|daftr|office|kam|duty|college) (?:se )?(?:(?:ghar )?(?:ane|aane|lautne|chutne|chhutne|nikalne) )?ke bad/,
+/(?:after|post|around) (?:the )?(?:sunset|sundown|dusk|dark)/, /suraj (?:dhal|dub|doob|dhul)[^ ]*(?: ke bad)?/, /(?:सूरज|सूर्य) (?:ढल|डूब)[^ ]*(?: के बाद)?/, /(?:suryast|सूर्यास्त)(?: (?:ke|के) (?:bad|बाद))?/, /(?:சூரியன்|சூரியன|சூரியஸ்தமன|சூரிய அஸ்தமன)[^ ]*(?: (?:மறை|சாஞ்ச|சாய)[^ ]*)?/, /so*u*ri[iy]+[ae]n (?:mara|saanj|sanj|say)[^ ]*/, இருட்டின*, இருட்டுன*, iruttin*, irutina*, andhera hone*, अंधेरा होने*,
 ஈவினிங்*, ஈவனிங்*, பொழுது சாய*, பொழுது சாஞ்ச*, பொழுது போன*, அந்தி*, அந்திப்பொழுது*, pozhudhu saya*, poludhu saya*, pozhuthu saya*, poluthu saya*, ईवनिंग*, इवनिंग*, नाइट*, सांझ*, संझा*, संध्या*, sanjh*, sanjha*, sandhya ko, sandhya me*,
 shm, evening*, evng, evg, eve, evenin, eveng, tonight, night*, nite, nyt, late evening, after office*, after work*, after college*, after duty*, after my office*, after my work*, after my shift*, after my duty*, after my college*, back from work*, back from office*, back from college*, home from work*, home from office*, home from college*, return from work*, return from office*, duty ke bad*, duty se .. bad, kam ke bad*, ड्यूटी के बाद*, काम के बाद*, ட்யூட்டி முடிஞ்ச*, வேலை முடிஞ்ச*, வேலை முடிந்த*, duty mudinj*, velai mudinj*, vela mudinj*, sham, shamko, sham ko, office se .. bad, ऑफिस से .. बाद, ஆபீஸ் .. முடிஞ்ச*, ஆபிஸ் .. முடிஞ்ச*, office .. mudinj*, office .. mudinch*, work .. mudinj*, shyam ko, saam, rat, ratko, ratri, office ke bad*, office se ane*,
         शाम*, साम, सायं*, रात*, ऑफिस के बाद*, மாலை*, மாலைல*, சாயங்கால*, சாயங்கல*, சாய்ந்தர*, சாய்ந்திர*, சாய்ங்கால*, ஈவினிங்*, ஈவ்னிங்*, சாயந்திர*, சாயந்தர*, சாயுங்கால*, இரவு*, ராத்திரி*, நைட்*, ஈவ்னிங்*, ஆபீஸ் முடிஞ்சு*, malai*, malaila*, /say[au]n[dgkt][^ ]*/, iravu*, rathiri*, rathri*, office mudinj*"""),
@@ -74,6 +77,7 @@ RULED_OUT = phrases("""anupad*, anupath*, varadhing*, varathing*, varading*, can
 _LEFT_WITH = re.compile(r" (?:pas|paas|pe|par|me|mein|yaha|yahan|waha|wahan|gate|guard|पास|पे|पर|में|यहां|वहां|गेट|गार्ड)(?: (?:ko|को|hi|ही))? (?:chhod|chod|छोड)[^ ]*")   # "guard ke paas chhod dena"
 _SKIP_IT = re.compile(r" (?:chhod|chod|छोड)[^ ]* ")
 AWAY = phrases("""
+/(?<!guard )(?<!watchman )(?<!security )on duty/, duty hai*, duty h, duty lagi*, duty par*, duty pe, duty rahegi*, ड्यूटी है*, ड्यूटी लगी*, ड्यूटी पर*, ड्यूटी रहेगी*, டூட்டி, ட்யூட்டி, டியூட்டி, டூட்டில*, ட்யூட்டில*, duty iruk*,
 no one is home*, no one is at home*, nobody is home*, nobody is at home*, noone is home*, no one will be*, puja me*, pooja me*, पूजा में*,
 guests are*, guests will*, guests coming*, have guests*, mehman a*, mehmaan a*, मेहमान आ*, விருந்தாளி*,
 have to go*, need to go*, got to go*, have work*, have a meeting*, have an exam*, have an appointment*, have a function*, have a wedding*, jana hai*, jana he, jana padega*, jana h, kaam hai*, meeting hai*, exam hai*, i am at college*, im at college*, i am in college*, im in college*, i have college*, i have class*, i have office*, i have work*, i have school*, i have a class*, i work on, i work in the, i work during*, i work till, i work until, i work from, office rehta hu*, office rehta hoon*, office rehti hu*, office rehti hoon*, office rahta hu*, office rahti hu*, office rehta hai*, office rahta hai*, office rehte*, office me rehta*, office mein rehta*, office me rehti*, office mein rehti*, office me hota*, office mein hota*, office me hoti*, office mein hoti*, dukan par rehta*, dukan pe rehta*, college rehta*, college rahta*, school rehta*, school rahta*, class rehti*, class rahti*, class hoti hai*, meeting rehti*, meeting rahti*, kaam rehta*, kam rehta*, kaam rahta*, kam rahta*, ऑफिस रहता*, ऑफिस रहती*, ऑफिस रहते*, ऑफिस में रहता*, ऑफिस में रहती*, ऑफिस में होता*, ऑफिस में होती*, ऑफिस होता*, दुकान पर रहता*, दुकान पर रहती*, कॉलेज रहता*, कॉलेज होता*, स्कूल रहता*, स्कूल होता*, क्लास रहती*, क्लास होती*, मीटिंग रहती*, मीटिंग होती*, काम रहता*, ஆபீஸ் இருக்*, ஆபீஸ்ல இருப்*, ஆஃபீஸ் இருக்*, ஆஃபீஸ்ல இருப்*, ஆபிஸ் இருக்*, ஆபிஸ்ல இருப்*, காலேஜ் இருக்*, ஸ்கூல் இருக்கும்*, கிளாஸ் இருக்*, மீட்டிங் இருக்*, வேலை இருக்கும்*, எக்ஸாம் இருக்*, பரீட்சை இருக்*, office iruku*, office irukk*, office irukum*, officela irup*, office la irup*, college iruku*, college irukk*, college irukum*, class iruku*, class irukum*, meeting iruku*, meeting irukum*, exam iruku*, exam irukk*, velai irukum*, velai irukkum*, shadi hai*, function hai*, hospital me hu*, hospital me rah*, जाना है*, जाना पड़ेगा*, काम है*, मीटिंग है*, परीक्षा है*, शादी है*, अस्पताल में*, போகணும்*, போகனும்*, போக வேண்டும்*, போறேன்*, போகிறேன்*, poganum*, poganam*, poren*, porom*, கல்யாணம்*, kalyanam*,
@@ -388,6 +392,9 @@ _FUTURE = re.compile(r" (?:tomorrow|tomorow|day after tomorrow|nalai\w*|நா�
 _NEXT_IN_LIST = re.compile(rf"(?:/| (?:\| )?(?:(?P<word>{_LINK}) )?(?:(?:on|the) )?)")
 
 
+_BOTH_DAYS = re.compile(r" (?:\| )?(?:both(?: the| these| of these)? days|dono(?: hi)? din|दोनों(?: ही)? दिन|(?:ரெண்டு|இரண்டு|rendu|irandu|rendu) (?:நாள|naal|nal)[^ ]*) ")
+
+
 def _share_the_not(mentions: list[Mention], text: str) -> None:
     """ "Not on Tuesday or Wednesday", "away on 22, 23 and 24", "22, 23 nahi": the "not" counts for the whole list."""
     index = 0
@@ -401,6 +408,10 @@ def _share_the_not(mentions: list[Mention], text: str) -> None:
             words.append(bool(link["word"]))
         index += len(chain)
         if len(chain) < 2:
+            continue
+        if _BOTH_DAYS.match(text[chain[-1].end:]) and any(m.verdict == "ruled_out" for m in chain) and not any(m.slot for m in chain):
+            for mention in chain:                    # "Tuesday, Wednesday both days I am on duty"
+                mention.verdict = "ruled_out"
             continue
         numbers = all(text[m.start].isdigit() for m in chain)
         if chain[-1].verdict == "ruled_out" and numbers and all(m.verdict == "wanted" for m in chain[:-1]):
@@ -429,6 +440,10 @@ def _share_the_not(mentions: list[Mention], text: str) -> None:
 _LISTED = re.compile(r" (?:on|except|excluding|avoid|skip|any day but) $")
 _AND = re.compile(r" (?:and|n|aur|ya|या|or|और|மற்றும்|um|yum)? ?")
 _IF, _IS_NOT = re.compile(r" (?:if|agar|agr|अगर) $"), re.compile(r"^ (?:(?:tak|तक|ko|को) )?(?:nahi|nahin|nhi|nai|not|नहीं|नही) ")
+
+
+# "Kal lunch se pehle", "மதிய சாப்பாட்டுக்கு முன்னாடி": here "before" stands behind the time.
+_COMES_BEFORE = re.compile(r" (?P<meal>(?:(?:ke|के) (?:khane|khana|khaane|lunch|bhojan|खाने|भोजन|लंच)|சாப்பா[^ ]*|sap+a+t[^ ]*) )?(?:ku |kku |க்கு )?(?:(?:se|ke|से|के) (?:pehle|pahle|phle|pehele|पहले)|முன்[^ ]*|mun+a[^ ]*)(?= )")
 
 
 def _judge(mention: Mention, before: str, after: str, spoken: str = "") -> None:
@@ -462,7 +477,15 @@ def _judge(mention: Mention, before: str, after: str, spoken: str = "") -> None:
     if mention.day and not mention.slot and (AFTER.match(after, 1) or before.endswith(" after ")):
         mention.day, mention.earliest = _next_open_day(mention.day), True
         return
-    if mention.slot in SLOTS and not mention.day and (before.endswith(" before ") or BEFORE.match(after, 1)):
+    before_it = _COMES_BEFORE.match(after)
+    if mention.slot in SLOTS and before_it and not (before_it["meal"] and mention.slot != "afternoon"):
+        if not any(answer == "no" for _, answer in _signals(same_clause[before_it.end() - 1:])[:1]):     # "lunch se pehle mat aana"
+            mention.slot = SLOTS[max(SLOTS.index(mention.slot) - 1, 0)]
+        return
+    if mention.slot in SLOTS and before.endswith(" not before "):
+        return
+    slot_first = mention.slot in SLOTS and (not mention.day or SLOT_WORDS[mention.slot].match(spoken, 1))
+    if slot_first and before.endswith(" before ") or mention.slot in SLOTS and not mention.day and BEFORE.match(after, 1):
         mention.slot = SLOTS[max(SLOTS.index(mention.slot) - 1, 0)]
         return
     if mention.day and (BACK.search(before) or BACK.search(same_clause)):

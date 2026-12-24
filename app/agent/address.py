@@ -110,6 +110,10 @@ _STREETS = {"street", "st", "salai", "nagar", "road", "rd", "colony", "lane", "t
 _STARTS_OVER = re.compile(r" (?:wait|sorry|oops|ruko|rukiye|again|full address|fresh se|phir se|fir se|pura|puri|pora|poora|रुको|रुकिए|सॉरी|फिर से|पूरा|இருங்க|மறுபடி|முழு|முழுசா) ")
 
 
+_FLOOR = re.compile(r"(?i)(?:ground|first|second|third|fourth|fifth|top|pehli|pahli|dusri|doosri|teesri|tisri|chauthi|पहली|दूसरी|तीसरी|चौथी|ऊपरी|தரை|முதல்|முதலாவது|இரண்டாவது|ரெண்டாவது|மூன்றாவது|மூணாவது|நான்காவது|நாலாவது|ஐந்தாவது|அஞ்சாவது|மேல்) "
+                    r"(?:floor|flr|manzil|mala|मंजिल|मंज़िल|फ्लोर|माला|மாடி|தளம்|ஃப்ளோர்)")
+_FLOOR_FIRST = re.compile(_FLOOR.pattern + r",? \S+ \S+")      # "third floor, Sun Towers"
+
 # Two small letters and a number are a flat ("b 12") unless the letters are a word: "by 7", "so 5", "se 11".
 _SMALL_WORDS = r"(?:am|an|as|at|be|by|do|go|he|hi|if|in|is|it|me|my|no|of|oh|ok|on|or|pm|so|to|up|us|we|ye|ya|ka|ke|ki|ko|se|pe|na|ho|hu|to|aj|ab|a|i|u|k|h|n|r|s|x|ji|la|ku|rs)"
 _BARE_UNIT = re.compile(rf"^ (?:(?!{_SMALL_WORDS} )[a-z]{{1,2}} \d|\d+[/-]\d|\d+ [a-z] \d|(?:no|a|h|k|n|r|s) \d+(?:[/-]\w+)? [^\d ]{{3}})")
@@ -118,7 +122,9 @@ _LONE_NUMBER = re.compile(r"^ (?:(?:old|new|purana|naya|no|number|num|எண்|
 _COUNTED = re.compile(r" (?:\d+(?:-\d+)?|had|only had|have a|a) (?:\d+ )?(?:days?|din|dino|times?|bar|things?|items?|orders?|parcels?|people|persons?|log|hours?|hrs|ghante|min|mins|minutes?|weeks?|months?|mahine|years?|sal|"
                       r"note|notes|coins?|calls?|messages?|msgs?|kids|bacche|missed|attempts?|saman|cheez\w*|दिन|बार|घंटे|लोग|महीने|नोट|நாள்|நாளா|தடவை|பேர்|மணி\w*|thadava\w*|tak|तक|வரை\w*) ")
 # "Your boy went to the wrong house", "the number is printed wrong": how it went wrong is not a part of the address.
-STORY = phrases("""enna kodumai*, என்ன கொடுமை*, he is just lazy, he is lazy, just lazy, so lazy, very lazy, /(?:ek|one|a|एक|ஒரு) \d (?:extra|jyada|zyada|jada|reh|rah|miss|missing|kam|less|more|digit|ज्यादा|रह|छूट|अधिक)[^ |]*(?: (?:lag|ho|kar|reh|rah|gaya|gya|diya|tha|hai|h|गया|था|है)[^ |]*)*/, delivery boy, delivery guy, delivery man, delivery person, delivery wala, delivery wale, delivery agent, courier boy, courier guy, courier wala, your boy, your guy, your man, your rider, ur boy, ur guy, ur man, the boy, the guy, the rider, ur rider,
+# "The landmark was the problem": says which part went wrong, and names none.
+_BLAME = phrases("""/(?:लैंडमार्क|लैंड मार्क|landmark|पता|पते|address|pincode|पिनकोड) (?:की|के|ki|ke) (?:वजह|कारण|चक्कर|wajah|wajeh|vajah|karan|chakkar)(?: (?:से|में|se|me))?(?: (?:दिक्कत|problem|dikkat|परेशानी|pareshani|गड़बड़|gadbad|देरी|deri|issue)[^ ]*)?(?: (?:हुई|हुआ|थी|hui|hua|thi|आई|ayi|हो|ho))?(?: (?:है|hai|थी|thi|रही|rahi))*/""")
+STORY = phrases("""/(?:so )?(?:just |first )?(?:please |pls )?(?:fix|sort|solve) (?:this|it|that)(?: out)?(?: first| now)?/, get lost, getting lost, your people, your guys, ur people, ur guys, enna kodumai*, என்ன கொடுமை*, he is just lazy, he is lazy, just lazy, so lazy, very lazy, /(?:ek|one|a|एक|ஒரு) \d (?:extra|jyada|zyada|jada|reh|rah|miss|missing|kam|less|more|digit|ज्यादा|रह|छूट|अधिक)[^ |]*(?: (?:lag|ho|kar|reh|rah|gaya|gya|diya|tha|hai|h|गया|था|है)[^ |]*)*/, delivery boy, delivery guy, delivery man, delivery person, delivery wala, delivery wale, delivery agent, courier boy, courier guy, courier wala, your boy, your guy, your man, your rider, ur boy, ur guy, ur man, the boy, the guy, the rider, ur rider,
     went, go, gone, going, came, reached, visited, couldnt, didnt, search, searched, searching, find, found, lost, call, called, told, asked, shifted, shift, moved, relocated, printed, typed, entered, gave, given, put, last month, last week, last year, this month, this week,
     send there, sent, there, chhap gaya, chap gaya, chhap gya, chap gya, chhapa, likha, likha hai, likha h, likha tha, likh diya, likh di, gaya, gya, gayi, gaye, chala gaya, badal gaya, badal gya, dal diya, daal diya,
     galat, isi, usi, isi pe, usi pe, wahi, waha, wahan, sahi wala, sahi, one sec, ek sec, likho, likh lo, mila, nahi mila, nhi mila, dhund*, dhoond*, bhej*, bej*, boli, bola, chhod, chhoda, reh gaya, reh gya, extra, lag gaya, lag gya,
@@ -181,7 +187,7 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
     denied = _denied_numbers(words.text)
     asked, used = asked or bool(denied) or words.has(NEW_ADDRESS), used | denied
     state, label = words.places(_STATE), words.places(_LABEL)
-    cut = used - denied | when.places | words.places(PHONE) | words.places(MONEY) | old
+    cut = used - denied | when.places | words.places(PHONE) | words.places(MONEY) | words.places(_BLAME) | old
     talk = set().union(*(words.places(pattern) for pattern in _TALK)) - _main_in_name(words, tokens) - words.places(NAMES)
     if pincode:                                       # "send it to my office, 4th floor, Tower B, 122002": the office is part of it
         talk -= words.places(_OFFICE)
@@ -224,10 +230,11 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
         following = [_text(tokens, later) for later in chunks[number + 1:]]
         before_unit = any(_UNIT.match(later.strip()) for later in following)            # "Rose Apartments, flat 301"
         unit_first = _LONE_NUMBER.match(text) and following and PLACE.search(following[0])   # "14, Palm Street"
+        floor_first = _FLOOR.fullmatch(text.strip()) and any(PLACE.search(later) for later in following)        # "third floor, Sun Towers, MG Road"
         is_place = bool(PLACE.search(text)) and (has_number or started or bool(pincode or landmark or before_unit) or asked)
         area = expecting in ("pincode", "confirm") and town and rest     # "Peelamedu Coimbatore" while we talk about the address
         unknown_name = (area or (pincode or landmark) and asked) and not any(place in talk or tokens[place][0].isdigit() for place in rest)
-        if started or is_place or unknown_name or (has_number and (asked or unit_first or _BARE_UNIT.search(text))):
+        if started or is_place or floor_first or unknown_name or (has_number and (asked or unit_first or _BARE_UNIT.search(text))):
             started = True
             streets.append(_tidy(_raw(words, rest)))
             used = used | set(rest)
@@ -306,9 +313,9 @@ def _swap_unit(line1: str, unit: str) -> str:
 
 
 def has_house(line1: str) -> bool:
-    """Enough for a courier to find the door: a number, or a named house or village."""
+    """Enough for a courier to find the door: a number, a named house or village, or a floor and the building."""
     named = re.search(r"villa|niva|niwa|bhav|bhaw|sadan|manzil|house|hostel|village|gaon|gram|shop|office|makan|kothi|गांव|मकान|भवन|निवास|दुकान|हॉस्टल|கிராம|விடுதி|கடை", line1, re.IGNORECASE)
-    return len(line1.strip()) >= 5 and bool(re.search(r"\d", line1) or named)
+    return len(line1.strip()) >= 5 and bool(re.search(r"\d", line1) or named or _FLOOR_FIRST.search(line1))
 
 
 # --- Parts ----------------------------------------------------------------------------------------------------
@@ -555,7 +562,14 @@ _LETTERS = {"ए": "A", "बी": "B", "सी": "C", "डी": "D", "ஏ": "A",
 _LETTER_NAME = re.compile(rf"(?<!\S)(\d{{1,4}})[ -]?({'|'.join(_LETTERS)})(?=$|[ ,](?! ?(?:ब्लॉक|विंग|टावर|பிளாக்|விங்)))")
 
 
+# "703 hai flat", "45 number makan": the number came first.
+_NUMBER_FIRST = re.compile(r"(\d{1,4}[a-zA-Z]?),? (?:(?:hai|h|he|है|is|no|number|nambar|नंबर) )*(flat|makan|house|door|shop|plot|ghar|फ्लैट|मकान|घर)(?: (?:no|number|nambar|नंबर))?(?: (?:hai|h|है))?", re.IGNORECASE)
+
+
 def _tidy(street: str) -> str:
+    first = _NUMBER_FIRST.fullmatch(street.strip(" ,.-"))
+    if first:
+        street = f"{first[2]} {first[1]}"
     match = _NUMBER_IS.match(street)
     if match:
         street = f"{match.group(1).capitalize()} {street[match.end():]}" if match.group(1) else street[match.end():]

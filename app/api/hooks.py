@@ -13,8 +13,8 @@ from app.config import settings
 from app.store import Conversation, Tenant
 from app.tms import client as tms
 
-# Many chats may start at once, and the TMS allows 30 requests a minute per key. Most clients and proxies give up after 60 s.
-READ_SECONDS = 48
+# Many chats may start at once, and the TMS allows 30 requests a minute per key. After a full minute there is a place again.
+READ_SECONDS = 70
 
 
 def only_when_on() -> None:
