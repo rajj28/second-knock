@@ -161,7 +161,8 @@ def test_who_needs_an_answer_comes_first_on_the_desk():
 def test_list_filters_and_counts(client):
     body = client.get("/api/desk/parcels").json()
     assert body["total"] == 6 and body["pages"] == 1 and body["brands"] == ["Kiva", "Nilam"]
-    assert body["counts"] == {"all": 6, "needs_person": 1, "waiting": 1, "resolved": 3, "closed": 0}
+    assert body["counts"] == {"all": 6, "needs_person": 1, "waiting": 1, "resolved": 3, "closed": 0, "not_messaged": 1}
+    assert [row["awb"] for row in client.get("/api/desk/parcels?view=not_messaged").json()["rows"]] == [next(row["awb"] for row in body["rows"] if not row["conversation_id"])]
     assert body["counts"]["resolved"] == client.get("/api/desk/metrics").json()["resolved"]     # a confirmed return is settled too
     control = next(row for row in body["rows"] if row["arm"] == "control")
     assert control["conversation_id"] is None and control["status"] == "not_started"
@@ -353,6 +354,9 @@ def test_rates_wait_for_enough_parcels(database, fake_clock):
         for ndr in db.scalars(select(Ndr)):
             ndr.source = "try"
     assert not pilot.paused()           # visitors trying STOP on the test page do not stop the pilot
+    with store.session() as db:
+        assert not any(brand["agent"]["parcels"] for brand in pilot.report(db)["brands"])                # nor are they pilot customers
+        assert metrics(db)["contacted"] == 20 and metrics(db)["median_minutes_to_first_message"] is None    # and they say nothing about speed
 
 
 def test_arm_is_fixed():

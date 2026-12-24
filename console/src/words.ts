@@ -11,7 +11,7 @@ export const LANGS: Record<string, string> = { en: 'English', hinglish: 'Hinglis
 export const TEST_LANGS = { ...LANGS, ta_latin: 'தமிழ், English letters' }
 export const STATUSES: Record<string, string> = {
   waiting: 'Waiting for customer', resolved: 'Resolved', desk: 'Needs a person', closed: 'Closed', opted_out: 'Asked us to stop',
-  not_started: 'Not started',
+  not_started: 'Not messaged', closed_elsewhere: 'Closed without us',
 }
 export const ACTIONS: Record<string, string> = {
   reattempt: 'Book a delivery slot', address: 'Correct the address', prepaid: 'Send a payment link', rto: 'Mark for return', opt_out: 'Stop all messages',

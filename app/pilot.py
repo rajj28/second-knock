@@ -106,8 +106,8 @@ def paused() -> bool:
 
 
 def report(db) -> dict:
-    """Agent against control for each brand. Every new failure of a side counts, contacted or not."""
-    parcels = new_failures(db, load_parcels(db))
+    """Agent against control for each brand. Every new failure of a side counts, contacted or not. The test page is no pilot customer."""
+    parcels = new_failures(db, [p for p in load_parcels(db) if p.ndr.source != "try"])
     rollout = {brand.name: brand.rollout_percent for brand in db.scalars(select(Brand))}
     brands = []
     for name in sorted({p.ndr.brand for p in parcels} | set(rollout)):
@@ -122,4 +122,4 @@ def report(db) -> dict:
     rules = stop_rules(db)
     return {"brands": brands, "stop_rules": rules, "targets": targets(db),
             "paused": _paused_by_person(db) or not all(rule["ok"] for rule in rules),
-            "note": "Only failures since the agent was switched on are counted. Control outcomes show only when they are recorded here."}
+            "note": "Only failures since the agent was switched on are counted, without chats from the test page. Control outcomes show only when they are recorded here."}

@@ -88,10 +88,10 @@ class Parcel:
 
     @property
     def view(self) -> str:
-        """Which list in the console the parcel belongs to. Empty if nobody has started on it."""
+        """Which list in the console the parcel belongs to."""
         chat = self.conversation
         if not chat:
-            return ""
+            return "closed" if self.ndr.closed_at else "not_messaged"
         if chat.status == "desk" or (chat.human and chat.status == "waiting"):
             return "needs_person"
         if self.resolved:
@@ -214,7 +214,7 @@ def metrics(db, days: int = 7) -> dict:
     since = clock.now() - timedelta(days=days)
     parcels = load_parcels(db, since)
     contacted, rescued = [p for p in parcels if p.contacted], sum(p.rescued for p in parcels)
-    timed = new_failures(db, parcels)
+    timed = new_failures(db, [p for p in parcels if p.ndr.source != "try"])     # a visitor of the test page answers at once
     model, messages, calls = costs(db, parcels)
     total = model + messages + calls
     statuses = Counter(w.status for p in parcels for w in p.writes)

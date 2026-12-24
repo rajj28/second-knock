@@ -5,7 +5,7 @@ import { api, Parcels, Row, usePoll } from '../api'
 import { Problem } from '../ui'
 import { age, day, LANGS, plain, reasonName, REASONS, rupees, STATUSES } from '../words'
 
-const VIEWS = [['needs_person', 'Needs a person'], ['waiting', 'Waiting'], ['resolved', 'Resolved'], ['closed', 'Closed'], ['all', 'All']]
+const VIEWS = [['needs_person', 'Needs a person'], ['waiting', 'Waiting'], ['resolved', 'Resolved'], ['closed', 'Closed'], ['not_messaged', 'Not messaged'], ['all', 'All']]
 
 /** Rows already on screen keep their place when the list refreshes, so nothing moves under the pointer. */
 function useSteadyRows(rows: Row[], key: string) {
@@ -80,6 +80,9 @@ export default function List() {
       {view === 'needs_person' && rows.length > 1 && (
         <p className="muted order">First the customers who need an answer from you, the longest wait on top. Below them those who went quiet, the newest on top.</p>
       )}
+      {view === 'not_messaged' && rows.length > 0 && (
+        <p className="muted order">Nobody has messaged these customers. The agent starts by itself only when a failure is under 14 hours old, so with older ones you decide. The newest is on top.</p>
+      )}
       {rows.length > 0 && (
         <ul className="rows">
           <li className="row head" aria-hidden="true">
@@ -122,7 +125,7 @@ function ParcelRow({ row }: { row: Row }) {
       <span><span>{row.brand}, {rupees(row.amount)}</span><small>{row.item}</small></span>
       <span>{reasonName(row.reason)}</span>
       <span className="state">
-        {row.conversation_id
+        {row.conversation_id || row.status === 'closed_elsewhere'
           ? <b className={needs ? 'signal' : row.status === 'resolved' ? 'ok' : ''}>{row.human ? `With ${row.taken_by ?? 'a person'}` : STATUSES[row.status] ?? plain(row.status)}</b>
           : <button disabled={state === 'starting'} onClick={start}>{state === 'starting' ? 'Messaging' : 'Message them'}</button>}
         <small>{detail}</small>

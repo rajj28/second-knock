@@ -142,7 +142,7 @@ function row(r) {
   }
 }
 
-const viewOf = (p) => (p.status === 'desk' || (p.human && p.status === 'waiting') ? 'needs_person' : p.status === 'opted_out' ? 'closed' : p.status)
+const viewOf = (p) => (p.status === 'desk' || (p.human && p.status === 'waiting') ? 'needs_person' : p.status === 'opted_out' ? 'closed' : p.status === 'not_started' ? 'not_messaged' : p.status)
 
 function parcels(query) {
   const needle = (query.get('q') ?? '').toLowerCase()
@@ -151,7 +151,7 @@ function parcels(query) {
   const view = query.get('view') ?? 'all'
   const shown = found.filter((p) => view === 'all' || viewOf(p) === view)
   const counts = { all: found.length }
-  for (const name of ['needs_person', 'waiting', 'resolved', 'closed']) counts[name] = found.filter((p) => viewOf(p) === name).length
+  for (const name of ['needs_person', 'waiting', 'resolved', 'closed', 'not_messaged']) counts[name] = found.filter((p) => viewOf(p) === name).length
   return { rows: shown, total: shown.length, page: 1, pages: 1, counts, brands: [...new Set(rows.map((r) => r.brand))].sort() }
 }
 

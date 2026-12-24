@@ -1,5 +1,6 @@
 // What the agent has achieved, the pilot against the control group, and test results.
-import { useState } from 'react'
+import { ReactNode, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api, Metrics, Pilot, Split, usePoll } from '../api'
 import { Problem } from '../ui'
 import { age, LANGS, plain, reasonName, rupees } from '../words'
@@ -13,7 +14,7 @@ const minutes = (value: number | null) => (value === null ? 'No data yet' : valu
 function headline(m: Metrics): [string, string, string][] {
   return [
     ['Resolved', `${m.resolved}`, 'Parcels settled: a chat marked resolved, or a confirmed return.'],
-    ['Time to resolve', minutes(m.median_minutes_to_resolve), `Middle value, from the failed delivery to the confirmed outcome. Nine in ten took at most: ${minutes(m.nine_in_ten_minutes_to_resolve)}. Only failures since the agent was switched on.`],
+    ['Time to resolve', minutes(m.median_minutes_to_resolve), `Middle value, from the failed delivery to the confirmed outcome. Nine in ten took at most: ${minutes(m.nine_in_ten_minutes_to_resolve)}. Only failures since the agent was switched on, without chats from the test page.`],
     ['Time to first message', minutes(m.median_minutes_to_first_message), `Middle value, from the failed delivery. Failures between 8 AM and 9 PM: ${minutes(m.median_minutes_to_first_message_day_failures)}. Target: 30 min.`],
     ['Cost per rescue', m.cost_per_rescue_inr === null ? 'No data yet' : rupees(m.cost_per_rescue_inr), 'AI, message and call cost divided by rescued parcels.'],
     ['Double bookings', `${m.double_bookings}`, 'Parcels booked more than once by us. This must stay at zero.'],
@@ -27,8 +28,8 @@ function headline(m: Metrics): [string, string, string][] {
 
 // From the first message to the new booking. A short bar shows where customers get lost.
 function Funnel({ m }: { m: Metrics }) {
-  const steps: [string, number, string][] = [
-    ['Messaged', m.contacted, `Out of ${m.received} failed deliveries received. Those over 14 hours old when they came in stay with the desk.`],
+  const steps: [string, number, ReactNode][] = [
+    ['Messaged', m.contacted, <>Out of {m.received} failed deliveries received. Those over 14 hours old when they came in are <Link to="/desk?view=not_messaged">left to the desk</Link>.</>],
     ['Replied', m.replied, `${percent(m.replied, m.contacted)} of those messaged, by chat or on a call.`],
     ['Rescued', m.rescued, `${percent(m.rescued, m.contacted)} of those messaged have a new delivery booked. It still has to be delivered.`],
   ]

@@ -25,7 +25,7 @@ from app.tms.writer import AlreadyDecided
 
 router = APIRouter(prefix="/api/desk", dependencies=[Depends(require_desk)])
 PAGE_SIZE = 25
-VIEWS = ("needs_person", "waiting", "resolved", "closed")
+VIEWS = ("needs_person", "waiting", "resolved", "closed", "not_messaged")
 EVAL_RESULTS = Path(__file__).resolve().parents[2] / "evals"
 TIMELINE_SECONDS = 30  # the console refreshes often and the TMS allows only 30 requests a minute
 _tms_cache: dict[tuple, tuple] = {}
@@ -74,7 +74,7 @@ def _row(p: Parcel) -> dict:
     return {
         "ndr_id": ndr.id, "conversation_id": c.id if c else None, "awb": ndr.awb, "brand": ndr.brand, "item": item,
         "amount": ndr.cod_amount, "customer": ndr.customer_name, "city": ndr.city, "reason": ndr.reason,
-        "language": c.language if c else ndr.preferred_language, "status": c.status if c else "not_started",
+        "language": c.language if c else ndr.preferred_language, "status": c.status if c else "closed_elsewhere" if ndr.closed_at else "not_started",
         "human": c.human if c else False, "taken_by": c.taken_by if c else None, "outcome": c.outcome if c else None, "desk_reason": c.desk_reason if c else None, "opted_out": p.opted_out,
         "booked": {k: booked[-1].payload.get(k) for k in ("date", "slot")} if booked and not p.returned else None,
         "last_message": {"text": last.text, "sender": last.sender, "at": iso(last.at)} if last else None,
@@ -97,7 +97,7 @@ def _who_first(row: dict) -> tuple:
 
 
 class Filters(BaseModel):
-    view: Literal["all", "needs_person", "waiting", "resolved", "closed"] = "all"
+    view: Literal["all", "needs_person", "waiting", "resolved", "closed", "not_messaged"] = "all"
     reason: str = ""
     brand: str = ""
     language: str = ""
