@@ -1,7 +1,7 @@
 // The queue: views, filters and rows. The address bar holds the filters.
-import { useRef } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { Parcels, Row, usePoll } from '../api'
+import { useRef, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { api, Parcels, Row, usePoll } from '../api'
 import { Problem } from '../ui'
 import { age, day, LANGS, plain, reasonName, REASONS, rupees, STATUSES } from '../words'
 
@@ -89,6 +89,18 @@ export default function List() {
 }
 
 function ParcelRow({ row }: { row: Row }) {
+  const [state, setState] = useState<'' | 'starting' | Error>('')
+  const go = useNavigate()
+
+  async function start() {
+    setState('starting')
+    try {
+      const chat = await api<{ conversation_id: string }>(`/api/desk/parcels/${encodeURIComponent(row.ndr_id)}/start`, {})
+      go(`/desk/parcel/${chat.conversation_id}`)
+    } catch (e) {
+      setState(e as Error)
+    }
+  }
   const needs = row.status === 'desk' || (row.human && row.status === 'waiting')
   const detail = needs ? plain(row.desk_reason)
     : row.booked ? `${day(row.booked.date)}, ${row.booked.slot}`
@@ -99,10 +111,14 @@ function ParcelRow({ row }: { row: Row }) {
       <span><span>{row.brand}, {rupees(row.amount)}</span><small>{row.item}</small></span>
       <span>{reasonName(row.reason)}</span>
       <span className="state">
-        <b className={needs ? 'signal' : row.status === 'resolved' ? 'ok' : ''}>{row.human ? 'With a person' : STATUSES[row.status] ?? plain(row.status)}</b>
+        <b className={needs ? 'signal' : row.status === 'resolved' ? 'ok' : ''}>{row.human ? `With ${row.taken_by ?? 'a person'}` : STATUSES[row.status] ?? plain(row.status)}</b>
         <small>{detail}</small>
       </span>
-      <span className="last" dir="auto">{row.last_message ? `${row.last_message.sender === 'customer' ? '' : 'Us: '}${row.last_message.text}` : 'No message yet'}</span>
+      <span className="last" dir="auto">
+        {row.last_message ? `${row.last_message.sender === 'customer' ? '' : 'Us: '}${row.last_message.text}`
+          : row.conversation_id ? 'No message yet'
+            : <button disabled={state === 'starting'} onClick={start}>{state === 'starting' ? 'Messaging' : 'Message this customer'}</button>}
+      </span>
       <span className="num">{age(row.minutes_open)}</span>
     </>
   )
@@ -111,6 +127,7 @@ function ParcelRow({ row }: { row: Row }) {
       {row.conversation_id
         ? <Link className={needs ? 'row needs' : 'row'} to={`/desk/parcel/${row.conversation_id}`}>{cells}</Link>
         : <div className="row">{cells}</div>}
+      {state instanceof Error && <Problem error={state} />}
     </li>
   )
 }

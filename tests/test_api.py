@@ -10,9 +10,9 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from app import auth, clock, intake, jobs, limits, main, pilot, safety, store
+from app import auth, clock, followup, intake, jobs, limits, main, pilot, safety, store
 from app.agent import turn
-from app.api import chat as chat_api, desk, hooks
+from app.api import chat as chat_api, desk, hooks, shapes
 from app.store import Brand, Conversation, Event, Message, Ndr, Tenant
 
 HOOK = "/api/eval/conversations"
@@ -290,6 +290,38 @@ def test_two_people_do_not_work_on_the_same_customer(web, case):
         refused = web.post(f"{case}/{action}", json=body)
         assert refused.status_code == 409 and "Fatima" in refused.json()["detail"]
     assert web.post(case + "/takeover", json={"on": True, "force": True}).json()["taken_by"] == "Karan"
+
+
+def test_the_desk_can_message_a_customer_from_the_backlog(web, monkeypatch):
+    web.tms.add_ndr(attempted_at="2026-12-18T10:00:00.000Z")
+    intake.poll()
+    assert intake.start_waiting() == 0                      # too old for the agent to start by itself
+    sign_in(web, "Fatima")
+    row = web.get("/api/desk/parcels").json()["rows"][0]
+    assert row["conversation_id"] is None
+    path = f"/api/desk/parcels/{row['ndr_id']}/start"
+    with monkeypatch.context() as at_night:
+        at_night.setattr(followup, "quiet_now", lambda: True)
+        assert web.post(path, json={}).status_code == 409   # nobody is messaged at night
+    chat = web.post(path, json={}).json()["conversation_id"]
+    assert web.get(f"/api/desk/conversations/{chat}").json()["messages"][0]["sender"] == "agent"
+    assert web.post(path, json={}).status_code == 409       # and nobody twice
+    assert web.post("/api/desk/parcels/nothing/start", json={}).status_code == 404
+
+
+def test_the_history_is_in_plain_words():
+    def words(kind, /, **detail):
+        return shapes.entry("", kind, detail, "ours")["detail"]
+
+    slot = {"kind": "reattempt", "payload": {"date": "2026-12-22", "slot": "evening", "note": ""}}
+    assert words("WRITE_PLANNED", **slot) == "Delivery: 2026-12-22, evening"
+    assert words("WRITE_CONFIRMED", **slot, attempts=2) == "Delivery: 2026-12-22, evening. Sent 2 times with one key"
+    assert words("WRITE_CHECKED", kind="reattempt", found=True) == "Delivery. It is there, so it is not sent again"
+    assert words("WRITE_CHECKED", kind="reattempt", found=False) == "Delivery. It is not there"
+    assert words("WRITE_REJECTED", kind="reattempt", code="SUNDAY") == "Delivery. There are no deliveries on Sunday."
+    assert words("PINCODE_REJECTED", pincode="744101", why="not serviceable") == "744101: the courier does not deliver there"
+    assert words("SENT_TO_DESK", reason="No reply") == "No reply"
+    assert words("CALL_ENDED", status="done", pressed="1") == "status: done, pressed: 1"
 
 
 def test_a_person_cannot_promise_money_either(web, case):

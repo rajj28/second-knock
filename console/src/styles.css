@@ -134,6 +134,7 @@ a.row:focus-visible { outline-offset: -3px; }
 .row.head { min-height: 0; font-size: 0.85rem; color: var(--muted); border-bottom: 1px solid var(--line); }
 .state b { display: block; font-weight: 600; }
 .last { color: var(--muted); line-height: 1.6; }
+.last button { color: var(--ink); min-height: 32px; padding: 3px 10px; }
 .pager { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 12px; }
 
 /* Parcel */
@@ -200,6 +201,7 @@ dialog h2 { margin-top: 0; }
   .behind { grid-column: 1 / -1; }
   .row { grid-template-columns: 1fr 1.2fr 1fr 1.2fr 70px; }
   .row > :nth-child(5) { display: none; }
+  .row > :nth-child(5):has(button) { display: block; grid-column: 1 / -1; }
   .numbers { grid-template-columns: repeat(3, 1fr); }
   .brand form { grid-template-columns: 1fr 1fr; }
 }

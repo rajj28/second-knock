@@ -45,9 +45,49 @@ def iso(at):
     return at.isoformat() if at else None
 
 
+CHANGES = {"reattempt": "Delivery", "address": "Address", "prepaid": "Pay online instead of cash", "rto": "Return",
+           "opt_out": "No more messages"}
+LANGUAGE_NAMES = {"en": "English", "hinglish": "Hinglish", "hi": "Hindi", "ta": "Tamil"}
+SOURCES = {"webhook": "The courier's system told us", "poll": "Found when we checked the courier's list",
+           "try": "Made on the test page", "eval": "Made by a tester"}
+
+
 def entry(at: str, kind: str, detail, source: str) -> dict:
     title = TITLES.get(kind, kind.replace("_", " ").capitalize())
-    return {"at": at, "kind": kind, "title": title, "detail": _plain(detail), "source": source}
+    return {"at": at, "kind": kind, "title": title, "detail": _in_words(kind, detail), "source": source}
+
+
+def _in_words(kind: str, detail) -> str:
+    """One short line under the title. An event without its own wording is shown as "name: value"."""
+    if not isinstance(detail, dict):
+        return _plain(detail)
+    if kind.startswith("WRITE_"):
+        return _write_in_words(kind, detail)
+    if kind == "NDR_RECEIVED":
+        return SOURCES.get(detail.get("source"), "")
+    if kind == "CONVERSATION_STARTED":
+        return f"In {LANGUAGE_NAMES.get(detail.get('language'), 'English')}"
+    if kind in ("SENT_TO_DESK", "TAKEN_OVER", "HANDED_BACK"):
+        return _plain(detail.get("reason") or detail.get("by"))
+    if kind == "PINCODE_REJECTED":
+        why = "the courier does not deliver there" if detail.get("why") == "not serviceable" else "there is no such pincode"
+        return f"{detail.get('pincode')}: {why}"
+    return _plain(detail)
+
+
+def _write_in_words(kind: str, detail: dict) -> str:
+    what = CHANGES.get(detail.get("kind"), "Change")
+    values = [str(value) for key, value in (detail.get("payload") or {}).items() if value and key not in ("mode", "replace")]
+    if values:
+        what += ": " + ", ".join(values)
+    if kind == "WRITE_CHECKED":
+        return what + (". It is there, so it is not sent again" if detail.get("found") else ". It is not there")
+    if kind == "WRITE_CONFIRMED":
+        times = detail.get("attempts") or 0
+        return what + (f". Sent {times} times with one key" if times > 1 else ". Sent once" if times else "")
+    if kind == "WRITE_REJECTED":
+        return f"{what}. {REFUSALS.get(detail.get('code'), 'No reason given.')}"
+    return what
 
 
 def _plain(detail) -> str:

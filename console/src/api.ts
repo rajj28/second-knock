@@ -12,7 +12,7 @@ export type Write = { id?: number; kind: string; payload?: Payload; status: stri
 export type Trace = { timeline: Entry[]; writes: Write[]; reading: Record<string, unknown>[] }
 export type Row = {
   ndr_id: string; conversation_id: string | null; awb: string; brand: string; item: string; amount: number; customer: string; city: string
-  reason: string; language: string; status: string; human: boolean; outcome: string | null; desk_reason: string | null
+  reason: string; language: string; status: string; human: boolean; taken_by: string | null; outcome: string | null; desk_reason: string | null
   booked: { date: string; slot: string } | null; last_message: { text: string; sender: string; at: string } | null
   first_seen_at: string; minutes_open: number; arm: string; source: string
 }

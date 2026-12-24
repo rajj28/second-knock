@@ -27,7 +27,7 @@ export default function Desk() {
         </nav>
         <span className="who">{me.data.name} <button className="link" onClick={signOut}>Sign out</button></span>
       </header>
-      <Outlet />
+      <Outlet context={me.data.name} />
     </>
   )
 }

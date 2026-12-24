@@ -1,6 +1,6 @@
 // One parcel: the chat on one side, facts and history on the other.
 import { FormEvent, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useOutletContext, useParams } from 'react-router-dom'
 import { api, Detail, Replayed, usePoll } from '../api'
 import { Bubbles, Facts, Problem, Timeline } from '../ui'
 import { ACTIONS, day, LANGS, plain, reasonName, rupees, STATUSES, when } from '../words'
@@ -8,6 +8,7 @@ import Actions from './Actions'
 
 export default function Parcel() {
   const { conversationId } = useParams()
+  const me = useOutletContext<string>()
   const base = `/api/desk/conversations/${conversationId}`
   const { data, error, reload } = usePoll<Detail>(base, 3000)
   const [tab, setTab] = useState('chat')
@@ -24,6 +25,8 @@ export default function Parcel() {
     )
   }
   const { parcel } = data
+  const mine = parcel.human && parcel.taken_by === me
+  const colleague = parcel.human && !mine ? parcel.taken_by ?? 'A colleague' : ''
 
   /** Returns what went wrong in the server's words, or '' when it worked. */
   async function post(path: string, body: unknown) {
@@ -52,11 +55,11 @@ export default function Parcel() {
         <Link to="/desk">Back to parcels</Link>
         <h1>{parcel.customer}, {parcel.brand}</h1>
         <span className={parcel.status === 'desk' ? 'signal' : parcel.status === 'resolved' ? 'ok' : 'muted'}>
-          {parcel.human ? 'With a person' : STATUSES[parcel.status] ?? plain(parcel.status)}
+          {mine ? 'With you' : colleague ? `With ${colleague}` : STATUSES[parcel.status] ?? plain(parcel.status)}
           {parcel.status === 'desk' && parcel.desk_reason && `: ${plain(parcel.desk_reason)}`}
         </span>
-        <button className={parcel.human ? '' : 'primary'} disabled={busy} onClick={() => post('/takeover', { on: !parcel.human })}>
-          {parcel.human ? 'Hand back to the agent' : 'Take over'}
+        <button className={parcel.human ? '' : 'primary'} disabled={busy} onClick={() => post('/takeover', { on: !mine, force: !!colleague })}>
+          {mine ? 'Hand back to the agent' : colleague ? `Take over from ${colleague}` : 'Take over'}
         </button>
       </div>
       {error && <Problem error={error} retry={reload} />}
@@ -67,19 +70,23 @@ export default function Parcel() {
       <div className="split" data-tab={tab}>
         <section className="chat-pane" aria-label="Chat">
           <Bubbles messages={data.messages} mine="desk" why />
-          {parcel.human ? (
+          {mine ? (
             <form className="composer" onSubmit={reply}>
               <input aria-label="Reply to the customer" placeholder={`Reply in ${LANGS[parcel.language] ?? parcel.language}`} value={text} onChange={(e) => setText(e.target.value)} />
               <button className="primary" disabled={busy || !text.trim()}>Send</button>
             </form>
-          ) : <p className="muted composer">The agent is replying. Take over to write to the customer yourself.</p>}
+          ) : (
+            <p className="muted composer">
+              {colleague ? `${colleague} is looking after this customer. Take over only if you agreed on it.` : 'The agent is replying. Take over to write to the customer yourself.'}
+            </p>
+          )}
         </section>
         <section className="details-pane" aria-label="Details">
-          <Actions detail={data} busy={busy} write={async (kind, payload) => {
+          {!colleague && <Actions detail={data} busy={busy} write={async (kind, payload) => {
             // The server only accepts changes from the person who has the chat.
             const problem = parcel.human ? '' : await post('/takeover', { on: true })
             return problem || post('/write', { kind, payload })
-          }} />
+          }} />}
           {failed && <Problem error={failed} />}
           <h2>Parcel</h2>
           <dl className="grid">

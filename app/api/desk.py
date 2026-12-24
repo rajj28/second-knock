@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app import casefile, clock, pilot, safety, store
+from app import casefile, clock, followup, pilot, safety, store
 from app.agent import turn
 from app.agent.types import LANGUAGES
 from app.api.shapes import clean, entry, iso, write_json
@@ -163,6 +163,22 @@ def conversation_view(conversation_id: str):
                    "created_at": iso(c.created_at), "ended_at": iso(c.ended_at)} for c in parcel.calls],
         "cost_inr": round(cost, 2),
     })
+
+
+@router.post("/parcels/{ndr_id}/start")
+def start_chat(ndr_id: str):
+    """The desk asks the agent to message a customer from the backlog."""
+    with store.session() as db:
+        ndr = db.get(Ndr, ndr_id)
+        if not ndr or ndr.source == "eval":
+            raise HTTPException(404, "No such parcel.")
+        if db.scalar(select(Conversation.id).where(Conversation.ndr_id == ndr_id).limit(1)):
+            raise HTTPException(409, "This customer already has a chat.")
+        if ndr.closed_at:
+            raise HTTPException(409, "This parcel is already closed in the courier's system.")
+    if followup.quiet_now():
+        raise HTTPException(409, "It is too late or too early to message a customer. Try again between 8 am and 9 pm.")
+    return {"conversation_id": turn.start(ndr_id)[0]}
 
 
 @router.post("/conversations/{conversation_id}/takeover")

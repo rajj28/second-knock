@@ -213,7 +213,7 @@ def test_takeover_reply_and_write(client, monkeypatch):
     handed = client.post("/api/desk/conversations/c4/takeover", json={"on": False}).json()
     assert handed == {"human": False, "taken_by": None, "status": "waiting"}
     timeline = client.get("/api/desk/conversations/c4").json()["timeline"]
-    assert [e["detail"] for e in timeline if e["kind"] in ("TAKEN_OVER", "HANDED_BACK")] == ["by: Ravi"] * 2
+    assert [e["detail"] for e in timeline if e["kind"] in ("TAKEN_OVER", "HANDED_BACK")] == ["Ravi"] * 2
 
 
 def test_refused_writes_are_explained(client, monkeypatch):
