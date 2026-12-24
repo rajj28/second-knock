@@ -302,6 +302,14 @@ def test_a_replay_gives_the_same_answers_days_later_and_writes_nothing(world, fa
     assert len(chat.booked) == 1
 
 
+def test_a_replay_follows_an_address_change(world):
+    chat = Chat(world, "ADDRESS_ISSUE")
+    first = [chat.says(message) for message in ("House 5, MG Road, near the temple, Mumbai 400021", "yes", "tomorrow evening", "yes")]
+    turns = turn.replay(chat.id)
+    assert [text for step in turns for text in step["replies"]] == first
+    assert [write["kind"] for step in turns for write in step["writes"]] == ["address", "reattempt"]
+
+
 def test_typed_secrets_are_not_kept(world):
     chat = Chat(world)
     chat.says("my otp is 482913, tomorrow evening")

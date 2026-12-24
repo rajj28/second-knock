@@ -8,6 +8,7 @@ Every customer message takes the same steps:
 No database session is open while we wait for the TMS or the AI.
 """
 import threading
+from dataclasses import replace
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -248,7 +249,7 @@ def replay(conversation_id: str) -> list[dict]:
     """What today's code would answer to the same messages. Nothing is sent: every write is taken as confirmed."""
     with store.session() as db:
         chat = db.get(Conversation, conversation_id)
-        ndr, brand, parcel = _about(db, chat, as_reported=True)
+        ndr, brand, parcel = _about(db, chat, before=chat.created_at)
         messages = db.scalars(select(Message).where(Message.conversation_id == chat.id, Message.sender == "customer").order_by(Message.id)).all()
         replies = {row.kind: row.reply for row in db.scalars(select(TmsWrite).where(TmsWrite.conversation_id == chat.id, TmsWrite.status == "confirmed"))}
     state, language, turns, stopped = decide.opening(parcel).state, chat.language, [], False
@@ -266,6 +267,9 @@ def replay(conversation_id: str) -> list[dict]:
                 out = decide.after_writes(out, rows, parcel)
             if out.say:
                 turn["replies"] = [say.render(out.say, _spoken(said.language, brand), parcel, brand.tone)]
+        for change in turn["writes"]:
+            if change["kind"] == "address":
+                parcel = _moved(parcel, change["payload"])
         state, language, stopped = out.state, said.language, out.status == "opted_out"
     return turns
 
@@ -302,20 +306,25 @@ def _load(conversation_id: str) -> tuple[Conversation, State, Parcel]:
         return chat, State.from_json(chat.state), _about(db, chat)[2]
 
 
-def _about(db, chat: Conversation, as_reported=False) -> tuple[Ndr, store.Brand, Parcel]:
-    """The delivery, the brand's settings and what the decision step may know about the parcel."""
+def _about(db, chat: Conversation, before=None) -> tuple[Ndr, store.Brand, Parcel]:
+    """The delivery, the brand's settings and what the decision step may know about the parcel (`before`: as it was then)."""
     ndr = db.get(Ndr, chat.ndr_id)
     # The test hooks always use the default settings, because the demo console is open to everybody.
     brand = (None if chat.channel == "eval" else db.get(store.Brand, ndr.brand)) or store.default_brand(ndr.brand)
-    address, remark = Address(ndr.line1, "", ndr.city, ndr.pincode), ndr.remark
-    corrected = None if as_reported else db.scalars(select(TmsWrite).where(
-        TmsWrite.ndr_id == ndr.id, TmsWrite.kind == "address", TmsWrite.status == "confirmed").order_by(TmsWrite.id.desc())).first()
-    if corrected:                               # so the courier's remark is about an old address
-        address, remark = Address(**{part: corrected.payload.get(part, "") for part in ("line1", "landmark", "city", "pincode")}), ""
-    return ndr, brand, Parcel(
-        reason=ndr.reason if ndr.reason in REASONS else "CUSTOMER_NOT_REACHABLE", remark=remark, address=address,
+    corrected = db.scalars(select(TmsWrite).where(
+        TmsWrite.ndr_id == ndr.id, TmsWrite.kind == "address", TmsWrite.status == "confirmed",
+        TmsWrite.created_at < before if before else True).order_by(TmsWrite.id.desc())).first()
+    parcel = Parcel(
+        reason=ndr.reason if ndr.reason in REASONS else "CUSTOMER_NOT_REACHABLE", remark=ndr.remark,
+        address=Address(ndr.line1, "", ndr.city, ndr.pincode),
         cod_amount=0 if ndr.payment_mode == "PREPAID" else int(ndr.cod_amount), items=ndr.items[0]["name"] if ndr.items else "",
         brand=ndr.brand, allowed=tuple(brand.actions), awb=ndr.awb)
+    return ndr, brand, _moved(parcel, corrected.payload) if corrected else parcel
+
+
+def _moved(parcel: Parcel, payload: dict) -> Parcel:
+    """The parcel with its new address. The courier's remark was about the old one."""
+    return replace(parcel, address=Address(**{part: payload.get(part, "") for part in ("line1", "landmark", "city", "pincode")}), remark="")
 
 
 def _private(ndr: Ndr, parcel: Parcel) -> str:
