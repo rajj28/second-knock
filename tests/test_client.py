@@ -140,9 +140,9 @@ def test_slow_fault_still_succeeds(fake):
 def test_limiter_keeps_places_for_live_chats(fake):
     limiter = tms.RateLimiter()
     now = clock.monotonic()
-    assert all(limiter.acquire(True, now) for _ in range(20))
+    assert all(limiter.acquire(True, now) for _ in range(12))
     assert not limiter.acquire(True, now)
-    assert all(limiter.acquire(False, now) for _ in range(8))
+    assert all(limiter.acquire(False, now) for _ in range(16))
     assert not limiter.acquire(False, now)
     assert limiter.acquire(False, now + 60)
 
@@ -178,4 +178,4 @@ def test_limiter_with_eight_threads(fake_clock, monkeypatch):
     assert len(granted) == 200
     for start, _ in granted:
         inside = [background for at, background in granted if start <= at < start + 60]
-        assert len(inside) <= 28 <= 30 and sum(inside) <= 20
+        assert len(inside) <= 28 <= 30 and sum(inside) <= 12

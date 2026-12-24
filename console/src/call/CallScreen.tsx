@@ -109,12 +109,16 @@ export default function CallScreen({ callId, brand, onEnded }: Props) {
     if (busy.current || !answered.current) return
     busy.current = true
     hush()
+    const waiting = setTimeout(() => setNotice('One moment, the courier system is being updated'), 1000)
     try {
       const reply: Reply = await post(callId, 'press', { digit })
+      setNotice('')
       busy.current = false
       void play(reply) // not awaited, so the next key can interrupt the voice
     } catch (error) {
       fail(error)
+    } finally {
+      clearTimeout(waiting)
     }
   }
 

@@ -111,14 +111,12 @@ function ParcelRow({ row }: { row: Row }) {
       <span><span>{row.brand}, {rupees(row.amount)}</span><small>{row.item}</small></span>
       <span>{reasonName(row.reason)}</span>
       <span className="state">
-        <b className={needs ? 'signal' : row.status === 'resolved' ? 'ok' : ''}>{row.human ? `With ${row.taken_by ?? 'a person'}` : STATUSES[row.status] ?? plain(row.status)}</b>
+        {row.conversation_id
+          ? <b className={needs ? 'signal' : row.status === 'resolved' ? 'ok' : ''}>{row.human ? `With ${row.taken_by ?? 'a person'}` : STATUSES[row.status] ?? plain(row.status)}</b>
+          : <button disabled={state === 'starting'} onClick={start}>{state === 'starting' ? 'Messaging' : 'Message them'}</button>}
         <small>{detail}</small>
       </span>
-      <span className="last" dir="auto">
-        {row.last_message ? `${row.last_message.sender === 'customer' ? '' : 'Us: '}${row.last_message.text}`
-          : row.conversation_id ? 'No message yet'
-            : <button disabled={state === 'starting'} onClick={start}>{state === 'starting' ? 'Messaging' : 'Message this customer'}</button>}
-      </span>
+      <span className="last" dir="auto">{row.last_message ? `${row.last_message.sender === 'customer' ? '' : 'Us: '}${row.last_message.text}` : 'No message yet'}</span>
       <span className="num">{age(row.minutes_open)}</span>
     </>
   )

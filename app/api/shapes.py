@@ -52,6 +52,11 @@ SOURCES = {"webhook": "The courier's system told us", "poll": "Found when we che
            "try": "Made on the test page", "eval": "Made by a tester"}
 
 
+REASONS = {"CUSTOMER_NOT_REACHABLE": "Could not reach the customer", "ADDRESS_ISSUE": "Problem with the address",
+           "FUTURE_DELIVERY_REQUESTED": "Asked for a later day", "CUSTOMER_REFUSED": "Refused the parcel",
+           "COD_NOT_READY": "Cash was not ready"}
+
+
 def entry(at: str, kind: str, detail, source: str) -> dict:
     title = TITLES.get(kind, kind.replace("_", " ").capitalize())
     return {"at": at, "kind": kind, "title": title, "detail": _in_words(kind, detail), "source": source}
@@ -60,7 +65,7 @@ def entry(at: str, kind: str, detail, source: str) -> dict:
 def _in_words(kind: str, detail) -> str:
     """One short line under the title. An event without its own wording is shown as "name: value"."""
     if not isinstance(detail, dict):
-        return _plain(detail)
+        return REASONS.get(detail) or _plain(detail)
     if kind.startswith("WRITE_"):
         return _write_in_words(kind, detail)
     if kind == "NDR_RECEIVED":

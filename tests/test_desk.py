@@ -8,6 +8,7 @@ from datetime import timedelta
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 from app import auth, casefile, clock, pilot, store
 from app.agent import turn
@@ -309,6 +310,10 @@ def test_rates_wait_for_enough_parcels(database, fake_clock):
     with store.session() as db:
         rule = pilot.stop_rules(db)[1]
     assert rule["value"] == 10.0 and not rule["ok"] and pilot.paused()
+    with store.session() as db:
+        for ndr in db.scalars(select(Ndr)):
+            ndr.source = "try"
+    assert not pilot.paused()           # visitors trying STOP on the test page do not stop the pilot
 
 
 def test_arm_is_fixed():

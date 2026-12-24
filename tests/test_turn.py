@@ -277,6 +277,21 @@ def test_keys_on_the_call(world, digit, answer, writes):
     assert chat.writes == writes
 
 
+def test_a_caller_does_not_wait_for_a_slow_tms(world, fake_clock):
+    chat = Chat(world)
+    world.fail(*["server_error"] * 100, on="POST")
+    asked = fake_clock.monotonic()
+    assert turn.press(chat.id, "2", OFFERS) == "confirming"
+    assert fake_clock.monotonic() - asked <= turn.SECONDS_ON_CALL + 1
+    world.faults.clear()
+    fake_clock.sleep(60)
+    writer.finish_unsettled()
+    turn.tell_settled()
+    assert chat.booked == [(TUESDAY, "evening")]
+    with store.session() as db:
+        assert "22 December" in db.scalars(select(Message.text).order_by(Message.id.desc())).first()
+
+
 def test_a_replay_gives_the_same_answers_days_later_and_writes_nothing(world, fake_clock):
     chat = Chat(world)
     first = [chat.says(message) for message in ("tomorrow evening please", "yes")]

@@ -50,8 +50,8 @@ RULES = [
 
 
 def stop_rules(db) -> list[dict]:
-    """Each rule with its value over the last 7 days."""
-    parcels = load_parcels(db, clock.now() - timedelta(days=7))
+    """Each rule with its value over the last 7 days. Chats from the test page cannot stop the pilot."""
+    parcels = [p for p in load_parcels(db, clock.now() - timedelta(days=7)) if p.ndr.source != "try"]
     enough = sum(p.contacted for p in parcels) >= MIN_PARCELS
     rows = []
     for name, limit, measure, is_rate in RULES:

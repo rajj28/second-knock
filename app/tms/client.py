@@ -15,7 +15,7 @@ from app.config import settings
 from app.tms.faults import FaultTransport
 
 # The TMS allows 30 a minute. We stop at 28, and keep 8 of those for customers who are chatting now.
-LIMIT, BACKGROUND_LIMIT, WINDOW = 28, 20, 60.0
+LIMIT, BACKGROUND_LIMIT, WINDOW = 28, 12, 60.0
 
 PATHS = {"reattempt": "reattempt", "address": "address", "prepaid": "payment-mode",
          "rto": "rto", "opt_out": "opt-out"}

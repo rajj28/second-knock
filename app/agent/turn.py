@@ -22,6 +22,7 @@ from app.tms import writer
 MAX_LETTERS = 1000
 # How long an answer may wait for the TMS. The contest tests look at the TMS right after our answer, so there we wait longer.
 SECONDS, SECONDS_IN_TESTS = 20, 50
+SECONDS_ON_CALL = 8         # nobody waits longer on the phone; a later confirmation comes as a message
 LATE_SECONDS = 8            # for a change that was left over from an earlier message
 NO_REPLY = "No reply"       # start of the desk reasons for customers who went quiet
 TMS_ERRORS = (tms.TmsNotSent, tms.TmsUnclear, tms.TmsRejected)
@@ -128,7 +129,7 @@ def press(conversation_id: str, digit: str, offers: list[dict]) -> str:
             out = Decision(state, writes=[{"kind": "opt_out", "payload": {}}], status="opted_out")
         else:
             return "unknown"
-        out, rows = _carry_out(conversation_id, out, parcel, SECONDS)
+        out, rows = _carry_out(conversation_id, out, parcel, SECONDS_ON_CALL)
         _finish(conversation_id, out, rows)     # silent after a 9: the voice has said it
         if digit == "9":
             return "opted_out"
