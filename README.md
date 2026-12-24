@@ -36,7 +36,7 @@ The answer comes after the write to the TMS is settled. The hooks exist only wit
 | M4 Write-back and timeline | done | `app/tms/writer.py`, desk view | `test_turn.py`, `test_desk.py` |
 | M5 Console: list, filters, takeover, metrics | done | `console/`, `app/api/desk.py`, `app/metrics.py` | `test_desk.py`, `test_api.py` |
 | M6 Masking, no promises, STOP | done | `app/safety.py` | `test_safety.py`, `test_texts.py` |
-| G1 Test runner and cost per rescue | done | `evals/run.py` | [evals/HISTORY.md](evals/HISTORY.md) |
+| G1 Test runner and cost per rescue | done | `evals/run.py`, `evals/ablation.py` | [evals/HISTORY.md](evals/HISTORY.md) |
 | G2 Settings per brand | done | desk → Brands | `test_desk.py` |
 | Bonus: pincode check | done | `app/agent/turn.py`, `app/tms/client.py` | `test_turn.py` |
 | Bonus: replies in Hindi and Tamil script | done | `app/agent/texts.py` | `test_texts.py`; **not yet read by a native speaker** |
@@ -63,6 +63,19 @@ A chat counts only if the TMS holds the right thing at the end, and nothing else
 
 These are the word rules alone, unless the row says otherwise. The live link asks Gemini 3.5 Flash-Lite only when the rules find nothing or the message is long: about one message in nine. The samples were used to write the rules, so 300 of 300 says little; the first-sight rows say more. About the 35 labels: the writer had marked chats where nothing should be written as "close politely", which our judge keeps for insults. We saw that only after the run, so both numbers stand here. Another 140 chats stay unopened until the last day. All results, also the bad ones: [evals/HISTORY.md](evals/HISTORY.md).
 
+**What stops double bookings.** The 300 samples again with 30% of TMS requests failing, each time with one protection taken away (`python -m evals.ablation`):
+
+| How a lost answer is handled | Right | Booked twice | Told "booked", but it is not | Booked, but not told |
+|---|---|---|---|---|
+| **As built:** same key, and we read the parcel before we send again | 300 | 0 | 0 | 0 |
+| Same key, sent again without reading | 292 | 5 | 0 | 0 |
+| Reading only, a new key each time | 300 | 0 | 0 | 0 |
+| Neither | 263 | 17 | 0 | 0 |
+| No second try: a lost answer counts as a failure | 286 | 0 | 0 | 16 |
+| A lost answer counts as a success | 286 | 0 | 6 | 0 |
+
+So reading the parcel does most of the work. The key alone fails when the TMS forgets it, a fault we added to our test TMS and have not seen in the real one. We keep both.
+
 **Cost per rescued parcel:** about ₹4.50 if 35% of the customers reply, ₹5.80 if 20% do. This covers messages at the WhatsApp price and calls at a Twilio price. How many people pick up is a guess, to be measured in week 1.
 
 ## Run it
@@ -76,7 +89,7 @@ set -a && . ./.env && set +a
 python -m app.main                                # http://localhost:8000
 ```
 ```bash
-python -m pytest                                  # about 1,300 tests, no network needed
+python -m pytest                                  # about 1,470 tests, no network needed
 python -m evals.run --show 10                     # the scores above, and ten misses
 docker build -t second-knock . && docker run --env-file .env -p 8000:8000 second-knock
 ```

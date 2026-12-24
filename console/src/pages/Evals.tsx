@@ -7,8 +7,9 @@ type TestSet = {
   by_language: Record<string, Count>; by_action: Record<string, Count>
   misses: { id: string; said: string; wanted: string; got: string }[]
 }
+type Variant = { name: string; chats: number; right: number; booked_twice: number; false_promise: number; left_in_doubt: number }
 export type EvalRun = {
-  run_at?: string; reader?: string; sets?: TestSet[]
+  run_at?: string; reader?: string; sets?: TestSet[]; ablation?: Variant[]
   cost?: { model_inr_per_chat: number | null; message_inr_per_chat: number | null; per_rescue_inr: number | null; note: string
     scenarios: { replies: number; per_rescue_inr: number }[] }
 }
@@ -20,25 +21,30 @@ export default function Evals({ run }: { run: EvalRun }) {
   return (
     <>
       {run.run_at && <p className="muted">Run {when(run.run_at)}. Messages read by: {run.reader}.</p>}
+      <div className="scroll">
+        <table>
+          <thead><tr><th>Chats</th><th className="num">Right</th><th className="num">Changes nobody asked for</th><th className="num">Booked twice</th></tr></thead>
+          <tbody>
+            {run.sets.map((set) => (
+              <tr key={set.name}><td>{set.name}</td><td className="num">{set.correct} of {set.total}</td><td className="num">{set.unasked}</td><td className="num">{set.booked_twice}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {run.sets.map((set) => (
-        <section key={set.name}>
-          <h3>{set.name}: {set.correct} of {set.total} right</h3>
+        <details key={set.name} className="test-set">
+          <summary>{set.name}: by language, by action{set.misses.length > 0 && `, and the ${set.misses.length} missed`}</summary>
           <p className="muted">{set.about}</p>
-          <p>Changes nobody asked for: <strong>{set.unasked}</strong>. Booked twice: <strong>{set.booked_twice}</strong>.</p>
           <Counts title="Language" counts={set.by_language} names={TEST_LANGS} />
           <Counts title="Action" counts={set.by_action} names={TEST_ACTIONS} />
-          {set.misses.length > 0 && (
-            <details>
-              <summary>{set.misses.length} missed</summary>
-              <ul className="misses">
-                {set.misses.map((miss) => (
-                  <li key={miss.id}><strong dir="auto">{miss.said}</strong><span className="muted">Wanted {miss.wanted}, got {miss.got}</span></li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </section>
+          <ul className="misses">
+            {set.misses.map((miss) => (
+              <li key={miss.id}><strong dir="auto">{miss.said}</strong><span className="muted">Wanted {miss.wanted}, got {miss.got}</span></li>
+            ))}
+          </ul>
+        </details>
       ))}
+      {run.ablation && <Ablation rows={run.ablation} />}
       {run.cost && (
         <section>
           <h3>Cost per rescue: {money(run.cost.per_rescue_inr)}</h3>
@@ -50,6 +56,31 @@ export default function Evals({ run }: { run: EvalRun }) {
         </section>
       )}
     </>
+  )
+}
+
+/** What each protection against double bookings buys: the same chats with one of them taken away. */
+function Ablation({ rows }: { rows: Variant[] }) {
+  return (
+    <section>
+      <h3>Why we never book twice</h3>
+      <p className="muted">
+        The {rows[0].chats} sample chats again, while three in ten TMS requests fail. Each row takes a protection away.
+      </p>
+      <div className="scroll">
+        <table>
+          <thead><tr><th>How a lost answer is handled</th><th className="num">Right</th><th className="num">Booked twice</th><th className="num">Told "booked", but it is not</th><th className="num">Booked, but not told</th></tr></thead>
+          <tbody>
+            {rows.map((row, i) => (
+              <tr key={row.name}>
+                <td>{i ? row.name : <strong>{row.name}</strong>}</td><td className="num">{row.right}</td>
+                {[row.booked_twice, row.false_promise, row.left_in_doubt].map((n, k) => <td key={k} className={n ? 'num bad' : 'num'}>{n}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   )
 }
 

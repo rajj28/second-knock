@@ -58,7 +58,7 @@ stateDiagram-v2
 - The database allows only **one live re-attempt per failed delivery** (a unique index), whatever the code above it does.
 - A background job settles whatever a turn could not finish, and the customer is then told once.
 
-Tested with 600 random fault runs, two threads sending the same write, and all 300 sample chats with 30% of the requests failing: no double booking (`tests/test_writer.py`, `evals/run.py`).
+Tested with 600 random fault runs, two threads sending the same write, and all 300 sample chats with 30% of the requests failing: no double booking (`tests/test_writer.py`, `evals/run.py`). `evals/ablation.py` takes the protections away one at a time: without the key and the reading, 17 of the 300 chats are booked twice.
 
 ## TMS client
 Kept-open connections; reads are retried with growing, random waits and obey `Retry-After`; writes are sent once and the writer decides about the next try. The limit is 30 requests a minute per key: we stop at 28, and background work may use only 12 of them, so a customer who is chatting never waits for a bulk read. Paging reads the newest pages every five minutes and everything once an hour, because the webhook drops events.

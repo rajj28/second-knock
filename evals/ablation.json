@@ -1,0 +1,50 @@
+[
+ {
+  "name": "As built: same key, and we read the parcel before we send again",
+  "chats": 300,
+  "right": 300,
+  "booked_twice": 0,
+  "false_promise": 0,
+  "left_in_doubt": 0
+ },
+ {
+  "name": "Without reading the parcel first: same key, sent again at once",
+  "chats": 300,
+  "right": 292,
+  "booked_twice": 5,
+  "false_promise": 0,
+  "left_in_doubt": 0
+ },
+ {
+  "name": "Without the key: we only read the parcel first",
+  "chats": 300,
+  "right": 300,
+  "booked_twice": 0,
+  "false_promise": 0,
+  "left_in_doubt": 0
+ },
+ {
+  "name": "Without both: sent again until there is an answer",
+  "chats": 300,
+  "right": 263,
+  "booked_twice": 17,
+  "false_promise": 0,
+  "left_in_doubt": 0
+ },
+ {
+  "name": "No second try: a lost answer counts as a failure",
+  "chats": 300,
+  "right": 286,
+  "booked_twice": 0,
+  "false_promise": 0,
+  "left_in_doubt": 16
+ },
+ {
+  "name": "A lost answer counts as a success",
+  "chats": 300,
+  "right": 286,
+  "booked_twice": 0,
+  "false_promise": 6,
+  "left_in_doubt": 0
+ }
+]

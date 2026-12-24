@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-24T16:20:06+05:30",
+ "run_at": "2026-12-24T16:25:35+05:30",
  "reader": "word rules, no AI",
  "sets": [
   {
@@ -279,7 +279,7 @@
   },
   {
    "name": "Later chats",
-   "about": "400 more, written by AI agents in three rounds to find edge cases in each language. At first sight 232 of the first 280 were right, and 79 of the last 120 (113 after we corrected 35 labels, see evals/HISTORY.md). We read the misses, so these are no longer unseen either.",
+   "about": "480 more, written by AI agents in three rounds to find edge cases in each language. At first sight 232 of the first 280 were right, 79 of the next 120 (113 after we corrected 35 labels, see evals/HISTORY.md) and 73 of the last 80. We read the misses, so these are no longer unseen either.",
    "total": 480,
    "correct": 472,
    "unasked": 5,

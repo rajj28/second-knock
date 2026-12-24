@@ -26,7 +26,7 @@ from app.tms.writer import AlreadyDecided
 router = APIRouter(prefix="/api/desk", dependencies=[Depends(require_desk)])
 PAGE_SIZE = 25
 VIEWS = ("needs_person", "waiting", "resolved", "closed")
-EVAL_RESULTS = Path(__file__).resolve().parents[2] / "evals" / "results.json"
+EVAL_RESULTS = Path(__file__).resolve().parents[2] / "evals"
 TIMELINE_SECONDS = 30  # the console refreshes often and the TMS allows only 30 requests a minute
 _tms_cache: dict[tuple, tuple] = {}
 
@@ -365,7 +365,9 @@ def pause_pilot(body: Pause, name: str = Depends(require_desk)):
 
 @router.get("/evals")
 def evals():
-    return json.loads(EVAL_RESULTS.read_text(encoding="utf-8")) if EVAL_RESULTS.exists() else {}
+    saved = {name: json.loads(path.read_text(encoding="utf-8")) for name in ("results", "ablation")
+             if (path := EVAL_RESULTS / f"{name}.json").exists()}
+    return {**saved.get("results", {}), "ablation": saved.get("ablation")}
 
 
 @router.get("/cases")

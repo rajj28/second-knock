@@ -1,7 +1,7 @@
 """The scoring itself: a test that is too kind is worse than none."""
 import pytest
 
-from evals import run
+from evals import ablation, run
 from evals.judge import Outcome, unasked, verdict
 
 HOME = {"line1": "Flat 12, Rose Apartments, Lake Road", "landmark": "SBI ATM", "pincode": "411021"}
@@ -46,11 +46,26 @@ def test_a_change_nobody_asked_for_is_counted_apart():
     assert unasked({"action": "none"}, Outcome([booking()])) and not unasked({"action": "reattempt"}, Outcome([booking()]))
 
 
-def test_every_seventh_sample_ends_right_while_the_tms_keeps_failing(monkeypatch):
+@pytest.fixture
+def world(monkeypatch):
     monkeypatch.setattr(run, "_worlds", 0)
     for name in ("now", "monotonic", "sleep"):
         monkeypatch.setattr(run.clock, name, getattr(run.clock, name))            # put back afterwards
     monkeypatch.setattr(run.tms, "default_transport", None)
+    yield
+    run.logging.disable(run.logging.NOTSET)
+
+
+def test_every_seventh_sample_ends_right_while_the_tms_keeps_failing(world):
     results = [run.play(run.sample_on(chat, run.MONDAY), seed, faults=0.3) for seed, chat in enumerate(run.load("samples")[::7])]
     assert [result["id"] for result in results if result["wanted"] or result["unasked"] or result["twice"]] == []
-    run.logging.disable(run.logging.NOTSET)
+
+
+def test_the_protections_are_what_stops_double_bookings(world):
+    """Else the table on the desk would prove nothing."""
+    chat = {**run.load("samples")[0], "customer_turns": ["tomorrow morning", "yes"], "start": run.MONDAY,
+            "gold": {"action": "reattempt", "date": "2026-12-22", "slot": "morning"}}
+    twice = {name: sum(ablation.play(name, chat, seed)["twice"] for seed in range(25)) for name in ablation.VARIANTS}
+    as_built, no_look, no_key, neither, one_try, hope = twice.values()
+    assert as_built == no_key == one_try == hope == 0 and neither > no_look > 0
+    assert ablation.writer._look_first is ablation._look_first and ablation.writer._post is ablation._post

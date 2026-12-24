@@ -62,9 +62,9 @@ def test_sets(final: bool) -> list[dict]:
          "When \"tomorrow\" is a Sunday, Monday has to be offered.", "chats": [sample_on(chat, start) for start in week for chat in samples]},
         {"name": "Blind chats, open half", "about": "140 chats written by AI agents that never saw our code. We read the misses and "
          "improved the reader, so these are no longer unseen.", "chats": [chat for name in OPEN for chat in load(f"blind/{name}")]},
-        {"name": "Later chats", "about": "400 more, written by AI agents in three rounds to find edge cases in each language. At first sight 232 of "
-         "the first 280 were right, and 79 of the last 120 (113 after we corrected 35 labels, see evals/HISTORY.md). We read the misses, "
-         "so these are no longer unseen either.",
+        {"name": "Later chats", "about": "480 more, written by AI agents in three rounds to find edge cases in each language. At first sight 232 of "
+         "the first 280 were right, 79 of the next 120 (113 after we corrected 35 labels, see evals/HISTORY.md) and 73 of the last 80. "
+         "We read the misses, so these are no longer unseen either.",
          "chats": [chat for name in FRESH for chat in load(f"fresh/{name}")]},
     ]
     if final:
@@ -96,7 +96,8 @@ def play(chat: dict, seed: int, faults: float) -> dict:
     outcome, cost = _outcome(fake, row["awb"], conversation_id)
     return {"id": chat["id"], "language": chat["language"], "action": chat["gold"]["action"], "said": " / ".join(chat["customer_turns"]),
             "wanted": verdict(chat["gold"], outcome), "got": _in_words(outcome), "unasked": unasked(chat["gold"], outcome),
-            "twice": len(fake.bookings(row["awb"])) > 1, "rescued": any(w["kind"] == "reattempt" for w in outcome.writes), **cost}
+            "twice": len(fake.bookings(row["awb"])) > 1, "rescued": any(w["kind"] == "reattempt" for w in outcome.writes),
+            "told": bool({"booked", "booked_formal"} & set(outcome.texts)), **cost}
 
 
 def _new_world(start: datetime) -> tuple[FakeClock, FakeTms]:

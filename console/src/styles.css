@@ -40,7 +40,8 @@ legend { padding: 0; margin-bottom: 6px; font-weight: 500; }
 .muted { color: var(--muted); }
 .ok { color: var(--ok); }
 .warn { color: var(--warn); }
-.signal { color: var(--signal); }
+.signal, td.bad { color: var(--signal); }
+td.bad { font-weight: 700; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .tag { margin-left: 8px; font-size: 0.8rem; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
@@ -204,7 +205,8 @@ dialog h2 { margin-top: 0; }
 .bar > div { height: 100%; background: var(--ok); }
 .ringme { display: grid; gap: 8px; margin-top: 12px; }
 .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.results section table { margin-bottom: 10px; max-width: 420px; }
+.test-set { padding: 6px 0; }
+.test-set table { margin-bottom: 10px; max-width: 420px; }
 .misses li { display: grid; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .demo-open { width: 100%; margin-top: 12px; }
 .rules li { display: flex; flex-wrap: wrap; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }

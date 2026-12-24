@@ -12,6 +12,6 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app/ app/
-COPY evals/results.json evals/samples.jsonl evals/
+COPY evals/results.json evals/ablation.json evals/samples.jsonl evals/
 COPY --from=console /console/dist console/dist
 CMD ["python", "-m", "app.main"]
