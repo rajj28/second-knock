@@ -440,7 +440,8 @@ def _remember(state: State, said: Reading) -> None:
         else:
             state.line1 = state.landmark = ""
     elif "address" in said.asks:
-        known = merge(Address(state.line1, state.landmark, state.city, state.pincode), said.address, adding=state.asked == "pincode")
+        known = merge(Address(state.line1, state.landmark, state.city, state.pincode), said.address,
+                      adding=state.asked == "pincode" or bool(said.address.city))
         state.line1, state.landmark, state.city, state.pincode = known.line1, known.landmark, known.city, known.pincode
     ruled_out = {day.isoformat() for day in said.not_days}
     state.not_days = sorted(set(state.not_days) | ruled_out)

@@ -63,3 +63,8 @@ def test_a_yes_with_a_condition_is_not_a_plain_yes(yes, spoiler, fake_clock):
                                      "good morning", "Ok, but I will pay only 300", "haan pata nahi", "done with you"])
 def test_these_are_not_a_yes(message, fake_clock):
     assert rules.read(message, "confirm", cod_amount=799).reply != "yes"
+
+
+@pytest.mark.parametrize("message", ["Salary Wednesday ko aayegi", "I bought it in the Diwali sale", "Salad shop ke paas", "chorus road"])
+def test_everyday_words_are_not_abuse(message):
+    assert not rules.read(message).abusive

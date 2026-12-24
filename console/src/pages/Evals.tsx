@@ -3,13 +3,14 @@ import { ACTIONS, LANGS, plain, rupees, when } from '../words'
 
 type Count = { n: number; correct: number }
 type TestSet = {
-  name: string; about: string; total: number; correct: number
+  name: string; about: string; total: number; correct: number; unasked: number; booked_twice: number
   by_language: Record<string, Count>; by_action: Record<string, Count>
   misses: { id: string; said: string; wanted: string; got: string }[]
 }
 export type EvalRun = {
   run_at?: string; reader?: string; sets?: TestSet[]
-  cost?: { model_inr_per_chat: number | null; message_inr_per_chat: number | null; per_rescue_inr: number | null; note: string }
+  cost?: { model_inr_per_chat: number | null; message_inr_per_chat: number | null; per_rescue_inr: number | null; note: string
+    scenarios: { replies: number; per_rescue_inr: number }[] }
 }
 
 const money = (value: number | null) => (value === null ? 'no data yet' : rupees(value))
@@ -23,6 +24,7 @@ export default function Evals({ run }: { run: EvalRun }) {
         <section key={set.name}>
           <h3>{set.name}: {set.correct} of {set.total} right</h3>
           <p className="muted">{set.about}</p>
+          <p>Changes nobody asked for: <strong>{set.unasked}</strong>. Booked twice: <strong>{set.booked_twice}</strong>.</p>
           <Counts title="Language" counts={set.by_language} names={LANGS} />
           <Counts title="Action" counts={set.by_action} names={ACTIONS} />
           {set.misses.length > 0 && (
@@ -38,9 +40,14 @@ export default function Evals({ run }: { run: EvalRun }) {
         </section>
       ))}
       {run.cost && (
-        <p className="muted">
-          Cost per chat: AI {money(run.cost.model_inr_per_chat)}, messages {money(run.cost.message_inr_per_chat)}. Per rescue: {money(run.cost.per_rescue_inr)}. {run.cost.note}
-        </p>
+        <section>
+          <h3>Cost per rescue: {money(run.cost.per_rescue_inr)}</h3>
+          <p>Per chat: AI {money(run.cost.model_inr_per_chat)}, messages {money(run.cost.message_inr_per_chat)}.</p>
+          <ul>
+            {run.cost.scenarios.map((s) => <li key={s.replies}>If {Math.round(s.replies * 100)}% reply: {money(s.per_rescue_inr)} per rescue</li>)}
+          </ul>
+          <p className="muted">{run.cost.note}</p>
+        </section>
       )}
     </>
   )

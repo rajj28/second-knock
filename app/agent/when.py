@@ -15,7 +15,7 @@ DAYS = {
     0: phrases("""today, tdy, 2day, tonight, aj, आज, இன்று*, இன்னைக்*, இன்னிக்*, இன்றைக்*, innaik*, innik*, inniku*, indru*"""),
     1: phrases("""tomorrow*, tmrw*, tmrow, tomo, tmr, tmw, tomm, 2moro, 2mrw, 2morrow, next day, kal, kl, कल, நாளை, நாளைக்கு*, நாளைக்கே, நாளைய,
         nalai*, nalak*, nalek*, nalik*, nale, naley"""),
-    2: phrases("""day after tomorrow*, day after tmrw*, day after tmr, day after, dayafter*, day aftr*, overmorrow, parso*, parson, parsu, prso*, kal ke bad, kal ke agle din,
+    2: phrases("""day after tomorrow*, day after tmrw*, day after tmr, /day after(?! (?:that|it) )/, dayafter*, day aftr*, overmorrow, parso*, parson, parsu, prso*, kal ke bad, kal ke agle din,
         परसों*, परसो*, कल के बाद, நாளைக்கு மறுநாள்*, நாளை மறுநாள்*, நாளைக்கு மறுநாள்*, நாளை மறுதினம்*, மறுநாள்*, நாளன்*, நாளானி*, நாளான்*, நாளைக்கழித்து*,
         nalai marunal*, nalaiku marunal*, nalaikku marunal*, nalai maru nal*, marunal*, maru nal*, nalanik*, nalannik*, nalaniku*"""),
     3: phrases("""narso*, tarso*, tarson, नरसों*, तरसों*"""),
@@ -54,7 +54,7 @@ NUMBERS = {word: number for number, words in enumerate((
 
 PAST = phrases("""was, were, came, had, did, didnt, couldnt, wasnt, missed, visited, yesterday, tha, thi, thay, aya, ayi, aye the, aye, hui, hua, gaya tha, gaye the, kiya, diya, nahi mila, mila nahi,
     था, थी, थे, आया, आई, आए, आये, हुई, हुआ, गया था, गए थे, किया, दिया, வந்தார்*, வந்தாங்க*, வந்தது*, வந்தீங்க*, வந்தான்*, இருந்தேன்*, இருந்தது*, போயிருந்தேன்*, வரல*, வரவில்லை*, வரலை*, vandhar*, vanthar*, vandhang*, vanthang*, irundhen*, irunthen*, poirunthen*, varala*, varale*""")
-SEND = phrases("""send*, come*, deliver*, bring*, drop*, reattempt*, retry*, try*, give*, book*, schedule*, reschedule*, please, works, work, better, best, good, fine, ok, okay, great, perfect, possible, convenient, suits*, available, free, at home, be home, be there, am home, am there, is ok, prefer*, only, confirm*, yes, sure,
+SEND = phrases("""send*, come*, deliver*, bring*, drop*, reattempt*, retry*, try*, give*, book*, schedule*, reschedule*, please, works, work, better, best, good, fine, ok, okay, great, perfect, possible, convenient, suits*, available, free, ஃப்ரீ*, ப்ரீ*, ஃபிரீ*, at home, be home, be there, am home, am there, is ok, prefer*, only, confirm*, yes, sure,
     ao, ana, a jao, a jana, a jaiye*, a jaiyega, aiye*, aiyega, ajao, ajana, ajaiye*, ayega, ayenge, bhej*, bhjo, bej*, le ao, le ana, lao, lana, la do, dena, de do, de dena, dijiye*, dijiyega, chahiye*, chaiye*, rakh*, theek*, thik*, sahi, chalega*, kar do, kar dena, karo, kardo, krdo, milunga*, milungi*, rahunga*, rahungi*, rahenge*, hoga, hu, hoon, hun, ghar pe hu*, ghar par hu*, ghar pe hoon, ghar par hoon, le lunga, le lungi, le lenge, haan, han, ho sakta*, sakte*, mil jayega, pakka,
     भेज*, आओ, आना, आइए*, आइये*, आ जाओ, आ जाइए*, आ जाना, आएं, आएगा, लाओ, लाना, लाइए*, ले आओ, ला दो, दे दो, देना, दीजिए*, चाहिए*, रख*, ठीक*, सही, चलेगा*, कर दो, कीजिए*, कर देना, करना, करो, मिलूंगा*, मिलूंगी*, रहूंगा*, रहूंगी*, रहेंगे*, हूं, हां, ले लूंगा*, ले लूंगी*, सकते*, होगा,
     வா, வாங்க*, வாருங்*, வரவும்*, வரலாம்*, வர*, வந்து*, அனுப்பு*, அனுப்பி*, கொண்டு*, எடுத்து*, கொடு*, குடு*, தாருங்*, இருப்பேன்*, இருப்போம்*, இருக்கேன்*, சரி*, ஓகே*, பண்ணு*, பண்ணி*, செய்*, முடியும்*, வேண்டும்*, வேணும்*, பரவாயில்ல*, நல்ல*, டெலிவரி*, டெலிவர்*,
@@ -68,7 +68,7 @@ AWAY = phrases("""busy*, out of station, out of town, out of city, outstation*, 
     வெளியூர்*, வெளிய*, பிஸி*, இருக்க மாட்டேன்*, இருக்கமாட்டேன்*, இருக்க மாட்டோம்*, இருக்க மாட்டாங்க*, வீட்டில் இல்லை*, வீட்ல இல்ல*, யாரும் இல்ல*, யாரும் இருக்க*, யாரும் வீட்ல*, ஊர்ல இல்ல*, ஊரில் இல்லை*, ஊருக்கு*, வேலை இருக்கு*,
     veliyur*, veliya*, bussy*, irukka mat*, iruka mat*, veetla illa*, yarum illa*, yarum irukka*, yarum iruka*, oorla illa*, ooruku*, oorukku*, velai iruk*""")
 # These hold a "no" word but mean yes.
-FINE = phrases("""dont forget*, dont mind, no problem*, no issue*, why not, mat bhul*, koi dikkat nahi*, koi problem nahi*, koi baat nahi*, koi issue nahi*, मत भूल*, कोई दिक्कत नहीं*, कोई बात नहीं*, कोई परेशानी नहीं*""")
+FINE = phrases("""dont forget*, பண்ண வரல*, பண்ண வரலை*, panna varala*, dont mind, no problem*, no issue*, why not, mat bhul*, koi dikkat nahi*, koi problem nahi*, koi baat nahi*, koi issue nahi*, मत भूल*, कोई दिक्कत नहीं*, कोई बात नहीं*, कोई परेशानी नहीं*""")
 # Somebody else can take the parcel, so "I am away" no longer rules the day out.
 RECEIVER = re.compile(r"(?<= )(?:wife|husband|mother|mom|father|dad|brother|sister|son|daughter|roommate|neighbou?r|maid|family|someone|somebody|security|guard|watchman|reception|padosi|"
                       r"mummy|papa|patni|pati|biwi|bhai|behen|maa|ma|gharwale|पत्नी|पति|मम्मी|पापा|मां|भाई|बहन|पड़ोसी|गार्ड|सिक्योरिटी|घरवाले|அம்மா|அப்பா|மனைவி|கணவர்|தம்பி|அண்ணன்|அக்கா|செக்யூரிட்டி|amma|appa|manaivi|thambi)"
@@ -76,6 +76,9 @@ RECEIVER = re.compile(r"(?<= )(?:wife|husband|mother|mom|father|dad|brother|sist
 OR = re.compile(r"(?<= )(?:or|ya|या|அல்லது|இல்லனா|இல்லன்னா|illana|allathu)(?= )")
 NEW_CLAUSE = phrases("but, lekin, magar, because, cuz, coz, kyunki, kyuki, isliye, so, लेकिन, मगर, क्योंकि, इसलिए, ஆனா, ஆனால், ஏன்னா, ஏனென்றால், அதனால, அதனால்")
 UNTIL = phrases("until, till, til, upto, up to, by, tak, तक, வரை*, varai*, varaik*, varaikum*")
+# "Salary comes on Wednesday, after that" at the end of the message. Not "Wednesday, after that no more messages".
+AFTER_THAT = re.compile(r" (?:only )?(?:after (?:that|it|this)|uske (?:bad|baad)|us ke bad|उसके बाद|அதுக்கு அப்புறம்|அதுக்கு பிறகு|அதன் பிறகு|adhuku apram|athuku apram)"
+                        r"(?: (?:only|hi|ही|please|pls|deliver|send|come|bhejna|bhejo|bhej do|ana|aana|a jana|lana|भेजना|भेज दो|आना|लाना|தான்|வாங்க|அனுப்புங்க|vanga|anupunga))*(?: \|)* $")
 AFTER = phrases("after, post, ke bad*, k bad*, bad mein, के बाद*, அப்புறம்*, பிறகு*, கழித்து*, மேல*, apram*, appuram*, piragu*, aprom*, mela*, mudinj*, முடிஞ்சு*")
 BEFORE = phrases("before, ke pehle, se pehle*, se pahle*, pehle, से पहले*, के पहले*, முன்*, முன்னாடி*, முன்னால*, munnadi*, munnad*, munna*, kulla*, உள்ள*, குள்ள*")
 IN_DAYS = re.compile(r"(?<= )(?:in |after )?(\d|[^ \d]+) (?:days?|din|dino|दिन|दिनों|நாள்[^ ]*|நாட்[^ ]*|nal|nall?ai|naal[^ ]*|nal[^ ]*)(?: (?:later|after|ke bad|bad|में|के बाद|बाद|கழித்து|கழிச்சு|அப்புறம்|பிறகு|la|kalichu|kazhichu|kalithu|kazhithu|apram|appuram))?(?= )")
@@ -150,6 +153,8 @@ def read_when(words: Words) -> When:
         elif mention.slot and (not mention.day or result.day in (None, mention.day)):
             result.day = result.day or mention.day    # "not tomorrow morning" still leaves the rest of tomorrow
             result.not_slots.add(mention.slot)
+    if result.day and AFTER_THAT.search(text[mentions[-1].end:]):
+        result.day = _next_open_day(result.day)
     result.not_days.discard(result.day)
     result.not_slots.discard(result.slot)
     return result

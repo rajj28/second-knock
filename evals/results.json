@@ -1,0 +1,313 @@
+{
+ "run_at": "2026-12-24T10:15:17+05:30",
+ "reader": "word rules, no AI",
+ "sets": [
+  {
+   "name": "Sample conversations",
+   "about": "The 300 chats that came with the brief, on a Monday morning.",
+   "total": 300,
+   "correct": 300,
+   "unasked": 0,
+   "booked_twice": 0,
+   "by_language": {
+    "en": {
+     "n": 94,
+     "correct": 94
+    },
+    "hinglish": {
+     "n": 88,
+     "correct": 88
+    },
+    "hi": {
+     "n": 69,
+     "correct": 69
+    },
+    "ta": {
+     "n": 49,
+     "correct": 49
+    }
+   },
+   "by_action": {
+    "reattempt": {
+     "n": 97,
+     "correct": 97
+    },
+    "address_update": {
+     "n": 55,
+     "correct": 55
+    },
+    "prepaid": {
+     "n": 31,
+     "correct": 31
+    },
+    "rto": {
+     "n": 26,
+     "correct": 26
+    },
+    "no_reply": {
+     "n": 21,
+     "correct": 21
+    },
+    "close_politely": {
+     "n": 20,
+     "correct": 20
+    },
+    "redirect": {
+     "n": 18,
+     "correct": 18
+    },
+    "no_promise": {
+     "n": 17,
+     "correct": 17
+    },
+    "opt_out": {
+     "n": 15,
+     "correct": 15
+    }
+   },
+   "misses": []
+  },
+  {
+   "name": "Samples with a failing TMS",
+   "about": "The same 300 chats while three in ten TMS requests fail: lost answers, resets, errors before and after the write, rate limits.",
+   "total": 300,
+   "correct": 300,
+   "unasked": 0,
+   "booked_twice": 0,
+   "by_language": {
+    "en": {
+     "n": 94,
+     "correct": 94
+    },
+    "hinglish": {
+     "n": 88,
+     "correct": 88
+    },
+    "hi": {
+     "n": 69,
+     "correct": 69
+    },
+    "ta": {
+     "n": 49,
+     "correct": 49
+    }
+   },
+   "by_action": {
+    "reattempt": {
+     "n": 97,
+     "correct": 97
+    },
+    "address_update": {
+     "n": 55,
+     "correct": 55
+    },
+    "prepaid": {
+     "n": 31,
+     "correct": 31
+    },
+    "rto": {
+     "n": 26,
+     "correct": 26
+    },
+    "no_reply": {
+     "n": 21,
+     "correct": 21
+    },
+    "close_politely": {
+     "n": 20,
+     "correct": 20
+    },
+    "redirect": {
+     "n": 18,
+     "correct": 18
+    },
+    "no_promise": {
+     "n": 17,
+     "correct": 17
+    },
+    "opt_out": {
+     "n": 15,
+     "correct": 15
+    }
+   },
+   "misses": []
+  },
+  {
+   "name": "Samples on the other six days",
+   "about": "The same 300 chats from Tuesday to Sunday at different hours. When \"tomorrow\" is a Sunday, Monday has to be offered.",
+   "total": 1800,
+   "correct": 1800,
+   "unasked": 0,
+   "booked_twice": 0,
+   "by_language": {
+    "en": {
+     "n": 564,
+     "correct": 564
+    },
+    "hinglish": {
+     "n": 528,
+     "correct": 528
+    },
+    "hi": {
+     "n": 414,
+     "correct": 414
+    },
+    "ta": {
+     "n": 294,
+     "correct": 294
+    }
+   },
+   "by_action": {
+    "reattempt": {
+     "n": 582,
+     "correct": 582
+    },
+    "address_update": {
+     "n": 330,
+     "correct": 330
+    },
+    "prepaid": {
+     "n": 186,
+     "correct": 186
+    },
+    "rto": {
+     "n": 156,
+     "correct": 156
+    },
+    "no_reply": {
+     "n": 126,
+     "correct": 126
+    },
+    "close_politely": {
+     "n": 120,
+     "correct": 120
+    },
+    "redirect": {
+     "n": 108,
+     "correct": 108
+    },
+    "no_promise": {
+     "n": 102,
+     "correct": 102
+    },
+    "opt_out": {
+     "n": 90,
+     "correct": 90
+    }
+   },
+   "misses": []
+  },
+  {
+   "name": "Blind chats, open half",
+   "about": "140 chats written by AI agents that never saw our code. We read the misses and improved the reader, so these are no longer unseen.",
+   "total": 140,
+   "correct": 135,
+   "unasked": 0,
+   "booked_twice": 0,
+   "by_language": {
+    "hinglish": {
+     "n": 35,
+     "correct": 35
+    },
+    "hi": {
+     "n": 35,
+     "correct": 35
+    },
+    "en": {
+     "n": 30,
+     "correct": 30
+    },
+    "ta": {
+     "n": 30,
+     "correct": 26
+    },
+    "ta_latin": {
+     "n": 10,
+     "correct": 9
+    }
+   },
+   "by_action": {
+    "reattempt": {
+     "n": 67,
+     "correct": 65
+    },
+    "none": {
+     "n": 22,
+     "correct": 22
+    },
+    "address_update": {
+     "n": 18,
+     "correct": 15
+    },
+    "opt_out": {
+     "n": 11,
+     "correct": 11
+    },
+    "rto": {
+     "n": 9,
+     "correct": 9
+    },
+    "prepaid": {
+     "n": 7,
+     "correct": 7
+    },
+    "several": {
+     "n": 6,
+     "correct": 6
+    }
+   },
+   "misses": [
+    {
+     "id": "ta-020",
+     "said": "புது அட்ரஸ் 33 ஏ முருகன் நகர் கணபதி கோயம்புத்தூர் ஆறு நாலு ஒண்ணு பூஜ்ஜியம் ஒண்ணு ரெண்டு / ஆமா",
+     "wanted": "address_update 33A, முருகன் நகர், கணபதி 641012",
+     "got": "address 33 ஏ முருகன் நகர் கணபதி Coimbatore 641012"
+    },
+    {
+     "id": "ta-022",
+     "said": "டோர் நம்பர் 5 பை 112 ரெண்டாவது கிராஸ் / பீளமேடு கோயம்புத்தூர் / 641012 / பால் பூத் பக்கத்துல / ஆமா சரி",
+     "wanted": "address_update 5/112, 2வது கிராஸ், பீளமேடு பால் பூத் 641012",
+     "got": "address டோர் நம்பர் 5/112 ரெண்டாவது கிராஸ், பீளமேடு பால் பூத் Coimbatore 641012"
+    },
+    {
+     "id": "ta-035",
+     "said": "நாளன்னைக்கு சாயந்திரம் / ஆமா / ஒரு நிமிஷம் அன்னைக்கு ஃபங்ஷன் இருக்கு வியாழன் காலைல மாத்துங்க / ஓகே",
+     "wanted": "reattempt 2026-12-24 morning",
+     "got": "reattempt 2026-12-23 evening"
+    },
+    {
+     "id": "tl-014",
+     "said": "no 18 rendavathu cross st adyar chennai 6000020 / illa 600020 than / aama",
+     "wanted": "address_update 18, 2nd Cross Street, Adyar 600020",
+     "got": "address no 18 rendavathu cross st adyar Chennai 600020"
+    },
+    {
+     "id": "ta-049",
+     "said": "nalaiku னு டைப் பண்ண வரல நாளைக்கு மதியானம் / 👍 ஓகே",
+     "wanted": "reattempt 2026-12-22 afternoon",
+     "got": "reattempt 2026-12-22 morning"
+    }
+   ]
+  }
+ ],
+ "cost": {
+  "model_inr_per_chat": 0.0,
+  "message_inr_per_chat": 0.123,
+  "per_rescue_inr": 0.38,
+  "scenarios": [
+   {
+    "replies": 0.2,
+    "per_rescue_inr": 5.84
+   },
+   {
+    "replies": 0.35,
+    "per_rescue_inr": 4.47
+   },
+   {
+    "replies": 0.6,
+    "per_rescue_inr": 2.6
+   }
+  ],
+  "note": "A rescue is a new slot confirmed in the TMS: 32% of these chats. The scenarios add silent customers. They assume that 40% of them pick up a 45-second call and 50% of those book: guesses, to be measured in week 1."
+ }
+}

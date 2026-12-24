@@ -91,7 +91,7 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
         text = _text(tokens, rest)
         has_number = any(re.match(r"\d{1,4}(?!\d)", tokens[place]) for place in rest)
         is_place = bool(PLACE.search(text)) and (has_number or started or bool(pincode or landmark) or asked)
-        area = expecting == "pincode" and town and rest        # "Peelamedu Coimbatore" while we ask for the pincode
+        area = expecting in ("pincode", "confirm") and town and rest     # "Peelamedu Coimbatore" while we talk about the address
         unknown_name = (area or (pincode or landmark) and asked) and not any(place in talk or tokens[place][0].isdigit() for place in rest)
         if started or is_place or unknown_name or (has_number and (asked or re.search(r" [a-z]{1,2} \d| \d+[/-]\d", text))):
             started = True

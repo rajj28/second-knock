@@ -1,28 +1,10 @@
 """Shared fixtures: a fresh database and a clock that tests can move by hand."""
-from datetime import datetime, timedelta
-
 import pytest
 
 from app import clock, intake, store
 from app.tms import client as tms
+from tests.fake_clock import FakeClock
 from tests.fake_tms import FakeTms
-
-
-class FakeClock:
-    """Monday 21 Dec 2026, 10:00 in India, until a test moves it. Sleeping only moves the clock."""
-
-    def __init__(self):
-        self.time = datetime(2026, 12, 21, 10, 0, tzinfo=clock.IST)
-        self._start = self.time
-
-    def now(self):
-        return clock.pinned.get() or self.time
-
-    def monotonic(self):
-        return (self.time - self._start).total_seconds()
-
-    def sleep(self, seconds):
-        self.time += timedelta(seconds=seconds)
 
 
 @pytest.fixture

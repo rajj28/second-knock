@@ -1,8 +1,11 @@
 """Awkward customers, played from the first message to the TMS. Each line: why the delivery failed, what the customer
 writes, and everything the TMS may have been told at the end. "" means nothing at all.
 The clock says Monday 21 December 2026, 10:00. Deliveries are possible until Thursday 24 December."""
+from datetime import datetime
+
 import pytest
 
+from app import clock
 from tests.customer import Chat
 
 AWAY, ADDRESS, LATER, REFUSED, CASH = ("CUSTOMER_NOT_REACHABLE", "ADDRESS_ISSUE", "FUTURE_DELIVERY_REQUESTED",
@@ -161,3 +164,72 @@ def test_what_the_tms_was_told(world, reason, messages, expected):
     chat = Chat(world, reason)
     chat.says(*messages)
     assert told(chat) == expected
+
+
+# The same, but on other days. Delivery is possible until three days from now, never on a Sunday, and the TMS knows no holidays.
+OTHER_DAYS = [
+    ("2026-12-26 10:00", ["tomorrow evening", "yes"], "book 2026-12-28 evening"),                     # Saturday: Monday is next
+    ("2026-12-26 10:00", ["நாளைக்கு காலைல", "ஆமா"], "book 2026-12-28 morning"),
+    ("2026-12-25 10:00", ["day after tomorrow, morning", "yes"], "book 2026-12-28 morning"),          # Friday
+    ("2026-12-25 10:00", ["कल शाम को", "हाँ"], "book 2026-12-26 evening"),
+    ("2026-12-24 10:00", ["in three days, in the afternoon", "yes"], "book 2026-12-26 afternoon"),    # Sunday, and Monday is too far
+    ("2026-12-21 21:30", ["today evening", "yes"], "book Tue evening"),                               # today is over
+    ("2026-12-21 13:00", ["this morning", "yes"], "book Tue morning"),
+    ("2026-12-21 10:00", ["I'm away till Tuesday", "yes"], "book Wed morning"),
+    ("2026-12-21 10:00", ["Salary Wednesday ko aayegi, uske baad", "haan"], "book Thu morning"),
+    ("2026-12-23 10:00", ["on Christmas morning", "yes"], "book 2026-12-25 morning"),
+    ("2026-12-23 10:00", ["after Christmas, evening", "yes"], "book 2026-12-26 evening"),
+]
+
+
+@pytest.mark.parametrize("start, messages, expected", [pytest.param(*case, id=f"{case[0]} {case[1][0]}") for case in OTHER_DAYS])
+def test_other_days(world, fake_clock, start, messages, expected):
+    fake_clock.time = datetime.fromisoformat(start).replace(tzinfo=clock.IST)
+    chat = Chat(world)
+    chat.says(*messages)
+    assert told(chat) == expected
+
+
+def test_a_yes_after_midnight_does_not_book_yesterdays_tomorrow(world, fake_clock):
+    """The offer said "today, evening". The yes comes at 00:05, so the customer has to see the new date first."""
+    chat = Chat(world)
+    chat.says("today evening")
+    fake_clock.time = datetime(2026, 12, 22, 0, 5, tzinfo=clock.IST)
+    chat.says("yes")
+    assert told(chat) == ""
+    chat.says("yes")
+    assert told(chat) == "book Tue evening"
+
+
+def test_thinking_about_it_is_not_a_yes(world):
+    chat = Chat(world)
+    chat.says("tomorrow evening", "Soch ke batata hu", "ok thanks")
+    assert told(chat) == ""
+
+
+def test_another_time_after_the_booking_goes_to_a_person(world):
+    chat = Chat(world)
+    chat.says("tomorrow evening", "yes", "make it morning")
+    assert told(chat) == "book Tue evening" and chat.row.status == "desk"
+
+
+def test_nothing_is_booked_after_a_confirmed_return_in_any_chat_of_the_parcel(world):
+    first = Chat(world, REFUSED)
+    first.says("I did not order this", "yes, send it back")
+    second = Chat(world, REFUSED, ndr_id=first.ndr_id)
+    for chat in (first, second):
+        chat.says("no wait, bring it tomorrow evening", "yes")
+    assert told(first) == "return" and world.bookings(first.awb) == []
+
+
+def test_an_address_can_be_changed_back(world):
+    chat = Chat(world, ADDRESS)
+    for street in ("Flat 7, Rose Apartments", "Flat 9, Hill View", "Flat 7, Rose Apartments"):
+        chat.says(f"{street}, Aundh, 411021", "yes")
+    assert "Flat 7" in world.shipments[chat.awb]["address"]["line1"] and chat.writes.count("address") == 3
+
+
+def test_the_same_question_three_times_goes_to_a_person(world):
+    chat = Chat(world)
+    chat.says("hmm", "hmm hmm", "blah")
+    assert chat.row.status == "desk" and told(chat) == ""
