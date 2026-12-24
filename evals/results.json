@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-24T22:44:30+05:30",
+ "run_at": "2026-12-24T23:05:19+05:30",
  "reader": "word rules, no AI",
  "sets": [
   {
@@ -279,57 +279,57 @@
   },
   {
    "name": "Later chats",
-   "about": "720 more, written by AI agents in five rounds to find edge cases in each language. At first sight 232 of the first 280 were right, 79 of the next 120 (113 after we corrected 35 labels, see evals/HISTORY.md), 73 of the next 80, 115 of the next 120 and 111 of the last 120. We read the misses, so these are no longer unseen either.",
-   "total": 720,
-   "correct": 714,
+   "about": "860 more, written by AI agents in six rounds to find edge cases in each language. At first sight 232 of the first 280 were right, 79 of the next 120 (113 after we corrected 35 labels, see evals/HISTORY.md), 73 of the next 80, 115 of the next 120, 111 of the next 120 and 120 of the last 140. We read the misses, so these are no longer unseen either.",
+   "total": 860,
+   "correct": 854,
    "unasked": 3,
    "booked_twice": 0,
    "by_language": {
     "ta": {
-     "n": 195,
-     "correct": 192
+     "n": 230,
+     "correct": 227
     },
     "hinglish": {
-     "n": 185,
-     "correct": 185
+     "n": 220,
+     "correct": 220
     },
     "en": {
-     "n": 175,
-     "correct": 172
+     "n": 210,
+     "correct": 207
     },
     "hi": {
-     "n": 165,
-     "correct": 165
+     "n": 200,
+     "correct": 200
     }
    },
    "by_action": {
     "reattempt": {
-     "n": 272,
-     "correct": 272
+     "n": 333,
+     "correct": 333
     },
     "none": {
-     "n": 145,
-     "correct": 144
+     "n": 163,
+     "correct": 162
     },
     "address_update": {
-     "n": 93,
-     "correct": 90
+     "n": 111,
+     "correct": 108
     },
     "rto": {
-     "n": 68,
-     "correct": 68
+     "n": 82,
+     "correct": 82
     },
     "prepaid": {
-     "n": 53,
-     "correct": 51
+     "n": 65,
+     "correct": 63
     },
     "several": {
-     "n": 47,
-     "correct": 47
+     "n": 58,
+     "correct": 58
     },
     "opt_out": {
-     "n": 35,
-     "correct": 35
+     "n": 41,
+     "correct": 41
     },
     "close_politely": {
      "n": 7,

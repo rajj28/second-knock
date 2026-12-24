@@ -43,7 +43,8 @@ def answer(call_id: str) -> dict:
         call.status = "answered"
         offers, language = call.offer["offers"], call.offer["language"]
     lines = [script.say("intro", language, brand=brand), script.say("failed", language)]
-    return {"lines": lines + script.menu(offers, language), "keys": script.keys(offers, language)}
+    return {"lines": lines + script.menu(offers, language), "keys": script.keys(offers, language),
+            "may_follow": script.may_follow(offers, language)}
 
 
 def press(call_id: str, digit: str) -> dict:

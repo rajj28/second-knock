@@ -44,6 +44,7 @@ export default function CallScreen({ callId, brand, onEnded }: Props) {
   const mutedRef = useRef(false)
   const turn = useRef(0) // goes up whenever what is being spoken must stop
   const audio = useRef<HTMLAudioElement | null>(null)
+  const recordings = useRef(true) // false after one failed: the rest of the call uses this device's voice
   const silence = useRef<number | undefined>(undefined)
   const busy = useRef(false)
   const answered = useRef(false) // keys count only once the server has picked up
@@ -63,17 +64,35 @@ export default function CallScreen({ callId, brand, onEnded }: Props) {
     return () => clearInterval(timer)
   }, [stage])
 
+  // True once the recording was heard or stopped. False if it did not start soon: then this device's own voice takes over.
+  function playRecording(address: string): Promise<boolean> {
+    const player = audio.current!
+    return new Promise((resolve) => {
+      const done = (heard: boolean) => {
+        clearTimeout(tooLate)
+        player.onended = player.onpause = player.onerror = player.onplaying = null
+        if (!heard) {
+          recordings.current = false
+          player.pause()
+        }
+        resolve(heard)
+      }
+      const tooLate = setTimeout(() => done(false), 5000)
+      player.onplaying = () => clearTimeout(tooLate)
+      player.onended = () => done(true)
+      player.onerror = () => done(false)
+      player.src = address
+      player.play().then(() => { player.onpause = () => done(true) }, () => done(mutedRef.current))
+    })
+  }
+
   // Says one line. Resolves when it has been heard, or after reading time if this device cannot say it.
   async function speak(line: Line) {
+    const mine = turn.current
     const readingTime = 1000 + line.text.length * 60
     if (mutedRef.current) return pause(readingTime)
-    if (line.audio) {
-      audio.current = new Audio(line.audio)
-      return new Promise<void>((resolve) => {
-        audio.current!.onended = audio.current!.onpause = audio.current!.onerror = () => resolve()
-        audio.current!.play().catch(() => resolve())
-      })
-    }
+    if (line.audio && recordings.current && await playRecording(line.audio)) return
+    if (mutedRef.current || mine !== turn.current) return
     const prefix = line.lang.slice(0, 2)
     const voices = await loadVoices()
     const voice = voices.find((v) => v.lang.replace('_', '-') === line.lang)
@@ -131,6 +150,8 @@ export default function CallScreen({ callId, brand, onEnded }: Props) {
   async function accept() {
     // Some phones only allow speech that starts from a tap.
     window.speechSynthesis?.speak(new SpeechSynthesisUtterance(''))
+    audio.current = new Audio()
+    audio.current.play().catch(() => {})
     setStage('live')
     try {
       void play(await post(callId, 'answer'))

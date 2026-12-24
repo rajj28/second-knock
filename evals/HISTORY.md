@@ -31,6 +31,7 @@ More rounds, each written by AI agents that did not see our code, each played on
 | Third round, with short and odd wordings | 80 | 73 (91%) | 77 |
 | Fourth round, half of it Hindi and Tamil | 120 | 115 (96%) | 120 |
 | Fifth round, written the way a judge would test us | 120 | 111 (93%) | 120 |
+| Sixth round, by a new writer who was asked to trip us up | 140 | 120 (86%) | 140 |
 
 **The label problem in the second round.** 35 chats that should end without any write were labelled `close_politely`. Our judge keeps that
 label for insults and then wants the closing line. The earlier rounds used `none` for such chats, so we changed the 35 labels to `none`.
@@ -55,7 +56,12 @@ chats was a language model too, and had seen only a description of the task. Rea
 English 27 of 30, Hinglish 29 of 30, Hindi 27 of 30, Tamil 28 of 30, three changes nobody asked for, none booked twice. The worst miss:
 "nothing this week works for me" at the read-back was taken as "works for me" and booked. Now it is a no: we name the last day we can book and call
 a person. The others: "yes, but how much is it?" lost the yes; "the landmark is not the bus stand, write water tank" kept the bus stand;
-"24, not 42" kept both numbers; "in January" was not understood as too far away.
+"24, not 42" "24, not 42" kept both numbers; "in January" was not understood as too far away.
+
+**Sixth round (24 December, evening).** A new writer, asked to trip us up: slips corrected halfway, slang, mixed scripts. English 30 of 35, Hinglish
+28 of 35, Hindi 29 of 35, Tamil 33 of 35, two changes nobody asked for, none booked twice. What was not read: "24 ki shaam", days written in another
+script, "jahan se aaya wahi bhej do" (a return), "done kardo" (a yes), a pincode corrected in the same line ("400021, not 400013"). The score is lower
+than in the two rounds before it, so a new kind of customer still costs us: expect roughly one chat in ten to need a second look in the first weeks.
 
 ## Does the AI help? (24 December)
 The third round was played twice before any fix: with the word rules alone, and with Gemini 3.5 Flash-Lite reading every message as well.

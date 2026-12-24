@@ -7,12 +7,13 @@ from datetime import timedelta
 from urllib.parse import parse_qsl
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlalchemy import select
 
 from app import clock, followup, store
 from app.config import settings
-from app.voice import flow, twilio
+from app.voice import flow, sarvam, script, twilio
 
 router = APIRouter(prefix="/api/voice")
 CALLS_PER_DAY = 10
@@ -35,10 +36,24 @@ def status() -> dict:
     return {"real_calls": twilio.configured()}
 
 
+def _voiced(reply: dict) -> dict:
+    lines = sarvam.voiced(reply["lines"])
+    sarvam.voiced(reply.pop("may_follow", []))
+    return {**reply, "lines": lines}
+
+
+@router.get("/recordings/{name}.mp3")
+def recording(name: str) -> FileResponse:
+    file = sarvam.recording(name)
+    if not file:
+        raise HTTPException(404, "There is no recording of this line.")
+    return FileResponse(file, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
 @router.post("/{call_id}/answer")
 def answer(call_id: str) -> dict:
     try:
-        return flow.answer(call_id)
+        return _voiced(flow.answer(call_id))
     except flow.CallOver as over:
         raise HTTPException(409, str(over))
 
@@ -46,7 +61,7 @@ def answer(call_id: str) -> dict:
 @router.post("/{call_id}/press")
 def press(call_id: str, key: Key) -> dict:
     try:
-        return flow.press(call_id, key.digit)
+        return _voiced(flow.press(call_id, key.digit))
     except flow.CallOver as over:
         raise HTTPException(409, str(over))
 

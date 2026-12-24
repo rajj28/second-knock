@@ -12,6 +12,7 @@ First look: `GET /api/health` shows how many seconds ago each background job las
 | New failures arrive only every five minutes | The webhook is dropping events | Expected sometimes; the poll covers it. If always: is `PUBLIC_URL` right? It is registered again every 10 minutes |
 | Rows in `model_call` stop, chats go on | AI key, limit or provider problem | The rules read alone, more questions reach the desk. Check the key and `MODEL_DAILY_LIMIT_INR` |
 | The history says a booking "was changed in the TMS" | We compare our bookings with the TMS every two minutes, and somebody else changed this one | Open the parcel and check the date with the customer. Do not book again just because the dates differ |
+| The log says "voice: … so the browser reads this line itself" | Sarvam key, credit or limit problem (400 new lines a day) | Calls go on with the browser's voice. Check the key; recorded lines are kept in `voice/` next to the database |
 | "The AI cannot translate just now" on the desk | The free AI plan allows 15 calls a minute, or the day's budget is used up | Use a ready-made reply (they exist in all four languages), or try again in a minute |
 | "Try it" gives a parcel from the waiting list | The TMS did not create a test parcel in time | Nothing, the chat works the same |
 | Nobody can sign in | Ten wrong passcodes from one address lock it for 10 minutes | Wait, or restart the app |

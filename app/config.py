@@ -36,6 +36,8 @@ class Settings:
     show_demo_passcode: bool = _flag("SHOW_DEMO_PASSCODE", "1")
     session_secret: str = os.getenv("SESSION_SECRET", "local-development-only")
 
+    sarvam_api_key: str = os.getenv("SARVAM_API_KEY", "")      # reads the call aloud; without it the browser does
+
     twilio_account_sid: str = os.getenv("TWILIO_ACCOUNT_SID", "")
     twilio_auth_token: str = os.getenv("TWILIO_AUTH_TOKEN", "")
     twilio_from: str = os.getenv("TWILIO_FROM", "")

@@ -306,6 +306,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         words.take(_WRITE_ME)
     if words.take(w.GATE_DESK):                       # "leave it at the security desk"
         asks.add("someone_else")
+    if "no_bell" in asks and words.has(_PHONE_ME):    # "the baby sleeps, don't ring the bell, phone me"
+        asks.add("call_first")
     if "call_first" in asks:
         words.take(_PHONE_ME)                         # "ek phone kar dena" before coming is a note, no wish to talk
     words.take(_NO_CALL_CAME)                         # "the boy did not even call me"
@@ -316,6 +318,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
             out.day, out.slot = None, ""
     if words.take(w.SOMEONE_ELSE):
         asks.add("someone_else")
+    if "address" in asks:
+        words.take(_OH_WAIT)
     if words.take(w.LATER) and not (out.day or out.slot) and "not_ordered" not in asks and not (again and unwanted):   # "not later either, send it back"
         asks.add("later")
     if words.has(w.FORGET_IT):
@@ -445,6 +449,7 @@ def _hide_stop(words: Words) -> None:
 _DONT_BRING = phrases("dont deliver*, do not deliver*, dont bring*, do not bring*, dont send*, do not send*")
 _PHONE_ME = phrases("call me*, phone me*, ring me*, please call, pls call, call please, call pls, call karo*, phone karo*, call kar do, call kar dijiye, call kijiye*, phone kijiye*, mujhe call*, mujhe phone*, कॉल करो*, कॉल कीजिए*, कॉल करें*, कॉल कर दीजिए*, फोन करो*, फोन कीजिए*, फोन करें*, मुझे कॉल*, मुझे फोन*, போன் பண்ணு*, போன் செய்யு*, கால் பண்ணு*, கால் செய்யு*, கூப்பிடு*, phone pannunga*, phone panunga*, call pannunga*, call panunga*, koopidu*, kupdu*")
 _NO_CALL_CAME = phrases("/(?:didnt|did not|didn t|never|not|nobody|noone|no one|without)(?: even)? (?:call|called|calling|phone|phoned|ring|rang) (?:me|us)(?: once)?/, /(?:kitni|itni|kitne) bar (?:call|phone) kar[^ ]*/, /(?:कितनी|इतनी) बार (?:कॉल|फोन|फ़ोन) कर[^ ]*/")
+_OH_WAIT = re.compile(r"(?<= )(?:(?:oh|ohh|no|hey|sorry|acha|achha|ok|are|arre|अरे|सॉरी) (?:wait|ruko|rukiye|रुको|रुकिए)|(?<=^ )(?:wait|ruko|रुको))(?= )")      # "oh wait, it is 12"
 _SMALL_EXTRAS = set("ring bell again time now baby sleeping bachcha bacha so raha rahi hai kuzhandhai thoongudhu there no one ek ஒரு oru karna karna phone call only just ask tell him them the boy guy to me and before after coming he she they comes come first by at please pls hi bas usko unko use bolna bolo bol dena kehna sirf mattum avar avara kitta kita solli sollunga".split())
 _WRITE_ME = phrases("/(?:just |only |sirf |bas )?(?:message|msg|text|whatsapp|sms) (?:me|kar[^ ]*|kijiye|pannunga|panunga|pannu|mattum|only)(?: only| pls| please| pannunga| panunga)?/, just message, only message, मैसेज कर*, சும்மா மெசேஜ் பண்ணுங்க, மெசேஜ் பண்ணுங்க")
 _BOUGHT_ONLINE = phrases("order* it online, order* online, order* this online, order* .. online, bought .. online, purchase* .. online, online order*, online se order*, online mangaya*, online mangwaya*, online kharid*")
@@ -458,6 +463,7 @@ def _yes_or_no(words: Words, details: set, understood: bool = False) -> str:
     no = {place for place in words.places(w.NO) if not _is_question(words, place) or len(words.left()) < 2}   # "there is no extra charge, right?"
     words.take(w.NO)
     yes = {place for place in words.places(w.YES) | _orders(words, details) if not _is_question(words, place)} | fine
+    words_before, but = words.text, words.places(w.BUT)
     words.take(w.YES)
     words.take(w.DO_IT)
     condition = words.take(w.BUT)
@@ -471,9 +477,21 @@ def _yes_or_no(words: Words, details: set, understood: bool = False) -> str:
         return "yes" if weak and not rest.left() and "~" not in words.text else ""
     rest.take(w.FILLER)
     rest.take(w.DELIVER)
+    if understood and not no and _booked_after(words_before, but, yes):
+        return "yes"
     if yes and condition and rest.left() and not (understood and not no and all(word in _SMALL_EXTRAS or word.isdigit() and int(word) <= 12 for word in rest.left())):   # "yes, but only if you open the box"
         return "no" if no and max(no) > max(yes) else ""
     return "yes" if yes and (not no or max(yes) > max(no)) else "no"
+
+
+_BOOK_IT = phrases("/(?:book|confirm|final|done|pakka|बुक|कन्फर्म|फाइनल|पक्का|डन|புக்|கன்ஃபார்ம்|கன்பார்ம்)[^ ]*(?: (?:karo|kar do|kardo|kar dijiye|hai|h|it|that|this|करो|कर दो|कर दीजिए|है|pannunga|panunga|pannidunga|பண்ணுங்க|பண்ணிடுங்க))?/")
+
+
+def _booked_after(text: str, but: set, yes: set) -> bool:
+    """"Ok but call from the gate, there is a dog. Yes, book it": the last part settles it."""
+    tokens = text.split()
+    settled = {place for match in _BOOK_IT.finditer(text) for place in [text.count(" ", 0, match.start()) - 1]} & yes
+    return bool(but and settled) and "|" in tokens[max(but):max(settled)]
 
 
 def _only_sends(message: str) -> bool:

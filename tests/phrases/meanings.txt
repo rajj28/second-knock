@@ -973,3 +973,11 @@ confirm|agar tab tak nahi rakh sakte to wapas bhej do|return !doubt
 confirm|agar kal nahi aaye to order cancel kar dena|tue !return
 confirm|i dont want to keep it|!keep
 desk|return pannidunga|return
+confirm|ok but ask him to ring me from the gate. yes, book it|yes call_first
+confirm|perfect, save that|yes
+confirm|done kardo bhaiya|yes
+when|delivery wala nikalne se pehle call karega na|call_first
+when|jahan se aaya wahi bhej do|return
+when|जहाँ से आया वहीं भेज दो|return
+confirm|ask the delivery boy to call me|call_first !desk
+confirm|ask your manager to call me|desk !call_first

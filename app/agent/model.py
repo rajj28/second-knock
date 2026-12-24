@@ -133,9 +133,10 @@ def available(channel: str = "") -> bool:
     share = 1 if channel == "eval" else 0.6         # visitors cannot use up what the test hooks need
     now = clock.now()
     midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    mine = store.ModelCall.model.not_like("bulbul%")         # the voice of the call has a limit of its own
     with store.session() as db:
-        spent = db.scalar(select(func.sum(store.ModelCall.cost_inr)).where(store.ModelCall.at >= midnight)) or 0
-        last_minute = db.scalar(select(func.count()).where(store.ModelCall.at > now - timedelta(seconds=60)))
+        spent = db.scalar(select(func.sum(store.ModelCall.cost_inr)).where(store.ModelCall.at >= midnight, mine)) or 0
+        last_minute = db.scalar(select(func.count()).where(store.ModelCall.at > now - timedelta(seconds=60), mine))
     return spent < settings.model_daily_limit_inr * share and last_minute < settings.model_calls_per_minute * share
 
 

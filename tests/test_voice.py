@@ -1,4 +1,6 @@
+import base64
 import dataclasses
+import json
 import re
 import xml.dom.minidom
 from datetime import datetime
@@ -13,7 +15,7 @@ from app import clock, store
 from app.agent import turn
 from app.api import voice
 from app.config import settings
-from app.voice import flow, script, twilio
+from app.voice import flow, sarvam, script, twilio
 from tests.test_followup import calls, make_chat
 
 pytestmark = pytest.mark.usefixtures("database")
@@ -247,3 +249,71 @@ def test_stop_on_a_real_call_blocks_that_number(fake_clock, pressed, twilio_on):
     flow.answer(call_id)
     flow.press(call_id, "9")
     assert ring(make_chat(awb="A2")).status_code == 409
+
+
+@pytest.fixture
+def sarvam_on(monkeypatch, tmp_path):
+    monkeypatch.setattr(sarvam, "settings", dataclasses.replace(settings, sarvam_api_key="sk-test", db_path=str(tmp_path / "x.db")))
+    asked = []
+
+    def ask(line):
+        asked.append(line["text"])
+        if "fail" in seen:
+            raise httpx.ReadTimeout("slow")
+        return b"mp3 " + line["lang"].encode()
+
+    seen = set()
+    monkeypatch.setattr(sarvam, "_ask", ask)
+    ask.asked, ask.seen = asked, seen
+    return ask
+
+
+def test_without_a_key_the_browser_reads_the_call(fake_clock):
+    reply = client.post(f"/api/voice/{ringing_call(make_chat('web'))}/answer").json()
+    assert all(line["audio"] is None for line in reply["lines"]) and "may_follow" not in reply
+
+
+def test_each_line_is_recorded_once_and_what_may_follow_is_ready(fake_clock, pressed, sarvam_on):
+    call_id = ringing_call(make_chat("web"))
+    reply = client.post(f"/api/voice/{call_id}/answer").json()
+    for line in reply["lines"]:
+        sound = client.get(line["audio"])
+        assert sound.content == b"mp3 " + line["lang"].encode() and sound.headers["content-type"] == "audio/mpeg"
+    last = press(call_id, "1")["lines"][0]
+    assert client.get(last["audio"]).status_code == 200
+    sarvam._pool.submit(int).result()
+    before = len(sarvam_on.asked)
+    assert last["text"] in sarvam_on.asked and before == len(set(sarvam_on.asked))
+    again = client.post(f"/api/voice/{ringing_call(make_chat('web', 'A2', '9000000002'))}/answer").json()
+    assert [line["audio"] for line in again["lines"]] == [line["audio"] for line in reply["lines"]]
+    assert len(sarvam_on.asked) == before
+
+
+def test_a_voice_that_fails_leaves_the_call_working(fake_clock, sarvam_on):
+    sarvam_on.seen.add("fail")
+    reply = client.post(f"/api/voice/{ringing_call(make_chat('web'))}/answer").json()
+    assert reply["keys"] and client.get(reply["lines"][0]["audio"]).status_code == 404
+    sarvam_on.seen.clear()                                             # the next call tries again
+    reply = client.post(f"/api/voice/{ringing_call(make_chat('web', 'A2', '9000000002'))}/answer").json()
+    assert client.get(reply["lines"][0]["audio"]).status_code == 200
+
+
+def test_the_voice_has_a_limit_per_day_and_no_open_door(fake_clock, sarvam_on, monkeypatch):
+    monkeypatch.setattr(sarvam, "NEW_PER_DAY", 0)
+    reply = client.post(f"/api/voice/{ringing_call(make_chat('web'))}/answer").json()
+    assert client.get(reply["lines"][0]["audio"]).status_code == 404 and sarvam_on.asked == []
+    for name in ("0" * 32, "..%2f..%2fx", "abc"):
+        assert client.get(f"/api/voice/recordings/{name}.mp3").status_code == 404
+
+
+def test_what_sarvam_gets_is_our_own_line(monkeypatch):
+    monkeypatch.setattr(sarvam, "settings", dataclasses.replace(settings, sarvam_api_key="sk-test"))
+    seen = {}
+
+    def handler(request):
+        seen.update(json.loads(request.content), key=request.headers["api-subscription-key"])
+        return httpx.Response(200, json={"audios": [base64.b64encode(b"sound").decode()]})
+
+    line = script.say("failed", "ta")
+    assert sarvam._ask(line, transport=httpx.MockTransport(handler)) == b"sound"
+    assert (seen["text"], seen["language_code"], seen["key"]) == (line["text"], "ta-IN", "sk-test")

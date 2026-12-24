@@ -65,3 +65,10 @@ not near the school, near the post office||post office|
 dargah ke paas nahi, petrol pump ke paas||petrol pump|
 landmark is not the temple, write bus depot||bus depot|
 पास में स्कूल नहीं, पानी की टंकी लिखिए||पानी की टंकी|
+14 Rose Villa, Hill Road, 400012. oh sorry, 400013 not 400012|14 Rose Villa, Hill Road||400013
+Not 400012, it's 400021|||400021
+Punjab National Bank likho landmark||Punjab National Bank|
+14 Rose Villa, Hill Road, 400013 not 400012|14 Rose Villa, Hill Road||400013
+14 Rose Villa, Hill Road, pin 400013 hai, 400012 nahi|14 Rose Villa, Hill Road||400013
+14 Rose Villa, Hill Road 400012. my mistake, 400013|14 Rose Villa, Hill Road||400013
+14 Rose Villa, Hill Road, 400013 instead of 400012|14 Rose Villa, Hill Road||400013

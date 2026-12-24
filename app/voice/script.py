@@ -75,6 +75,12 @@ def keys(offers: list[dict], language: str) -> list[dict]:
     return slots + [{"digit": "3", "label": words["key_person"]}, {"digit": "9", "label": words["key_stop"]}]
 
 
+def may_follow(offers: list[dict], language: str) -> list[dict]:
+    """What the call can say after the next key, so that a voice can be ready for it."""
+    booked = [say("booked", language, when=when(offer, language)) for offer in offers]
+    return booked + [say(key, language) for key in ("desk", "opted_out", "again", "goodbye")]
+
+
 def closing(result: str, language: str, offer: dict | None = None) -> dict:
     """The last line, picked by what turn.press really did. "booked" is only for the result "booked"."""
     if result == "booked" and offer:

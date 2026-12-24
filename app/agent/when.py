@@ -12,8 +12,8 @@ from app.agent.text import Words, phrases
 from app.agent.types import SLOTS
 
 DAYS = {
-    0: phrases("""today, tdy, 2day, tonight, aj, आज, இன்று*, இன்னைக்*, இன்னிக்*, இன்றைக்*, innaik*, innik*, inniku*, indru*"""),
-    1: phrases("""tomorrow*, tmrw*, tmrow, tomo, tmr, tmw, tomm, 2moro, 2mrw, 2morrow, next day, kal, kl, कल, நாளை, நாளைக்கு*, நாளைக்கி*, நாளக்கி*, நாளக்கு*, நாளைக்கே, நாளைய,
+    0: phrases("""today, टुडे, டுடே, tdy, 2day, tonight, aj, आज, இன்று*, இன்னைக்*, இன்னிக்*, இன்றைக்*, innaik*, innik*, inniku*, indru*"""),
+    1: phrases("""tomorrow*, टुमॉरो*, टुमारो*, टुमोरो*, टुमौरो*, டுமாரோ*, டுமாரா*, tmrw*, tmrow, tomo, tmr, tmw, tomm, 2moro, 2mrw, 2morrow, next day, kal, kl, कल, நாளை, நாளைக்கு*, நாளைக்கி*, நாளக்கி*, நாளக்கு*, நாளைக்கே, நாளைய,
         nalai*, nalak*, nalek*, nalik*, nale, naley"""),
     2: phrases("""day after tomorrow*, day after tmrw*, day after tmr, /(?<! any )day after(?! (?:that|it) )/, dayafter*, overmorrow, parso*, parson, parsu, prso*, kal ke bad, kal ke agle din,
         परसों*, परसो*, कल के बाद, நாளைக்கு மறுநாள்*, நாளை மறுநாள்*, நாளைக்கு மறுநாள்*, நாளை மறுதினம்*, மறுநாள்*, நாளன்*, நாளானி*, நாளான்*, நாளைக்கழித்து*,
@@ -23,11 +23,11 @@ DAYS = {
 }
 WEEKDAYS = [phrases(names) for names in (
     "monday*, mon, somwar*, somvar*, सोमवार*, मंडे*, திங்கள்*, திங்கக்*, திங்கட்*, மண்டே*, thingal*, thinga*",
-    "tuesday*, tue, tues, mangalwar*, mangalvar*, mangal ko, मंगलवार*, मंगल को, ट्यूजडे*, செவ்வாய்*, sevvai*, sevvay*",
-    "wednesday*, wed, weds, budhwar*, budhvar*, budh ko, budh, बुधवार*, बुध को, बुध, वेडनेसडे*, புதன்*, pudhan*, puthan*, budhan*",
-    "thursday*, thu, thur, thurs, guruwar*, guruvar*, veervar*, virvar*, brihaspativar*, brihaspatiwar*, गुरुवार*, गुरूवार*, बृहस्पतिवार*, वीरवार*, थर्सडे*, வியாழன்*, வியாழக்*, /v[iy]+a(?:zh|z|l)a[^ ]*/",
-    "friday*, fri, shukrawar*, shukravar*, shukarwar*, sukrawar*, jumma*, शुक्रवार*, फ्राइडे*, जुम्मे*, வெள்ளி*, ஃப்ரைடே*, velli*",
-    "saturday*, sat, weekend*, वीकेंड*, வீக்கெண்ட்*, shaniwar*, shanivar*, sanivar*, शनिवार*, शनि को, सैटरडे*, சனி*, sani, /sani ?k[ie](?:zh|z|l)a[^ ]*/",
+    "tuesday*, tue, tues, mangalwar*, mangalvar*, manglwar*, manglvar*, mngalwar*, mangal ko, mngl ko, mngal ko, mangl ko, mngl, mngal, मंगलवार*, मंगल को, ट्यूजडे*, செவ்வாய்*, sevvai*, sevvay*",
+    "wednesday*, wed, weds, budhwar*, budhvar*, budwar*, budvar*, bhudwar*, budhbar*, budh ko, budh, बुधवार*, बुध को, बुध, वेडनेसडे*, புதன்*, pudhan*, puthan*, budhan*",
+    "thursday*, thu, thur, thurs, guruwar*, guruvar*, gurvar*, gurwar*, gurubar*, brihaspat*, veervar*, virvar*, brihaspativar*, brihaspatiwar*, गुरुवार*, गुरूवार*, बृहस्पतिवार*, वीरवार*, थर्सडे*, வியாழன்*, வியாழக்*, /v[iy]+a(?:zh|z|l)a[^ ]*/",
+    "friday*, fri, shukrawar*, shukravar*, shukrwar*, shukrvar*, sukravar*, sukrwar*, sukrvar*, shukarvar*, shukrabar*, shukr ko, shukra ko, shukarwar*, sukrawar*, jumma*, शुक्रवार*, फ्राइडे*, जुम्मे*, வெள்ளி*, ஃப்ரைடே*, velli*",
+    "saturday*, sat, weekend*, वीकेंड*, வீக்கெண்ட்*, shaniwar*, shanivar*, sanivar*, saniwar*, shanibar*, shani ko, शनिवार*, शनि को, सैटरडे*, சனி*, sani, /sani ?k[ie](?:zh|z|l)a[^ ]*/",
     "sunday*, itwar*, itvar*, raviwar*, ravivar*, रविवार*, इतवार*, संडे*, ஞாயிறு*, ஞாயிற்று*, சண்டே*, nayiru*, nyayiru*, gnayiru*",
 )]
 PLACE_AFTER = re.compile(r"(?= (?:peth|peeth|market|bazar|bazaar|road|nagar|colony|lane|पेठ|बाजार|मार्केट|रोड|नगर|சந்தை|நகர்))")
@@ -149,6 +149,7 @@ BARE_DATE = re.compile(r"(?<= )(1[3-9]|2\d|3[01])(?= )")
 EITHER_DATE = re.compile(r"(?<= )(1[3-9]|2\d|3[01]) (?:or|ya|या|allathu|alladhu|அல்லது) (1[3-9]|2\d|3[01])(?= )(?! (?:[a-z]*floor|cross|street|main|[a-z]* ?road)\b)")
 LEADS = set("| make it yes ok okay haan han ha ji sari seri sure on for or ya no nahi sorry हां जी ठीक या नहीं ஆம் ஆமா சரி இல்ல அல்லது".split())
 SLOT_NEXT = re.compile("|".join(pattern.pattern.replace("(?<= )", "(?: )", 1) for pattern in SLOT_WORDS.values()))
+DATES.append(re.compile(rf"(?<= )(1[3-9]|2\d|3[01]) (?:ki|kee|ke|की|के|oda|ஓட)(?={SLOT_NEXT.pattern.replace('(?: )', ' ')})"))      # "24 ki shaam", but "24 ke paas" is a place
 _NAMED_DAY = re.compile("|".join(f"(?: {pattern.pattern.replace('(?<= )', '', 1)})" for pattern in WEEKDAYS) + "| (?:~|christmas|xmas)")
 NEXT_DAY = phrases("/(?:the )?next day(?! after )/, the day after that, day after that, the day after it, next day after that, next day after those, next day after it, the following day, following day, agle din, agle hi din, अगले दिन, अगले ही दिन, அடுத்த நாள்*, அடுத்தநாள்*, adutha nal*, aduthanal*")
 ISO_DATE = re.compile(r"(?<= )(\d{4})-(\d{1,2})-(\d{1,2})(?= )")
@@ -190,7 +191,13 @@ _HALF_DAY = re.compile(r" ([12]) (?:st|nd) half ")
 # "Send it today no," is Indian English for "please do", and no "no".
 _PLEA = re.compile(r" (send|come|give|bring) no (?=[|]|$)")
 _REASON = re.compile(r" (?:since|because|bcoz|bcz|becoz|cuz|coz|cos|as|kyunki|kyuki|kyonki|kyuki|क्योंकि|yenna|enna|ஏன்னா) (?=(?:i|we|my|im|main|mai|mein|hum|mera|mere|मैं|मेरे|हम|naan|nan|நான்) )")
-_CORRECTED = re.compile(r" no (?:sorry|wait|actually) ")
+_CORRECTED = re.compile(r" (?:no|nahi|nahin|nhi|nai|नहीं|नही|illa|illai|ila|இல்ல|இல்லை) (?:sorry|sry|soory|wait|actually|ruko|rukiye|सॉरी|रुको|रुकिए|சாரி|ஸாரி|சொரி|இருங்க) ")
+# "24 evening. I am travelling till then": they are away before that time, not at that time.
+_TILL_THEN = re.compile(r" (?:till|until|untill|til|upto|up to|before) then | (?:tab|tb) (?:tak|tk) | (?:तब|उस वक्त) तक | (?:அதுவரை|அது வரை|அதுவர|adhuvarai|adhu varai|athu varai|athuvarai)[^ ]* ")
+# "11 baje tak koi bhi aaye, le lunga": whoever may come, and not somebody who came.
+_WHOEVER = re.compile(r" (?:koi|jo|jab|kabhi|कोई|जो|जब|कभी) (?:bhi|bi|b|भी) (?:aye|aaye|आए|आये|आएं)(?= )")
+# "I get back from college around lunch": the time that follows counts, not the usual "back from college".
+_BACK_AROUND = re.compile(r" (?:back|home|return|free) from (?:my |the )?(?:work|office|college|school|duty|class|classes) (?=(?:around|by|at|about|before|after|only) )")
 
 
 # "Morning Star Society", "Evening Bazar": a building or a shop, not a time.
@@ -214,6 +221,10 @@ def read_when(words: Words, expecting: str = "") -> When:
     text = _PLEA.sub(r" \1 ~ ", text)
     text = _REASON.sub(" | ", text)
     text = _CORRECTED.sub(" | | ", text)
+    text = _WHOEVER.sub(_tildes, _BACK_AROUND.sub(_tildes, text))
+    for match in _TILL_THEN.finditer(text):
+        start, end = text.rfind("|", 0, match.start() + 1) + 1, (text.find("|", match.end() - 1) + 1 or len(text) + 1) - 1
+        text = text[:start] + _NOT_THERE.sub(_tildes, AWAY.sub(_tildes, text[start:end])) + text[end:]
     text = NEW_CLAUSE.sub(lambda m: " ".join("|" for _ in m.group().split()), text)
     text = _free_after(text)
     mentions = _join(_find(text, expecting in ("when", "confirm")), text)

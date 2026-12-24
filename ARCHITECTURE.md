@@ -71,7 +71,7 @@ Tested with 600 random fault runs, two threads sending the same write, and all 3
 Kept-open connections; reads are retried with growing, random waits and obey `Retry-After`; writes are sent once and the writer decides about the next try. The limit is 30 requests a minute per key: we stop at 28, and background work may use only 12 of them, so a customer who is chatting never waits for a bulk read. Paging reads the newest pages every five minutes and everything once an hour, because the webhook drops events.
 
 ## The customer who does not answer
-45 minutes → one reminder → 45 minutes → one call → the desk. The times are set per brand. No reminder, call or first message between 9 PM and 8 AM. Before each of them we read the parcel: if the customer told the call centre to stop, or a person already settled it, nothing goes out. If the TMS does not answer, we wait. The call reads out two slots: 1 or 2 books, 3 asks for a person, 9 is STOP. **In this demo the call rings in the browser**; the Twilio code for real calls is in `voice/twilio.py`, needs an account, and has only been tested against Twilio's published signature example.
+45 minutes → one reminder → 45 minutes → one call → the desk. The times are set per brand. No reminder, call or first message between 9 PM and 8 AM. Before each of them we read the parcel: if the customer told the call centre to stop, or a person already settled it, nothing goes out. If the TMS does not answer, we wait. The call in the browser is read by the browser's own voice, or, with a Sarvam key, from recordings: each line is recorded once, kept next to the database, and the lines that may follow a key press are ready before it is pressed. Sarvam gets the brand name and the offered days, never a name, number or address. The call reads out two slots: 1 or 2 books, 3 asks for a person, 9 is STOP. **In this demo the call rings in the browser**; the Twilio code for real calls is in `voice/twilio.py`, needs an account, and has only been tested against Twilio's published signature example.
 
 ## Data
 | Table | What it holds |
@@ -82,7 +82,7 @@ Kept-open connections; reads are retried with growing, random waits and obey `Re
 | `tms_write` | Every change we want in the TMS and how it ended |
 | `event` | The timeline of each parcel |
 | `call`, `opt_out`, `brand` | Calls, people who said STOP, settings per brand |
-| `model_call` | Tokens, time and cost of each AI call, without the message |
+| `model_call` | Tokens, time and cost of each AI call and each recorded line of the phone call, without the message |
 | `saved_case` | Conversations that the desk kept as tests |
 
 ## Safety
@@ -109,6 +109,7 @@ Kept-open connections; reads are retried with growing, random waits and obey `Re
 | TMS answer lost | Read the parcel, then decide |
 | Webhook dropped | The poll finds the failure within five minutes |
 | AI slow, wrong form, no budget | The rules read alone; after two failures the AI rests for 20 seconds |
+| The voice service is slow, refuses or has used up its day | The browser reads the call with its own voice; the call goes on |
 | Our process restarts | Saved writes go on where they stopped; the ladder reads its times from the database |
 | Two messages at once | One turn at a time per conversation |
 | Two chats about one parcel | One booking; the later one learns of it |

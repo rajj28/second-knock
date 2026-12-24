@@ -40,7 +40,7 @@ The answer comes after the write to the TMS is settled. The hooks exist only wit
 | G2 Settings per brand | done | desk → Brands | `test_desk.py` |
 | Bonus: pincode check | done | `app/agent/turn.py`, `app/tms/client.py` | `test_turn.py` |
 | Bonus: replies in Hindi and Tamil script | done | `app/agent/texts.py` | `test_texts.py`; **not yet read by a native speaker** |
-| Bonus: voice call when nobody answers | **simulated**: rings in the browser | `app/voice/` | `test_voice.py` |
+| Bonus: voice call when nobody answers | **simulated**: rings in the browser. Read by the browser's own voice; with a `SARVAM_API_KEY`, by recorded Indian voices | `app/voice/` | `test_voice.py` |
 | Real phone calls (Twilio) | code only, never rung a real phone | `app/voice/twilio.py` | signature example from Twilio's docs |
 | Real WhatsApp | not built | | the chat page stands in for it |
 | Pilot: share, control group, stop rules | done | `app/pilot.py`, desk → Results | `test_desk.py` |
@@ -61,7 +61,8 @@ A chat counts only if the TMS holds the right thing at the end, and nothing else
 | The same 80 with Gemini reading every message too, **at first sight** | 72 (90%) | 2 | 0 |
 | 120 more, **at first sight** | 115 (96%) | 1 | 0 |
 | 120 more, written the way a judge would test us, **at first sight** | 111 (93%) | 3 | 0 |
-| All 860 after we fixed what they showed | 851 | 3 | 0 |
+| 140 more, by a new writer who was asked to trip us up, **at first sight** | 120 (86%) | 2 | 0 |
+| All 1,000 after we fixed what they showed | 991 | 3 | 0 |
 
 These are the word rules alone, unless the row says otherwise. The live link asks Gemini 3.5 Flash-Lite only when the rules find nothing or the message is long: about one message in nine. The samples were used to write the rules, so 300 of 300 says little; the first-sight rows say more. About the 35 labels: the writer had marked chats where nothing should be written as "close politely", which our judge keeps for insults. We saw that only after the run, so both numbers stand here. Another 140 chats stay unopened until the last day. All results, also the bad ones: [evals/HISTORY.md](evals/HISTORY.md).
 
