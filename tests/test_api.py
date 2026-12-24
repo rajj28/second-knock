@@ -16,6 +16,7 @@ from app.agent import turn
 from app.api import chat as chat_api, desk, hooks, shapes
 from app.store import Brand, Conversation, Event, Message, Ndr, Tenant
 from app.tms import client as tms
+from evals import live
 
 HOOK = "/api/eval/conversations"
 TUESDAY = "2026-12-22"
@@ -420,3 +421,13 @@ def test_logs_hold_no_secrets_and_no_customer_details(web, monkeypatch):
     assert "could not answer" in text and "/webhooks/tms/" in text
     for private in ("9876543210", "Rose Apartments", "Asha", "judge-key", "s3cret"):
         assert private not in text
+
+
+@pytest.mark.parametrize("day", [21, 26])       # a Monday, and a Saturday, when tomorrow has no deliveries
+def test_the_live_check_passes_on_our_own_app(web, fake_clock, day):
+    fake_clock.time = datetime(2026, 12, day, 10, 0, tzinfo=clock.IST)
+    with httpx.Client(base_url=live.TMS, transport=web.tms.transport(), headers={"Authorization": "Bearer judge-key"}) as own:
+        for customer in live.customers(fake_clock.time.date()):
+            fake_clock.time += timedelta(minutes=1)
+            right, line = live.play(web, own, "judge-key", customer)
+            assert right, line
