@@ -1,0 +1,113 @@
+# Architecture
+
+One Python process (FastAPI), one SQLite file, one React console. No queue, no agent framework.
+The hard part of this job is not the chat. It is to never book twice while the TMS fails, and to never write something the customer did not say.
+
+```mermaid
+flowchart LR
+  TMS[(Dellivery TMS)]
+  subgraph app [one process]
+    IN[intake.py<br/>webhook + poll] --> TURN
+    HOOKS[api/hooks.py<br/>contest test hooks] --> TURN
+    CHAT[api/chat.py<br/>customer chat] --> TURN
+    CALL[voice/<br/>phone keys 1 2 3 9] --> TURN
+    DESK[api/desk.py<br/>console] --> TURN
+    LADDER[followup.py<br/>reminder, call, desk] --> TURN
+    TURN[agent/turn.py<br/>one turn] --> READ[agent/reader.py<br/>what did they say?]
+    READ --> RULES[rules.py] & MODEL[model.py<br/>Claude or Gemini]
+    TURN --> DECIDE[agent/decide.py<br/>what do we do?]
+    TURN --> WRITER[tms/writer.py<br/>exactly once]
+    WRITER --> CLIENT[tms/client.py<br/>limit, retries]
+    TURN --> DB[(SQLite)]
+  end
+  CLIENT <--> TMS
+  TMS -- ndr.created --> IN
+```
+
+## One customer message
+1. **Save** it, with OTPs, passwords and card numbers already hidden. A STOP counts from this moment, even if the rest is slow.
+2. **Read** it (`reader.py`). Word rules read every message. If an AI key is set, the AI reads it too, in a fixed form: wishes, day, slot, question, stop, abuse. It never sees who the customer is, and it never writes to anyone.
+3. **Decide** (`decide.py`). A plain function: state + reading → new state, texts to send, writes to make. No network, no database, no clock of its own, so every rule can be tested in a millisecond.
+4. **Write** (`writer.py`). The writes are saved first, then sent.
+5. **Answer.** The text says what the TMS really did: booked, refused, or still being checked. We never say "booked" before the TMS has confirmed it.
+
+The chat, the phone keys, the console and the contest hooks all use this same path, so what is tested is what runs.
+
+## The rule behind the conversation
+Nothing is written without a yes to exactly what we showed. "Yes, but only after 6", "yes if you give me 100 off" and "hmm" are not a yes. When details come together with a yes, we show the new version and ask again.
+The exceptions are asked for by the brief: STOP is written at once, and so is a clear wish in the same message as the STOP.
+
+## Exactly-once writes
+The TMS sometimes does the work and loses the answer. A blind retry then books twice; giving up leaves the customer without a delivery.
+
+```mermaid
+stateDiagram-v2
+  [*] --> planned: saved with a fixed key, before anything is sent
+  planned --> unclear: marked just before the request leaves
+  unclear --> confirmed: the TMS answered, or the parcel shows the change
+  unclear --> unclear: parcel does not show it, send again with the same key
+  unclear --> rejected: the TMS said no (bad pincode, opted out ...)
+  planned --> superseded: the customer changed their mind before it was sent
+  confirmed --> superseded: a person on the desk replaced the booking
+```
+
+- A write is marked `unclear` *before* the request leaves. If the process dies in between, the restart knows that it must look first.
+- After a lost answer we **read the parcel** before sending again, always with the same `Idempotency-Key`.
+- Bookings and returns are checked before the first send too, because the TMS accepts a second booking and overwrites the first.
+- The TMS remembers keys for the whole account and replays the *first* answer, even for another parcel. So our key is made from the parcel and the decision, and we check that the answer is about our parcel.
+- The database allows only **one live re-attempt per failed delivery** (a unique index), whatever the code above it does.
+- A background job settles whatever a turn could not finish, and the customer is then told once.
+
+Tested with 600 random fault runs, two threads sending the same write, and all 300 sample chats with 30% of the requests failing: no double booking (`tests/test_writer.py`, `evals/run.py`).
+
+## TMS client
+Kept-open connections; reads are retried with growing, random waits and obey `Retry-After`; writes are sent once and the writer decides about the next try. The limit is 30 requests a minute per key: we stop at 28, and background work may use only 12 of them, so a customer who is chatting never waits for a bulk read. Paging reads the newest pages every five minutes and everything once an hour, because the webhook drops events.
+
+## The customer who does not answer
+45 minutes → one reminder → 45 minutes → one call → the desk. The times are set per brand. No reminder, call or first message between 9 PM and 8 AM. The call reads out two slots: 1 or 2 books, 3 asks for a person, 9 is STOP. **In this demo the call rings in the browser**; the Twilio code for real calls is in `voice/twilio.py`, needs an account, and has only been tested against Twilio's published signature example.
+
+## Data
+| Table | What it holds |
+|---|---|
+| `tenant` | One per TMS key: ours, and one per tester |
+| `ndr` | Failed deliveries copied from the TMS |
+| `conversation`, `message` | The state of the chat (JSON) and every message |
+| `tms_write` | Every change we want in the TMS and how it ended |
+| `event` | The timeline of each parcel |
+| `call`, `opt_out`, `brand` | Calls, people who said STOP, settings per brand |
+| `model_call` | Tokens, time and cost of each AI call, without the message |
+| `saved_case` | Conversations that the desk kept as tests |
+
+## Safety
+- `safety.py` hides names, phones, emails, addresses and pincodes before the AI sees a message, and masks every log line, also inside error traces.
+- All customer texts are fixed templates in four languages. The AI cannot write to a customer, so it cannot promise anything. A person's reply on the console is checked for money promises before it goes out.
+- STOP is found by rules alone, never left to the AI. After it: one confirmation, then silence, for that phone number on all its parcels.
+
+## Why it is built this way
+| Choice | Instead of | Because |
+|---|---|---|
+| Plain Python for the steps | LangChain, LangGraph | They offer saved state, steps, retries and human takeover. We have these in a table, a function and the writer, and exactly-once writes would still be our job. The AI has one task here: read a message |
+| Fixed texts | AI-written replies | Brands are billed for loose promises. The price: we sound less free |
+| Rules first, AI as second reader | AI alone | It works without a key, when the AI is slow, and when the daily limit is used up |
+| SQLite, one process | Postgres, workers, a queue | 2,000 parcels and 30 requests a minute. The price: one machine, and a few seconds' break on each deploy |
+| Threads and plain functions | async everywhere | One turn reads from top to bottom |
+| Polling in the console (every few seconds) | WebSockets | One thing less that can break |
+
+## When something fails
+| What | What happens |
+|---|---|
+| TMS slow or down | The turn waits up to 20 s, then says that we are still confirming; the job finishes it and tells the customer |
+| TMS answer lost | Read the parcel, then decide |
+| Webhook dropped | The poll finds the failure within five minutes |
+| AI slow, wrong form, no budget | The rules read alone; after two failures the AI rests for 20 seconds |
+| Our process restarts | Saved writes go on where they stopped; the ladder reads its times from the database |
+| Two messages at once | One turn at a time per conversation |
+| Two chats about one parcel | One booking; the later one learns of it |
+
+## Known limits
+- "Rescued" means that the TMS confirmed the new attempt. The sandbox never reports a delivery.
+- The locks live in memory, so this runs as **one** process. More machines need Postgres and database locks.
+- The key that a tester sends to the hooks is stored in our database unencrypted, because an unfinished write must be finished after a restart. It is never shown or logged.
+- A customer who wants another day *after* the booking goes to the desk. The agent does not move bookings by itself.
+- The control group is compared by what is in our database. We do not see how the desk's own calls ended.
+- The Hindi and Tamil texts were written with AI and have not been read by a native speaker yet.

@@ -1,0 +1,18 @@
+# Runbook
+
+First look: `GET /api/health` shows how many seconds ago each background job last worked. The desk's Results page shows stop rules, unsettled writes and opt-outs.
+
+| You see | Meaning | Do |
+|---|---|---|
+| "Still confirming" in many chats | The TMS is slow or down | Nothing. Writes are saved and go out when it is back. If it lasts over 30 minutes: Results → **Pause the pilot**, so no new conversations start |
+| Stop rule "Double bookings" is red | A parcel has two confirmed bookings | The pilot has paused itself. Open the parcel, read its timeline, call the courier hub. Do not book again before Karan has looked |
+| Stop rule "Opt-outs" is red | More than 5% say STOP | The pilot has paused itself. Read ten of those chats: wrong hour, wrong language, or a text that annoys |
+| Many cases under "Needs a person" | The desk is short of people, or the agent does not understand something new | Filter by reason. The same reason again and again: keep one chat as a test (button in the chat) and tell the engineer |
+| `poll` in health is older than 10 minutes | We do not get new failures | Check the TMS key and the TMS status. The webhook may still deliver |
+| New failures arrive only every five minutes | The webhook is dropping events | Expected sometimes; the poll covers it. If always: is `PUBLIC_URL` right? It is registered again every 10 minutes |
+| Rows in `model_call` stop, chats go on | AI key, limit or provider problem | The rules read alone, more questions reach the desk. Check the key and `MODEL_DAILY_LIMIT_INR` |
+| Nobody can sign in | Ten wrong passcodes from one address lock it for 10 minutes | Wait, or restart the app |
+
+**A wrong booking, step by step.** 1. Take over the chat. 2. Look at the timeline: what did the customer write, what did we read back, what did they agree to? 3. Book the right slot ("replace the booking"). 4. Write to the customer. 5. Keep the chat as a test, so that this mistake cannot come back unnoticed.
+
+**Restart** is safe at any time: unfinished writes are checked in the TMS and completed. **Back-up:** the file at `DB_PATH`, together with the `-wal` file beside it. **Secrets** (`TMS_API_KEY`, `SESSION_SECRET`, `WEBHOOK_SECRET`, `DESK_PASSCODE`, AI key) are set at the host. A new `SESSION_SECRET` signs everybody out.

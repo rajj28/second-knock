@@ -1,0 +1,24 @@
+# How AI was used
+
+**Tools.** Claude Code with Claude Opus 5.6 (plan, design, most of the code and texts, review) and Claude Sonnet 5.6 and Haiku 5.5 helpers (first versions of the TMS writer, desk API, console, voice, follow-ups; blind test chats; research). JetBrains Junie was tried and wrote nothing that is in this repository.
+
+**My part.** I chose the contest track, the scope (all three bonuses, a web chat instead of real WhatsApp) and the order of work, and I answer for every line.
+
+**Other people's work.** We read public entries of this contest to learn which problems they met. We took ideas and measurements, and no code or text.
+
+**Dates.** The commits of 24 December are close together because the work was planned and researched first and then built in one long run. No date was changed.
+
+## Where AI was wrong, and how it showed
+| What went wrong | How we noticed | What we did |
+|---|---|---|
+| Word rules tuned on the 300 samples got 300 of 300 and looked finished | 140 chats, written by helpers that had not seen our code: 109 right, and **4 chats wrote something nobody had asked for** | Fixed the reading mistakes, count unasked writes separately, keep 140 more chats closed until the end |
+| "Yes if you give me 100 off" was read as an address, "I will think about it" as nothing | Our own awkward test chats | A doubt or a condition now cancels any yes, also one that the AI reader reports |
+| A booking made by the desk could be overwritten by the agent | Reading the design again: nothing looked at the parcel before the first booking | The writer reads the parcel before every booking or return |
+| The TMS replays an old answer when a key is used for another parcel | Trying it on the sandbox | Keys are built from parcel and decision, and the answer is checked |
+| Our own background reading used up the 30 requests a minute; a key press on the call took 20 seconds | Trying the running app by hand, after all tests were green | Background work may use 12 of 28 requests; a caller waits 8 seconds at most |
+| The contest hooks would have been silent at night and for parcels in the control group | Going through the brief line by line | The hooks always talk, and a test holds that |
+| "Not before 8 AM" and "within 30 minutes" cannot both be true: 45% of failures are logged at night | Counting the hours in the data | The target is now "30 minutes, or by 8:30 AM" |
+| A test of the simulated customers passed or failed by chance | It failed on the second run | Fixed random seed, a looser threshold |
+
+## What was not checked by a person yet
+The Hindi and Tamil texts have not been read by a native speaker. No real phone has been called.

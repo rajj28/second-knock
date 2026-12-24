@@ -1,0 +1,81 @@
+# Second Knock
+
+When a cash-on-delivery parcel cannot be delivered, Second Knock writes to the customer in their own language, agrees on a fix, and books it in the courier's system exactly once. The delivery desk sees every conversation and can step in at any time.
+
+Built for Dellivery's failed-delivery (NDR) desk: AccioJob India AI Open, Round 2, Forward Deployed Engineer.
+
+**Live:** not deployed yet
+
+## See it in three minutes
+1. Open the live link. Pick a reason and a language and press start. You are the customer; a real test parcel is created in the TMS sandbox.
+2. Answer in English, Hinglish, हिन्दी or தமிழ். Beside the chat you see what the agent understood and every request to the TMS.
+3. Tick **"Lose the answer to a successful write"**, start again and book. The parcel is still booked once.
+4. Press **"Customer does not reply: skip the wait"** to go through the reminder, the phone call (it rings in your browser: keys 1, 2, 3, 9) and the hand-over to the desk.
+5. Open **/desk** and press the demo sign-in (passcode `second-knock`). Take over a conversation, reply, book, hand back. **Results** shows the numbers, the pilot switch and the test scores.
+
+Most conversations on the live desk come from *simulated customers*, who answer with lines from the 300 sample chats. They show that the system runs, not how real people behave, and the console says so.
+
+## Test hooks
+```bash
+curl -X POST $URL/api/eval/conversations -H 'content-type: application/json' \
+     -d '{"awb": "DLV...", "tms_api_key": "..."}'
+# {"conversation_id": "...", "messages": [{"text": "..."}]}
+
+curl -X POST $URL/api/eval/conversations/$ID/messages -H 'content-type: application/json' \
+     -d '{"text": "kal shaam ko bhej do"}'
+# {"messages": [{"text": "..."}]}
+```
+The answer comes after the write to the TMS is settled. The hooks exist only with `EVAL_HOOKS=1`. They work with the tester's own TMS key, at any hour, and ignore pilot and quiet-hour settings.
+
+## Status
+| Asked for | State | Where | Proof |
+|---|---|---|---|
+| M1 Discovery note | done | [docs/discovery.md](docs/discovery.md) | two pages |
+| M2 TMS client: retries, limit, paging, no double booking | done | `app/tms/` | `test_client.py`, `test_writer.py` (600 random fault runs) |
+| M3 Conversation per reason, four languages, read-back, one reminder, polite end | done | `app/agent/`, `app/followup.py` | `test_reader.py`, `test_edge_cases.py`, `evals/` |
+| M4 Write-back and timeline | done | `app/tms/writer.py`, desk view | `test_turn.py`, `test_desk.py` |
+| M5 Console: list, filters, takeover, metrics | done | `console/`, `app/api/desk.py`, `app/metrics.py` | `test_desk.py`, `test_api.py` |
+| M6 Masking, no promises, STOP | done | `app/safety.py` | `test_safety.py`, `test_texts.py` |
+| G1 Test runner and cost per rescue | done | `evals/run.py` | [evals/HISTORY.md](evals/HISTORY.md) |
+| G2 Settings per brand | done | desk → Brands | `test_desk.py` |
+| Bonus: pincode check | done | `app/agent/turn.py`, `app/tms/client.py` | `test_turn.py` |
+| Bonus: replies in Hindi and Tamil script | done | `app/agent/texts.py` | `test_texts.py`; **not yet read by a native speaker** |
+| Bonus: voice call when nobody answers | **simulated**: rings in the browser | `app/voice/` | `test_voice.py` |
+| Real phone calls (Twilio) | code only, never rung a real phone | `app/voice/twilio.py` | signature example from Twilio's docs |
+| Real WhatsApp | not built | | the chat page stands in for it |
+| Pilot: share, control group, stop rules | done | `app/pilot.py`, desk → Results | `test_desk.py` |
+
+The longer list, one line per sentence of the brief: [docs/requirements.md](docs/requirements.md).
+
+## Scores
+A chat counts only if the TMS holds the right thing at the end, and nothing else.
+
+| Chats | Right | Writes nobody asked for | Booked twice |
+|---|---|---|---|
+| 300 samples from the brief | 300 | 0 | 0 |
+| The same, with 30% of TMS requests failing | 300 | 0 | 0 |
+| 140 new chats, **at first sight** | 109 (78%) | 4 | 0 |
+| The same 140 after we fixed what they showed | 135 | 0 | 0 |
+
+These are the word rules alone, without AI. The samples were used to write the rules, so 300 of 300 says little; the first-sight row says more. Another 140 chats stay unopened until the last day. All results, also the bad ones: [evals/HISTORY.md](evals/HISTORY.md).
+
+**Cost per rescued parcel:** about ₹4.50 if 35% of the customers reply, ₹5.80 if 20% do. This covers messages at the WhatsApp price and calls at a Twilio price. How many people pick up is a guess, to be measured in week 1.
+
+## Run it
+You need Python 3.11, Node 22 and a TMS sandbox key.
+```bash
+python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+(cd console && npm ci && npm run build)
+cp .env.example .env                              # fill in TMS_API_KEY
+set -a && . ./.env && set +a
+python -m app.main                                # http://localhost:8000
+```
+```bash
+python -m pytest                                  # about 800 tests, no network needed
+python -m evals.run --show 10                     # the scores above, and ten misses
+docker build -t second-knock . && docker run --env-file .env -p 8000:8000 second-knock
+```
+
+## More
+[ARCHITECTURE.md](ARCHITECTURE.md): how it works and why · [docs/runbook.md](docs/runbook.md): when something breaks · [docs/client-note.md](docs/client-note.md): one page for Ritu's team · [docs/ai-log.md](docs/ai-log.md): where AI helped and where it was wrong
