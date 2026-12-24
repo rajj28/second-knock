@@ -1,5 +1,5 @@
 // The saved test run: one block for each set of sample conversations.
-import { ACTIONS, LANGS, plain, rupees, when } from '../words'
+import { TEST_ACTIONS, TEST_LANGS, plain, rupees, when } from '../words'
 
 type Count = { n: number; correct: number }
 type TestSet = {
@@ -25,8 +25,8 @@ export default function Evals({ run }: { run: EvalRun }) {
           <h3>{set.name}: {set.correct} of {set.total} right</h3>
           <p className="muted">{set.about}</p>
           <p>Changes nobody asked for: <strong>{set.unasked}</strong>. Booked twice: <strong>{set.booked_twice}</strong>.</p>
-          <Counts title="Language" counts={set.by_language} names={LANGS} />
-          <Counts title="Action" counts={set.by_action} names={ACTIONS} />
+          <Counts title="Language" counts={set.by_language} names={TEST_LANGS} />
+          <Counts title="Action" counts={set.by_action} names={TEST_ACTIONS} />
           {set.misses.length > 0 && (
             <details>
               <summary>{set.misses.length} missed</summary>

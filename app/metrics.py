@@ -82,14 +82,17 @@ class Parcel:
     def opted_out(self) -> bool:
         return self.has_event("OPTED_OUT") or any(c.status == "opted_out" for c in self.conversations)
 
-
-def view_of(conversation) -> str:
-    """Which list in the console a parcel belongs to. Empty if nobody has started on it."""
-    if not conversation:
-        return ""
-    if conversation.status == "desk" or (conversation.human and conversation.status == "waiting"):
-        return "needs_person"
-    return "closed" if conversation.status in ("closed", "opted_out") else conversation.status
+    @property
+    def view(self) -> str:
+        """Which list in the console the parcel belongs to. Empty if nobody has started on it."""
+        chat = self.conversation
+        if not chat:
+            return ""
+        if chat.status == "desk" or (chat.human and chat.status == "waiting"):
+            return "needs_person"
+        if self.resolved:
+            return "resolved"
+        return "closed" if chat.status == "opted_out" else chat.status
 
 
 def load_parcels(db, since=None, ndr_id=None) -> list[Parcel]:
@@ -191,8 +194,8 @@ def metrics(db, days: int = 7) -> dict:
         "median_minutes_to_first_message": first_message_minutes(parcels, day_only=False),
         "median_minutes_to_first_message_day_failures": first_message_minutes(parcels),
         "test_conversations": _test_conversations(db, since),
-        "needs_person": sum(view_of(p.conversation) == "needs_person" for p in parcels),
-        "opted_out": sum(p.opted_out for p in parcels), "returned": sum(p.returned for p in parcels),
+        "needs_person": sum(p.view == "needs_person" for p in parcels),
+        "opted_out": sum(p.opted_out for p in contacted), "returned": sum(p.returned for p in parcels),
         "nobody_came": sum(p.has_event("NOBODY_CAME") for p in parcels),
         "cost_per_rescue_inr": round(total / rescued, 2) if rescued else None,
         "model_cost_inr": round(model, 2), "message_cost_inr": round(messages, 2), "call_cost_inr": round(calls, 2),

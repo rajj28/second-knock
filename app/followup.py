@@ -78,6 +78,8 @@ def _hand_to_desk(conversation_id: str) -> None:
 def _step(conversation_id: str, wait: bool) -> str:
     with _one_step_at_a_time:
         step = _next_step(conversation_id, wait)
+        if step in ("reminder", "call") and not turn.still_open(conversation_id, if_unknown=not wait):
+            return "nothing"
         if step == "reminder":
             if not turn.remind(conversation_id):
                 return "nothing"    # a change is still on its way to the TMS, so there is nothing to ask yet

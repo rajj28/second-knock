@@ -37,8 +37,12 @@ def _lock(name: str) -> threading.RLock:
 
 # --- What a customer can do -----------------------------------------------------------------------------------
 
-def start(ndr_id: str, channel: str = "web", faults=()) -> tuple[str, list[str]]:
-    """Opens a chat about a failed delivery. The first message depends on what the TMS shows right now."""
+def start(ndr_id: str, channel: str = "web", faults=(), we_write_first: bool = False) -> tuple[str, list[str]]:
+    """Opens a chat about a failed delivery. The first message depends on what the TMS shows right now.
+
+    we_write_first: nobody asked for this chat, so without an answer from the TMS it does not start. The customer may have
+    told someone else to stop.
+    """
     with _lock(ndr_id):
         with store.session() as db:
             ndr = db.get(Ndr, ndr_id)
@@ -48,6 +52,8 @@ def start(ndr_id: str, channel: str = "web", faults=()) -> tuple[str, list[str]]
         try:
             shipment = tms.client_for(ndr.tenant_id, list(faults)).get_shipment(ndr.awb, budget=10, max_age=max_age)
         except TMS_ERRORS:
+            if we_write_first:
+                raise
             shipment = {}                       # the failed-delivery record is enough to start with
         with store.session() as db:
             ndr = db.get(Ndr, ndr_id)
@@ -137,6 +143,28 @@ def press(conversation_id: str, digit: str, offers: list[dict]) -> str:
 
 
 # --- Background jobs ------------------------------------------------------------------------------------------
+
+def still_open(conversation_id: str, if_unknown: bool) -> bool:
+    """Asked before a reminder or a call. False if the customer opted out or got a new delivery through someone else by now."""
+    with _lock(conversation_id):
+        chat, state, _ = _load(conversation_id)
+        try:
+            shipment = tms.client_for(chat.tenant_id, chat.faults).get_shipment(chat.awb, budget=10, background=not if_unknown)
+        except TMS_ERRORS:
+            return if_unknown
+        with store.session() as db:
+            chat = db.get(Conversation, conversation_id)
+            if shipment.get("opted_out"):
+                _remember_stop(db, chat)
+                chat.status, chat.outcome = "opted_out", "opted_out"
+                store.log_event(db, chat.tenant_id, chat.awb, "OPTED_OUT", chat.id, by="the courier's system")
+            elif not state.booked and (shipment.get("next_attempt") or shipment.get("status") == "RTO_CONFIRMED"):
+                chat.status, chat.outcome = "closed", "handled_elsewhere"
+                store.log_event(db, chat.tenant_id, chat.awb, "CLOSED", chat.id, reason="Someone else settled it in the courier's system")
+            else:
+                return True
+            return False
+
 
 def remind(conversation_id: str) -> list[str]:
     """The one reminder. Not while a change still waits for the TMS: then the next move is ours."""

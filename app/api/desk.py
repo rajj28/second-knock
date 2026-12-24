@@ -16,7 +16,7 @@ from app.agent.types import LANGUAGES
 from app.api.shapes import clean, entry, iso, write_json
 from app.auth import require_desk
 from app.config import settings
-from app.metrics import Parcel, costs, load_parcels, metrics, view_of
+from app.metrics import Parcel, costs, load_parcels, metrics
 from app.store import Brand, Conversation, Ndr, SavedCase, TmsWrite, log_event
 from app.tms.writer import AlreadyDecided
 
@@ -99,7 +99,7 @@ def parcels(view: Literal["all", "needs_person", "waiting", "resolved", "closed"
             continue
         if needle and not any(needle in row[key].lower() for key in ("awb", "customer", "city")):
             continue
-        found.append((view_of(p.conversation), row))
+        found.append((p.view, row))
     rows = [row for row_view, row in found if view in ("all", row_view)]
     counts = {"all": len(found), **{name: sum(v == name for v, _ in found) for name in VIEWS}}
     return clean({"rows": rows[(page - 1) * PAGE_SIZE:page * PAGE_SIZE], "total": len(rows), "page": page,
@@ -179,7 +179,10 @@ def start_chat(ndr_id: str):
             raise HTTPException(409, "This parcel is already closed in the courier's system.")
     if followup.quiet_now():
         raise HTTPException(409, "It is too late or too early to message a customer. Try again between 8 am and 9 pm.")
-    return {"conversation_id": turn.start(ndr_id, settings.channel)[0]}
+    try:
+        return {"conversation_id": turn.start(ndr_id, settings.channel, we_write_first=True)[0]}
+    except turn.TMS_ERRORS:
+        raise HTTPException(503, "The courier's system did not answer, so we cannot check whether this customer opted out. Try again in a moment.")
 
 
 @router.post("/conversations/{conversation_id}/takeover")

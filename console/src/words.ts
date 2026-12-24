@@ -7,12 +7,18 @@ export const REASONS: Record<string, string> = {
   COD_NOT_READY: 'Cash was not ready',
 }
 export const LANGS: Record<string, string> = { en: 'English', hinglish: 'Hinglish', hi: 'हिन्दी', ta: 'தமிழ்' }
+/** Results of the test run also name how Tamil was written and what a chat should lead to. */
+export const TEST_LANGS = { ...LANGS, ta_latin: 'தமிழ், English letters' }
 export const STATUSES: Record<string, string> = {
   waiting: 'Waiting for customer', resolved: 'Resolved', desk: 'Needs a person', closed: 'Closed', opted_out: 'Asked us to stop',
   not_started: 'Not started',
 }
 export const ACTIONS: Record<string, string> = {
   reattempt: 'Book a delivery slot', address: 'Correct the address', prepaid: 'Send a payment link', rto: 'Mark for return', opt_out: 'Stop all messages',
+}
+export const TEST_ACTIONS: Record<string, string> = {
+  ...ACTIONS, address_update: 'Correct the address', none: 'Change nothing', several: 'More than one change', no_reply: 'Customer never answers',
+  close_politely: 'Close politely', redirect: 'Off topic: back to the parcel', no_promise: 'Promise no discount or refund',
 }
 
 export const plain = (code: string | null | undefined) => {

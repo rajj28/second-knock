@@ -21,6 +21,7 @@ def sent(monkeypatch):
 
     monkeypatch.setattr(turn, "remind", lambda conversation_id: done.append(("reminder", conversation_id)) or ["Still there?"])
     monkeypatch.setattr(turn, "to_desk", to_desk)
+    monkeypatch.setattr(turn, "still_open", lambda conversation_id, if_unknown: True)
     return done
 
 

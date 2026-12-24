@@ -130,7 +130,7 @@ def start_waiting(limit: int = 5) -> int:
         started = 0
         for ndr_id in allowed[:limit]:
             try:
-                turn.start(ndr_id, settings.channel)
+                turn.start(ndr_id, settings.channel, we_write_first=True)
                 started += 1
             except Exception as error:          # one bad parcel must not stop the rest
                 log.warning("could not start %s: %s", ndr_id, type(error).__name__)

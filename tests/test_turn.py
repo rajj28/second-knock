@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 import pytest
 from sqlalchemy import select
 
-from app import clock, safety, store
+from app import clock, followup, safety, store
 from app.agent import turn
 from app.store import Conversation, Event, Message, Ndr, OptOut, TmsWrite
 from app.tms import client as tms
@@ -308,3 +308,53 @@ def test_typed_secrets_are_not_kept(world):
     with store.session() as db:
         assert all("482913" not in message.text for message in db.scalars(select(Message)))
         assert all("482913" not in str(message.why) for message in db.scalars(select(Message)))
+
+
+# --- When we write first, someone else may have settled it already ------------------------------------------------
+
+def test_no_first_message_while_the_tms_cannot_say_whether_they_opted_out(world):
+    ndr_id = parcel(world)
+    world.fail(*["server_error"] * 100, on="GET /v1/shipments")
+    with pytest.raises(turn.TMS_ERRORS):
+        turn.start(ndr_id, "web", we_write_first=True)
+    with store.session() as db:
+        assert not db.scalars(select(Conversation)).all()
+    assert turn.start(ndr_id, "web")[1]                 # a visitor who opens a test chat gets one anyway
+
+
+@pytest.mark.parametrize("path,body,status", [
+    ("opt-out", {}, "opted_out"), ("reattempt", {"date": "2026-12-22", "slot": "morning"}, "closed"), ("rto", {"reason": "refused"}, "closed")])
+@pytest.mark.parametrize("reminded", [False, True])
+def test_no_reminder_and_no_call_after_someone_else_settled_it(world, fake_clock, path, body, status, reminded):
+    chat = Chat(world, channel="web")
+    if reminded:
+        assert followup.advance(chat.id) == "reminder"
+    tms.client_for("t1")._retrying("POST", f"/v1/shipments/{chat.awb}/{path}", 5, json=body)
+    fake_clock.sleep(46 * 60)
+    before = messages(chat)
+    followup.tick()
+    assert chat.row.status == status and messages(chat) == before
+    assert followup.advance(chat.id) == "nothing" and "CALL_STARTED" not in chat.events
+
+
+def test_a_reminder_waits_for_the_tms_but_a_visitors_button_does_not(world, fake_clock):
+    chat = Chat(world, channel="web")
+    fake_clock.sleep(46 * 60)
+    world.fail(*["server_error"] * 100, on="GET /v1/shipments")
+    followup.tick()
+    assert "REMINDER_SENT" not in chat.events and chat.row.status == "waiting"
+    assert followup.advance(chat.id) == "reminder"
+
+
+def test_a_reminder_still_goes_out_for_a_question_after_our_own_booking(world, fake_clock):
+    chat = Chat(world, channel="web")
+    chat.says("tomorrow morning", "yes", "please change my address to Flat 9, Rose Villa, near City Mall, Mumbai 400013")
+    assert chat.booked and chat.row.status == "waiting"
+    fake_clock.sleep(46 * 60)
+    followup.tick()
+    assert "REMINDER_SENT" in chat.events
+
+
+def messages(chat) -> int:
+    with store.session() as db:
+        return len(db.scalars(select(Message).where(Message.conversation_id == chat.id)).all())

@@ -153,7 +153,8 @@ def test_ten_wrong_passcodes_then_wait(app, fake_clock):
 def test_list_filters_and_counts(client):
     body = client.get("/api/desk/parcels").json()
     assert body["total"] == 6 and body["pages"] == 1 and body["brands"] == ["Kiva", "Nilam"]
-    assert body["counts"] == {"all": 6, "needs_person": 1, "waiting": 1, "resolved": 2, "closed": 1}
+    assert body["counts"] == {"all": 6, "needs_person": 1, "waiting": 1, "resolved": 3, "closed": 0}
+    assert body["counts"]["resolved"] == client.get("/api/desk/metrics").json()["resolved"]     # a confirmed return is settled too
     control = next(row for row in body["rows"] if row["arm"] == "control")
     assert control["conversation_id"] is None and control["status"] == "not_started"
     assert {row["source"] for row in body["rows"]} == {"poll", "simulated"}

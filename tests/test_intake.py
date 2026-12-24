@@ -25,7 +25,8 @@ def world(fake_clock, database, monkeypatch):
     monkeypatch.setattr(webhook, "settings", settings)
     monkeypatch.setattr(tms, "default_transport", fake.transport())
 
-    def start(ndr_id, channel="web", faults=()):
+    def start(ndr_id, channel="web", faults=(), we_write_first=False):
+        assert we_write_first
         with store.session() as db:
             ndr = db.get(Ndr, ndr_id)
             db.add(Conversation(tenant_id=ndr.tenant_id, ndr_id=ndr.id, awb=ndr.awb))
@@ -147,10 +148,10 @@ def test_one_failure_does_not_stop_the_rest(world, monkeypatch):
     world.add_ndr()
     intake.poll()
 
-    def start(ndr_id, channel):
+    def start(ndr_id, channel, we_write_first):
         if ndr_id.endswith(bad["ndr_id"]):
             raise RuntimeError("boom")
-        return good(ndr_id, channel)
+        return good(ndr_id, channel, we_write_first=we_write_first)
 
     monkeypatch.setattr(intake.turn, "start", start)
     assert intake.start_waiting() == 1

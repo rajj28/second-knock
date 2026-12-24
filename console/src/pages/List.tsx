@@ -1,11 +1,11 @@
 // The queue: views, filters and rows. The address bar holds the filters.
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, Parcels, Row, usePoll } from '../api'
 import { Problem } from '../ui'
 import { age, day, LANGS, plain, reasonName, REASONS, rupees, STATUSES } from '../words'
 
-const VIEWS = [['needs_person', 'Needs a person'], ['waiting', 'Waiting'], ['resolved', 'Resolved'], ['all', 'All']]
+const VIEWS = [['needs_person', 'Needs a person'], ['waiting', 'Waiting'], ['resolved', 'Resolved'], ['closed', 'Closed'], ['all', 'All']]
 
 /** Rows already on screen keep their place when the list refreshes, so nothing moves under the pointer. */
 function useSteadyRows(rows: Row[], key: string) {
@@ -26,14 +26,21 @@ export default function List() {
   // The tab counts and brand names should not blink while a new filter loads.
   const last = useRef<Parcels>(undefined)
   if (data) last.current = data
+  // With nothing to do, the desk opens on all parcels: an empty first list tells nobody anything.
+  const opened = useRef(false)
+  useEffect(() => {
+    if (!data || opened.current) return
+    opened.current = true
+    if (!params.get('view') && !data.counts.needs_person) set('view', 'all', true)
+  }, [data])
   const rows = useSteadyRows(data?.rows ?? [], query.toString())
 
-  function set(key: string, value: string) {
+  function set(key: string, value: string, replace = key === 'q') {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
     else next.delete(key)
     if (key !== 'page') next.delete('page')
-    setParams(next, { replace: key === 'q' })
+    setParams(next, { replace })
   }
 
   const filtered = ['reason', 'brand', 'language', 'q'].some((k) => params.get(k))

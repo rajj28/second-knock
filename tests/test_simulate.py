@@ -5,7 +5,7 @@ from collections import Counter
 import pytest
 
 from app import followup, intake, jobs, metrics, simulate, store
-from app.agent import turn
+from app.agent import rules, turn
 from app.store import Conversation, Message, Ndr
 
 
@@ -82,3 +82,22 @@ def test_a_new_installation_fills_up_quickly_and_then_slows_down(busy, fake_cloc
         intake.start_waiting()
         fake_clock.sleep(180)
     assert 20 <= len(busy.ndrs) <= 24
+
+
+def test_they_answer_which_day_after_an_address_fix(busy, fake_clock, monkeypatch):
+    monkeypatch.setattr(simulate, "REASONS", {"ADDRESS_ISSUE": 1})
+    for _ in range(12):
+        simulate.new_failure()
+        fake_clock.sleep(5)
+    intake.poll()
+    pass_time(fake_clock, 30)
+    with store.session() as db:
+        numbers = metrics.metrics(db, 7)
+    assert numbers["contacted"] == 12 and 5 <= numbers["rescued"] <= 11      # most finish, a few leave it for the reminder
+
+
+def test_every_answer_is_understood(fake_clock):
+    for kind, wanted in ((simulate.YES, "yes"), (simulate.TOMORROW, "day")):
+        for language, said in kind.items():
+            reading = rules.read(said, "confirm" if wanted == "yes" else "when", language, 500)
+            assert reading.reply == "yes" if wanted == "yes" else f"{reading.day} {reading.slot}" == "2026-12-22 evening", said

@@ -27,6 +27,10 @@ SAMPLES = Path(__file__).resolve().parents[1] / "evals" / "samples.jsonl"
 NAMES = ["Aarav Mehta", "Diya Nair", "Kabir Khanna", "Meera Iyer", "Rohan Das", "Sana Sheikh", "Vikram Rao", "Anitha Selvam", "Neha Joshi", "Imran Ali"]
 REASONS = {"CUSTOMER_NOT_REACHABLE": 38, "ADDRESS_ISSUE": 23, "FUTURE_DELIVERY_REQUESTED": 14, "CUSTOMER_REFUSED": 13, "COD_NOT_READY": 12}  # as in the 2,000 rows
 THANKS = {"en": "Okay, thank you", "hinglish": "Theek hai, thank you", "hi": "ठीक है, धन्यवाद", "ta": "சரி, நன்றி"}
+# Their answer to a question that the sample chat does not cover.
+YES = {"en": "Yes, that is right", "hinglish": "Haan, sahi hai", "hi": "हाँ, सही है", "ta": "ஆமா, சரி"}
+TOMORROW = {"en": "Tomorrow evening please", "hinglish": "Kal shaam ko bhej do", "hi": "कल शाम को भेज दीजिए", "ta": "நாளை சாயங்காலம் அனுப்புங்க"}
+ANSWERS = {"when": TOMORROW, "confirm": YES, "return": YES}
 WATCHED = timedelta(days=2)
 FILL_UP_TO = 20                     # a new installation gets its first parcels quickly, then one now and then
 NOW_AND_THEN = timedelta(minutes=25)
@@ -76,6 +80,10 @@ def _write(conversation_id: str) -> None:
             turn.receive(chat.id, THANKS[chat.language])
     elif written < len(lines) and waited > _between(20, 400 if not written else 60, chat.awb, written):
         turn.receive(chat.id, lines[written])
+    elif chat.status == "waiting" and lines and len(lines) <= written < len(lines) + 3 and waited > _between(20, 90, chat.awb, written):
+        said = ANSWERS.get(chat.state.get("asked"))
+        if said and _between(1, 10, chat.awb, "stays") <= 7:        # the others stop answering here and get the reminder
+            turn.receive(chat.id, said[chat.language])
 
 
 def _phone(call_id: str) -> None:
