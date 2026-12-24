@@ -596,3 +596,38 @@ def test_the_amount_is_not_split(world):
     chat = Chat(world, "COD_NOT_READY")
     reply = chat.says("can I pay half now and half later?")
     assert "in parts" in reply and chat.writes == []
+@pytest.mark.parametrize("words", ["22 nahi 24, galti se likh diya. time wahi", "not 22, 24", "24, not 22", "22 இல்ல 24", "22 नहीं 24"])
+def test_another_date_is_never_a_yes_to_the_first_one(world, words):
+    chat = Chat(world)
+    chat.says("22 tareekh subah")
+    assert "24" in chat.says(words) and chat.writes == []
+    chat.says("yes")
+    assert chat.booked == [("2026-12-24", "morning")]
+
+
+@pytest.mark.parametrize("words, street", [
+    ("2nd cross nahi, 12th cross", "19, 12th Cross, Tower B, HAL Road"), ("12th cross, not 2nd cross", "19, 12th Cross, Tower B, HAL Road"),
+    ("tower B nahi, tower C", "19, 2nd Cross, Tower C, HAL Road"), ("tower C, not B", "19, 2nd Cross, Tower C, HAL Road")])
+def test_only_the_wrong_part_of_the_street_changes(world, words, street):
+    chat = Chat(world, "ADDRESS_ISSUE")
+    chat.says("19, 2nd Cross, Tower B, HAL Road, 560038, near the water tank")
+    assert street in chat.says(words)
+
+
+def test_only_the_letter_of_the_flat_changes(world):
+    chat = Chat(world, "ADDRESS_ISSUE")
+    chat.says("Flat B-12, Green Meadows, Saibaba Colony, 641012, near the temple")
+    assert "Flat D-12, Green Meadows" in chat.says("sorry, B illa D-12")
+    chat.says("yes D-12")
+    assert chat.writes == ["address"]
+
+
+def test_trouble_with_change_ends_in_a_payment_link_and_no_visit(world):
+    chat = Chat(world, "COD_NOT_READY")
+    chat.says("delivery ke time change ka jhanjhat rehta hai", "payment link bhej do", "haan")
+    assert chat.writes == ["prepaid"]
+
+
+def test_a_reason_we_do_not_know_is_not_made_up(world):
+    chat = Chat(world, "OUT_OF_DELIVERY_AREA")
+    assert "could not reach you" not in str(chat.opening) and "did not note a clear reason" in str(chat.opening)

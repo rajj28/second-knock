@@ -71,6 +71,20 @@ _NOT_THAT_NUMBER = (re.compile(rf"(?<= ){_NUMBER} (?:[^ |\d]+ ){{0,4}}?(?:\| )?(
                     re.compile(rf"(?<= )(not {_NUMBER})(?= (?:\| )?(?:but |its |it is |is )*{_NUMBER} )"),   # "not 12B, 12C"
                     re.compile(rf"(?<= )((?:{_NUMBER}|[a-z]) {_NOT})(?= (?:\| )?{_NUMBER} )"),               # "12B nahi 12C hai"
                     re.compile(rf"(?<= ){_NUMBER} (?:[^ |\d]+ ){{0,4}}?(?:\| )?({_NUMBER} {_NOT})(?= )"))   # "12C hai, 12B nahi"
+_PART_UNITS = ("cross", "main", "floor", "stage", "phase", "block", "sector", "lane", "street", "gali", "wing", "tower", "gate", "avenue", "manzil")
+_PART = "|".join(_PART_UNITS)
+_WHICH = r"(?:\d{1,3}(?: ?(?:st|nd|rd|th))?|[a-z])"
+_NOT_THAT_PART = tuple(re.compile(rule) for rule in (
+    rf"(?<= )(?P<wrong>{_WHICH}) (?P<after>{_PART}) {_NOT} (?:\| )?(?P<right>{_WHICH})(?= (?P=after) )",             # "2nd cross nahi, 12th cross"
+    rf"(?<= )not (?:the )?(?P<wrong>{_WHICH}) (?P<after>{_PART}) (?:\| )?(?:but |its |it is )*(?P<right>{_WHICH})(?= (?P=after) )",
+    rf"(?<= )(?P<right>{_WHICH}) (?P<after>{_PART}) (?:hai |है )?(?:\| )?not (?:the )?(?P<wrong>{_WHICH})(?= )",                    # "12th cross, not 2nd"
+    rf"(?<= )(?P<right>{_WHICH}) (?P<after>{_PART}) (?:hai |है )?(?:\| )?(?P<wrong>{_WHICH})(?= (?:(?P=after) )?{_NOT} )",         # "12th cross hai, 2nd nahi"
+    rf"(?<= )(?P<unit>{_PART}) (?P<wrong>{_WHICH}) {_NOT} (?:\| )?(?:(?P=unit) )?(?P<right>{_WHICH})(?= )",                    # "tower B nahi, C"
+    rf"(?<= )(?P<unit>{_PART}) (?P<right>{_WHICH}) (?:\| )?not (?:(?P=unit) )?(?P<wrong>{_WHICH})(?= )",                       # "tower C, not B"
+    rf"(?<= )not (?P<unit>{_PART}) (?P<wrong>{_WHICH}) (?:\| )?(?:but |its |it is )*(?:(?P=unit) )?(?P<right>{_WHICH})(?= )",
+    rf"(?<= )(?P<wrong>[a-z]) {_NOT} (?:\| )?(?P<right>[a-z][ -]?\d{{1,4}})(?= )",                                            # "B nahi, D-12"
+    rf"(?<= )not (?P<wrong>[a-z]) (?:\| )?(?:but |its |it is )*(?P<right>[a-z][ -]?\d{{1,4}})(?= )",
+    rf"(?<= )(?P<right>[a-z][ -]?\d{{1,4}}) (?:\| )?not (?P<wrong>[a-z])(?= )"))
 EDGE_TALK = phrases("""are ruko, arey ruko, arre ruko, are, arey, arre, oh wait, oops, अरे रुको, अरे रुकिए, अरे, ஸாரி, அய்யோ, new place is, my place is, place is, new house is, new home is, new flat is, live on, live at, live in, stay on, stay at, stay in, staying at, staying in, living at, living in, padta, padta hai, padta h, padega, pdta, पड़ता है, पड़ेगा, shud, shud be, shd be, /one(?= (?:is|\\|))/, னு, ன்னு, nu, nnu, likh do, likh dijiye, likh dena, add karo, add kar do, add kardo, add karna, add karna tha, add kar dijiye, daal do, dal do, daal dijiye, लिख दो, लिख दीजिए, जोड़ दो, जोड़ दीजिए, डाल दो, சேர்த்து*, சேருங்க*, போடுங்க*, வைங்க*, pls add, kindly, pta, wala, wali, vala, vali, wale, वाला, वाली, वाले, naya pta, pata likho, tha, thi, था, थी, थे, sorry, actually, correct, right, exact, full, complete, proper, current, new, updated, our, write, note, use, take, add, here, here is, heres, below, following, mistake, missing, was, were, wrong, incomplete, only, but, because,
     i stay at, i stay in, i live at, i live in, i am at, staying at, living at, located at, come to, deliver to, send to, bring to, change to, change it to, make it, note down, write down, should be, will be, as follows, now, instead,
     maf kijiye, maf karna, sorry ji, galti se, likh lo, likho, likhiye, likh lijiye, note karo, note kar lo, note kijiye, pura, poora, sahi wala, rehta hu, rehti hu, rehte hai, rahta hu, par bhejo, pe bhejo, par bhej do, pe bhej do, yaha, yahan, isko, usko, ye raha, yeh raha,
@@ -364,6 +378,10 @@ def _pins_taken_back(text: str) -> set[int]:
 
 def number_swap(text: str) -> tuple:
     """("88", "89") for "89, not 88": the wrong number and the right one."""
+    for pattern in _NOT_THAT_PART:                                    # "2nd cross nahi, 12th cross", "tower B, not A", "B nahi D-12"
+        match = pattern.search(text)
+        if match:
+            return _parts(**match.groupdict())
     for pattern in _NOT_THAT_NUMBER:
         match = pattern.search(text)
         if match:
@@ -373,19 +391,38 @@ def number_swap(text: str) -> tuple:
     return ()
 
 
+def _parts(wrong: str, right: str, unit: str = "", after: str = "") -> tuple:
+    """The wrong part and the right part as they stand in an address: ("2nd cross", "12th cross")."""
+    wrong, right = wrong.replace(" ", ""), right.replace(" ", "")
+    if unit:
+        return f"{unit} {wrong}", f"{unit} {right}"
+    if after:
+        return f"{wrong} {after}", f"{right} {after}"
+    return wrong + re.sub(r"^[a-z]", "", right), right                 # "B, not D-12" is about B-12
+
+
 def _swap_number(line1: str, new: Address, swap: tuple) -> str:
     """The old street with the right number in it. Empty if the message names another street or the wrong number is not there."""
     others = [word for word in re.findall(r"[^\W\d]{3,}", new.line1.lower()) if word not in _LABELS and word not in line1.lower()]
-    if not (swap and new.line1) or others:
+    if not swap or others or not (new.line1 or " " in swap[0]):
         return ""
     wrong, right = swap
     before = r"(?:\d+[/-])?" if "/" in right and "/" not in wrong else ""             # "5/23, not 22"
-    pattern = rf"(?<!\d){before}{re.sub(r'(?<=[0-9])(?=[a-z])', '[ -]?', wrong)}(?![\w/])"
+    if " " in wrong:                                                                  # a cross, a floor, a tower: only the number changes
+        old, unit = sorted(wrong.split(), key=_PART_UNITS.__contains__)
+        number = next(word for word in right.split() if word != unit)
+        number = number.upper() if len(number) == 1 else number
+        near = rf"(?<![\w/]){old}(?= {unit}\b)" if wrong.startswith(old) else rf"(?<=\b{unit} ){old}(?![\w/])"
+        fixed = re.sub(near, number, line1, count=1, flags=re.IGNORECASE)
+        return fixed if fixed != line1 else ""
+    pattern = rf"(?<![^\W_]){before}{re.sub(r'(?<=[0-9])(?=[a-z])|(?<=[a-z])-?(?=[0-9])', '[ -]?', wrong)}(?![\w/])"
+    gap = re.search(r"(?<=[a-z])[ -](?=\d)", (re.search(pattern, line1, re.IGNORECASE) or [""])[0], re.IGNORECASE)       # "B-12" becomes "D-12", not "D12"
+    right = re.sub(r"(?<=^[a-z])(?=\d)", gap.group() if gap else "", right)
     fixed = re.sub(pattern, right.upper(), line1, count=1, flags=re.IGNORECASE)
     return fixed if fixed != line1 else ""
 
 
-_LABELS = {"flat", "house", "door", "plot", "shop", "room", "number", "makan", "ghar", "veetu", "kathavu", "फ्लैट", "मकान", "घर", "नंबर", "கதவு", "வீட்டு", "வீடு", "எண்", "நம்பர்", "பிளாட்"}
+_LABELS = {"not", "but", "its", "nahi", "nahin", "नहीं", "இல்ல", "இல்லை", "flat", "house", "door", "plot", "shop", "room", "number", "makan", "ghar", "veetu", "kathavu", "फ्लैट", "मकान", "घर", "नंबर", "கதவு", "வீட்டு", "வீடு", "எண்", "நம்பர்", "பிளாட்"}
 
 
 def _denied_numbers(text: str) -> set[int]:

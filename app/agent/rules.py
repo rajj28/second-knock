@@ -43,6 +43,13 @@ _TO_ME = phrases("me, mujhe, mujhko, humein, hume, ghar, home, office, deliver*,
 _ONCE_IT_COMES = re.compile(r"(?<= )(?:gaya|gya|gayi|गया|गयी|गई) (?:to|toh|tho|तो)(?= )")      # "mil gaya to paise dunga"
 _IF_YOU_CANT = re.compile(rf"(?<= )(?:if|agar|agr|अगर) (?!i |i[mv]|my |we |main |mai |mujhe |मैं |मुझे )(?:(?!kal |aj |parso |tomorrow |today |tonight |कल |आज |परसों )[^ |]+ ){{0,4}}?(?:cant|cannot|wont|isnt|not|nahi|nahin|nhi|नहीं|नही)(?= )")
 _BUT_THEN_ASKS = re.compile(r"(?<= )(?:but|par|pr|lekin|magar|पर|लेकिन|मगर|ஆனா|ஆனால்|ana|anal|anaal) (?:[^ |]+ ){0,4}?~[^|]*(?:\| )?$")      # a question of ours was taken out here
+_HOURS_OF_A_SLOT = re.compile(r" (?:slot|slots|स्लॉट|ஸ்லாட்) ")
+# "Yes, and maybe ring the bell this time" asks for something more; the yes stays a yes.
+_MAYBE_ALSO = re.compile(r"(?<=\|) (?:and )?(?:maybe|may be|perhaps) (?:(?:actually|also|even|just|please|pls|then) )*(?=(?:ask|tell|ring|call|knock|let|have|get|remind|try|use) )|(?<= and) (?:maybe|may be|perhaps) (?:(?:actually|also|even|just|please|pls|then) )*(?=(?:ask|tell|ring|call|knock|let|have|get|remind|try|use) )")
+# "Yes, the new address and this evening": the address we showed, not another one.
+_YES_NEW_ADDRESS = phrases("/(?:(?<= yes )|(?<= han )|(?<= haan )|(?<= ok )|(?<= okay )|(?<= ama )|(?<= sari )|(?<= हां )|(?<= जी )|(?<= ओके )|(?<= ஆமா )|(?<= ஆம் )|(?<= சரி ))(?:\\| )?(?:the )?(?:new address|naya pata|naya address|नया पता|नया एड्रेस|नया address|puthu address|pudhu address|புது அட்ரஸ்|புது address|புதிய முகவரி)(?= (?:\\||and|aur|with|at|on|in|today|tomorrow|aj|kal|और|आज|कल|hi|ही|இன்*|நாளை*|$))/")
+# "No idea what it is, send it back" does not ask for more time.
+_NO_IDEA_WHAT = re.compile(r" (?:no idea|dont know|do not know|idk|no clue|pata nahi|pata nhi|pta nahi|pta nhi|पता नहीं|theriyala|theriyathu|teriyala|தெரியல|தெரியாது)(?= (?:[^ |]+ ){0,1}(?:what|who|why|how|where|kisne|kisme|kis ne|kaun|kyu|kyun|kaise|kaha se|kahan se|kya hai|किसने|कौन|क्यों|कैसे|कहां से|क्या है|yaru|yaar|enna|யாரு|யார்|என்ன) )")
 _HMM = phrases("hmm, hm, umm, um, uh, ok, okay, oh, ஹ்ம், ஹ்ம்ம், हम्म, हं")
 _POLITE = phrases("bhai, bhaiya, yaar, please, pls, plz, ji, sir, ye, yeh, ab, abhi, sab, ये, यह, अब, भाई, जी, यार, प्लीज, कृपया")
 _VENDAM_ALONE = phrases("வேண்டாம், வேணாம், வேணா, வேண்டா, vendam, venam, venda, vena, vendaam")
@@ -108,6 +115,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     """expecting is what we just asked for: confirm, return, when, address, house, landmark, pincode or nothing."""
     message = _WEB_LINK.sub(" weblink ", message)     # a map link has numbers and slashes, but it is no address
     words, words_said = Words(message), Words(message)
+    for each in (words, words_said):
+        each.text = _MAYBE_ALSO.sub(lambda m: re.sub(r"[^ |]+", "~", m.group()), each.text)
     out = Reading(language=language_of(words, language), stop=says_stop(message), odd_hour=odd_hour(words.text))
     asks = out.asks
     if out.stop:
@@ -123,6 +132,14 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         out.question = "where"
     elif words.take(w.MAP_LOCATION):
         out.question = "location"
+    if words.take(w.CHANGE_TROUBLE):                  # "I never have change at the time of delivery"
+        out.question = "change"
+        words.take(w.THE_DELIVERY)
+    if expecting == "landmark" and words.take(w.THAT_IS_ALL):
+        asks.add("no_landmark")
+    if expecting == "confirm" and words.has(_YES_NEW_ADDRESS):
+        words.take(_YES_NEW_ADDRESS)
+        asks.add("shown_address")
     instead = _INSTEAD_I_PAY.search(words.text)
     if instead:                                       # "cash tomorrow... no, leave it, I'll pay online": what came before is taken back
         words.hide(range(words.text.count(" ", 0, instead.end())))
@@ -172,6 +189,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     words.text = _HERE_IT_IS.sub(lambda m: re.sub(r"[^ |]+", "~", m.group()), words.text)
     out.address, used = read_address(words, when, expecting)
     out.swap = number_swap(words.text)
+    if out.swap and " " in out.swap[0]:               # "tower B nahi, tower C"
+        asks.add("address")
     words.hide(used)
     details = when.places | used | words.places(w.PREPAID)
     if any((out.address.line1, out.address.landmark, out.address.pincode)):
@@ -299,6 +318,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     if words.take(w.PREPAID) and "return" not in asks:
         asks |= {"prepaid", "send_link"} if send_link else {"prepaid"}
         asks.discard("cod")
+        if out.question == "change":                  # nobody needs change for an online payment
+            out.question = ""
     if words.take(w.CASH) and "prepaid" not in asks:
         asks.add("cod")
     if words.take(w.NOBODY_CAME):
@@ -315,6 +336,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     for name, pattern in _QUESTIONS:
         if words.take(pattern) and not out.question:
             out.question = name
+    if out.question == "hour" and out.slot and not out.day and expecting != "confirm" and _HOURS_OF_A_SLOT.search(words_said.text):
+        out.slot = ""                                 # "till what time does the evening slot run?" picks nothing
     if "address" in asks:                             # "send it to <address>" says where, not when
         words.take(_DESTINATION)
     no_call = words.take(w.NO_CALL)
@@ -336,6 +359,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.add("someone_else")
     if "address" in asks:
         words.take(_OH_WAIT)
+    if "return" in asks:
+        words.text = _NO_IDEA_WHAT.sub(lambda m: re.sub(r"[^ ]+", "~", m.group()), words.text)
     if words.take(w.LATER) and not (out.day or out.slot) and out.question != "split" and "not_ordered" not in asks and not (again and unwanted):   # "not later either, send it back"
         asks.add("later")
     if words.has(w.FORGET_IT):

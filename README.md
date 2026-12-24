@@ -63,7 +63,8 @@ A chat counts only if the TMS holds the right thing at the end, and nothing else
 | 120 more, written the way a judge would test us, **at first sight** | 111 (93%) | 3 | 0 |
 | 140 more, by a new writer who was asked to trip us up, **at first sight** | 120 (86%) | 2 | 0 |
 | 200 more, in the style of the brief's samples, **at first sight** | 187 (94%) | 8 | 0 |
-| All 1,200 after we fixed what they showed | 1,191 | 3 | 0 |
+| 240 more, by writers playing a judge who tries to catch us out, **at first sight** | 213 (89%) | 10 | 0 |
+| All 1,440 after we fixed what they showed | 1,428 | 3 | 0 |
 
 These are the word rules alone, unless the row says otherwise. The live link asks Gemini 3.5 Flash-Lite only when the rules find nothing or the message is long: about one message in nine. The samples were used to write the rules, so 300 of 300 says little; the first-sight rows say more. About the 35 labels: the writer had marked chats where nothing should be written as "close politely", which our judge keeps for insults. We saw that only after the run, so both numbers stand here. Another 140 chats stay unopened until the last day. All results, also the bad ones: [evals/HISTORY.md](evals/HISTORY.md).
 

@@ -1007,3 +1007,18 @@ hello|आधा अभी आधा बाद में दे दूं?|split 
 hello|anything else needed from me|nothing_more
 hello|और कुछ करना है?|nothing_more
 hello|வேற ஏதாவது செய்யணுமா|nothing_more
+confirm|yes, and maybe knock loudly this time|yes !doubt
+confirm|हाँ इसी पर भेज दो|yes
+confirm|haan usi par bhej dena|yes
+landmark|yes that is the full address|no_landmark
+landmark|बस इतना ही है|no_landmark
+hello|मेरे पास change की दिक्कत रहती है|change
+hello|i never have change when the rider comes|change !deliver
+hello|pata nahi kaun bheja, wapas kar do|return !later
+hello|no clue who ordered this, take it back|return !later
+hello|wapas hi kar do|return
+confirm|keep it cash only|cod
+confirm|cash தான் குடுப்பேன்|cod
+hello|मुझे message मत करो|STOP
+hello|message அனுப்பாதீங்க|STOP
+hello|எனக்கு evening slot எத்தனை மணி வரை|hour !deliver

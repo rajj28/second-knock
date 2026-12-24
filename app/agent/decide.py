@@ -8,7 +8,7 @@ Three promises hold everywhere:
 """
 import copy
 import re
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import date, timedelta
 from typing import Callable
 
@@ -46,6 +46,7 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
     out, said = Decision(copy.deepcopy(state)), copy.deepcopy(said)
     _speak(out.state, said)
     _wants_a_change(state, said)
+    _another_number(state, said)
     if "day_later" in said.asks and _shown(state):          # later than the day we showed, not later than today
         shown = date.fromisoformat(state.day)
         said.day = shown + timedelta(days=2 if shown.weekday() == 5 else 1)
@@ -340,6 +341,8 @@ def _details(out: Decision, said: Reading, parcel: Parcel, serviceable) -> bool:
     state = out.state
     if not _new_details(said):
         return False
+    if parcel.reason == "COD_NOT_READY" and _shown(state) and "prepaid" in said.asks and said.reply == "no" and not state.prepaid and not said.day:
+        said.asks.add("forget_it")                                  # that day was for the cash
     state.proposal = []                                             # what we showed before no longer counts
     _remember(state, said)
     if "no_cash" in said.asks and not said.asks & {"cod", "deliver"} and not (said.day or said.slot) and "prepaid" in parcel.allowed:
@@ -402,6 +405,34 @@ def _earlier(out: Decision, said: Reading, parcel: Parcel) -> bool:
 
 def _shown(state: State) -> bool:
     return bool(state.asked == "confirm" and state.day and state.slot and not state.booked)
+
+
+def _is_part_of(some: str, line1: str) -> bool:
+    some, line1 = (" ".join(re.findall(r"\w+", part.lower())) for part in (some, line1))
+    return bool(re.search(r"\d", some)) and f" {some} " in f" {line1} "
+
+
+def _another_number(state: State, said: Reading) -> None:
+    """At the yes, "22 nahi 24" is about the day we showed, and "yes, the new address" about the address we showed."""
+    changes = {change["kind"] for change in state.proposal}
+    if "shown_address" in said.asks:
+        said.asks.discard("shown_address")
+        if "address" not in changes:
+            said.asks.add("address")
+            said.reply = ""
+    if said.reply == "yes" and "address" in changes and said.address.line1 and not said.swap and _is_part_of(said.address.line1, state.line1):
+        said.address = replace(said.address, line1="")                                  # "yes, D-12 it is" repeats what we showed
+        if not (said.address.landmark or said.address.pincode):
+            said.asks.discard("address")
+    if not (said.swap and _shown(state)) or said.day or said.address.landmark or said.address.pincode:
+        return
+    wrong, right = said.swap
+    shown, today = date.fromisoformat(state.day), clock.today()
+    in_address = "address" in changes and re.search(rf"(?<!\d){re.escape(wrong)}(?!\d)", state.line1)
+    days = [day for day in (today + timedelta(days=ahead) for ahead in range(15)) if str(day.day) == right]
+    if wrong == str(shown.day) and days and not in_address:
+        said.day, said.address, said.swap, said.reply = days[0], Address(), (), ""
+        said.asks.discard("address")
 
 
 def _wants_a_change(state: State, said: Reading) -> None:
@@ -602,7 +633,7 @@ def _agrees(state: State, said: Reading) -> bool:
     trial = copy.deepcopy(state)
     _remember(trial, said)
     same = [_squeeze(getattr(trial, name)) == _squeeze(getattr(state, name)) for name in ("line1", "landmark", "pincode", "day", "slot")]
-    return all(same) and trial.prepaid >= state.prepaid and not ("address" in said.asks and said.address == Address())
+    return all(same) and trial.prepaid >= state.prepaid and not ("address" in said.asks and said.address == Address() and not said.swap)
 
 
 def _squeeze(value: str) -> str:
@@ -631,9 +662,9 @@ def _remember(state: State, said: Reading) -> None:
         state.day = state.slot = ""
     if "address_ok" in said.asks:
         state.address_ok = True
-    elif "address" in said.asks and said.address == Address():
+    elif "address" in said.asks and said.address == Address() and not said.swap:
         state.address_ok = False
-    if "address" in said.asks and said.address == Address():        # "the address is wrong", and no new one yet
+    if "address" in said.asks and said.address == Address() and not said.swap:        # "the address is wrong", and no new one yet
         state.pincode = state.city = ""
         if "pincode" in said.asks:
             state.bad_pincodes += 1
@@ -729,7 +760,7 @@ def _address_question(out: Decision, said: Reading, parcel: Parcel, serviceable)
             return True
     address = _full_address(state, parcel)
     missing_house = "house" in parcel.remark.lower() and not (state.address_ok or state.landmark or state.pincode)                # the courier says the saved one has no house number
-    if "address" in said.asks and said.address == Address():
+    if "address" in said.asks and said.address == Address() and not said.swap:
         question = "pincode" if "pincode" in said.asks else "address"
     elif not has_house(state.line1 if missing_house else address.line1):
         question = "house" if state.pincode or "address_ok" in said.asks else "address"

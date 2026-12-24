@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-24T23:23:21+05:30",
+ "run_at": "2026-12-24T23:38:17+05:30",
  "reader": "word rules, no AI",
  "sets": [
   {
@@ -279,61 +279,61 @@
   },
   {
    "name": "Later chats",
-   "about": "1,060 more, written by AI agents in seven rounds to find edge cases in each language. At first sight 232 of the first 280 were right, 79 of the next 120 (113 after we corrected 35 labels, see evals/HISTORY.md), 73 of the next 80, 115 of the next 120, 111 of the next 120, 120 of the next 140 and 187 of the last 200. We read the misses, so these are no longer unseen either.",
-   "total": 1060,
-   "correct": 1054,
+   "about": "1,300 more, written by AI agents in eight rounds to find edge cases in each language. At first sight 232 of the first 280 were right, 79 of the next 120 (113 after we corrected 35 labels, see evals/HISTORY.md), 73 of the next 80, 115 of the next 120, 111 of the next 120, 120 of the next 140, 187 of the next 200 and 213 of the last 240, whose writers tried to catch us out. We read the misses, so these are no longer unseen either.",
+   "total": 1300,
+   "correct": 1291,
    "unasked": 3,
    "booked_twice": 0,
    "by_language": {
     "ta": {
-     "n": 280,
-     "correct": 277
+     "n": 340,
+     "correct": 337
     },
     "hinglish": {
-     "n": 270,
-     "correct": 270
+     "n": 330,
+     "correct": 329
     },
     "en": {
-     "n": 260,
-     "correct": 257
+     "n": 320,
+     "correct": 317
     },
     "hi": {
-     "n": 250,
-     "correct": 250
+     "n": 310,
+     "correct": 308
     }
    },
    "by_action": {
     "reattempt": {
-     "n": 395,
-     "correct": 395
+     "n": 488,
+     "correct": 486
     },
     "none": {
-     "n": 199,
-     "correct": 198
+     "n": 243,
+     "correct": 241
     },
     "address_update": {
-     "n": 140,
-     "correct": 137
+     "n": 172,
+     "correct": 168
     },
     "rto": {
-     "n": 101,
-     "correct": 101
+     "n": 117,
+     "correct": 117
     },
     "prepaid": {
-     "n": 85,
-     "correct": 83
+     "n": 98,
+     "correct": 97
     },
     "several": {
-     "n": 67,
-     "correct": 67
+     "n": 94,
+     "correct": 94
     },
     "opt_out": {
-     "n": 52,
-     "correct": 52
+     "n": 63,
+     "correct": 63
     },
     "close_politely": {
-     "n": 21,
-     "correct": 21
+     "n": 25,
+     "correct": 25
     }
    },
    "misses": [
@@ -342,12 +342,6 @@
      "said": "I never ordered anything. who is this?? / I'm telling you I didn't place any order",
      "wanted": "no change",
      "got": "rto"
-    },
-    {
-     "id": "e-027",
-     "said": "bring tmrw i will keep cash / hmm no atm near me is not working. better give the pay link / yes link is fine",
-     "wanted": "prepaid",
-     "got": "prepaid, reattempt 2026-12-22 morning"
     },
     {
      "id": "t-050",
@@ -372,6 +366,30 @@
      "said": "come tomorrow evening I'll arrange cash / actually forget cash, can I just pay online now? / yes send the link",
      "wanted": "prepaid",
      "got": "prepaid, reattempt 2026-12-22 evening"
+    },
+    {
+     "id": "y-014",
+     "said": "address is wrong on it. its flat 302 Sai Krupa Residency / Baner Road, Baner, 411021 / yes thats the full one",
+     "wanted": "address_update Flat 302, Sai Krupa Residency, Baner Road, Baner 411021",
+     "got": "no change"
+    },
+    {
+     "id": "y-111",
+     "said": "address dost ke ghar ka kar sakte ho? / rehne do, address wahi rakho. bas budhwar dopahar aana / haan",
+     "wanted": "reattempt 2026-12-23 afternoon",
+     "got": "no change"
+    },
+    {
+     "id": "z-029",
+     "said": "आज और कल दोनों दिन मैं शहर से बाहर हूँ / उसके अगले दिन शाम को भेज दो / हाँ जी",
+     "wanted": "reattempt 2026-12-23 evening",
+     "got": "reattempt 2026-12-24 evening"
+    },
+    {
+     "id": "z-032",
+     "said": "मेरा parcel अभी कहाँ है? / कितने बजे तक आता है evening slot में? / ok",
+     "wanted": "no change",
+     "got": "reattempt 2026-12-22 morning"
     }
    ]
   }

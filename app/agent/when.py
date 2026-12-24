@@ -12,7 +12,7 @@ from app.agent.text import Words, phrases
 from app.agent.types import SLOTS
 
 DAYS = {
-    0: phrases("""/this(?= (?:evening|evng|eve|afternoon)(?: |$))/, today, टुडे, டுடே, tdy, 2day, tonight, aj, आज, இன்று*, இன்னைக்*, இன்னிக்*, இன்றைக்*, innaik*, innik*, inniku*, indru*"""),
+    0: phrases("""/this(?= (?:evening|evng|eve|afternoon)(?: |$))/, today, टुडे, டுடே, tdy, 2day, tonight, aj, आज, இன்று*, இன்னைக்*, இன்னிக்*, இன்றைக்*, innaik*, innik*, inniku*, innaki*, iniki*, inike*, inaiku*, inaik*, innek*, indru*"""),
     1: phrases("""tomorrow*, टुमॉरो*, टुमारो*, टुमोरो*, टुमौरो*, டுமாரோ*, டுமாரா*, tmrw*, tmrow, tomo, tmr, tmw, tomm, 2moro, 2mrw, 2morrow, next day, kal, kl, कल, நாளை, நாளைக்கு*, நாளைக்கி*, நாளக்கி*, நாளக்கு*, நாளைக்கே, நாளைய,
         nalai*, nalak*, nalek*, nalik*, nale, naley"""),
     2: phrases("""day after tomorrow*, day after tmrw*, day after tmr, /(?<! any )day after(?! (?:that|it) )/, dayafter*, overmorrow, parso*, parson, parsu, prso*, kal ke bad, kal ke agle din,
@@ -69,8 +69,10 @@ SEND = phrases("""/(?:வைங்க|வைங்களேன்|வையு�
     வா, வாங்க*, வாருங்*, வரவும்*, வரலாம்*, வர*, வந்து*, அனுப்பு*, அனுப்பி*, கொண்டு*, எடுத்து*, கொடு*, குடு*, தாருங்*, இருப்பேன்*, இருப்போம்*, இருக்கேன்*, சரி*, ஓகே*, பண்ணு*, பண்ணி*, செய்*, முடியும்*, வேண்டும்*, வேணும்*, பரவாயில்ல*, நல்ல*, டெலிவரி*, டெலிவர்*,
     va, vanga*, varunga*, varavum*, varalam*, vandhu*, vanthu*, anup*, kondu*, eduthu*, kudu*, kodu*, iruppen*, irupen*, irukken*, iruken*, sari*, seri*, pannu*, panidu*, pannidu*, mudiyum*, venum*, vendum*, nalla*, paravalla*""")
 RULED_OUT = phrases("""anupad*, anupath*, varadhing*, varathing*, varading*, cancel*, रद्द*, कैंसिल*, ரத்து*, கேன்சல்*, doesnt, dont, isnt, not possible, not good, not convenient, not fine, not ok, not okay, not suit*, doesnt work, does not work, wont work, will not work, dont come, do not come, dont send, do not send, dont deliver, do not deliver, dont bring, do not bring, dont want*, do not want*, not, cant*, cannot*, can not*, wont*, will not*, no, never, avoid, except, excluding, other than, instead of, rather than, apart from, skip, difficult*, mushkil*,
-    nahi*, nahin*, nhi*, nai, mat, mt, na ana, chhod*, chod*, ke alawa, ke siva, ke bajay*, ki jagah*, नहीं*, नही*, मत, न, छोड़*, के अलावा, के सिवा*, के बजाय*, की जगह*, मुश्किल*,
+    nahi*, nahin*, nhi*, nai, mat, mt, na ana, ke alawa, ke siva, ke bajay*, ki jagah*, नहीं*, नही*, मत, न, के अलावा, के सिवा*, के बजाय*, की जगह*, मुश्किल*,
     வேண்டாம்*, வேணாம்*, முடியாது*, முடியல*, இல்லை, இல்ல, இல்லாம*, கூடாது*, வராதீ*, அனுப்பாதீ*, தவிர*, பதில்*, பதிலா*, கஷ்டம்*, vendam*, venam*, mudiyath*, mudiyadh*, illa, illai, ila, varath*, varadh*, thavira*, bathil*, badhil*, kashtam*""")
+_LEFT_WITH = re.compile(r" (?:pas|paas|pe|par|me|mein|yaha|yahan|waha|wahan|gate|guard|पास|पे|पर|में|यहां|वहां|गेट|गार्ड)(?: (?:ko|को|hi|ही))? (?:chhod|chod|छोड)[^ ]*")   # "guard ke paas chhod dena"
+_SKIP_IT = re.compile(r" (?:chhod|chod|छोड)[^ ]* ")
 AWAY = phrases("""
 no one is home*, no one is at home*, nobody is home*, nobody is at home*, noone is home*, no one will be*, puja me*, pooja me*, पूजा में*,
 guests are*, guests will*, guests coming*, have guests*, mehman a*, mehmaan a*, मेहमान आ*, விருந்தாளி*,
@@ -133,6 +135,7 @@ CLOCK = re.compile(
 # "not tomorrow", "instead of Friday": in English the "no" stands right before the day it rules out.
 NOT_NEXT = re.compile(r"(?<= )(?:not|except|excluding|instead of|rather than|other than|apart from|avoid|skip|better than)(?: (?:on|in|the|by|at|for|this))*(?= $)")
 # In Hindi and Tamil it belongs to what was said before: "kal nahi, parso".
+IN_PLACE_OF = re.compile(r"^.* (?:ki jagah|ke jagah|ki jagha|ke bajay|ke bajaye|ke badle|ki bajay|ki bajaye|की जगह|के बजाय|के बजाए|के बदले|பதிலா|பதிலாக|பதில்|badhila|badhilaa|badhilaga|bathila|bathilaa|bathilaga|badila)(?: (?:me|mein|pe|par|में|पर))? $")
 SAYS_NO = re.compile(r"(?:(?<= )(?:nahi|nahin|nhi|nai|नहीं|नही|illa|illai|ila|vendam|venam|இல்லை|இல்ல|வேண்டாம்|வேணாம்) )+$|^(?: no)+ $|^(?: no)+(?= i am saying | i said | i meant | i mean | its | it is | make it )")
 BETWEEN = re.compile(r"^ (?:(?:in|the|at|by|around|during|only|ko|ke|ki|me|mein|hi|को|के|की|में|ही|la|அன்று|andru) )*$")
 
@@ -242,6 +245,10 @@ def read_when(words: Words, expecting: str = "") -> When:
         if index and _busy_then(mentions[index - 1], mention, before, text):
             before = " "
         _judge(mention, before.rsplit("|", 1)[-1], after, f" {text[mention.start:mention.end]} ")
+    for one, other in zip(mentions, mentions[1:]):     # "today and tomorrow I am out": both days are gone
+        if one.day and other.day and one.verdict == "wanted" and other.verdict == "ruled_out" and _AND.fullmatch(text[one.end:other.start]) \
+                and not _signals(text[:one.start].rpartition("|")[2]):
+            one.verdict = "ruled_out"
     result = When()
     for mention in mentions:
         first = text.count(" ", 0, mention.start) - 1
@@ -360,7 +367,7 @@ def _choose(options: list, text: str):
 # "I leave at 11", "11 ke baad office nikalna hai": at home until then, away after it.
 LEAVE = phrases("i go to office*, i go to work*, i go to college*, office poiduv*, office poyiduv*, office ku poiduv*, office ku poyiduv*, ஆபீஸ் போயிடு*, ஆபீஸ் போய்டு*, ஆபீஸ் போயிருவேன்*, ஆபீஸுக்கு போயிடு*, office chala jata*, office chali jati*, ऑफिस चला जाता*, ऑफिस चली जाती*, i leave, we leave, i have to leave, i need to leave, i will leave, i am leaving, im leaving, leave for work, leave for office, leave for college, leaving for work, leaving for office, office nikal*, ghar se nikal*, nikal jata*, nikal jati*, nikal jaunga*, nikal jaungi*, nikalna hai, nikalna h, ऑफिस निकल*, घर से निकल*, निकल जाता*, निकल जाती*, निकल जाऊ*, निकलना है, office kelamb*, office kilamb*, kelambiduven*, kilambiduven*, ஆபீஸ் கிளம்ப*, கிளம்பிடுவேன்*, கிளம்பிடுவோம்*")
 # Said about the visit, and neither a yes nor a no to the day.
-_ASIDE = re.compile(r" (?:(?:उससे|उस से|usse|us se) (?:पहले|pehle|phle) (?:घर (?:पे|पर) |ghar (?:pe|par) )?(?:कोई |koi )?(?:नहीं|nahi)(?: (?:मिलेगा|रहेगा|होगा|milega|rahega|hoga))?|(?:is |are |was |hai )?(?:my |the |your )?last (?:chance|time|warning)|(?:and |but |please |pls )?(?:do not|dont) (?:be|come|get) late|(?:do not|dont) (?:miss|forget|delay)|late mat (?:karna|hona|ana)|der mat karna|bhul(?:na)? mat|last (?:chance|time)|without fail|(?:my|the|your|ur) last)(?= )")
+_ASIDE = re.compile(r" (?:(?:likhna|likhni|bolna|kehna|kahna|batana|matlab|लिखना|लिखनी|बोलना|कहना|बताना|मतलब) (?:tha|thi|था|थी)|(?:उससे|उस से|usse|us se) (?:पहले|pehle|phle) (?:घर (?:पे|पर) |ghar (?:pe|par) )?(?:कोई |koi )?(?:नहीं|nahi)(?: (?:मिलेगा|रहेगा|होगा|milega|rahega|hoga))?|(?:is |are |was |hai )?(?:my |the |your )?last (?:chance|time|warning)|(?:and |but |please |pls )?(?:do not|dont) (?:be|come|get) late|(?:do not|dont) (?:miss|forget|delay)|late mat (?:karna|hona|ana)|der mat karna|bhul(?:na)? mat|last (?:chance|time)|without fail|(?:my|the|your|ur) last)(?= )")
 # "Evening, I am at the office in the morning": the office belongs to the morning.
 _OF_THE_NEXT = re.compile(r"^[^|]* (?:in the|during the|on|every|at) $")
 # "You remembered me after ten days": how long it took, not when to come.
@@ -368,6 +375,7 @@ _REMEMBERED = phrases("remember*, yaad*, yad aa*, yad ay*, yad aya*, woke up, wa
 _FUTURE = re.compile(r" (?:tomorrow|tomorow|day after tomorrow|nalai\w*|நாளை\w*|நாளைக்கு) ")
 
 
+_AND = re.compile(r" (?:and|n|aur|or|और|மற்றும்|um|yum)? ?")
 _IF, _IS_NOT = re.compile(r" (?:if|agar|agr|अगर) $"), re.compile(r"^ (?:(?:tak|तक|ko|को) )?(?:nahi|nahin|nhi|nai|not|नहीं|नही) ")
 
 
@@ -378,7 +386,7 @@ def _judge(mention: Mention, before: str, after: str, spoken: str = "") -> None:
         if _REMEMBERED.search(before + same_clause):
             mention.verdict = "ignored"
         return
-    before, after = _ASIDE.sub(" ~", before), _ASIDE.sub(" ~", after)
+    before, after = _ASIDE.sub(" ~", IN_PLACE_OF.sub(" ", before)), _ASIDE.sub(" ~", after)
     same_clause, _, next_clause = after.partition("|")
     if mention.slot in SLOTS and not mention.day and (LEAVE.search(before) or LEAVE.search(same_clause)):
         if re.search(r" before (?:[^ |]+ ){0,5}$", before):                       # "before I leave for work at 11"
@@ -443,7 +451,8 @@ def _judge(mention: Mention, before: str, after: str, spoken: str = "") -> None:
 def _signals(text: str) -> list:
     """(position, "yes" or "no") for each telling word, in order."""
     found = []
-    for pattern, answer in ((FINE, "yes"), (AWAY, "no"), (RULED_OUT, "no"), (SEND, "yes")):
+    text = _LEFT_WITH.sub(lambda m: " " + "~" * (len(m.group()) - 1), text)
+    for pattern, answer in ((FINE, "yes"), (AWAY, "no"), (RULED_OUT, "no"), (_SKIP_IT, "no"), (SEND, "yes")):
         found += [(match.start(), answer) for match in pattern.finditer(text)]
         text = pattern.sub(lambda m: "~" * len(m.group()), text)
     return sorted(found)

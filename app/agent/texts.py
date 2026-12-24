@@ -76,12 +76,22 @@ TEXTS = {
         "Courier ne likha hai ki parcel door par accept nahi hua.",
         "कूरियर ने लिखा है कि दरवाज़े पर पार्सल नहीं लिया गया।",
         "பார்சல் வாசலில் ஏற்கப்படவில்லை என்று கூரியர் குறிப்பிட்டுள்ளார்."),
+    "why_OTHER": (
+        "The courier did not note a clear reason.",
+        "Courier ne saaf reason nahi likha hai.",
+        "कूरियर ने साफ़ वजह नहीं लिखी है।",
+        "கூரியர் தெளிவான காரணத்தைக் குறிப்பிடவில்லை."),
     "why_FUTURE_DELIVERY_REQUESTED": (
         "The courier noted that you asked for another day.",
         "Courier ne likha hai ki aapne kisi aur din ke liye kaha tha.",
         "कूरियर ने लिखा है कि आपने किसी और दिन के लिए कहा था।",
         "வேறொரு நாளில் வரச் சொன்னீர்கள் என்று கூரியர் குறிப்பிட்டுள்ளார்."),
     "open_CUSTOMER_NOT_REACHABLE": (
+        "When should we come again? Tell us a day, and morning, afternoon or evening.",
+        "Dobara kab aayein? Din batayein, aur subah, dopahar ya shaam.",
+        "दोबारा कब आएँ? दिन बताइए, और सुबह, दोपहर या शाम।",
+        "மீண்டும் எப்போது வரலாம்? நாள், காலை, மதியம் அல்லது மாலை என்று சொல்லுங்கள்."),
+    "open_OTHER": (
         "When should we come again? Tell us a day, and morning, afternoon or evening.",
         "Dobara kab aayein? Din batayein, aur subah, dopahar ya shaam.",
         "दोबारा कब आएँ? दिन बताइए, और सुबह, दोपहर या शाम।",

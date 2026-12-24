@@ -33,6 +33,7 @@ More rounds, each written by AI agents that did not see our code, each played on
 | Fifth round, written the way a judge would test us | 120 | 111 (93%) | 120 |
 | Sixth round, by a new writer who was asked to trip us up | 140 | 120 (86%) | 140 |
 | Seventh round, in the style of the brief's samples | 200 | 187 (94%) | 200 |
+| Eighth round, by writers playing a judge who tries to catch us out | 240 | 213 (89%) | 236 |
 
 **The label problem in the second round.** 35 chats that should end without any write were labelled `close_politely`. Our judge keeps that
 label for insults and then wants the closing line. The earlier rounds used `none` for such chats, so we changed the 35 labels to `none`.
@@ -70,6 +71,18 @@ chance of this evening?" into "any cancel of this evening?" and the parcel would
 ordinary words and took the harmful changes out. Also misread: "Anna Salai" lost its "Anna" (a way to address someone), "फोन पे समझाऊंगा" (I will
 explain on the phone) was read as PhonePe, "cash tomorrow... no, I will pay online now" kept the visit for tomorrow, and "5/23, not 22" replaced the
 whole street and not just the number.
+
+**Eighth round (24 December, late).** 240 chats by writers who played a judge looking for mistakes. English 53 of 60, Hinglish 54 of 60, Hindi 52 of 60,
+Tamil 54 of 60, ten changes nobody asked for, none booked twice. The worst find: "22 nahi 24, galti se likh diya. time wahi" (not the 22nd, the 24th) was
+taken as a yes to the 22nd, because "wahi" (the same) is a yes elsewhere. A corrected date is now shown again and never booked from the same message. Also
+fixed: "2nd cross nahi, 12th cross" and "B illa D-12" now change only that part of the address, "guard ke paas chhod dena" (leave it with the guard) was
+read as "do not come", "no idea what it is, send it back" was taken as asking for time, "message मत करो" (Hindi inside English) was not a stop, and a
+customer who gives up on cash because of the change no longer gets the visit that was planned for the cash. A reason code we do not know used to be
+greeted with "we could not reach you"; now we say that no clear reason was noted.
+
+We changed four labels after seeing the misses: the customer said one yes to a new address and a visit shown together, and the label had only the
+address. The 213 is from before that change. Four chats stay wrong and are left as they are: in two the parcel's remark makes us ask for one more
+detail than the script answers, in one "the day after that" can be read in two ways, and in one an "ok" follows a visit we had just shown.
 
 ## Does the AI help? (24 December)
 The third round was played twice before any fix: with the word rules alone, and with Gemini 3.5 Flash-Lite reading every message as well.
