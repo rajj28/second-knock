@@ -163,6 +163,7 @@ def test_list_filters_and_counts(client):
     assert narrowed["rows"] == [] and narrowed["counts"]["needs_person"] == 1 and narrowed["counts"]["all"] == 1
     assert client.get("/api/desk/parcels?q=DLV9000000002").json()["rows"][0]["booked"]["slot"] == "morning"
     assert client.get("/api/desk/parcels?q=asha 5").json()["total"] == 1
+    assert control["minutes_open"] == 180                   # from the failed delivery, not from our import an hour ago
     assert client.get("/api/desk/parcels?page=2").json()["rows"] == []
 
 

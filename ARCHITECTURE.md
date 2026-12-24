@@ -64,7 +64,7 @@ Tested with 600 random fault runs, two threads sending the same write, and all 3
 Kept-open connections; reads are retried with growing, random waits and obey `Retry-After`; writes are sent once and the writer decides about the next try. The limit is 30 requests a minute per key: we stop at 28, and background work may use only 12 of them, so a customer who is chatting never waits for a bulk read. Paging reads the newest pages every five minutes and everything once an hour, because the webhook drops events.
 
 ## The customer who does not answer
-45 minutes → one reminder → 45 minutes → one call → the desk. The times are set per brand. No reminder, call or first message between 9 PM and 8 AM. The call reads out two slots: 1 or 2 books, 3 asks for a person, 9 is STOP. **In this demo the call rings in the browser**; the Twilio code for real calls is in `voice/twilio.py`, needs an account, and has only been tested against Twilio's published signature example.
+45 minutes → one reminder → 45 minutes → one call → the desk. The times are set per brand. No reminder, call or first message between 9 PM and 8 AM. Before each of them we read the parcel: if the customer told the call centre to stop, or a person already settled it, nothing goes out. If the TMS does not answer, we wait. The call reads out two slots: 1 or 2 books, 3 asks for a person, 9 is STOP. **In this demo the call rings in the browser**; the Twilio code for real calls is in `voice/twilio.py`, needs an account, and has only been tested against Twilio's published signature example.
 
 ## Data
 | Table | What it holds |

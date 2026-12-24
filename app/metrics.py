@@ -137,16 +137,16 @@ def costs(db, parcels: list[Parcel]) -> tuple[float, float, float]:
     return model, sent * MESSAGE_INR, seconds / 60 * CALL_MINUTE_INR
 
 
-def _failed_at(parcel: Parcel):
+def failed_at(parcel: Parcel):
     return parcel.ndr.attempted_at or parcel.ndr.first_seen_at
 
 
 def _failed_in_day(parcel: Parcel) -> bool:
-    return 8 <= _failed_at(parcel).astimezone(clock.IST).hour < 21
+    return 8 <= failed_at(parcel).astimezone(clock.IST).hour < 21
 
 
 def _minutes_from_failure(parcel: Parcel, end) -> float:
-    return max(0.0, (end - _failed_at(parcel)).total_seconds() / 60)
+    return max(0.0, (end - failed_at(parcel)).total_seconds() / 60)
 
 
 def first_message_minutes(parcels: list[Parcel], day_only=True) -> float | None:

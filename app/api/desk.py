@@ -16,7 +16,7 @@ from app.agent.types import LANGUAGES
 from app.api.shapes import clean, entry, iso, write_json
 from app.auth import require_desk
 from app.config import settings
-from app.metrics import Parcel, costs, load_parcels, metrics
+from app.metrics import Parcel, costs, failed_at, load_parcels, metrics
 from app.store import Brand, Conversation, Ndr, SavedCase, TmsWrite, log_event
 from app.tms.writer import AlreadyDecided
 
@@ -75,13 +75,13 @@ def _row(p: Parcel) -> dict:
         "human": c.human if c else False, "taken_by": c.taken_by if c else None, "outcome": c.outcome if c else None, "desk_reason": c.desk_reason if c else None,
         "booked": {k: booked[-1].payload.get(k) for k in ("date", "slot")} if booked and not p.returned else None,
         "last_message": {"text": last.text, "sender": last.sender, "at": iso(last.at)} if last else None,
-        "first_seen_at": iso(ndr.first_seen_at), "minutes_open": int((end - ndr.first_seen_at).total_seconds() // 60),
+        "first_seen_at": iso(ndr.first_seen_at), "minutes_open": int((end - failed_at(p)).total_seconds() // 60),
         "arm": ndr.arm, "source": "simulated" if c and c.channel == "simulated" else ndr.source,
     }
 
 
 def _activity(p: Parcel):
-    times = [p.ndr.first_seen_at] + [c.created_at for c in p.conversations] + [m.at for m in p.messages]
+    times = [failed_at(p)] + [c.created_at for c in p.conversations] + [m.at for m in p.messages]
     return max(times)
 
 
