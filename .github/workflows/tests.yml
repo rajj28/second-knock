@@ -1,6 +1,7 @@
 # Every push: all tests, and the console is type-checked, tested and built. No key is needed, the courier system is our test double.
+# Runs on GitHub are free for a public repo only, so both jobs wait for that and start by themselves on the day it goes public.
 name: tests
-on: [push, pull_request]
+on: [push, pull_request, public, workflow_dispatch]
 permissions:
   contents: read
 concurrency:
@@ -8,6 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   server:
+    if: ${{ !github.event.repository.private }}
     name: server, part ${{ matrix.part }} of 4
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -25,6 +27,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest $(ls tests/test_*.py | awk 'NR % 4 == ${{ matrix.part }} % 4')
   console:
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
