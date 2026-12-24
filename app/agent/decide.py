@@ -45,6 +45,7 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
     """serviceable(pincode) is the TMS pincode check: True, False, or None if the TMS did not answer."""
     out, said = Decision(copy.deepcopy(state)), copy.deepcopy(said)
     _speak(out.state, said)
+    _wants_a_change(state, said)
     if "day_later" in said.asks and _shown(state):          # later than the day we showed, not later than today
         shown = date.fromisoformat(state.day)
         said.day = shown + timedelta(days=2 if shown.weekday() == 5 else 1)
@@ -396,6 +397,18 @@ def _earlier(out: Decision, said: Reading, parcel: Parcel) -> bool:
 
 def _shown(state: State) -> bool:
     return bool(state.asked == "confirm" and state.day and state.slot and not state.booked)
+
+
+def _wants_a_change(state: State, said: Reading) -> None:
+    """"Reply YES, or tell us what to change." "Yes, change it" agrees to a new address, but not to a visit."""
+    if "change" not in said.asks:
+        return
+    said.asks.discard("change")
+    corrects = any(change["kind"] != "reattempt" for change in state.proposal)
+    if state.asked == "confirm" and not (corrects and said.reply == "yes"):
+        said.reply = "no"
+    elif state.booked:
+        said.asks.add("not_then")
 
 
 def _speak(state: State, said: Reading) -> None:

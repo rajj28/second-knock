@@ -860,3 +860,84 @@ address | அட்ரஸ் மாறல | address_ok
 address | location bhej du? | location !address
 address | https://maps.app.goo.gl/abc123 | location !address
 address | my location is near city mall | address
+|can i change the time|not_then
+|can i change the day?|not_then
+|how do i reschedule|not_then
+|reschedule please|not_then
+|i want to change the slot|not_then
+|sorry wrong day|not_then
+|wrong date selected|not_then
+|time change karna hai|not_then
+|din badalna hai|not_then
+|दिन बदलना है|not_then
+|டைம் மாத்தணும்|not_then
+|நேரம் மாத்த முடியுமா|not_then
+|date change kar sakte ho?|not_then
+|postpone it|not_then
+|change the delivery address|address !not_then
+|change my phone number|!not_then
+|change to saturday|sat !not_then
+|will the rider call me|call_first !desk
+|will he call me before coming?|call_first
+|will i get a call|call_first
+|rider call karega kya|call_first
+|ask him to call me before he comes|call_first
+|is it confirmed?|when
+|confirm hai na?|when
+|is it booked?|when
+|pakka aayega na?|when
+|last time also you said this|nobody_came
+|pichli baar bhi yahi bola tha|nobody_came
+|is the parcel ok?|other
+|is my parcel safe|other
+|parcel theek hai na?|other
+|please dont be late|!later
+confirm|can i change the time|not_then
+confirm|time change karna hai|not_then
+confirm|reschedule|not_then
+confirm|change it|change
+confirm|is it confirmed?|when !yes
+confirm|wrong day|not_then
+confirm|மாத்தணும்|not_then
+confirm|confirmed|yes
+confirm|booked|yes
+confirm|will the rider call me before coming|call_first
+confirm|yes and will he call me?|call_first !yes
+when|will the rider call me|call_first !desk
+when|call me|desk
+when|tell him to call me|desk
+confirm|yes change|change
+confirm|change|change
+confirm|edit|change
+confirm|no change it|change
+confirm|i want to change something|change
+confirm|badal do|change
+confirm|बदलना है|change
+confirm|மாத்துங்க|change
+confirm|no change|!change
+confirm|no changes needed|!no
+confirm|ok no change|yes
+confirm|yes, bring change for 500|yes
+confirm|change it to saturday|sat
+confirm|change it to upi|prepaid
+confirm|change the address|address
+confirm|yes change the address|address
+confirm|do you have change for 500|change
+|change it|change
+|edit|change
+confirm|please change to evening|evening
+confirm|nothing to change|yes
+confirm|kuch nahi badalna|yes
+confirm|कुछ नहीं बदलना है|yes
+confirm|எதுவும் மாத்த வேண்டாம்|yes
+confirm|no changes, but come on saturday|sat !yes
+confirm|no changes, but who are you|who !yes
+confirm|please dont be late|!yes deliver
+confirm|i want to change the address|address
+confirm|i want to change the day|not_then !yes
+confirm|i want to change the time|not_then !yes
+confirm|i want to change to saturday|sat
+confirm|i would like to change it|change
+confirm|i want to change it to cash|!yes
+confirm|i want to change my mind|!yes
+confirm|i want to change my phone number|!yes

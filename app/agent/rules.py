@@ -110,7 +110,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         out.question = "where"
     elif words.take(w.MAP_LOCATION):
         out.question = "location"
-    words.take(w.ON_TIME)                             # before the day is read: "tomorrow, but don't ring the bell"
+    on_time = words.take(w.ON_TIME)                             # before the day is read: "tomorrow, but don't ring the bell"
     if words.take(w.NO_BELL):
         asks.add("no_bell")
     if words.take(w.BELL_BROKEN):
@@ -147,6 +147,9 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
             asks.add("earlier")
         elif words.take(w.NOT_THEN) or that_time and words.take(AWAY):                   # "nobody will be home then"
             asks |= {"not_then", "all_day"} if all_day else {"not_then"}
+    all_fine = expecting == "confirm" and words.take(w.ALL_FINE)      # "Is this right?" "No changes needed"
+    if expecting in ("confirm", "") and not (out.day or out.slot or words.has(w.NO_CHANGE)) and words.take(w.CHANGE_IT):
+        asks.add("change")
     out.address, used = read_address(words, when, expecting)
     words.hide(used)
     details = when.places | used | words.places(w.PREPAID)
@@ -340,6 +343,12 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     depends = condition and not asks & (set(COURIER_NOTES) | {"keep"})
     away = "missed_it" in asks and words_said.has(w.AWAY_NOW)
     out.doubt = bool(depends or away or waiting or never or when.several or words_said.has(w.UNSURE) or out.question in ("who", "trust", "wrong_amount", "explain") or asks & {"later", "discount"})
+    if all_fine and not (asks or out.question or out.reply or out.day or out.slot):
+        out.reply = "yes"
+    if on_time and not (asks or out.question or out.reply or out.day or out.slot or out.off_topic or out.abusive):
+        asks.add("deliver")                           # "please don't be late" is about the visit
+    if "change" in asks and (len(asks) > 1 or out.question):         # they went on to say what
+        asks.discard("change")
     if "not_then" in asks and asks & {"someone_else", "return", "not_ordered"}:         # "nobody will be home, leave it with the guard"
         asks -= {"not_then", "all_day"}
     if out.reply == "yes" and (out.doubt or asks & {"not_then", "earlier", "day_later"}):
