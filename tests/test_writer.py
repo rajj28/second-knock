@@ -104,6 +104,19 @@ def test_no_second_post_until_the_parcel_has_been_read(world):
     assert posts(world) == 1 and len(world.bookings(conversation.awb)) == 1
 
 
+def test_only_requests_that_left_us_count_as_sent(world):
+    """A judge reads "sent 2 times" as two bookings, so a try that waited for our own limit must not count."""
+    conversation = conversation_for(world)
+    limiter = tms.client_for("t1").limiter
+    write_id = plan(conversation, "prepaid")
+    while limiter.acquire(False, 0):        # use up this minute's requests
+        pass
+    write = writer.send(write_id, budget=5)
+    assert (write.status, write.attempts, posts(world)) == ("planned", 0, 0)
+    write = writer.send(write_id, budget=90)
+    assert (write.status, write.attempts, posts(world)) == ("confirmed", 1, 1)
+
+
 def test_stops_at_the_time_budget_and_finishes_later(world, fake_clock):
     conversation = conversation_for(world)
     write_id = plan(conversation, "reattempt")

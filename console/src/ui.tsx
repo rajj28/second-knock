@@ -12,11 +12,11 @@ export function Problem({ error, retry }: { error: Error; retry?: () => void }) 
 }
 
 /** Chat bubbles. `mine` is whoever is looking: their messages sit on the right. */
-export function Bubbles({ messages, mine, pending, why }: { messages: Message[]; mine: 'customer' | 'desk'; pending?: string; why?: boolean }) {
+export function Bubbles({ messages, mine, pending, working, why }: { messages: Message[]; mine: 'customer' | 'desk'; pending?: string; working?: boolean; why?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (box.current) box.current.scrollTop = box.current.scrollHeight
-  }, [messages.length, pending])
+  }, [messages.length, pending, working])
   return (
     <div className="bubbles" ref={box} role="log" aria-label="Chat messages" tabIndex={0}>
       {messages.map((m) => (
@@ -32,12 +32,8 @@ export function Bubbles({ messages, mine, pending, why }: { messages: Message[];
           )}
         </div>
       ))}
-      {pending && (
-        <>
-          <div className="bubble from-customer right"><p>{pending}</p></div>
-          <p className="working" role="status">The agent is working on it</p>
-        </>
-      )}
+      {pending && <div className="bubble from-customer right"><p dir="auto">{pending}</p></div>}
+      {working && <p className="working" role="status">The agent is working on it</p>}
     </div>
   )
 }

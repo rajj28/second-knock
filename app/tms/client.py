@@ -7,6 +7,8 @@ import logging
 import random
 import threading
 from collections import deque
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 
 import httpx
@@ -17,7 +19,7 @@ from app.tms.faults import FaultTransport
 
 log = logging.getLogger(__name__)
 
-# The TMS allows 30 a minute. We stop at 28, and keep 8 of those for customers who are chatting now.
+# The TMS allows 30 a minute. We stop at 28. Background work may use 12 of them, the rest is for people who are waiting.
 LIMIT, BACKGROUND_LIMIT, WINDOW = 28, 12, 60.0
 
 PATHS = {"reattempt": "reattempt", "address": "address", "prepaid": "payment-mode",
@@ -83,6 +85,19 @@ class RateLimiter:
             self._paused_until = max(self._paused_until, clock.monotonic() + seconds)
 
 
+_background: ContextVar[bool] = ContextVar("background", default=False)
+
+
+@contextmanager
+def in_background():
+    """Requests made in here count as background work, which leaves the rest of the minute's requests to people."""
+    before = _background.set(True)
+    try:
+        yield
+    finally:
+        _background.reset(before)
+
+
 _limiters: dict[str, RateLimiter] = {}
 _clients: dict[tuple, "TmsClient"] = {}
 _pincodes: dict[str, Pincode] = {}
@@ -113,18 +128,17 @@ class TmsClient:
         """The open failures page by page, newest page first. Closing one moves later rows to earlier pages,
         so reading backwards can bring a row twice but cannot miss one."""
         def fetch(page):
-            return self._retrying("GET", "/v1/ndr", 120, background=True,
-                                  params={"status": "open", "page": page, "per_page": 50})
+            return self._retrying("GET", "/v1/ndr", 120, params={"status": "open", "page": page, "per_page": 50})
         first = fetch(1)
         last_page = max(1, -(-first["total"] // 50))
         for page in range(last_page, 0, -1):
             yield (first if last_page == 1 else fetch(page))["data"]
 
-    def get_shipment(self, awb: str, budget: float = 15, max_age: float = 0, background: bool = False) -> dict:
+    def get_shipment(self, awb: str, budget: float = 15, max_age: float = 0) -> dict:
         """max_age: a copy read or written up to that many seconds ago is good enough."""
         at, shipment = self._seen.get(awb, (0, None))
         if shipment is None or clock.monotonic() - at >= max_age:
-            shipment = self._retrying("GET", f"/v1/shipments/{awb}", budget, background=background)
+            shipment = self._retrying("GET", f"/v1/shipments/{awb}", budget)
             self._seen[awb] = (clock.monotonic(), shipment)
         return shipment
 
@@ -153,14 +167,14 @@ class TmsClient:
     def register_webhook(self, url: str) -> dict:
         return self._retrying("POST", "/v1/webhooks", 15, json={"url": url})
 
-    def _retrying(self, method, path, budget, background=False, **request) -> dict:
+    def _retrying(self, method, path, budget, **request) -> dict:
         """Try again with growing, jittered pauses until the time budget is used up."""
         deadline = clock.monotonic() + budget
         pause = 0.5
         while True:
             try:
                 timeout = max(1.0, min(5.0, deadline - clock.monotonic()))
-                return self._once(method, path, deadline, background, timeout, **request)
+                return self._once(method, path, deadline, timeout, **request)
             except (TmsNotSent, TmsUnclear):
                 wait = pause * random.uniform(0.5, 1.5)
                 if clock.monotonic() + wait >= deadline:
@@ -168,8 +182,8 @@ class TmsClient:
                 clock.sleep(wait)
                 pause = min(pause * 2, 8)
 
-    def _once(self, method, path, deadline, background=False, timeout=5.0, **request) -> dict:
-        if not self.limiter.acquire(background, deadline):
+    def _once(self, method, path, deadline, timeout=5.0, **request) -> dict:
+        if not self.limiter.acquire(_background.get(), deadline):
             raise TmsNotSent("rate limit")
         try:
             response = self._http.request(method, path, timeout=httpx.Timeout(timeout, connect=min(3.0, timeout)),

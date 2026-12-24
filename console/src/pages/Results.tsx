@@ -14,10 +14,10 @@ const minutes = (value: number | null) => (value === null ? 'No data yet' : age(
 function headline(m: Metrics): [string, string, string][] {
   return [
     ['Rescued', `${m.rescued}${share(m.rescued_percent)}`, 'Parcels with a new delivery booked, out of those contacted.'],
-    ['Contacted', `${m.contacted} of ${m.received}`, 'Failed deliveries where we sent a first message.'],
+    ['Contacted', `${m.contacted} of ${m.received}`, 'Failed deliveries where we sent a first message. Those that were over 14 hours old when they came in stay with the desk.'],
     ['Reached', `${m.replied}${share(m.reached_percent)}`, 'Customers who replied or pressed a key on a call, out of those contacted.'],
     ['Resolved', `${m.resolved}`, 'Parcels settled: a chat marked resolved, or a confirmed return.'],
-    ['Time to resolve', minutes(m.median_minutes_to_resolve), 'Middle value, from the failed delivery to the confirmed outcome.'],
+    ['Time to resolve', minutes(m.median_minutes_to_resolve), 'Middle value, from the failed delivery to the confirmed outcome. Only failures since the agent was switched on.'],
     ['Time to first message', minutes(m.median_minutes_to_first_message), `Middle value, from the failed delivery. Failures between 8 AM and 9 PM: ${minutes(m.median_minutes_to_first_message_day_failures)}. Target: 30 min.`],
     ['Cost per rescue', m.cost_per_rescue_inr === null ? 'No data yet' : rupees(m.cost_per_rescue_inr), 'AI, message and call cost divided by rescued parcels.'],
     ['Double bookings', `${m.double_bookings}`, 'Parcels booked more than once by us. This must stay at zero.'],

@@ -6,6 +6,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -14,6 +15,7 @@ from app import auth, clock, followup, intake, jobs, limits, main, pilot, safety
 from app.agent import turn
 from app.api import chat as chat_api, desk, hooks, shapes
 from app.store import Brand, Conversation, Event, Message, Ndr, Tenant
+from app.tms import client as tms
 
 HOOK = "/api/eval/conversations"
 TUESDAY = "2026-12-22"
@@ -363,6 +365,24 @@ def test_health_tells_when_each_job_last_worked(web):
     jobs.run("broken", broken)
     health = web.get("/api/health").json()
     assert health["ok"] and set(health["seconds_since_job"]) == {name for name, _, _ in jobs.JOBS}
+
+
+def test_background_jobs_leave_requests_for_people(fake_clock):
+    limiter = tms.RateLimiter()
+    client = tms.TmsClient("k", transport=httpx.MockTransport(lambda request: httpx.Response(200, json={"awb": "A"})))
+    client.limiter = limiter
+
+    def busy():
+        with pytest.raises(tms.TmsNotSent):
+            while True:
+                client.get_shipment("A", budget=2)
+
+    jobs.run("simulated customers", busy)
+    assert len(limiter._calls) == 12
+    client.get_shipment("A", budget=2)          # a visitor, right after
+    assert len(limiter._calls) == 13
+    jobs.run("settle", busy)                    # finishing a customer's change may use all that is left
+    assert len(limiter._calls) == 28
 
 
 def test_the_webhook_is_registered_once_and_brings_a_failure_in(web, monkeypatch):

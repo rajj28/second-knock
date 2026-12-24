@@ -37,7 +37,7 @@ def run() -> int:
             TmsWrite.tenant_id == tenant, TmsWrite.kind == "reattempt", TmsWrite.status == "confirmed",
             TmsWrite.compared.is_(None), TmsWrite.settled_at < clock.now() - WAIT).order_by(TmsWrite.id).limit(AT_A_TIME)).all()
     for write in due:
-        shipment = tms.client_for(tenant).get_shipment(write.awb, budget=60, background=True)
+        shipment = tms.client_for(tenant).get_shipment(write.awb, budget=60)
         with store.session() as db:
             # A booking that a person replaced was confirmed before, so it was really sent.
             sent = db.scalars(select(TmsWrite).where(

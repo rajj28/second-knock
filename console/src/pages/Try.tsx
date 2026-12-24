@@ -92,6 +92,7 @@ function Live({ id, reason, language, phone }: { id: string | null; reason: stri
   const trace = usePoll<Trace>(id && `/api/chat/${id}/trace`, 1500)
   const [text, setText] = useState('')
   const [pending, setPending] = useState('')
+  const [before, setBefore] = useState(0)      // how many messages there were when the pending one was sent
   const [note, setNote] = useState('')
   const [error, setError] = useState<Error>()
   const [callId, setCallId] = useState('')
@@ -125,12 +126,15 @@ function Live({ id, reason, language, phone }: { id: string | null; reason: stri
   async function send(message: string) {
     if (!message.trim() || pending) return
     setPending(message)
+    setBefore(data?.messages.length ?? 0)
     setText('')
     setNote('')
     await run(() => api(`/api/chat/${id}/messages`, { text: message }))
     setPending('')
   }
 
+  // The server saves a message before the agent has finished with it, so it can arrive here while we still wait.
+  const saved = data?.messages.slice(before).some((m) => m.sender === 'customer')
   const skip = () => run(async () => setNote(NEXT[(await api<{ did: string }>(`/api/chat/${id}/skip-wait`, {})).did] ?? ''))
 
   return (
@@ -144,7 +148,7 @@ function Live({ id, reason, language, phone }: { id: string | null; reason: stri
           {!id && <p className="phone-empty">Press <b>Start the chat</b> and the first message arrives here, as it would on the customer's phone.</p>}
           {id && !data && !chat.error && <p className="phone-empty" role="status">Opening the chat</p>}
           {id && !data && chat.error && <div className="phone-empty"><Problem error={chat.error} retry={chat.reload} /><p>Or start a new chat from the form.</p></div>}
-          {data && <Bubbles messages={data.messages} mine="customer" pending={pending} />}
+          {data && <Bubbles messages={data.messages} mine="customer" pending={saved ? '' : pending} working={!!pending} />}
           {data && (
             <div className="composer">
               <div className="suggestions" aria-label="Suggested replies">

@@ -73,6 +73,8 @@ def _in_words(kind: str, detail) -> str:
         return REASONS.get(detail) or _plain(detail)
     if kind.startswith("WRITE_"):
         return _write_in_words(kind, detail)
+    if kind == "RESOLVED":
+        return {"booked": "New delivery booked", "returned": "Going back to the seller"}.get(detail.get("outcome"), "")
     if kind == "BOOKING_COMPARED":
         return COMPARED.get(detail.get("result"), "")
     if kind == "NDR_RECEIVED":

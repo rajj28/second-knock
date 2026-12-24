@@ -150,7 +150,7 @@ def still_open(conversation_id: str, if_unknown: bool) -> bool:
     with _lock(conversation_id):
         chat, state, _ = _load(conversation_id)
         try:
-            shipment = tms.client_for(chat.tenant_id, chat.faults).get_shipment(chat.awb, budget=10, background=not if_unknown)
+            shipment = tms.client_for(chat.tenant_id, chat.faults).get_shipment(chat.awb, budget=10)
         except TMS_ERRORS:
             return if_unknown
         with store.session() as db:

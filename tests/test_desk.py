@@ -83,7 +83,7 @@ def seeded(database, fake_clock):
         add_parcel(db, 3, status="closed", reply=True, rto=True)
         add_parcel(db, 4, status="desk", city="Chennai", brand="Nilam", reason="bad_address")
         add_parcel(db, 5, status="waiting")
-        add_parcel(db, 6, arm="control")
+        add_parcel(db, 6, arm="control").first_seen_at = clock.now() - timedelta(hours=4)       # the agent runs since then
         add_parcel(db, 7, status="resolved", channel="eval", book=True, reply=True)
         db.add(ModelCall(conversation_id="c1", model="m", cost_inr=2.0))
         db.add(ModelCall(conversation_id="c7", model="m", cost_inr=99.0))  # eval, must not count
@@ -271,6 +271,16 @@ def test_time_counts_from_the_failed_attempt(seeded):
         db.get(Ndr, "t1:1").attempted_at = clock.now() - timedelta(minutes=80)  # 08:40 IST
     with store.session() as db:
         assert metrics(db)["median_minutes_to_first_message_day_failures"] == 25.0
+
+
+def test_failures_from_before_the_start_are_not_timed(seeded, client):
+    with store.session() as db:
+        db.get(Ndr, "t1:6").first_seen_at = clock.now() - timedelta(minutes=60)     # now all failed 2 hours before the start
+    with store.session() as db:
+        m = metrics(db)
+    assert m["median_minutes_to_resolve"] is None and m["median_minutes_to_first_message"] is None
+    assert (m["contacted"], m["rescued"]) == (5, 2)         # what we did for them still counts
+    assert client.get("/api/desk/pilot").json()["brands"][0]["agent"]["parcels"] == 0
 
 
 def test_metrics_with_no_data(database, fake_clock):

@@ -9,7 +9,7 @@ A parcel is one failed delivery. Parcels received in the last `days` days are co
   rescued %       rescued / contacted
   reached %       replied / contacted
   time to resolve and time to first message
-                  from attempted_at, or first_seen_at if the courier gave none (median, minutes)
+                  from attempted_at, or first_seen_at if the courier gave none (median, minutes), for new failures only
   day failures    first message time without parcels that failed 21:00 to 08:00 IST, when we do not message
   test_conversations  eval conversations, which are in no other number
   double_bookings parcels with more than one confirmed re-attempt that was not superseded, or with more
@@ -141,6 +141,13 @@ def failed_at(parcel: Parcel):
     return parcel.ndr.attempted_at or parcel.ndr.first_seen_at
 
 
+def new_failures(db, parcels: list[Parcel]) -> list[Parcel]:
+    """Those that failed after the agent was switched on. The first poll also brings in the client's old failures.
+    They say nothing about how fast we are, and most were never ours to work on."""
+    start = db.scalar(select(func.min(Ndr.first_seen_at)).where(Ndr.source != "eval"))
+    return [p for p in parcels if failed_at(p) >= start]
+
+
 def _failed_in_day(parcel: Parcel) -> bool:
     return 8 <= failed_at(parcel).astimezone(clock.IST).hour < 21
 
@@ -176,6 +183,7 @@ def metrics(db, days: int = 7) -> dict:
     since = clock.now() - timedelta(days=days)
     parcels = load_parcels(db, since)
     contacted, rescued = [p for p in parcels if p.contacted], sum(p.rescued for p in parcels)
+    timed = new_failures(db, parcels)
     model, messages, calls = costs(db, parcels)
     total = model + messages + calls
     statuses = Counter(w.status for p in parcels for w in p.writes)
@@ -190,9 +198,9 @@ def metrics(db, days: int = 7) -> dict:
         "replied": sum(p.replied for p in parcels), "resolved": sum(p.resolved for p in parcels),
         "rescued": rescued, "rescued_percent": _percent(rescued, len(contacted)),
         "reached_percent": _percent(sum(p.replied for p in parcels), len(contacted)),
-        "median_minutes_to_resolve": resolve_minutes(parcels),
-        "median_minutes_to_first_message": first_message_minutes(parcels, day_only=False),
-        "median_minutes_to_first_message_day_failures": first_message_minutes(parcels),
+        "median_minutes_to_resolve": resolve_minutes(timed),
+        "median_minutes_to_first_message": first_message_minutes(timed, day_only=False),
+        "median_minutes_to_first_message_day_failures": first_message_minutes(timed),
         "test_conversations": _test_conversations(db, since),
         "needs_person": sum(p.view == "needs_person" for p in parcels),
         "opted_out": sum(p.opted_out for p in contacted), "returned": sum(p.returned for p in parcels),

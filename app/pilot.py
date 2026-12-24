@@ -5,7 +5,7 @@ from datetime import timedelta
 from sqlalchemy import select
 
 from app import clock, store
-from app.metrics import costs, first_message_minutes, load_parcels, resolve_minutes
+from app.metrics import costs, first_message_minutes, load_parcels, new_failures, resolve_minutes
 from app.store import Brand, Event, Ndr, log_event
 
 MIN_PARCELS = 20  # a rate from fewer parcels says nothing: one STOP out of three is not 33% of customers
@@ -74,16 +74,17 @@ def targets(db) -> list[dict]:
             met, note = None, f"Judged from {MIN_PARCELS} parcels, {number_of} so far."
         return {"name": name, "target": target, "value": value, "met": met, "note": note}
 
-    first, solved = first_message_minutes(parcels), resolve_minutes(parcels)
+    timed = new_failures(db, parcels)
+    first, solved = first_message_minutes(timed), resolve_minutes(timed)
     cost = round(sum(costs(db, parcels)) / len(rescued), 2) if rescued else None
     return [
         row("Return rate", "below 24%", None, None, 0,
             "Needs parcels to finish their journey, and the control group's results."),
         row("Re-attempt success", "above 70%", None, None, 0,
             f"The TMS does not report deliveries. Of {len(past)} bookings with a past date, {len(again)} failed again."),
-        row("Middle time from failure to outcome, minutes", "under 120", solved, solved is not None and solved < 120, sum(p.resolved for p in parcels)),
+        row("Middle time from failure to outcome, minutes", "under 120", solved, solved is not None and solved < 120, sum(p.resolved for p in timed)),
         row("Middle time to the first message, minutes (failures from 8 AM to 9 PM)", "within 30", first,
-            first is not None and first <= 30, sum(p.contacted for p in parcels)),
+            first is not None and first <= 30, sum(p.contacted for p in timed)),
         row("Cost per rescued parcel, rupees", "below 10", cost, cost is not None and cost < 10, len(rescued)),
     ]
 
@@ -105,8 +106,8 @@ def paused() -> bool:
 
 
 def report(db) -> dict:
-    """Agent against control for each brand. Every parcel of a side counts, contacted or not."""
-    parcels = load_parcels(db)
+    """Agent against control for each brand. Every new failure of a side counts, contacted or not."""
+    parcels = new_failures(db, load_parcels(db))
     rollout = {brand.name: brand.rollout_percent for brand in db.scalars(select(Brand))}
     brands = []
     for name in sorted({p.ndr.brand for p in parcels} | set(rollout)):
@@ -121,4 +122,4 @@ def report(db) -> dict:
     rules = stop_rules(db)
     return {"brands": brands, "stop_rules": rules, "targets": targets(db),
             "paused": _paused_by_person(db) or not all(rule["ok"] for rule in rules),
-            "note": "Control outcomes show only when they are recorded here. Work done outside this console is not counted."}
+            "note": "Only failures since the agent was switched on are counted. Control outcomes show only when they are recorded here."}

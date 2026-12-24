@@ -194,7 +194,7 @@ def _post(client, write: TmsWrite, timeout: float) -> None:
         if not _applied(write, reply):      # for example, an old answer replayed for our key
             raise tms.TmsUnclear("reply does not match")
     except tms.TmsNotSent as error:
-        _mark(write.id, status=write.status, error=str(error))
+        _mark(write.id, status=write.status, attempts=write.attempts, error=str(error))     # it never left us
         raise
     except tms.TmsUnclear as error:
         _mark(write.id, error=str(error))
