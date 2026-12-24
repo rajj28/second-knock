@@ -112,7 +112,8 @@ export default function Parcel() {
               <div className="ready" role="group" aria-label="Ready-made replies">
                 {data.ready_replies.map((r) => <button type="button" key={r.label} title={r.text} onClick={() => setText(r.text)}>{r.label}</button>)}
               </div>
-              <input aria-label="Reply to the customer" value={text} onChange={(e) => setText(e.target.value)}
+              <textarea aria-label="Reply to the customer" rows={2} value={text} onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit() } }}
                 placeholder={foreign ? `Reply in ${LANGS[parcel.language]}, or write English and translate it` : 'Reply to the customer'} />
               {foreign && /[a-z]{2}/i.test(text) && text !== translated?.to && !data.ready_replies.some((r) => r.text === text) && (
                 <button type="button" disabled={busy} onClick={translate}>Translate to {LANGS[parcel.language]}</button>
@@ -122,7 +123,9 @@ export default function Parcel() {
             </form>
           ) : (
             <p className="muted composer">
-              {colleague ? `${colleague} is looking after this customer. Take over only if you agreed on it.` : 'The agent is replying. Take over to write to the customer yourself.'}
+              {colleague ? `${colleague} is looking after this customer. Take over only if you agreed on it.` : parcel.status === 'desk'
+                ? 'This customer is waiting for a person. Take over to write to them.'
+                : 'The agent is replying. Take over to write to the customer yourself.'}
             </p>
           )}
         </section>

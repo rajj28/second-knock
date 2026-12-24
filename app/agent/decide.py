@@ -168,6 +168,8 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
     if "discount" in said.asks:
         out.say.append(("no_discount", {}))
         out.because = "Asked for money off, which nobody may promise"
+    if parcel.pays_online:
+        _paying_online(out, said, parcel)
     if said.question == "amount":
         out.say.append(("answer_amount", {"amount": parcel.cod_amount}) if parcel.cod_amount else ("answer_paid", {}))
     elif said.question == "paid":
@@ -180,8 +182,23 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
         if said.question == "hour":
             out.say.append(("answer_hour", {}))
         said.asks |= set() if "later" in said.asks else {"deliver"}
-    elif said.question:
+    elif said.question and said.question != "link":         # no link was sent yet: "cash is fine" is all this can mean
         out.say.append(("answer_" + said.question, {}))
+
+
+def _paying_online(out: Decision, said: Reading, parcel: Parcel) -> None:
+    """The order was changed to online payment. No cash is due any more, and the TMS has no way back to cash."""
+    if said.question == "link" or said.asks & {"prepaid", "no_cash"}:
+        out.say.append(("pay_link_again", {"link": parcel.pay_link}) if parcel.pay_link else ("prepaid_noted", {}))
+    elif said.question in ("amount", "change"):
+        out.say.append(("amount_online", {"amount": parcel.cod_amount}))
+    elif said.question == "paid":
+        out.say.append(("paid_online", {}))
+    elif "cod" in said.asks:
+        out.say.append(("cash_after_link", {}))
+    said.asks -= {"prepaid", "send_link", "no_cash", "cod"}
+    if said.question in ("link", "amount", "change", "paid"):
+        said.question = ""
 
 
 def _after_return(out: Decision, said: Reading) -> Decision:
@@ -639,7 +656,7 @@ def _ask(out: Decision, what: str, parcel: Parcel) -> None:
         new = next((change["payload"] for change in state.proposal if change["kind"] == "address"), None)
         show_saved = parcel.reason == "ADDRESS_ISSUE" and not new    # let them see where the courier will go
         address = new or (asdict(parcel.address) if show_saved else None)
-        values = {"changes": state.proposal, "address": address, "cash": 0 if state.prepaid else parcel.cod_amount,
+        values = {"changes": state.proposal, "address": address, "cash": 0 if state.prepaid or parcel.pays_online else parcel.cod_amount,
                   "check_pincode": bool(new and not state.pincode),
                   "add_landmark": bool(address and not address["landmark"] and "landmark" in parcel.remark.lower() and not state.no_landmark)}
     out.say.append(("ask_" + what, values))

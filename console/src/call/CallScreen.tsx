@@ -198,7 +198,7 @@ export default function CallScreen({ callId, brand, onEnded }: Props) {
           )}
           <div className="call-actions">
             {stage === 'live' && <button type="button" aria-pressed={muted} onClick={toggleMute}>Mute</button>}
-            <button type="button" className="call-end" onClick={hangUp}>{stage === 'live' ? 'Hang up' : 'Close'}</button>
+            <button type="button" className={stage === 'live' ? 'call-end' : ''} onClick={hangUp}>{stage === 'live' ? 'Hang up' : 'Close'}</button>
           </div>
         </>
       )}

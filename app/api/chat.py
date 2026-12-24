@@ -83,7 +83,8 @@ def chat_view(conversation_id: str) -> dict:
     with store.session() as db:
         chat, ndr = _find(db, conversation_id)
         call = db.scalar(select(Call).where(Call.conversation_id == chat.id).order_by(Call.created_at.desc()).limit(1))
-        return {"brand": ndr.brand, "item": ndr.items[0]["name"] if ndr.items else "", "amount": ndr.cod_amount, "awb": ndr.awb,
+        pays_online = db.scalar(select(TmsWrite.id).where(TmsWrite.conversation_id == chat.id, TmsWrite.kind == "prepaid", TmsWrite.status == "confirmed").limit(1))
+        return {"brand": ndr.brand, "item": ndr.items[0]["name"] if ndr.items else "", "amount": ndr.cod_amount, "pays_online": bool(pays_online), "awb": ndr.awb,
                 "status": chat.status, "opted_out": store.opted_out(db, ndr.tenant_id, ndr.phone, ndr.awb), "human": chat.human, "asking": chat.state.get("asked", ""), "messages": [_message_json(m) for m in messages_after(db, chat.id)],
                 "call": {"id": call.id, "status": call.status, "carrier": call.carrier} if call else None}
 

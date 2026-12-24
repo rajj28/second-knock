@@ -23,8 +23,8 @@ small { display: block; font-size: 0.85rem; color: var(--muted); }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-button, input, select { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); min-height: 38px; padding: 6px 10px; }
-input:not([type='checkbox'], [type='radio']), select { width: 100%; border-color: color-mix(in srgb, var(--muted) 55%, var(--line)); }
+button, input, select, textarea { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); min-height: 38px; padding: 6px 10px; }
+input:not([type='checkbox'], [type='radio']), select, textarea { width: 100%; border-color: color-mix(in srgb, var(--muted) 55%, var(--line)); }
 input[type='checkbox'], input[type='radio'] { min-height: 0; width: 17px; height: 17px; accent-color: var(--accent); margin: 0; flex: none; }
 button { cursor: pointer; font-weight: 500; }
 button:hover:not(:disabled) { border-color: var(--muted); }
@@ -112,7 +112,8 @@ summary { cursor: pointer; }
 .phone .composer { flex-direction: column; }
 .composer form { display: flex; gap: 6px; }
 .chat-pane .composer { flex-wrap: wrap; }
-.chat-pane .composer input { flex: 1; min-width: 0; }
+.chat-pane .composer textarea { flex-basis: 100%; min-width: 0; max-height: 9em; resize: none; field-sizing: content; }
+.chat-pane .composer .primary { margin-left: auto; }
 .chat-pane .composer small { flex-basis: 100%; }
 .ready { display: flex; flex-wrap: wrap; gap: 5px; flex-basis: 100%; }
 .chat-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; padding: 6px 8px; border-bottom: 1px solid var(--line); }

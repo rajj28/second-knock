@@ -390,11 +390,15 @@ def _about(db, chat: Conversation, before=None) -> tuple[Ndr, store.Brand, Parce
     corrected = db.scalars(select(TmsWrite).where(
         TmsWrite.ndr_id == ndr.id, TmsWrite.kind == "address", TmsWrite.status == "confirmed",
         TmsWrite.created_at < before if before else True).order_by(TmsWrite.id.desc())).first()
+    online = db.scalars(select(TmsWrite).where(
+        TmsWrite.ndr_id == ndr.id, TmsWrite.kind == "prepaid", TmsWrite.status == "confirmed",
+        TmsWrite.created_at < before if before else True).order_by(TmsWrite.id.desc())).first()
     parcel = Parcel(
         reason=ndr.reason if ndr.reason in REASONS else "CUSTOMER_NOT_REACHABLE", remark=ndr.remark,
         address=Address(ndr.line1, "", ndr.city, ndr.pincode),
         cod_amount=0 if ndr.payment_mode == "PREPAID" else int(ndr.cod_amount), items=ndr.items[0]["name"] if ndr.items else "",
-        brand=ndr.brand, allowed=tuple(brand.actions), awb=ndr.awb, name=_first_name(ndr.customer_name))
+        brand=ndr.brand, allowed=tuple(brand.actions), awb=ndr.awb, name=_first_name(ndr.customer_name),
+        pays_online=bool(online), pay_link=((online and online.reply) or {}).get("payment_link") or "")
     return ndr, brand, _moved(parcel, corrected.payload) if corrected else parcel
 
 

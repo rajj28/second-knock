@@ -22,12 +22,14 @@ class Parcel:
     reason: str
     remark: str = ""
     address: Address = Address()       # as saved in the TMS now
-    cod_amount: int = 0                # 0 if nothing is due at the door
+    cod_amount: int = 0                # 0 if the order was paid before it was sent
     items: str = ""
     brand: str = ""
     allowed: tuple = ACTIONS
     awb: str = ""                      # the customer sees only its last four characters
     name: str = ""                     # first name, only for the greeting
+    pays_online: bool = False          # changed from cash to online payment after the failed delivery
+    pay_link: str = ""
 
 
 @dataclass
@@ -46,7 +48,7 @@ class Reading:
     not_slots: set = field(default_factory=set)
     address: Address = Address()
     doubt: bool = False                    # "yes, if ...", "ok, but later": no yes, whatever else reads it as one
-    question: str = ""                     # item, amount, when, hour, why, who, open_box, where, paid, change, rider, next_time, which_address, other
+    question: str = ""                     # item, amount, when, hour, why, who, open_box, where, paid, link, change, rider, next_time, which_address, other
     stop: bool = False
     abusive: bool = False
     off_topic: bool = False

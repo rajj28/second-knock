@@ -17,7 +17,7 @@ def fake_clock(monkeypatch):
 
 @pytest.fixture
 def database(tmp_path):
-    store.open_db(str(tmp_path / "test.db"))
+    store.open_db(str(tmp_path / "test.db"), scratch=True)
 
 
 @pytest.fixture

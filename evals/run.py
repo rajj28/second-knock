@@ -103,7 +103,7 @@ def play(chat: dict, seed: int, faults: float) -> dict:
 def _new_world(start: datetime) -> tuple[FakeClock, FakeTms]:
     global _worlds
     if not _worlds:
-        store.open_db(os.path.join(tempfile.mkdtemp(prefix="second-knock-"), "evals.db"))
+        store.open_db(os.path.join(tempfile.mkdtemp(prefix="second-knock-"), "evals.db"), scratch=True)
         logging.disable(logging.WARNING)
     _worlds += 1
     tms.reset_caches()

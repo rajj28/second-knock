@@ -72,6 +72,13 @@ def test_prepaid_and_return(world):
     payer, refuser = Chat(world, "COD_NOT_READY"), Chat(world, "CUSTOMER_REFUSED")
     payer.says("can I pay online?", "yes")
     assert payer.writes == ["prepaid"]
+    assert "No cash is needed" in payer.says("how much do I have to pay?")
+    assert "https://" in payer.says("the link is not opening") and payer.writes == ["prepaid"]
+    assert "DESK" in payer.says("I will pay cash instead")
+    recap = payer.says("tomorrow evening")
+    assert "Is this right?" in recap and "ash" not in recap                      # nothing to keep ready any more
+    assert "https://" in payer.says("yes", "send the payment link again")
+    assert payer.writes == ["prepaid", "book"]
     refuser.says("I don't want it, send it back")
     assert refuser.writes == []
     refuser.says("yes")

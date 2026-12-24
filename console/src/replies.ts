@@ -1,10 +1,26 @@
 // Suggested replies: answers to what the agent just asked, and a few awkward ones.
 type Said = Record<'en' | 'hinglish' | 'hi' | 'ta', string>
 
+// Tomorrow, the day after, Monday, Tuesday
+const DAYS: Record<string, string[]> = {
+  en: ['tomorrow', 'day after tomorrow', 'Monday', 'Tuesday'], hinglish: ['kal', 'parso', 'Somvar', 'Mangalvar'],
+  hi: ['कल', 'परसों', 'सोमवार', 'मंगलवार'], ta: ['நாளை', 'நாளை மறுநாள்', 'திங்கட்கிழமை', 'செவ்வாய்க்கிழமை'],
+}
+
+/** Fills in {1} and {2}, the next two days a courier works. On a Saturday "tomorrow" would be a Sunday, which nobody can book. */
+export function withDays(line: string, language: string): string {
+  const today = new Date().toLocaleDateString('en', { weekday: 'short', timeZone: 'Asia/Kolkata' })
+  const [tomorrow, dayAfter, monday, tuesday] = DAYS[language] ?? DAYS.en
+  const first = today === 'Sat' ? monday : tomorrow
+  const second = today === 'Sat' ? tuesday : today === 'Fri' ? monday : dayAfter
+  const filled = line.replace('{1}', first).replace('{2}', second)
+  return filled[0].toUpperCase() + filled.slice(1)
+}
+
 const yes: Said = { en: 'Yes', hinglish: 'Haan', hi: 'हाँ', ta: 'ஆமாம்' }
 const no: Said = { en: 'No', hinglish: 'Nahi', hi: 'नहीं', ta: 'இல்லை' }
-const tomorrow: Said = { en: 'Tomorrow evening', hinglish: 'Kal shaam ko', hi: 'कल शाम को', ta: 'நாளை மாலை' }
-const later: Said = { en: 'Day after tomorrow, morning', hinglish: 'Parso subah', hi: 'परसों सुबह', ta: 'நாளை மறுநாள் காலை' }
+const tomorrow: Said = { en: '{1} evening', hinglish: '{1} shaam ko', hi: '{1} शाम को', ta: '{1} மாலை' }
+const later: Said = { en: '{2}, morning', hinglish: '{2} subah', hi: '{2} सुबह', ta: '{2} காலை' }
 const away: Said = { en: 'I am away till next month', hinglish: 'Main agle mahine tak bahar hoon', hi: 'मैं अगले महीने तक बाहर हूँ', ta: 'அடுத்த மாசம் வரை ஊர்ல இல்ல' }
 const morning: Said = { en: 'No, in the morning', hinglish: 'Nahi, subah aana', hi: 'नहीं, सुबह आना', ta: 'இல்லை, காலையில் வாங்க' }
 const address: Said = {
@@ -48,5 +64,5 @@ const AWKWARD: Record<string, Said[]> = {
 export function suggestions(asking: string, reason: string, language: string): string[] {
   const answers = ANSWERS[asking] ?? [change, isBot]
   const awkward = asking === 'return' ? [person] : [...(AWKWARD[reason] ?? [nobodyCame]), discount, person]
-  return [...answers, ...awkward, stop].map((said) => said[language as keyof Said] ?? said.en)
+  return [...answers, ...awkward, stop].map((said) => withDays(said[language as keyof Said] ?? said.en, language))
 }

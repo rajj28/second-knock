@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api, Chat, Trace, usePoll } from '../api'
 import CallScreen from '../call/CallScreen'
 import { Example, EXAMPLES, NO_REPLY } from '../examples'
-import { suggestions } from '../replies'
+import { suggestions, withDays } from '../replies'
 import { Bubbles, Facts, Logo, Problem, Timeline } from '../ui'
 import { ACTIONS, LANGS, REASONS, rupees } from '../words'
 
@@ -35,6 +35,8 @@ export default function Try() {
         reason: setup.reason, language: setup.language, faults: setup.faults ?? [], name: name.trim() || 'Priya',
       })
       setExample(chosen)
+      setReason(setup.reason)
+      setLanguage(setup.language)
       setParams({ chat: made.conversation_id, reason: setup.reason, language: setup.language })
       phone.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
     } catch (e) {
@@ -93,7 +95,7 @@ export default function Try() {
           </div>
           {starting ? <p className="shows" role="status">Making a test parcel in the courier system</p> : id && example && <p className="shows">{example.shows}</p>}
         </section>
-        <Live key={id ?? 'none'} id={id} steps={example?.steps ?? []} reason={params.get('reason') ?? reason} language={params.get('language') ?? language} phone={phone} />
+        <Live key={id ?? 'none'} id={id} steps={example?.steps.map((step) => withDays(step, example.language)) ?? []} reason={params.get('reason') ?? reason} language={params.get('language') ?? language} phone={phone} />
       </main>
     </>
   )
@@ -188,7 +190,7 @@ function Live({ id, steps, reason, language, phone }: LiveProps) {
         <div className="phone">
           <div className="phone-head">
             <strong>{data?.brand ?? 'Your phone'}</strong>
-            <span>{data ? `${data.item}, ${rupees(data.amount)} cash on delivery` : 'The customer sees only this'}</span>
+            <span>{data ? `${data.item}, ${rupees(data.amount)} ${data.pays_online ? 'to pay online' : 'cash on delivery'}` : 'The customer sees only this'}</span>
           </div>
           {!id && <p className="phone-empty">Press <b>Start the chat</b> or pick an example. The first message arrives here, as it would on the customer's phone.</p>}
           {id && !data && !chat.error && <p className="phone-empty" role="status">Opening the chat</p>}
@@ -218,7 +220,7 @@ function Live({ id, steps, reason, language, phone }: LiveProps) {
           {callId && data && <div className="call-over"><CallScreen callId={callId} brand={data.brand} onEnded={closeCall} /></div>}
         </div>
         {data && !coming && data.status === 'waiting' && !data.human && <button onClick={skip} disabled={!!pending || !!callId}>Customer does not reply: skip the wait</button>}
-        <p className="note" role="status">{note}</p>
+        <p className="note" role="status">{note === NEXT.call && call?.status !== 'ringing' ? '' : note}</p>
         {realCalls && data?.status === 'waiting' && !data.human && <RingMe id={id!} onCalled={() => setCallId('')} />}
         {error && <Problem error={error} />}
       </section>
@@ -244,6 +246,7 @@ function Live({ id, steps, reason, language, phone }: LiveProps) {
                 </tbody>
               </table>
             )}
+            <p className="desk-link"><Link to={`/desk/parcel/${id}`}>See this parcel on the delivery desk</Link></p>
             <div className="steps" ref={list} tabIndex={0} role="region" aria-label="Steps so far"><Timeline entries={trace.data.timeline} /></div>
             {trace.data.reading.length > 0 && (
               <details className="reading">

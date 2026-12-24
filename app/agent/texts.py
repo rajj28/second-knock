@@ -233,6 +233,31 @@ TEXTS = {
         "Aapka order ab online payment par hai.",
         "आपका ऑर्डर अब ऑनलाइन भुगतान पर है।",
         "உங்கள் ஆர்டர் ஆன்லைன் கட்டணத்திற்கு மாற்றப்பட்டது."),
+    "pay_link_again": (
+        "Here is your payment link: {link}\nIf it does not work, reply DESK and a person will help.",
+        "Yeh raha aapka payment link: {link}\nAgar link na chale, to DESK likhein, ek person madad karega.",
+        "यह रहा आपका पेमेंट लिंक: {link}\nअगर लिंक न चले, तो DESK लिखिए, एक व्यक्ति मदद करेगा।",
+        "இதோ உங்கள் கட்டண லிங்க்: {link}\nலிங்க் வேலை செய்யவில்லை என்றால் DESK என்று பதில் அனுப்புங்கள், ஒருவர் உதவுவார்."),
+    "amount_online": (
+        "₹{amount}, to pay online with the link we sent. No cash is needed at the door.",
+        "₹{amount}, jo hamare bheje link se online dena hai. Delivery par cash ki zaroorat nahi hai.",
+        "₹{amount}, जो हमारे भेजे लिंक से ऑनलाइन देने हैं। डिलीवरी पर कैश की ज़रूरत नहीं है।",
+        "₹{amount}, நாங்கள் அனுப்பிய லிங்க் மூலம் ஆன்லைனில் செலுத்த வேண்டும். டெலிவரியின்போது பணம் தேவையில்லை."),
+    "paid_online": (
+        "Thank you. Your order is on online payment, so no cash is needed at the door. I cannot see payments here, so please keep your receipt.",
+        "Dhanyavaad. Aapka order online payment par hai, delivery par cash nahi dena hai. Yahan payment nahi dikhta, "
+        "isliye receipt sambhal kar rakhein.",
+        "धन्यवाद। आपका ऑर्डर ऑनलाइन भुगतान पर है, डिलीवरी पर कैश नहीं देना है। यहाँ भुगतान नहीं दिखता, इसलिए रसीद संभाल कर रखिए।",
+        "நன்றி. உங்கள் ஆர்டர் ஆன்லைன் கட்டணத்தில் உள்ளது, டெலிவரியின்போது பணம் தேவையில்லை. இங்கே கட்டண விவரம் தெரியாது, "
+        "எனவே ரசீதை வைத்திருங்கள்."),
+    "cash_after_link": (
+        "Your order is already on online payment, and it cannot go to cash on delivery again from here. If cash is the only way for you, reply DESK and a person will help.",
+        "Aapka order ab online payment par hai, ise yahan se wapas cash par nahi kiya ja sakta. Agar sirf cash de sakte hain, to DESK likhein, "
+        "ek person madad karega.",
+        "आपका ऑर्डर अब ऑनलाइन भुगतान पर है, इसे यहाँ से वापस कैश पर नहीं किया जा सकता। अगर सिर्फ़ कैश दे सकते हैं, तो DESK लिखिए, "
+        "एक व्यक्ति मदद करेगा।",
+        "உங்கள் ஆர்டர் இப்போது ஆன்லைன் கட்டணத்தில் உள்ளது, இங்கிருந்து மீண்டும் பணமாக மாற்ற முடியாது. பணமாக மட்டுமே செலுத்த முடியும் "
+        "என்றால் DESK என்று பதில் அனுப்புங்கள், ஒருவர் உதவுவார்."),
     "returned": (
         "The parcel will go back to the seller. You don't need to do anything.",
         "Parcel seller ko wapas jayega. Aapko kuch karne ki zaroorat nahi hai.",

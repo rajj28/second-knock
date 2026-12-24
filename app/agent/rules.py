@@ -135,6 +135,9 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     words.take(w.NEUTRAL)
     if words.take(w.ASK_CHANGE):
         out.question = "change"
+    if words.take(w.LINK_FAILS):
+        out.question = "link"
+        asks.add("cod")                               # with no link of ours it is a reason to pay cash
     amounts = [int(number) for match in MONEY.findall(words.text) for number in re.findall(r"\d+", match)]
     if expecting not in ("address", "house", "landmark", "pincode"):
         amounts += [int(number) for match in BID.findall(words.text) for number in match if number and int(number) >= 50]

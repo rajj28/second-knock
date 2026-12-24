@@ -206,8 +206,8 @@ class SavedCase(Base):
 _make_session = sessionmaker(expire_on_commit=False)
 
 
-def open_db(path: str = settings.db_path) -> None:
-    """Create the file and tables if needed, and point every session at it."""
+def open_db(path: str = settings.db_path, scratch: bool = False) -> None:
+    """Create the file and tables if needed, and point every session at it. scratch: a test database, which a power cut may destroy."""
     if path != ":memory:":
         Path(path).parent.mkdir(parents=True, exist_ok=True)
     engine = create_engine(f"sqlite:///{path}", connect_args={"check_same_thread": False, "timeout": 10},
@@ -217,6 +217,8 @@ def open_db(path: str = settings.db_path) -> None:
     def _pragmas(connection, _record):
         connection.execute("PRAGMA journal_mode = WAL")   # readers do not block the writer
         connection.execute("PRAGMA foreign_keys = ON")
+        if scratch:                                      # else every commit waits for the disk: a saved booking must stay saved
+            connection.execute("PRAGMA synchronous = OFF")
 
     Base.metadata.create_all(engine)
     _make_session.configure(bind=engine)

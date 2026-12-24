@@ -16,7 +16,18 @@ export function Bubbles({ messages, mine, pending, working, why, english }: { me
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (box.current) box.current.scrollTop = box.current.scrollHeight
-  }, [messages.length, pending, working])
+  }, [messages.length, pending, working, english && messages.filter((m) => m.english).length])
+  useEffect(() => {                                        // The last message stays in view when the reply box below it grows
+    const el = box.current
+    if (!el) return
+    let height = el.clientHeight
+    const watch = new ResizeObserver(() => {
+      if (el.scrollHeight - el.scrollTop - height < 9) el.scrollTop = el.scrollHeight
+      height = el.clientHeight
+    })
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
   return (
     <div className="bubbles" ref={box} role="log" aria-label="Chat messages" tabIndex={0}>
       {messages.map((m) => (
