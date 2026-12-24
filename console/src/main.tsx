@@ -10,11 +10,12 @@ import List from './pages/List'
 import Parcel from './pages/Parcel'
 import Results from './pages/Results'
 import Try from './pages/Try'
+import { Fallback } from './ui'
 import './styles.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <Fallback><BrowserRouter>
       <Routes>
         <Route path="/" element={<Try />} />
         <Route path="/desk" element={<Desk />}>
@@ -25,6 +26,6 @@ createRoot(document.getElementById('root')!).render(
         </Route>
         <Route path="*" element={<Try />} />
       </Routes>
-    </BrowserRouter>
+    </BrowserRouter></Fallback>
   </StrictMode>,
 )

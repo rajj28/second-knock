@@ -170,7 +170,7 @@ a.row:focus-visible { outline-offset: -3px; }
 
 /* Parcel */
 .parcel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-bottom: 10px; }
-.parcel-head > a { width: 100%; }
+.parcel-head > a:first-child { width: 100%; }
 .parcel-head h1 { margin: 0; }
 .parcel-head button { margin-left: auto; }
 .split { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(0, 1.2fr); gap: 20px; align-items: start; }

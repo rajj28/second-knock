@@ -1,5 +1,5 @@
 // Pieces used on more than one screen.
-import { useEffect, useRef } from 'react'
+import { Component, useEffect, useRef, type ReactNode } from 'react'
 import type { Entry, Message } from './api'
 import { plain, time, when, withDays } from './words'
 
@@ -9,6 +9,23 @@ export function Problem({ error, retry }: { error: Error; retry?: () => void }) 
       {error.message} {retry && <button className="link" onClick={retry}>Try again</button>}
     </p>
   )
+}
+
+/** Instead of a white page when something in our own code goes wrong. */
+export class Fallback extends Component<{ children: ReactNode }, { error?: Error }> {
+  state: { error?: Error } = {}
+  static getDerivedStateFromError(error: Error) { return { error } }
+  render() {
+    if (!this.state.error) return this.props.children
+    return (
+      <main className="page">
+        <h1>This page could not be shown</h1>
+        <p>Chats and bookings are saved. Load the page again, or <a href="/">go to the start</a>.</p>
+        <p><button className="primary" onClick={() => location.reload()}>Load the page again</button></p>
+        <p className="muted">{this.state.error.message}</p>
+      </main>
+    )
+  }
 }
 
 /** Chat bubbles. `mine` is whoever is looking: their messages sit on the right. */

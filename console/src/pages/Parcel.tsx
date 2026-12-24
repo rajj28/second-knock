@@ -87,6 +87,9 @@ export default function Parcel() {
           {mine ? 'With you' : colleague ? `With ${colleague}` : STATUSES[parcel.status] ?? plain(parcel.status)}
           {parcel.status === 'desk' && parcel.desk_reason && `: ${plain(parcel.desk_reason)}`}
         </span>
+        {parcel.source === 'try' && (
+          <a href={`/?${new URLSearchParams({ chat: conversationId!, reason: parcel.reason, language: parcel.language ?? 'en' })}`} target="_blank" rel="noreferrer">Open the customer's phone</a>
+        )}
         <button className={parcel.human ? '' : 'primary'} disabled={busy} onClick={() => post('/takeover', { on: !mine, force: !!colleague })}>
           {mine ? 'Hand back to the agent' : colleague ? `Take over from ${colleague}` : 'Take over'}
         </button>
