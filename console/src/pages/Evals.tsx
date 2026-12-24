@@ -7,9 +7,10 @@ type TestSet = {
   by_language: Record<string, Count>; by_action: Record<string, Count>
   misses: { id: string; said: string; wanted: string; got: string }[]
 }
+type Round = { name: string; total: number; correct: number }
 type Variant = { name: string; chats: number; right: number; booked_twice: number; false_promise: number; left_in_doubt: number }
 export type EvalRun = {
-  run_at?: string; reader?: string; sets?: TestSet[]; ablation?: Variant[]
+  run_at?: string; reader?: string; sets?: TestSet[]; first_sight?: Round[]; ablation?: Variant[]
   cost?: { model_inr_per_chat: number | null; message_inr_per_chat: number | null; per_rescue_inr: number | null; note: string
     scenarios: { replies: number; per_rescue_inr: number }[] }
 }
@@ -44,6 +45,7 @@ export default function Evals({ run }: { run: EvalRun }) {
           </ul>
         </details>
       ))}
+      {run.first_sight && <FirstSight rounds={run.first_sight} />}
       {run.ablation && <Ablation rows={run.ablation} />}
       {run.cost && (
         <section>
@@ -56,6 +58,30 @@ export default function Evals({ run }: { run: EvalRun }) {
         </section>
       )}
     </>
+  )
+}
+
+/** The scores before we read the misses. They say more about a new customer than the table above. */
+function FirstSight({ rounds }: { rounds: Round[] }) {
+  const sum = (key: 'total' | 'correct') => rounds.reduce((all, round) => all + round[key], 0)
+  return (
+    <section>
+      <h3>Chats it had never seen: {sum('correct')} of {sum('total')} right the first time</h3>
+      <p className="muted">
+        AI agents that had not seen our code wrote them. Each round was scored once, then we fixed what it showed. The second round has 35 labels that we
+        corrected later; with those it is 113.
+      </p>
+      <div className="scroll">
+        <table>
+          <thead><tr><th>Round</th><th className="num">Right at first sight</th><th className="num">Share</th></tr></thead>
+          <tbody>
+            {rounds.map((round) => (
+              <tr key={round.name}><td>{round.name}</td><td className="num">{round.correct} of {round.total}</td><td className="num">{Math.round((100 * round.correct) / round.total)}%</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   )
 }
 

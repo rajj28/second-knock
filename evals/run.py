@@ -30,6 +30,10 @@ KIND_OF_EVENT = {"REATTEMPT_SCHEDULED": "reattempt", "ADDRESS_UPDATED": "address
 REMARKS = ["Pincode mismatch", "Address incomplete, house number missing", "Could not locate, landmark needed"]
 OPEN, SEALED = (("hindi_open", "tamil_english_open"), ("hindi_sealed", "tamil_english_sealed"))
 FRESH = ("mixed", "en", "hi", "ta", "second_round", "third_round", "fourth_round", "fifth_round", "sixth_round", "seventh_round", "eighth_round", "ninth_round", "tenth_round")
+# What each round scored the one time it was unseen, before anything was fixed. Typed in from evals/HISTORY.md; no run can repeat it.
+FIRST_SIGHT = (("Blind chats, open half", 140, 109), ("Mixed topics", 100, 83), ("Dialect, slang, typos", 180, 149), ("Second round", 120, 79), ("Third round", 80, 73),
+               ("Fourth round", 120, 115), ("Fifth round", 120, 111), ("Sixth round", 140, 120), ("Seventh round", 200, 187), ("Eighth round", 240, 213),
+               ("Ninth round", 240, 217), ("Tenth round", 200, 191))
 WORKERS = max(2, (os.cpu_count() or 4) // 2)
 PICK_UP, BOOK_ON_CALL, CALL_MINUTES = 0.4, 0.5, 0.75     # assumptions for the cost of silent customers
 _worlds = 0
@@ -187,7 +191,8 @@ def run(final: bool = False) -> tuple[dict, dict]:
             results[name] = list(answers)
     report = {"run_at": datetime.now(clock.IST).isoformat(timespec="seconds"),
               "reader": settings.model if settings.model_enabled else "word rules, no AI",
-              "sets": [summary(test_set, results[test_set["name"]]) for test_set in sets], "cost": cost(results[sets[0]["name"]])}
+              "sets": [summary(test_set, results[test_set["name"]]) for test_set in sets],
+              "first_sight": [{"name": name, "total": total, "correct": correct} for name, total, correct in FIRST_SIGHT], "cost": cost(results[sets[0]["name"]])}
     return report, results
 
 

@@ -69,3 +69,11 @@ def test_the_protections_are_what_stops_double_bookings(world):
     as_built, no_look, no_key, neither, one_try, hope = twice.values()
     assert as_built == no_key == one_try == hope == 0 and neither > no_look > 0
     assert ablation.writer._look_first is ablation._look_first and ablation.writer._post is ablation._post
+
+
+def test_first_sight_covers_every_chat_we_show():
+    """The Results page adds these up, so they have to be the same chats as the sets that were unseen once."""
+    chats = sum(len(run.load(f"blind/{name}")) for name in run.OPEN) + sum(len(run.load(f"fresh/{name}")) for name in run.FRESH)
+    assert chats == sum(total for _, total, _ in run.FIRST_SIGHT)
+    history = (run.HERE / "HISTORY.md").read_text(encoding="utf-8")
+    assert all(f"| {total} | {right}" in history for _, total, right in run.FIRST_SIGHT[1:]) and "| 300 | 109 (" in history

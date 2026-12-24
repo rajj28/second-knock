@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-25T01:19:02+05:30",
+ "run_at": "2026-12-25T01:23:26+05:30",
  "reader": "word rules, no AI",
  "sets": [
   {
@@ -386,6 +386,68 @@
      "got": "reattempt 2026-12-22 morning"
     }
    ]
+  }
+ ],
+ "first_sight": [
+  {
+   "name": "Blind chats, open half",
+   "total": 140,
+   "correct": 109
+  },
+  {
+   "name": "Mixed topics",
+   "total": 100,
+   "correct": 83
+  },
+  {
+   "name": "Dialect, slang, typos",
+   "total": 180,
+   "correct": 149
+  },
+  {
+   "name": "Second round",
+   "total": 120,
+   "correct": 79
+  },
+  {
+   "name": "Third round",
+   "total": 80,
+   "correct": 73
+  },
+  {
+   "name": "Fourth round",
+   "total": 120,
+   "correct": 115
+  },
+  {
+   "name": "Fifth round",
+   "total": 120,
+   "correct": 111
+  },
+  {
+   "name": "Sixth round",
+   "total": 140,
+   "correct": 120
+  },
+  {
+   "name": "Seventh round",
+   "total": 200,
+   "correct": 187
+  },
+  {
+   "name": "Eighth round",
+   "total": 240,
+   "correct": 213
+  },
+  {
+   "name": "Ninth round",
+   "total": 240,
+   "correct": 217
+  },
+  {
+   "name": "Tenth round",
+   "total": 200,
+   "correct": 191
   }
  ],
  "cost": {
