@@ -79,8 +79,8 @@ Kept-open connections; reads are retried with growing, random waits and obey `Re
 | `saved_case` | Conversations that the desk kept as tests |
 
 ## Safety
-- `safety.py` hides names, phones, emails, addresses and pincodes before the AI sees a message, and masks every log line, also inside error traces.
-- All customer texts are fixed templates in four languages. The AI cannot write to a customer, so it cannot promise anything. A person's reply on the console is checked for money promises before it goes out.
+- `safety.py` hides names, phones, emails, addresses and pincodes before the AI sees a message, and masks every log line, also inside error traces. It finds names by rules (the name on the parcel, words after "my name is", unknown words with a capital), so a rare name in small letters can slip through.
+- All customer texts are fixed templates in four languages. The AI cannot write to a customer, so it cannot promise anything. A person's reply on the console passes a word filter for money promises before it goes out. The filter can miss unusual wording.
 - STOP is found by rules alone, never left to the AI. After it: one confirmation, then silence, for that phone number on all its parcels.
 
 ## Why it is built this way
@@ -103,6 +103,8 @@ Kept-open connections; reads are retried with growing, random waits and obey `Re
 | Our process restarts | Saved writes go on where they stopped; the ladder reads its times from the database |
 | Two messages at once | One turn at a time per conversation |
 | Two chats about one parcel | One booking; the later one learns of it |
+| The TMS shows another booking than ours | Every two minutes a job reads finished bookings back from the TMS timeline. Differences show on Results |
+| No test parcel can be made for a visitor | "Try it" uses a waiting parcel with the same reason |
 
 ## Known limits
 - "Rescued" means that the TMS confirmed the new attempt. The sandbox never reports a delivery.
@@ -110,4 +112,5 @@ Kept-open connections; reads are retried with growing, random waits and obey `Re
 - The key that a tester sends to the hooks is stored in our database unencrypted, because an unfinished write must be finished after a restart. It is never shown or logged.
 - A customer who wants another day *after* the booking goes to the desk. The agent does not move bookings by itself.
 - The control group is compared by what is in our database. We do not see how the desk's own calls ended.
+- Without an AI key the word rules read alone. They know many ways to say a thing, not all: see the first-sight rows in `evals/HISTORY.md`.
 - The Hindi and Tamil texts were written with AI and have not been read by a native speaker yet.

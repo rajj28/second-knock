@@ -147,7 +147,7 @@ class TmsClient:
 
     def create_test_ndr(self, reason: str, language: str, name: str) -> dict:
         # A retry can at worst leave a spare test parcel in the sandbox.
-        return self._retrying("POST", "/v1/sandbox/ndr", 15,
+        return self._retrying("POST", "/v1/sandbox/ndr", 8,
                               json={"reason_code": reason, "language": language, "customer_name": name})
 
     def register_webhook(self, url: str) -> dict:

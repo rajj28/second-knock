@@ -101,6 +101,15 @@ def listen() -> None:
         store.log_event(db, tenant_id, "", "WEBHOOK_REGISTERED", **mark)
 
 
+def spare_parcel(reason: str) -> str | None:
+    """A parcel that nobody has contacted, for a visitor's chat when the TMS cannot make a new test parcel right now."""
+    with store.session() as db:
+        ndr = db.scalar(select(Ndr).where(
+            Ndr.tenant_id == our_tenant(), Ndr.reason == reason, Ndr.arm == "agent", Ndr.source == "poll", Ndr.closed_at.is_(None),
+            Ndr.id.not_in(select(Conversation.ndr_id))).order_by(Ndr.attempted_at).limit(1))      # the oldest: never the next one to be contacted
+        return ndr and ndr.id
+
+
 def start_waiting(limit: int = 5) -> int:
     """Message the newest recent failures that nobody has contacted yet, a few at a time."""
     tenant_id = our_tenant()

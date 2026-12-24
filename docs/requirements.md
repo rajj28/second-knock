@@ -21,7 +21,7 @@ Where each demand is met and what proves it. "Test" names are functions in `test
 | conversation view, human takeover | `api/desk.py`, `Parcel.tsx` | `test_a_person_takes_over_writes_and_hands_back`, `test_two_people_do_not_work_on_the_same_customer` |
 | contacted, resolved, rescued %, time to resolve | `metrics.py`, `Results.tsx` | `test_metrics_by_hand`, `test_time_counts_from_the_failed_attempt` |
 | **M6** personal data masked in AI prompts and logs | `safety.py` | `test_the_ai_never_sees_who_or_where`, `test_logs_are_masked_down_to_the_traceback`, `test_logs_hold_no_secrets_and_no_customer_details` |
-| never promises refunds or discounts | `safety.py`, `agent/texts.py` | `test_none_of_our_own_texts_promises_money`, `test_the_desk_cannot_promise_money` |
+| never promises refunds or discounts | `safety.py`, `agent/texts.py` | `test_none_of_our_own_texts_promises_money`, `test_promises_of_money_are_caught`, `test_the_desk_cannot_promise_money` |
 | "STOP" opts the customer out | `agent/turn.py`, table `opt_out` | `test_stop_is_confirmed_once_and_then_silence`, `test_stop_during_a_slow_turn_silences_that_turn`, `test_opted_out_people_are_skipped` |
 | **G1** test runner on the 300 samples, cost per rescue | `evals/run.py` | `python -m evals.run`, desk → Results |
 | **G2** tone, allowed actions, languages per brand | table `brand`, `Brands.tsx` | `test_brands`, `test_save_updates_the_same_row_and_logs_once` |

@@ -46,8 +46,8 @@ Week 1: one brand, 20% of its failures; the rest stays with the desk as the cont
 |---|---|
 | **A retry books twice** (it happened with a vendor) | Save before sending, fixed key, read the parcel before sending again, one live booking per failure enforced by the database |
 | **Customers do not answer** | Reminder, then a call. At 20% answering, a rescue costs about ₹6 (A) |
-| **The agent misreads or sounds wrong** | Nothing is written without a "yes" to an exact read-back; unclear three times → a person. Native speakers on the desk read all Hindi and Tamil texts before the first real customer |
-| **Personal data** | Names, phones and addresses are hidden from the AI and from logs. The DPDP Rules' main duties start about 13 May 2027 [1]: consent text, retention and deletion are needed before full rollout |
+| **The agent misreads or sounds wrong** | Nothing but a STOP is written without a "yes" to an exact read-back; unclear three times → a person. Native speakers on the desk read all Hindi and Tamil texts before the first real customer |
+| **Personal data** | Names, phones and addresses are masked for the AI and in logs. The DPDP Rules' main duties start about 13 May 2027 [1]: consent text, retention and deletion are needed before full rollout |
 | **Channel rules** | WhatsApp: opt-in, approved templates, an easy way to a person [2], about ₹0.12 per message [3]. Calls: senders must declare automated calls [4]; needs an Indian provider and company KYC |
 | **30 requests a minute** | A rescue costs two to four requests, so 7 to 14 rescues a minute. Fine for a pilot, not for all brands |
 

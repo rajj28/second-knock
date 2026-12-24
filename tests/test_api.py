@@ -215,6 +215,17 @@ def test_try_it_with_a_broken_tms_still_books_once(web, fault):
     assert len(web.tms.bookings(awb)) == 1
 
 
+def test_try_it_uses_a_waiting_parcel_when_no_test_parcel_can_be_made(web):
+    waiting = web.tms.add_ndr(reason_code="ADDRESS_ISSUE")["awb"]
+    intake.poll()
+    web.tms.fail(*["server_error"] * 60)
+    chat = start_try(web, reason="ADDRESS_ISSUE")
+    web.tms.faults.clear()
+    assert web.get(f"/api/chat/{chat}").json()["awb"] == waiting
+    again = web.post("/api/try", json={"reason": "COD_NOT_READY", "language": "en", "name": "Priya"})
+    assert again.status_code == 200
+
+
 def test_skip_wait_goes_through_reminder_call_and_desk(web):
     chat = start_try(web)
     did = [web.post(f"/api/chat/{chat}/skip-wait", json={}).json()["did"] for _ in range(4)]

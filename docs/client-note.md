@@ -2,7 +2,7 @@
 
 **What runs now.** Every new failed delivery gets a chat message in the customer's language. The customer can pick a new slot, correct the address, pay online or refuse the parcel. We repeat it, they say yes, and it is in the TMS. If they stay silent: one reminder, one call, then Fatima's team.
 
-**What the desk does.** Open *Parcels → Needs a person*. Each row says why it needs a person. **Take over** silences the agent; **Hand back** wakes it again. While you have a case, nobody else can write in it by accident. The page stops messages that promise money.
+**What the desk does.** Open *Parcels → Needs a person*. Each row says why it needs a person. **Take over** silences the agent; **Hand back** wakes it again. While you have a case, nobody else can write in it by accident. The page stops messages that sound like a promise of money; it is a word filter, so please still read what you send.
 
 **What it will not do.** Promise refunds, discounts or free delivery. Move a booking that is already made. Write to someone who said STOP. Write between 9 PM and 8 AM.
 

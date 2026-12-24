@@ -55,9 +55,11 @@ def try_it(body: Try) -> dict:
         spoken = "hi" if body.language == "hinglish" else body.language
         row = tms.client_for(tenant_id).create_test_ndr(body.reason, spoken, body.name)
     except (tms.TmsRejected, tms.TmsNotSent, tms.TmsUnclear):
-        raise HTTPException(503, "The courier's system did not answer. Please try again in a moment.")
+        row, spare = None, intake.spare_parcel(body.reason)
+        if not spare:
+            raise HTTPException(503, "The courier's system did not answer. Please try again in a moment.")
     with store.session() as db:
-        ndr = intake.save_ndr(db, tenant_id, row, "try")
+        ndr = intake.save_ndr(db, tenant_id, row, "try") if row else db.get(Ndr, spare)
         ndr.source, ndr.preferred_language = "try", body.language     # the webhook may have saved it first
         ndr_id = ndr.id
     return {"conversation_id": turn.start(ndr_id, channel="web", faults=body.faults)[0]}
