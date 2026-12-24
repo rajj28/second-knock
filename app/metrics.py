@@ -206,5 +206,5 @@ def metrics(db, days: int = 7) -> dict:
         "by_reason": [{"reason": reason, **{k: c[k] for k in ("contacted", "rescued", "returned")}}
                       for reason, c in sorted(by_reason.items())],
         "by_day": [{"date": day, "contacted": c["contacted"], "rescued": c["rescued"]} for day, c in sorted(by_day.items())],
-        "simulated": sum(any(c.channel == "simulated" for c in p.conversations) for p in parcels),
+        "simulated": sum(any(c.channel == "simulated" for c in p.conversations) for p in contacted),
     }

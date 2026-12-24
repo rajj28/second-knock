@@ -28,7 +28,7 @@ export type Metrics = Record<
   'returned' | 'nobody_came' | 'model_cost_inr' | 'message_cost_inr' | 'call_cost_inr' | 'double_bookings' | 'simulated', number
 > & {
   rescued_percent: number | null; reached_percent: number | null
-  median_minutes_to_resolve: number | null; median_minutes_to_first_message: number | null; cost_per_rescue_inr: number | null
+  median_minutes_to_resolve: number | null; median_minutes_to_first_message: number | null; median_minutes_to_first_message_day_failures: number | null; cost_per_rescue_inr: number | null
   compared: { same: number; moved: number; double: number }
   writes: { confirmed: number; unclear: number; rejected: number; answers_lost: number }
   by_reason: { reason: string; contacted: number; rescued: number; returned: number }[]
