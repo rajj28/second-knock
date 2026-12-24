@@ -41,7 +41,7 @@ def test_meanings(row, fake_clock):
     got = {said.slot, said.reply, said.question, *said.asks, said.address.line1 and "L:" + said.address.line1, said.address.pincode,
            *(f"not-{day:%a}".lower() for day in said.not_days), *(f"not-{slot}" for slot in said.not_slots)}
     got |= {f"{said.day:%a}".lower()} if said.day else set()
-    got |= {word for word, true in (("doubt", said.doubt), ("earliest", said.earliest), ("STOP", said.stop)) if true}
+    got |= {word for word, true in (("doubt", said.doubt), ("earliest", said.earliest), ("abusive", said.abusive), ("STOP", said.stop)) if true}
     for word in wanted.split():
         assert (word[1:] not in got) if word[0] == "!" else (word in got), got
     assert said.stop == ("STOP" in wanted.split()), got

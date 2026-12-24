@@ -3,17 +3,18 @@
 It is the fallback when no AI model is set up, when the model is slow or down, and for "stop", which never waits
 for a model. The order of the steps matters: "paisa wapas" is a refund, so refunds are looked for before returns.
 """
+import copy
 import re
 
 from app.agent import words as w
-from app.agent.address import MONEY, read_address
+from app.agent.address import BID, MONEY, read_address
 from app.agent.text import Words, phrases
 from app.agent.types import Reading
 from app.agent.when import read_when
 
 HINGLISH = phrases("""hai, hain, nahi, nahin, nhi, kal, parso, subah, subha, sham, shaam, dopahar, raat, bhejo, bhej, bhejna, karo, kar, kardo, krdo, karna, ka, ki, ke, ko, mein, mujhe, mera, meri, chahiye, chaiye, ghar, pe, haan, han, ji, bhai, bhaiya, yaar, aap,
     kya, kab, kyun, kyu, kaise, kaun, kahan, kitna, kitne, paisa, paise, wapas, mat, aana, aao, aa, ana, dena, dijiye, lena, tha, thi, hu, hoon, raha, rahi, rahunga, gaya, theek, thik, sahi, abhi, baad, pehle, tum, tumhara, maine, bekaar, bekar, pagal, bilkul, achha, accha, acha, aaj, aj, baje, tarikh, galat,
-    pata, toh, wala, chalega, jaldi, lekin, magar, agar, kuch, koi, naya, band, phir, dobara, sirf, sab, jao, lao, milega, hoga, namaste, shukriya, dhanyavad""")
+    thoda, thodi, tabhi, lunga, lungi, lenge, dunga, dungi, denge, karunga, karungi, karenge, bataunga, bataungi, batata, batati, iske, uske, badle, wahi, jana, kaam, yaad, usse, pehle, aur, kisi, din, pata, toh, wala, chalega, jaldi, lekin, magar, agar, kuch, koi, naya, band, phir, dobara, sirf, sab, jao, lao, milega, hoga, namaste, shukriya, dhanyavad""")
 TAMIL_IN_ENGLISH = phrases("""nalai*, nalak*, naalai*, kalai*, malai*, malaila, madhiyam*, mathiyam*, sayang*, sayan*, iravu, vendam*, venam*, venum, vendum*, illa, illai, irukku, irukken, iruken, iruppen, irupen, enna, eppo, eppadi, epdi, yen, pannunga*, panunga*, pannu*, anuppunga*, anupunga*, anupp*, vanga, varunga, sari, saringa, seri, ama, amam,
     dhan, enakku, enaku, unga, ungal, veetla, veetu, kudunga*, kodunga*, nandri, vanakkam, konjam, romba, mudiyathu, mudiyadhu, mudiyuma, poi, vandhu*, vanthu*, pakkathula, pathu, mani, manikku, theriyala, solren, solunga, nalla, inniku, innaiku*, innaikku*, marunal*, order pannala, thappu, kasu, panam, evlo, evalo, yaru, yaar""")
 ENGLISH = phrases("""the, is, are, was, i, im, ill, ive, my, me, you, your, it, its, this, that, please, want, need, dont, do, not, have, will, can, could, would, should, what, when, where, why, how, who, which, send, deliver, come, tomorrow, morning, evening, afternoon, today, to, at, for, of, and, but, with, order, parcel, am, be, there, here, we, no, yes, on, in, thank, thanks, sorry""")
@@ -27,6 +28,8 @@ _NOT_BACK = re.compile(rf"(?<= )(?:{_BACK}(?: (?!{_NOT} |{_SEND_IT} (?:do |द�
 _DESTINATION = re.compile(r"(?<= )(?:send|deliver|bring)(?: (?:it|this|the|parcel|order|my))* (?:to|at|on)(?: (?:my|the|this|our|address|home))*(?= [~|])|"
                           r"(?<= )(?:is|इस) (?:address|adress|pate|jagah|पते|एड्रेस|जगह) (?:pe|par|pr|पे|पर) (?:bhej|bhejo|bhejna|bhejiye|deliver|भेज|भेजो|भेजना|भेजिए)(?: (?:do|dena|karo|kar|दो|देना|करो))*(?= )|"
                           r"(?<= )(?:inda|indha|intha|இந்த) (?:address|adress|அட்ரஸ்|அட்ரஸுக்கு|அட்ரஸ்க்கு|முகவரிக்கு)(?: ?ku)? (?:anup|அனுப்)[^ ]*(?= )")
+_TO_ME = phrases("me, mujhe, mujhko, humein, hume, ghar, home, office, deliver*, मुझे, मुझको, हमें, घर, डिलीवर*, डिलीवरी*, எனக்கு, எங்களுக்கு, வீட்டு*, டெலிவரி*, enaku, enakku, engaluku, vitu*, vitla*, vituku*")
+_ONCE_IT_COMES = re.compile(r"(?<= )(?:gaya|gya|gayi|गया|गयी|गई) (?:to|toh|tho|तो)(?= )")      # "mil gaya to paise dunga"
 _HMM = phrases("hmm, hm, umm, um, uh, ok, okay, oh, ஹ்ம், ஹ்ம்ம், हम्म, हं")
 _POLITE = phrases("bhai, bhaiya, yaar, please, pls, plz, ji, sir, ye, yeh, ab, abhi, sab, ये, यह, अब, भाई, जी, यार, प्लीज, कृपया")
 _VENDAM_ALONE = phrases("வேண்டாம், வேணாம், வேணா, வேண்டா, vendam, venam, venda, vena, vendaam")
@@ -69,7 +72,7 @@ def says_stop(message: str) -> bool:
 
 def read(message: str, expecting: str = "", language: str = "en", cod_amount: int = 0) -> Reading:
     """expecting is what we just asked for: confirm, return, when, address, house, landmark, pincode or nothing."""
-    words = Words(message)
+    words, words_said = Words(message), Words(message)
     out = Reading(language=language_of(words, language), stop=says_stop(message))
     asks = out.asks
     if out.stop:
@@ -84,7 +87,13 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     if words.take(w.NO_LANDMARK):
         asks.add("no_landmark")
     words.take(w.NO_LIFT)
-    when = read_when(words)
+    when = read_when(words, expecting)
+    told = (_clauses_of(words, words.places(w.TELL)) - _clauses_of(words, words.places(w.DELIVER))) & _clauses_of(words, when.places)
+    if told:                                          # "I will tell you tomorrow evening" says when they write
+        rest, places = copy.copy(words), when.places
+        rest.hide(_places_in(words, told))
+        when = read_when(rest, expecting)
+        when.places |= places
     out.day, out.slot, out.not_days, out.not_slots, out.earliest = when.day, when.slot, when.not_days, when.not_slots, when.earliest
     out.address, used = read_address(words, when, expecting)
     words.hide(used)
@@ -101,20 +110,27 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.add("call_first")
     words.take(w.NEUTRAL)
     amounts = [int(number) for match in MONEY.findall(words.text) for number in re.findall(r"\d+", match)]
+    if expecting not in ("address", "house", "landmark", "pincode"):
+        amounts += [int(number) for match in BID.findall(words.text) for number in match if number and int(number) >= 50]
     discount = words.take(w.DISCOUNT) or any(cod_amount and amount < cod_amount for amount in amounts)
     if discount and not (cod_amount and cod_amount in amounts):
         asks.add("discount")
     if words.take(w.KEEP):
         asks.add("keep")
+    if words.has(w.ONLY_DAY):
+        asks.add("only_day")
+        words.hide(_places_in(words, _clauses_of(words, words.places(w.ONLY_DAY))))    # "no other day works" is no yes
+    if words.take(w.FORGOT) and not (out.question or "address" in asks or expecting in ("address", "house", "landmark", "pincode")):
+        out.question = "item"                         # "I don't remember what this is" is a question and not a no
     if words.take(w.ADDRESS_WRONG):                   # before the wrong phone number: "wrong house number"
         asks.add("address")
     if words.take(w.WRONG_NUMBER):
         asks.add("wrong_number")
     if words.take(w.DAMAGED):
         asks.add("damaged")
-    if words.has(w.RECEIVED) and "?" not in message:
+    if words.has(w.RECEIVED) and "?" not in message and not _ONCE_IT_COMES.search(words.text):
         asks.add("received")
-    if words.take(w.EXCHANGE):
+    if words.take(w.EXCHANGE) or ("address" not in asks and words.has(w.SIZE) and words.has(w.SWAP)):
         asks.add("exchange")
     if words.take(w.PAID):
         out.question = "paid"
@@ -198,6 +214,13 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.add("deliver")
     if words.take(w.THANKS):
         asks.add("thanks")
+    if told and not (out.day or out.slot):
+        asks.add("later")
+    if expecting == "return" and out.reply == "yes" and "deliver" in asks:   # "Shall we send it back?"
+        if out.day or out.slot or words_said.has(_TO_ME):
+            out.reply = ""                                       # "yes, send it to me tomorrow"
+        else:
+            asks.discard("deliver")                              # "yes, send it"
     if again and "return" in asks and "later" not in asks:       # "no, I don't want it, send it back" says yes to a return
         out.reply = "yes"
     elif expecting == "confirm" and not out.reply and asks <= {"deliver", "thanks"} and _only_sends(message):
@@ -205,7 +228,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.discard("deliver")
     # A yes with a doubt is not a yes: "ok, but I pay only 300", "yes, if my husband agrees", "ok, who is this?"
     depends = condition and not asks & {"call_first", "someone_else"}
-    out.doubt = bool(depends or waiting or never or out.question == "who" or asks & {"later", "discount"})
+    out.doubt = bool(depends or waiting or never or when.several or words_said.has(w.UNSURE) or out.question == "who" or asks & {"later", "discount"})
     if out.reply == "yes" and out.doubt:
         out.reply = ""
     return out

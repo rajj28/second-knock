@@ -99,3 +99,357 @@ address|Flat 6, Rose Villa, 411021. is address pe bhej do|address !deliver
 address|फ्लैट 6, रोज विला, 411021। इस पते पर भेज दो|address !deliver
 address|வீடு 6, காந்தி தெரு, 641012. இந்த அட்ரஸுக்கு அனுப்புங்க|address !deliver
 address|Flat 6, Rose Villa, 411021. deliver it tomorrow|address tue
+# Said in many ways: what the first 400 fresh chats taught us, in new words
+confirm|sorry 24 ko, 23 ko hospital jana hai. time wahi|thu not-wed
+confirm|24 ko karo, 23 ko shaadi me jana hai|thu not-wed
+confirm|make it 24th, on 23rd I have to go to the bank|thu not-wed
+confirm|24 को कर दो, 23 को अस्पताल जाना है|thu not-wed
+confirm|24 அன்னைக்கு வாங்க, 23 ஆஸ்பத்திரி போகணும்|thu
+confirm|haan 24 dopahar|thu afternoon
+confirm|yes 24 evening|thu evening
+confirm|हाँ 24 शाम|thu evening
+when|24 morning|thu morning
+when|24|thu
+when|flat 24, Rose Villa 411021|!thu address
+when|kal bank jana hai, parso bhejo|wed not-tue
+when|I have to go to office tomorrow, come Wednesday|wed not-tue
+when|maybe thursday? not sure yet|thu doubt
+when|thursday maybe, will confirm|thu doubt
+when|shayad thursday|thu
+when|raat ko batata hu|later !evening
+when|shaam ko bataunga|later !evening
+when|kal bataunga|later !tue
+when|kal subah bata dungi|later !tue !morning
+when|will tell you in the evening|later !evening
+when|I will let you know tomorrow|later !tue
+when|will confirm by tonight|later !evening
+when|मैं शाम को बताऊँगी|later !evening
+when|कल बताता हूँ|later !tue
+when|நாளைக்கு சொல்றேன்|later !tue
+when|saayangalam solren|later !evening
+when|kal shaam ko bhej do, landmark baad me batata hu|tue evening
+when|I am telling you, come tomorrow evening|tue evening
+when|kal shaam ko aana, gate no. bata dunga|tue evening
+when|iske badle blue wala mil sakta hai?|exchange !return
+when|ye colour pasand nahi, iske badle blue wala mil sakta hai?|exchange !return
+when|colour change ho sakta hai kya|exchange !return
+when|can I get a bigger size instead|exchange !return
+when|size chota hai, bada wala bhej do|exchange
+when|size chhota hai, nahi chahiye|return
+when|साइज़ छोटा लग रहा है, बदलकर बड़ा भेजिए|exchange
+when|रंग बदलवाना है|exchange
+when|சைஸ் சின்னதா இருக்கு, மாத்தி பெருசா குடுங்க|exchange
+when|size maathi kudunga|exchange
+confirm|address badalna hai|address !exchange
+confirm|time badalna hai|!exchange !yes
+confirm|din badal do, parso kar do|wed !exchange
+confirm|change the day to Wednesday|wed !exchange
+when|पार्सल में क्या है? मुझे याद नहीं आ रहा|item !return !no
+when|I dont remember ordering, what is it|item !return !no
+when|yaad nahi kya mangaya tha|item !return !no
+when|ஞாபகம் இல்ல, என்ன பார்சல்?|item !return !no
+when|ऑनलाइन पर भरोसा नहीं है|cod !prepaid
+when|online pe bharosa nahi|cod !prepaid
+when|I dont trust online payment|cod !prepaid
+when|online payment is not safe, cash only|cod !prepaid
+when|link se fraud hota hai, cash dunga|cod !prepaid
+when|ஆன்லைன் மேல நம்பிக்கை இல்ல|cod !prepaid
+when|online la nambikkai illa|cod !prepaid
+when|விலை ரொம்ப அதிகம், கொஞ்சம் குறைப்பீங்களா|discount
+when|குறைச்சா சொல்லுங்க|discount
+when|rate konjam kuraipingala|discount
+when|price is too high, can you lower it|discount
+when|bahut mehnga hai, thoda kam karo|discount
+when|बहुत महंगा है, कुछ कम करेंगे?|discount
+when|still waiting for my money|discount !where
+when|mera paisa abhi tak nahi aaya|no_cash !where
+when|मेरा रिफंड कब आएगा|discount
+when|abhi gaon aaya hu 2 january ko lautunga tab bhejna|earliest
+when|2 january ko wapas aaunga|earliest !return
+when|I will be back on 2 January|earliest !return
+when|returning on 3rd Jan, send after that|earliest !return
+when|मैं 2 जनवरी को लौटूँगा|earliest !return
+when|2 जनवरी को वापस आऊँगी तब भेजना|earliest !return
+when|ஜனவரி 2 திரும்பி வருவேன், அப்போ அனுப்புங்க|earliest !return
+when|wednesday ko lautunga, uske baad bhejna|!return
+when|back in town on Wednesday|wed !return
+confirm|no other day works for me sorry|only_day !yes !later
+confirm|usse pehle possible hi nahi|only_day !yes
+confirm|और किसी दिन नहीं हो पाएगा|only_day !yes
+confirm|வேற நாள் முடியாது|only_day !yes !later
+confirm|vera naal mudiyathu|only_day !yes !later
+confirm|kisi aur din nahi chalega|only_day !yes !later
+confirm|I am free only that day|only_day !yes
+when|only sunday, no other day|only_day
+when|sirf sunday ko free hu, aur koi din nahi|only_day
+when|any other day is fine|!only_day
+when|some other day please|later !only_day
+when|koi aur din|later !only_day
+when|சரி பாக்குறேன்|later !yes
+when|seri paakuren|later
+return|मेरा कोई ऑर्डर नहीं था|yes return
+return|mera koi order nahi tha|yes return
+return|I had no order with you|yes return
+return|சத்தியமா நான் ஆர்டர் போடல|yes return
+return|naan order podala|yes return
+return|ஆமா அனுப்பிடுங்க|yes !deliver
+return|haan bhej do|yes !deliver
+return|yes send it|yes !deliver
+return|हाँ भेज दीजिए|yes !deliver
+return|haan mujhe bhej do kal|tue !yes
+return|yes deliver it to me|deliver !yes
+return|haan ghar pe bhej do|deliver !yes
+return|nahi, delivery kar do|!yes
+return|yes send it tomorrow|tue !yes
+when|arre parcel to mil gaya mujhe subah hi|received
+when|parcel mujhe kal hi mil gaya tha|received
+when|mere haath mein hai parcel|received
+when|I have the parcel with me|received
+when|got it yesterday from your guy|received
+when|पार्सल मेरे पास है|received
+when|பார்சல் கைக்கு வந்துடுச்சு|received
+when|message mil gaya, kal bhejo|tue !received
+when|ok got it, come tomorrow|tue !received
+when|parcel mil gaya to paise dunga|!received
+address|House number is 45/2 not 54/2. full: 45/2 Park Road, Hazratganj, 226010|address 226010
+when|कल सुबह १० बजे|tue morning
+when|२४ तारीख को दोपहर में|thu afternoon
+when|२३ दिसंबर शाम|wed evening
+when|௨௪ ஆம் தேதி காலை|thu morning
+when|kl shm ko bhj do|tue evening
+when|parso subha 11 bje|wed morning
+when|parson aa jana dopahr me|wed afternoon
+when|kal aaiyega shaam ko|tue evening
+when|kal shaam ko aa jaiyega bhaiya|tue evening
+when|budhwar ko aana, mangalwar ko nahi hu|wed not-tue
+when|बुधवार को आइएगा, मंगलवार को मैं नहीं हूँ|wed not-tue
+when|நாளைக்கி காத்தால வாங்க|tue morning
+when|நாளை மறுநாள் சாயங்காலம் ஓகே|wed evening
+when|புதன்கிழமை மத்தியானத்துக்கு மேல|wed
+when|naalaiku evng vaanga|tue evening
+when|nalaiku kaathala vandhudunga|tue morning
+when|viyazhakizhamai madhiyam|thu afternoon
+when|kal ka din theek hai|tue
+when|कल का दिन ठीक रहेगा|tue
+when|aaj hi bhej do please, shaam tak|mon evening
+when|आज ही भेज दो शाम तक|mon evening
+when|இன்னைக்கே சாயங்காலம் கொண்டு வாங்க|mon evening
+when|innaike evening kondu vaanga|mon evening
+when|kal nahi parso nahi, thursday ko|thu not-tue not-wed
+when|कल परसों नहीं, गुरुवार को|thu
+when|நாளைக்கு வேண்டாம், நாளன்னைக்கு வாங்க|wed not-tue
+when|kal aaya tha koi, maine nahi liya|!tue !yes
+when|कल कोई नहीं आया था|!tue !yes
+when|நேத்து யாரும் வரல|!tue !yes
+confirm|हाँ जी बिल्कुल|yes
+confirm|जी हां सही है|yes
+confirm|sahi h bhej do|yes
+confirm|haa thik h|yes
+confirm|hnji|yes
+confirm|हां पर सुबह नहीं शाम को|evening !yes
+confirm|haan par paise kam karo|discount !yes
+confirm|ஆமாங்க|yes
+confirm|ஆமா சரிங்க அனுப்புங்க|yes
+confirm|சரிதான்|yes
+confirm|aamanga correct dhan|yes
+confirm|illa thappu|no
+confirm|இல்லங்க தப்பு|no
+confirm|galat hai|no
+confirm|गलत है|no
+confirm|nhi aisa nhi|no
+confirm|not correct|no
+confirm|incorrect|no
+confirm|thats wrong|no
+confirm|kal kyun? aaj bhejo|mon !yes
+confirm|हाँ लेकिन अगर पैसे मिले तो|!yes
+confirm|ஆமா ஆனா சம்பளம் வந்தா தான்|!yes
+confirm|k|yes
+confirm|👍|yes
+confirm|👎|no
+confirm|yess|yes
+confirm|yeah that works|yes
+confirm|perfect|yes
+confirm|no no thats right|yes
+return|नहीं चाहिए वापस ले जाओ|yes
+return|மறுபடியும் சொல்றேன் வேண்டாம்|!deliver
+return|nahi rukho, mujhe chahiye|!yes deliver
+return|रुको, मुझे चाहिए|!yes
+return|illa illa, venum enaku|!yes
+return|இல்ல வேணும் எனக்கு|!yes
+when|lene ka mann nahi hai ab|return
+when|अब नहीं चाहिए, कहीं और से ले लिया|return
+when|ab zaroorat nahi, dukaan se le liya|return
+when|வேற கடைல வாங்கிட்டேன், வேண்டாம்|return
+when|vera kadaila vaangiten, venam|return
+when|bought it elsewhere already|return
+when|मेरे पास अभी कैश नहीं है|no_cash
+when|abhi paise nahi hai, salary 25 ko aayegi|no_cash
+when|kaila kaasu illa ippo|no_cash
+when|இப்ப கையில பணம் இல்ல|no_cash
+when|gpay se de sakta hu kya|prepaid
+when|फोन पे से दे दूं?|prepaid
+when|gpay panlama|prepaid
+when|ஜிபே பண்ணலாமா|prepaid
+when|naan ooru la illa, 23 ku apram vanga|thu
+when|मैं गांव गया हूं, बुधवार के बाद आना|thu
+when|mera beta le lega kal|tue someone_else
+when|मेरी बहू ले लेगी, कल सुबह भेजो|tue morning someone_else
+when|என் மாமியார் வாங்கிப்பாங்க நாளைக்கு|tue someone_else
+when|watchman ko de dena|someone_else
+when|security kitta kuduthudunga|someone_else
+when|செக்யூரிட்டி கிட்ட குடுத்துடுங்க|someone_else
+when|मुझे मैसेज मत भेजिए|STOP
+when|message bhejna band kijiye|STOP
+when|இனிமே மெசேஜ் அனுப்பாதீங்க|STOP
+when|inime msg anupadhinga|STOP
+when|unsubscribe|STOP
+when|बंद करो ये मैसेज|STOP
+when|yeh number mera nahi hai order kisi aur ka hai|wrong_number
+when|यह मेरा ऑर्डर नहीं, गलत नंबर है|wrong_number
+when|இது என் நம்பர் இல்ல தப்பான நம்பர்|wrong_number
+when|insaan se baat karao|desk
+when|किसी इंसान से बात कराओ|desk
+when|யாராவது ஆள் கிட்ட பேசணும்|desk
+when|yaaravadhu call panna sollunga|desk
+address|मकान नंबर १२, गली ३, गांधी नगर, लखनऊ २२६०१०|226010
+address|H.No. 12/A, 3rd Cross, Indiranagar, Blr - 560 038|560038
+address|பிளாட் 4, 2வது தெரு, அடையார், சென்னை 600 020|600020
+when|kal subah nahi, kal shaam|tue evening
+when|not in the morning, evening only tomorrow|tue evening
+when|tomorrow after 6|tue evening
+when|kal 6 ke baad|tue evening
+when|कल 6 बजे के बाद ही घर पहुँचता हूँ|tue evening
+when|நாளைக்கு 6 மணிக்கு மேல தான் வீட்ல இருப்பேன்|tue evening
+when|naalaiku 6 maniku mela vaanga|tue evening
+when|tomorow evenning|tue evening
+when|wensday mornig|wed morning
+when|thrusday|thu
+when|kal bhejna mat, parso bhejna|wed not-tue
+when|don't send tomorrow, send day after|wed not-tue
+when|நாளைக்கு அனுப்பாதீங்க, புதன்கிழமை அனுப்புங்க|wed not-tue
+when|nalaiku anupadheenga, budhan anupunga|wed not-tue
+when|office time is 10 to 6, so after that|!address
+when|kal subah 9 se 11 ke beech|tue morning
+when|between 2 and 4 tomorrow|tue afternoon
+when|नाश्ते के बाद कल|tue morning
+when|kal khana khane ke baad dopahar|tue afternoon
+when|23 ya 24 kabhi bhi|wed
+when|23 or 24 is fine|wed
+when|२३ या २४ को|wed
+when|23 allathu 24 anniku|wed
+when|weekend pe|
+when|saturday or sunday|sat
+when|ghar pe hi hu, kabhi bhi aa jao|anytime
+when|कभी भी आ जाओ|anytime
+when|எப்ப வேணாலும் வாங்க|anytime
+when|eppo venalum vaanga|anytime
+when|any day any time|anytime
+when|jaldi se jaldi bhejo|deliver
+when|asap please|anytime
+when|சீக்கிரம் அனுப்புங்க|deliver
+when|seekiram anupunga|deliver
+confirm|haan lekin 3rd floor pe aana hoga|yes
+confirm|ok but call me before you come|yes call_first
+confirm|haan aane se pehle phone kar lena|yes call_first
+confirm|ஆமா, வர்றதுக்கு முன்னாடி போன் பண்ணுங்க|yes call_first
+confirm|haan, aur online payment kar dunga|prepaid
+confirm|yes, but the address is wrong|address
+confirm|हाँ, पर पता गलत है|address
+confirm|ஆமா, ஆனா அட்ரஸ் தப்பு|address
+confirm|aama aana address thappu|address
+confirm|kal nahi parso|wed not-tue !yes
+confirm|कल नहीं परसों|wed not-tue !yes
+confirm|nalaiku illa naalanniku|wed not-tue !yes
+confirm|நாளைக்கு இல்ல நாளன்னைக்கு|wed not-tue !yes
+confirm|time change karo, shaam ko|evening !yes
+confirm|नहीं शाम को|evening !yes
+confirm|இல்ல சாயங்காலம்|evening !yes
+confirm|illa, evening vaanga|evening !yes
+confirm|address sahi hai par time galat|!yes
+confirm|cancel kar do|return !yes
+confirm|रद्द कर दो|return !yes
+confirm|கேன்சல் பண்ணிடுங்க|return !yes
+confirm|cancel pannidunga|return !yes
+confirm|theek nahi hai|no
+confirm|ठीक नहीं है|no
+confirm|சரி இல்ல|no
+confirm|sari illa|no
+confirm|not ok|no
+confirm|haan nahi matlab nahi|!yes
+confirm|achha|!no
+confirm|accha theek hai|yes
+confirm|ji|yes
+confirm|जी|yes
+confirm|ம்|!no
+confirm|seri seri|yes
+confirm|ok da|yes
+confirm|ok bro|yes
+confirm|done boss|yes
+confirm|pakka|yes
+confirm|hmm theek|yes
+confirm|yes yes yes|yes
+confirm|YES|yes
+confirm|Yes.|yes
+confirm|y|yes
+confirm|n|no
+return|haan cancel|yes
+return|हाँ वापस ले जाओ|yes
+return|ஆமா திருப்பி எடுத்துக்கோங்க|yes
+return|aama return pannidunga|yes
+return|no, deliver tomorrow|!yes tue
+return|नहीं, कल भेज दो|!yes tue
+return|இல்ல, நாளைக்கு அனுப்புங்க|!yes tue
+return|illa nalaiku anupunga|!yes tue
+return|wait let me ask my husband|!yes later
+return|रुको पति से पूछती हूँ|!yes later
+return|irunga avar kitta kekuren|!yes later
+when|mujhe paise wapas chahiye|discount !return
+when|पैसे वापस करो|discount !return
+when|பணத்தை திருப்பி குடுங்க|discount !return
+when|panatha thirupi kudunga|discount !return
+when|delivery charge hatao|discount
+when|डिलीवरी चार्ज मत लो|discount
+when|டெலிவரி சார்ஜ் இல்லாம குடுங்க|discount
+when|free delivery please|discount
+when|box khula hua tha|damaged
+when|डिब्बा टूटा हुआ था|damaged
+when|பெட்டி உடைஞ்சிருக்கு|damaged
+when|box odanjiruku|damaged
+when|the seal was broken|damaged
+when|pagal ho kya tum log|abusive
+when|बेवकूफ लोग|abusive
+when|முட்டாள் பசங்க|abusive
+when|muttal pasanga|abusive
+when|are you a bot|who
+when|robot ho kya|who
+when|तुम रोबोट हो?|who
+when|நீங்க ரோபோவா|who
+when|kaun bol raha hai|who
+when|यह स्कैम है क्या|who
+when|இது ஏமாத்து வேலையா|who
+when|Rs 100 less and I take it|discount
+when|100 less and I will take it|discount
+when|50 rs kam kar do to le lunga|discount
+when|100 rupaye kam karo tab lunga|discount
+when|₹100 कम करो तो ले लूंगा|discount
+when|100 ரூபாய் கம்மி பண்ணுங்க, வாங்கிக்கிறேன்|discount
+when|100 rs kammi pannunga, vangikaren|discount
+confirm|Rs 50 less then ok|discount !yes
+confirm|ok if 100 less|discount !yes
+when|I paid 100 less last time|!yes
+when|give it for 400|discount
+when|400 me doge to lunga|discount
+when|make it 400 and bring it tomorrow|discount
+when|less than 2 days please|!discount
+when|not less than a week|!discount
+when|400 में दोगे तो ले लूंगा|discount
+when|400 ரூபாய்க்கு குடுங்க|discount
+when|400 ku kudunga vangikaren|discount
+when|give it for 499 fine, tomorrow evening|tue evening !discount
+when|make it 23|wed !discount
+address|give it to 402 Rose Villa, near SBI, 411021|address !discount
+confirm|make it 5 pm|evening !discount
+when|24 ko do|thu !discount
+when|600020 la kudunga|!discount
+confirm|ok but 100 less|discount !yes
+confirm|haan par 50 kam|discount !yes

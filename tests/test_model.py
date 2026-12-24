@@ -161,6 +161,17 @@ def test_the_address_always_comes_from_the_rules(world):
     assert said.address.pincode == "411021" and "402" in said.address.line1 and "address" in said.asks
 
 
+@pytest.mark.parametrize("message, kept", [("I already received the parcel", "received"), ("wrong size, I want a replacement", "exchange"),
+                                           ("only Sunday, no other day works", "only_day"), ("Rs 100 less and I take it", "discount")])
+def test_what_the_rules_saw_and_the_ai_has_no_word_for_is_kept(world, message, kept):
+    assert kept in both(message, expecting="when").asks
+
+
+def test_back_on_a_day_is_not_overruled(world):
+    said = both("I will be back on 2 January", expecting="when", day="2026-12-22")
+    assert said.earliest and said.day == date(2027, 1, 2)
+
+
 def test_no_key_no_call(world, monkeypatch):
     use(monkeypatch, anthropic_api_key="", gemini_api_key="")
     assert not model.available()

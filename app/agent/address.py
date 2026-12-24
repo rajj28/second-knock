@@ -35,13 +35,18 @@ _FOUR_DIGITS = re.compile(r"(?<=[|\w]) ([1-9]\d{3})(?=(?: \|)* $)")       # only
 _NOT_A_PIN = re.compile(r" (?:order|awb|otp|id|ref|reference|rs|₹|phone|mobile|not|instead of) (?:no |number |is |id )?$")
 _DENIED = re.compile(r"^ (?:nahi|nahin|nhi|is wrong|is not|galat|wrong|नहीं|गलत|இல்ல|இல்லை|தப்பு|தவறு)(?! (?:mila|milega))")
 PHONE = re.compile(r"(?<= )(?:91 |0 )?(?:(?:91|0)?[6-9]\d{9}|[6-9]\d{4}[ -]\d{5}|[6-9]\d{2}[ -]\d{3}[ -]\d{4})(?= )")
-MONEY = re.compile(r"(?<= )(?:(?:rs|₹|inr|rupees|only|sirf|pay|give|just|सिर्फ|केवल) \d+|\d+ (?:rs|rupees?|rupaye|rupay|₹|%|percent|रुपये|रुपए|ரூபாய்|ரூபா))(?= )")
+MONEY = re.compile(r"(?<= )(?:(?:rs|₹|inr|rupees|only|sirf|pay|give|just|सिर्फ|केवल) \d+|\d+ (?:rs|rupees?|rupaye|rupay|₹|%|percent|रुपये|रुपए|ரூபா[^ ]*|ruba[^ ]*|rooba[^ ]*))(?= )")
+
+# "Give it for 400", "400 me doge to lunga": a price of their own
+BID = re.compile(r"(?<= )(?:(?:give|take|make|do|sell|let me have|final)(?: (?:it|this|me|to|for|at|in|price))* (\d{2,5})(?= )(?! (?:pm|am|baje|min|minutes|hours|days|floor))"
+                 r"|(\d{2,5}) (?:me|mein|main|ku|kku|में|க்கு) (?:do|doge|dedo|de|dena|dijiye|milega|kudu[^ ]*|tharu[^ ]*|दो|दोगे|दे|देना|दीजिए|मिलेगा|கொடு[^ ]*|குடு[^ ]*|தரு[^ ]*))(?= )")
 
 _LANDMARK_WORD = r"(?:land ?mark|landmrk|लैंड ?मार्क|लैण्डमार्क|லேண்ட் ?மார்க்|லேன்ட்மார்க்|லேண்டுமார்க்|அடையாளம்)(?: (?:is|hai|है|:|ka|\|))*"
 NEAR_BEFORE = re.compile(rf"(?<= )(?:{_LANDMARK_WORD} (?:near|close to|opposite to)|{_LANDMARK_WORD}|near by to|near by|nearby|near to|near|nr|close to|beside|besides|next to|adjacent to|just near|(?<!ke )(?<!k )(?<!ki )pas (?:me|mein)|(?<!के )पास में|(?<!ke )(?<!k )bagal (?:me|mein)|(?<!के )बगल में)(?= )(?! (?:me|us|you|here|by) )")
 FACING_BEFORE = re.compile(r"(?<= )(?:just |right )?(?:opposite to|opposite|opp to|opp|behind|in front of|across from|above|below)(?= )")
 NEAR_AFTER = re.compile(r"(?<= )(?:(?:ke|k|ki) (?:pas|nazdeek|nazdik|najdik|najdeek|karib|kareeb|bagal|baju|bazu|side|near)(?: (?:me|mein|hi|wala|wali))*|के (?:पास|नजदीक|करीब|बगल|बाजू|साइड)(?: (?:में|ही|वाला|वाली))*|"
-                        r"அருகில்|அருகே|அருகாமையில்|பக்கத்தில்[^ ]*|பக்கத்துல[^ ]*|பக்கத்து|பக்கம்|கிட்ட[^ ]*|pakkathula|pakathula|pakkathil|pakkam|arugil|aruge|arukil|kitta)(?= )")
+                        r"அருகில்|அருகே|அருகாமையில்|பக்கத்தில்[^ ]*|பக்கத்துல[^ ]*|பக்கத்து|பக்கம்|"
+                        r"(?<!அவர் )(?<!அவன் )(?<!அவள் )(?<!அவங்க )(?<!அம்மா )(?<!அப்பா )(?<!உங்க )(?<!உங்கள் )(?<!எங்க )(?<!என் )(?<!யார் )கிட்ட[^ ]*|pakkathula|pakathula|pakkathil|pakkam|arugil|aruge|arukil|(?<!avar )(?<!avan )(?<!aval )(?<!avanga )(?<!ivar )(?<!amma )(?<!apa )(?<!husband )(?<!wife )(?<!unga )(?<!ungal )(?<!enga )(?<!en )(?<!yar )kitta)(?= )")
 FACING_AFTER = re.compile(r"(?<= )(?:(?:ke|k) (?:samne|same|piche|peeche|pichhe|upar|niche)(?: (?:wala|wali|hi))*|के (?:सामने|पीछे|ऊपर|नीचे)(?: (?:वाला|वाली|ही))*|"
                           r"எதிரில்|எதிர்ல|எதிரே|எதிர்புறம்|எதிர்|பின்னாடி|பின்னால்|பின்புறம்|பின்னால|மேல்|ethiril|ethirla|ethire|ethir|edhirla|edhiril|pinnadi|pinnaadi|pinpuram)(?= )")
 # "Wipro gate opposite": Indian English often puts it last.
@@ -119,7 +124,8 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
             started = True
             streets.append(_tidy(_raw(words, rest)))
             used = used | set(rest)
-    line1 = ", ".join(streets)
+    line1 = ", ".join(street for place, street in enumerate(streets)      # "house number is 12. 12, Park Road" names it once
+                      if not any(f"{later} ".lower().startswith(f"{street} ".lower()) for later in streets[place + 1:]))
     return Address(line1, landmark, "" if pincode[:3] in CITY_OF_PINCODE else city, pincode), used
 
 

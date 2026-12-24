@@ -64,6 +64,8 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
     if "address_ok" in said.asks and state.asked in ADDRESS_QUESTIONS:   # "the address is correct": then a new day is enough
         said.asks.add("deliver")
         said.reply = ""
+    if _only_an_impossible_day(state, said):
+        return _to_desk(out, "desk", "The customer can only take a day that we cannot book")
     _notes(out, said, parcel)
     if state.returned:
         return _after_return(out, said)
@@ -138,7 +140,7 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
     elif said.question == "why":
         out.say.append(("why_" + parcel.reason, {}))
     elif said.question == "when":                           # "When will it come?" is answered with a slot to agree to
-        said.asks.add("deliver")
+        said.asks |= set() if "later" in said.asks else {"deliver"}
     elif said.question:
         out.say.append(("answer_" + said.question, {}))
 
@@ -416,6 +418,13 @@ def _return_change(said: Reading) -> dict:
     return _change("rto", reason=NOT_ORDERED if "not_ordered" in said.asks else NOT_WANTED)
 
 
+def _only_an_impossible_day(state: State, said: Reading) -> bool:
+    """"Only Sunday, no other day": offering Monday again would not help."""
+    if "only_day" not in said.asks or state.booked or state.returned or said.asks & {"return", "keep"}:
+        return False
+    return said.day not in delivery_days() if said.day else bool(state.missed_day)
+
+
 def _new_details(said: Reading) -> bool:
     return bool(said.day or said.slot or said.not_days or said.not_slots or said.asks & DETAILS)
 
@@ -485,6 +494,7 @@ def _choose_slot(out: Decision) -> None:
         state.day = state.slot = ""
         return
     day = days[0]
+    state.missed_day = wanted.isoformat() if wanted and day != wanted else ""
     if wanted and day != wanted:
         note = "sunday" if wanted.weekday() == 6 else "too_far" if wanted > day else "slot_gone"
         out.say.append((note, {"date": day.isoformat()}))

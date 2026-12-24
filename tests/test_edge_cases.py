@@ -169,6 +169,29 @@ LANGUAGES = [
     (AWAY, ["कल शाम", "हो जाएगा"], "book Tue evening"),
     (AWAY, ["நாளைக்கு சாயந்திரம்", "அப்படியே பண்ணுங்க"], "book Tue evening"),
     (AWAY, ["tomorrow evening", "sure, you never come"], ""),
+    # A day ruled out and another one given: the new one is booked
+    (AWAY, ["tomorrow morning", "no not tomorrow, Thursday afternoon", "yes"], "book Thu afternoon"),
+    (AWAY, ["कल सुबह", "कल नहीं, परसों शाम", "हां"], "book Wed evening"),
+    (AWAY, ["நாளைக்கு காலைல", "நாளைக்கு வேண்டாம், புதன் சாயந்திரம்", "ஆமா"], "book Wed evening"),
+    (AWAY, ["kal mat bhejna, 24 ko dopahar me bhejo", "haan"], "book Thu afternoon"),
+    # Only a day we can't come: a person takes over, no other day is pushed
+    (AWAY, ["only Sunday, no other day works"], ""),
+    (AWAY, ["सिर्फ रविवार को, और किसी दिन नहीं"], ""),
+    # "I'll tell you tomorrow" is no delivery day
+    (AWAY, ["I'll tell you tomorrow"], ""),
+    (AWAY, ["kal batata hu"], ""),
+    (AWAY, ["கல சொல்றேன்", "நாளைக்கு சொல்றேன்"], ""),
+    # At the return question: "send it" back, or "send it to me"
+    (REFUSED, ["I don't want it", "yes, send it back"], "return"),
+    (REFUSED, ["I don't want it", "no, send it to me tomorrow evening", "yes"], "book Tue evening"),
+    # The size or colour is wrong: a person arranges the exchange
+    (REFUSED, ["size chhota hai, bada wala bhej do"], ""),
+    (REFUSED, ["சைஸ் சின்னதா இருக்கு, மாத்தி குடுங்க"], ""),
+    # "After 6" is an hour, "after the 23rd" is a day
+    (AWAY, ["kal 6 ke baad", "haan"], "book Tue evening"),
+    (AWAY, ["நாளைக்கு சாயங்காலம் 6 மணிக்கு மேல", "ஆமா"], "book Tue evening"),
+    (AWAY, ["naan ooru la illa, 23 ku apram vanga", "aama"], "book Thu morning"),
+    (AWAY, ["23 or 24, any is fine", "yes"], "book Wed morning"),
 ]
 
 
