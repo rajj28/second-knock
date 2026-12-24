@@ -12,11 +12,11 @@ from app.agent.text import Words, phrases
 from app.agent.types import COURIER_NOTES, Reading
 from app.agent.when import AWAY, odd_hour, read_when
 
-HINGLISH = phrases("""hai, hain, nahi, nahin, nhi, kal, parso, subah, subha, sham, shaam, dopahar, raat, bhejo, bhej, bhejna, karo, kar, kardo, krdo, karna, ka, ki, ke, ko, mein, mujhe, mera, meri, chahiye, chaiye, ghar, pe, haan, han, ji, bhai, bhaiya, yaar, aap,
-    kya, kab, kyun, kyu, kaise, kaun, kahan, kitna, kitne, paisa, paise, wapas, mat, aana, aao, aa, ana, dena, dijiye, lena, tha, thi, hu, hoon, raha, rahi, rahunga, gaya, theek, thik, sahi, abhi, baad, pehle, tum, tumhara, maine, bekaar, bekar, pagal, bilkul, achha, accha, acha, aaj, aj, baje, tarikh, galat,
+HINGLISH = phrases("""se, hua, hui, hue, galti, gaye, gayi, ne, bhi, tak, fir, bolo, batao, lelo, dedo, diya, kiya, hum, humko, paas, rakho, rakhna, isko, usko, yeh, ye, woh, wo, hai, hain, nahi, nahin, nhi, kal, parso, subah, subha, sham, shaam, dopahar, raat, bhejo, bhej, bhejna, karo, kar, kardo, krdo, karna, ka, ki, ke, ko, mein, mujhe, mera, meri, chahiye, chaiye, ghar, pe, haan, han, ji, bhai, bhaiya, yaar, aap,
+    kya, kab, kyun, kyu, kaise, kaun, kahan, kitna, kitne, paisa, paise, wapas, mat, aana, aao, ana, dena, dijiye, lena, tha, thi, hu, hoon, raha, rahi, rahunga, gaya, theek, thik, sahi, abhi, baad, pehle, tum, tumhara, maine, bekaar, bekar, pagal, bilkul, achha, accha, acha, aaj, aj, baje, tarikh, galat,
     thoda, thodi, tabhi, lunga, lungi, lenge, dunga, dungi, denge, karunga, karungi, karenge, bataunga, bataungi, batata, batati, iske, uske, badle, wahi, jana, kaam, yaad, usse, pehle, aur, kisi, din, pata, toh, wala, chalega, jaldi, lekin, magar, agar, kuch, koi, naya, band, phir, dobara, sirf, sab, jao, lao, milega, hoga, namaste, shukriya, dhanyavad""")
 TAMIL_IN_ENGLISH = phrases("""nalai*, nalak*, naalai*, kalai*, malai*, malaila, madhiyam*, mathiyam*, sayang*, sayan*, iravu, vendam*, venam*, venum, vendum*, illa, illai, irukku, irukken, iruken, iruppen, irupen, enna, eppo, eppadi, epdi, yen, pannunga*, panunga*, pannu*, anuppunga*, anupunga*, anupp*, vanga, varunga, sari, saringa, seri, ama, amam,
-    dhan, enakku, enaku, unga, ungal, veetla, veetu, kudunga*, kodunga*, nandri, vanakkam, konjam, romba, mudiyathu, mudiyadhu, mudiyuma, poi, vandhu*, vanthu*, pakkathula, pathu, mani, manikku, theriyala, solren, solunga, nalla, inniku, innaiku*, innaikku*, marunal*, order pannala, thappu, kasu, panam, evlo, evalo, yaru, yaar""")
+    dhan, enakku, enaku, unga, ungal, veetla, veetu, kudunga*, kodunga*, nandri, vanakkam, konjam, romba, mudiyathu, mudiyadhu, mudiyuma, poi, vandhu*, vanthu*, pakkathula, pathu, mani, manikku, theriyala, solren, solunga, nalla, inniku, innaiku*, innaikku*, marunal*, order pannala, thappu, kasu, panam, evlo, evalo, yaru, neenga, ninga, nee, naan, enga, engal""")
 ENGLISH = phrases("""the, is, are, was, i, im, ill, ive, my, me, you, your, it, its, this, that, please, want, need, dont, do, not, have, will, can, could, would, should, what, when, where, why, how, who, which, send, deliver, come, tomorrow, morning, evening, afternoon, today, to, at, for, of, and, but, with, order, parcel, am, be, there, here, we, no, yes, on, in, thank, thanks, sorry""")
 _CANCEL = phrases("cancel*, रद्द*, कैंसिल*, कैंसल*, केंसल*, ரத்து*, கேன்சல்*")
 # "Back mat karo", "वापसी नहीं चाहिए", "no return": a return word with a "no" next to it is no yes to a return.
@@ -40,6 +40,7 @@ _NUMBER_NO = re.compile(r"(?<= )(gate|flat|lift|door|shop|room|house|tower|block
 _AT_A_PLACE = re.compile(r"(?<= )(ghar|gate|geat|phone|number|time|samay|address|adress|pata|pate|pte|office|shop|dukan|dukaan|whatsapp|jagah|darwaze|darwaza|society|desk|"
                          r"घर|गेट|फोन|फ़ोन|नंबर|समय|टाइम|पता|पते|ऑफिस|दुकान|जगह|दरवाजे|दरवाज़े|सोसाइटी|व्हाट्सएप) (?:par|pr|पर)(?= )")
 _WHY_NOT = re.compile(r"(?<= )why not(?= (?:\||$))")          # "Why not" says yes, "why not today?" asks
+_WEB_LINK = re.compile(r"(?:https?://|www\.|maps\.app|goo\.gl/)\S+", re.IGNORECASE)
 _QUESTIONS = (("trust", w.NO_TRUST), ("open_box", w.ASK_OPEN_BOX), ("rider", w.ASK_RIDER), ("which_address", w.ASK_WHICH_ADDRESS), ("hour", w.ASK_HOUR), ("when", w.ASK_WHEN), ("why", w.ASK_WHY), ("amount", w.ASK_AMOUNT), ("item", w.ASK_ITEM), ("who", w.ASK_WHO), ("where", w.ASK_WHERE), ("explain", w.NOT_CLEAR))
 
 
@@ -92,6 +93,7 @@ def says_stop(message: str) -> bool:
 
 def read(message: str, expecting: str = "", language: str = "en", cod_amount: int = 0) -> Reading:
     """expecting is what we just asked for: confirm, return, when, address, house, landmark, pincode or nothing."""
+    message = _WEB_LINK.sub(" weblink ", message)     # a map link has numbers and slashes, but it is no address
     words, words_said = Words(message), Words(message)
     out = Reading(language=language_of(words, language), stop=says_stop(message), odd_hour=odd_hour(words.text))
     asks = out.asks
@@ -106,6 +108,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     words.take(w.GOOD_DAY)
     if words.take(w.TRACK_LINK):
         out.question = "where"
+    elif words.take(w.MAP_LOCATION):
+        out.question = "location"
     words.take(w.ON_TIME)                             # before the day is read: "tomorrow, but don't ring the bell"
     if words.take(w.NO_BELL):
         asks.add("no_bell")
@@ -167,6 +171,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     words.take(w.NEUTRAL)
     if words.take(w.ASK_CHANGE):
         out.question = "change"
+    if words.take(w.PARCEL_FINE):
+        out.question = "other"
     if words.take(w.LINK_FAILS):
         out.question = "link"
         asks.add("cod")                               # with no link of ours it is a reason to pay cash
@@ -207,7 +213,9 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
 
     if words.take(w.NO_CASH):                         # "cash vendam" refuses the cash, not the parcel
         asks.add("no_cash")
-    if words.take(_NOT_BACK):                         # "I don't want to return it"
+    if (expecting != "return" or "?" in message) and words.take(w.RETURN_COST):
+        out.question = out.question or "other"        # nobody here may say what a return costs
+    if words.take(w.REFUSED_BY_MISTAKE) and not words.has(w.DONT_WANT) or words.take(_NOT_BACK):   # "I don't want to return it"
         asks.add("keep")
     alone = not words.places(_VENDAM_ALONE) or len(words.left()) > 1
     if words.has(w.NOT_ORDERED):
@@ -311,6 +319,9 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     coming = _clauses_of(words, words.places(w.DELIVER))
     if coming - paying and "return" not in asks:          # "send me a UPI link" is not "send the parcel"
         asks.add("deliver")
+    if words_said.has(w.BUT_LATER) and not (out.day or out.slot):    # "I want it, but later"
+        asks.add("later")
+        asks.discard("deliver")
     if words.take(w.THANKS):
         asks.add("thanks")
     if told and not (out.day or out.slot):

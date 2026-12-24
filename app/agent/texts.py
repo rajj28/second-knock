@@ -430,6 +430,16 @@ TEXTS = {
         "Agar koi parcel nahi le paya, to woh seller ke paas wapas ja sakta hai. Plan badle to delivery se pehle yahin likh dein.",
         "अगर कोई पार्सल नहीं ले पाया, तो वह विक्रेता के पास वापस जा सकता है। योजना बदले तो डिलीवरी से पहले यहीं लिख दीजिए।",
         "யாரும் பார்சலை வாங்க முடியாவிட்டால், அது விற்பனையாளருக்குத் திரும்பிப் போகலாம். திட்டம் மாறினால், டெலிவரிக்கு முன் இங்கேயே எழுதுங்கள்."),
+    "answer_saved_address": (
+        "The courier has this address: {address}. If it is right, reply SAME ADDRESS. If not, send the full address with the pincode.",
+        "Courier ke paas yeh address hai: {address}. Sahi hai to SAME ADDRESS likhein. Nahi to pincode ke saath poora address bhejein.",
+        "कूरियर के पास यह पता है: {address}. सही है तो \"पता सही है\" लिखिए। नहीं तो पिनकोड के साथ पूरा पता भेजिए।",
+        "கூரியரிடம் உள்ள முகவரி: {address}. சரியாக இருந்தால் \"முகவரி சரி\" என்று எழுதுங்கள். இல்லையென்றால் பின்கோடுடன் முழு முகவரியை அனுப்புங்கள்."),
+    "answer_location": (
+        "We can't open a map or a location here. Please write the address in words.",
+        "Hum yahan map ya location nahi khol sakte. Address likh kar bhejein.",
+        "हम यहाँ मैप या लोकेशन नहीं खोल सकते। पता लिखकर भेजिए।",
+        "இங்கே மேப் அல்லது லொகேஷனைத் திறக்க முடியாது. முகவரியை எழுதி அனுப்புங்கள்."),
     "answer_which_address": (
         "To protect your privacy, we don't write the address here. If it has changed, send the full new address with the pincode.",
         "Aapki privacy ke liye hum address yahan nahi likhte. Agar address badal gaya hai, to pincode ke saath poora naya address bhejein.",

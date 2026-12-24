@@ -101,6 +101,8 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
     if not understood and (out.say or said.off_topic):      # a question, a discount or small talk: back to the delivery
         out.because = out.because or ("Answered, then back to the delivery" if out.say else "Off topic, so back to the delivery")
         out.say = out.say or [("redirect", {})]
+        if out.say[-1][0] == "answer_saved_address" and out.state.asked in ADDRESS_QUESTIONS:    # it asks for the rest itself
+            return out
         return _ask_again(out, parcel)
     if not understood and "no_landmark" in said.asks:
         out.because = "There is no landmark nearby"
@@ -191,6 +193,11 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
         if said.question == "hour":
             out.say.append(("answer_hour", {}))
         said.asks |= set() if "later" in said.asks else {"deliver"}
+    elif said.question == "which_address" and parcel.reason == "ADDRESS_ISSUE":    # it is in doubt, so they may see it
+        if out.state.asked != "confirm":                    # the visit we ask about shows it anyway
+            out.say.append(("answer_saved_address", {"address": asdict(_full_address(out.state, parcel))}))
+    elif said.question == "location" and "address" in said.asks and said.address != Address():
+        pass                                                # they wrote it out as well, and that is what we show
     elif said.question and said.question != "link":         # no link was sent yet: "cash is fine" is all this can mean
         out.say.append(("answer_" + said.question, {}))
 

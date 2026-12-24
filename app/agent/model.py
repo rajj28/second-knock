@@ -63,7 +63,7 @@ QUESTIONS = {
     "item": "what is in the parcel", "amount": "how much they have to pay", "when": "when it will come", "hour": "at what exact time the courier comes", "why": "why it was not delivered",
     "who": "who we are, or whether this is a fraud", "open_box": "may they open it before paying", "where": "where the parcel is now",
     "paid": "they have paid already", "trust": "they doubt that we are real, or fear a scam", "wrong_amount": "they say the amount is wrong", "explain": "they do not understand our message", "change": "whether the rider has change for a big note", "rider": "who the rider is, or the rider's number",
-    "next_time": "what happens if they miss the parcel again", "which_address": "which address we have",
+    "next_time": "what happens if they miss the parcel again", "which_address": "which address we have", "location": "they want to send or sent a map location",
     "other": "any other question about this delivery"}
 NONE = "none"
 

@@ -129,7 +129,7 @@ def _drop_story(tokens: list, chunk: list, story: set, lead: set) -> list:
 # "House no and street are fine", "address galat hai": about the address, without giving one.
 _STATE = phrases("""fine, right, correct, ok, okay, same, wrong, incorrect, incomplete, missing, needs, changed, old, thik, theek, sahi, galat, glt, wahi, vahi, purana, adhura, ठीक, सही, गलत, वही, पुराना, अधूरा, सेम,
     சரி*, தப்பு*, தப்பா*, தவறு*, பழசு, பழைய, thappu, thappa, thapu, thapa, sari, sariya, correcta, ur side, your side, my side""")
-_LABEL = phrases("""house, home, flat, building, bldg, door, no, number, num, street, area, landmark, address, addr, pincode, pin, code, city, and, n, all, all details, everything, details, ghar, makan, gali, pata, aur, sab, name,
+_LABEL = phrases("""location, loc, house, home, flat, building, bldg, door, no, number, num, street, area, landmark, address, addr, pincode, pin, code, city, and, n, all, all details, everything, details, ghar, makan, gali, pata, aur, sab, name,
     मकान, घर, नंबर, गली, पता, पिनकोड, पिन, और, सब, வீட்டு, வீடு, நம்பர், எண், தெரு, முகவரி, அட்ரஸ், பின்கோடு, எல்லாம், veedu, veetu, nambar, theru, ellam, vilasam, vilaasam""")
 NEW_ADDRESS = phrases("new addr*, new adress*, naya pata, naya address, nayi address, sahi pata, correct addr*, correct adress*, right addr*, right adress*, shift to, नया पता, सही पता, புது அட்ரஸ்*, புதிய முகவரி*, சரியான முகவரி*, pudhu address*, puthu address*, correctana address")
 _GOING = re.compile(r" (?:jana|gaya|gaye|gayi|gya|gyi|ja|hu|hun|hoon|tha|the|thi|जाना|गया|गए|गई|जा|हूं|हूँ|था|थे|थी) ")

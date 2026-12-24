@@ -43,6 +43,8 @@ def _line(key: str, values: dict, language: str, parcel: Parcel, tone: str) -> s
         key += "_formal"
     known = {"brand": parcel.brand, "items": parcel.items, "tail": parcel.awb[-4:],
              "name": f" {parcel.name}" if parcel.name else "", **values}
+    if isinstance(values.get("address"), dict):
+        known["address"] = _address(values["address"])
     if "amount" in values:
         known["amount"] = money(values["amount"])
     if key == "open_end":

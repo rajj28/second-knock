@@ -840,3 +840,23 @@ when|jaldi se jaldi bhejo|soonest anytime
 when|kabhi bhi|anytime !soonest
 when|deliver it right now|soonest
 confirm|as you wish|anytime !no
+when | yes return | return !yes
+when | what happens if i return | return
+when | galti se cancel hua | keep !return
+when | I cancelled by mistake | keep !return
+when | ordered by mistake | return
+when | my mother refused it | keep !return
+when | guard ne mana kar diya tha | keep !return
+when | किसी और ने मना किया | keep !return
+when | நான் வேண்டாம்னு சொல்லல | keep !return
+when | naan vendam nu sollala | keep !return
+when | my wife doesnt want it | return !deliver
+when | i want it but later | later !deliver
+when | is there any charge for return | other !amount
+when | return free hai kya? | other
+when | can i return after opening | other !return
+address | address nahi badla hai | address_ok
+address | அட்ரஸ் மாறல | address_ok
+address | location bhej du? | location !address
+address | https://maps.app.goo.gl/abc123 | location !address
+address | my location is near city mall | address
