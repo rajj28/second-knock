@@ -147,10 +147,10 @@ def test_one_failure_does_not_stop_the_rest(world, monkeypatch):
     world.add_ndr()
     intake.poll()
 
-    def start(ndr_id):
+    def start(ndr_id, channel):
         if ndr_id.endswith(bad["ndr_id"]):
             raise RuntimeError("boom")
-        return good(ndr_id)
+        return good(ndr_id, channel)
 
     monkeypatch.setattr(intake.turn, "start", start)
     assert intake.start_waiting() == 1

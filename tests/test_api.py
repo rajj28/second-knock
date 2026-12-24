@@ -351,7 +351,7 @@ def test_health_tells_when_each_job_last_worked(web):
         jobs.run(name, work)
     jobs.run("broken", broken)
     health = web.get("/api/health").json()
-    assert health["ok"] and set(health["seconds_since_job"]) == {"settle", "follow-ups", "contact", "poll", "webhook"}
+    assert health["ok"] and set(health["seconds_since_job"]) == {name for name, _, _ in jobs.JOBS}
 
 
 def test_the_webhook_is_registered_once_and_brings_a_failure_in(web, monkeypatch):
