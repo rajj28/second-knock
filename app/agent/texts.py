@@ -430,6 +430,16 @@ TEXTS = {
     "answer_rider": (
         "We don't have the rider's name or number here.", "Rider ka naam ya number hamare paas nahi hai.",
         "राइडर का नाम या नंबर हमारे पास नहीं है।", "ரைடரின் பெயரோ எண்ணோ எங்களிடம் இல்லை."),
+    "answer_nothing_more": (
+        "No, nothing more is needed from you.",
+        "Nahi, aapko aur kuch nahi karna hai.",
+        "नहीं, आपको और कुछ नहीं करना है।",
+        "இல்லை, நீங்கள் வேறு எதுவும் செய்ய வேண்டாம்."),
+    "answer_split": (
+        "Sorry, the amount cannot be paid in parts. You can pay all of it online now, or all of it in cash when the parcel comes.",
+        "Maaf kijiye, paisa hisson mein nahi diya ja sakta. Aap poora abhi online de sakte hain, ya parcel aane par poora cash.",
+        "माफ़ कीजिए, रकम हिस्सों में नहीं दी जा सकती। आप पूरी रकम अभी ऑनलाइन दे सकते हैं, या पार्सल आने पर पूरी नकद।",
+        "மன்னிக்கவும், தொகையைப் பகுதியாகக் கட்ட முடியாது. முழுத் தொகையையும் இப்போது ஆன்லைனில் கட்டலாம், அல்லது பார்சல் வரும்போது முழுவதும் பணமாகக் கொடுக்கலாம்."),
     "answer_next_time": (
         "If nobody can take the parcel, it may go back to the seller. If your plans change, write to us here before the delivery.",
         "Agar koi parcel nahi le paya, to woh seller ke paas wapas ja sakta hai. Plan badle to delivery se pehle yahin likh dein.",

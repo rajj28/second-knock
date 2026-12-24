@@ -569,3 +569,30 @@ def test_a_changed_landmark_replaces_the_refused_one(world):
     assert "bus stand" in chat.says("12 Lotus Street, Adyar 600020, near the bus stand")
     reply = chat.says("the landmark is not the bus stand, write water tank")
     assert "water tank" in reply and "bus stand" not in reply
+
+
+def test_only_the_wrong_house_number_changes(world):
+    chat = Chat(world, "ADDRESS_ISSUE")
+    chat.says("5/22 Gandhi Street, near Apollo pharmacy, 600020")
+    assert "5/23 Gandhi Street" in chat.says("oh wait, the door number is 5/23, not 22. rest is fine")
+    assert "5/24 Gandhi Street" in chat.says("अरे रुको 5/24 है, 5/23 नहीं")
+
+
+@pytest.mark.parametrize("words", ["on second thought make it prepaid, i will gpay it", "nahi rehne do, abhi online pay kar deta hu", "வேணாம், இப்பவே ஆன்லைன்ல கட்டுறேன்"])
+def test_paying_online_instead_takes_the_promised_visit_back(world, words):
+    chat = Chat(world, "COD_NOT_READY")
+    chat.says("I will keep the cash ready tomorrow evening")
+    chat.says(words, "yes")
+    assert chat.writes == ["prepaid"]
+
+
+def test_after_the_booking_nothing_more_is_needed(world):
+    chat = Chat(world)
+    chat.says("tomorrow evening", "yes")
+    assert "nothing more" in chat.says("anything else needed from my side?")
+
+
+def test_the_amount_is_not_split(world):
+    chat = Chat(world, "COD_NOT_READY")
+    reply = chat.says("can I pay half now and half later?")
+    assert "in parts" in reply and chat.writes == []

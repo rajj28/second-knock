@@ -71,7 +71,7 @@ _NOT_THAT_NUMBER = (re.compile(rf"(?<= ){_NUMBER} (?:[^ |\d]+ ){{0,4}}?(?:\| )?(
                     re.compile(rf"(?<= )(not {_NUMBER})(?= (?:\| )?(?:but |its |it is |is )*{_NUMBER} )"),   # "not 12B, 12C"
                     re.compile(rf"(?<= )((?:{_NUMBER}|[a-z]) {_NOT})(?= (?:\| )?{_NUMBER} )"),               # "12B nahi 12C hai"
                     re.compile(rf"(?<= ){_NUMBER} (?:[^ |\d]+ ){{0,4}}?(?:\| )?({_NUMBER} {_NOT})(?= )"))   # "12C hai, 12B nahi"
-EDGE_TALK = phrases("""new place is, my place is, place is, new house is, new home is, new flat is, live on, live at, live in, stay on, stay at, stay in, staying at, staying in, living at, living in, padta, padta hai, padta h, padega, pdta, पड़ता है, पड़ेगा, shud, shud be, shd be, /one(?= (?:is|\\|))/, னு, ன்னு, nu, nnu, likh do, likh dijiye, likh dena, add karo, add kar do, add kardo, add karna, add karna tha, add kar dijiye, daal do, dal do, daal dijiye, लिख दो, लिख दीजिए, जोड़ दो, जोड़ दीजिए, डाल दो, சேர்த்து*, சேருங்க*, போடுங்க*, வைங்க*, pls add, kindly, pta, wala, wali, vala, vali, wale, वाला, वाली, वाले, naya pta, pata likho, tha, thi, था, थी, थे, sorry, actually, correct, right, exact, full, complete, proper, current, new, updated, our, write, note, use, take, add, here, here is, heres, below, following, mistake, missing, was, were, wrong, incomplete, only, but, because,
+EDGE_TALK = phrases("""are ruko, arey ruko, arre ruko, are, arey, arre, oh wait, oops, अरे रुको, अरे रुकिए, अरे, ஸாரி, அய்யோ, new place is, my place is, place is, new house is, new home is, new flat is, live on, live at, live in, stay on, stay at, stay in, staying at, staying in, living at, living in, padta, padta hai, padta h, padega, pdta, पड़ता है, पड़ेगा, shud, shud be, shd be, /one(?= (?:is|\\|))/, னு, ன்னு, nu, nnu, likh do, likh dijiye, likh dena, add karo, add kar do, add kardo, add karna, add karna tha, add kar dijiye, daal do, dal do, daal dijiye, लिख दो, लिख दीजिए, जोड़ दो, जोड़ दीजिए, डाल दो, சேர்த்து*, சேருங்க*, போடுங்க*, வைங்க*, pls add, kindly, pta, wala, wali, vala, vali, wale, वाला, वाली, वाले, naya pta, pata likho, tha, thi, था, थी, थे, sorry, actually, correct, right, exact, full, complete, proper, current, new, updated, our, write, note, use, take, add, here, here is, heres, below, following, mistake, missing, was, were, wrong, incomplete, only, but, because,
     i stay at, i stay in, i live at, i live in, i am at, staying at, living at, located at, come to, deliver to, send to, bring to, change to, change it to, make it, note down, write down, should be, will be, as follows, now, instead,
     maf kijiye, maf karna, sorry ji, galti se, likh lo, likho, likhiye, likh lijiye, note karo, note kar lo, note kijiye, pura, poora, sahi wala, rehta hu, rehti hu, rehte hai, rahta hu, par bhejo, pe bhejo, par bhej do, pe bhej do, yaha, yahan, isko, usko, ye raha, yeh raha,
     माफ कीजिए, माफ कीजिये, माफ करना, सॉरी, गलती से, लिख लो, लिखो, लिखिए, लिख लीजिए, नोट करो, नोट कर लीजिए, पूरा, सही, नया, मेरा, हमारा, रहता हूं, रहती हूं, पर भेज दो, पर भेजिए, यहां, यह रहा, ये रहा, इस पते पर, इस पर,
@@ -90,6 +90,9 @@ as such, rest is same, rest same, rest all same, rest is ok, rest is correct, re
 NAMES = phrases("/(?:बस|bus) (?:अड्ड|स्टैंड|स्टैण्ड|स्टॉप|स्टाप|डिपो|स्टेशन|ad+[ae]|stand|depot|station)[^ ]*/, /(?:morning|evening|sunday|monday) (?:star|glory|dew|breeze|view|mist|walk)/, bus stop*, shoppers stop, link road, /good (?:morning|evening) (?:bakery|hotel|stores?|cafe|school|sweets|medicals?)/, /(?:morning|evening|sham|subah|sandhya) (?:bazar|nagar|lane|colony|bakery)/, cafe coffee day, coffee day, easy day, big bazar, reliance fresh, reliance smart, more supermarket, more megastore, sunday market, sunday bazar, monday market, friday market, good luck, morning star, evening star, new market")
 _TALK = [value for value in vars(w).values() if isinstance(value, re.Pattern)] + [EDGE_TALK, EDGE_TALK_TOO]
 _PART_OF_NAME = {"main", "new", "old", "the", "नया", "मेन"}      # "Main Road", "New Colony"
+_NAMED = {"anna", "amma", "appa", "akka", "bhai", "boss", "raja", "velli", "good", "happy", "welcome", "royal", "अन्ना", "अम्मा", "அண்ணா", "அம்மா", "அப்பா", "வெள்ளி"}
+_STREETS = {"street", "st", "salai", "nagar", "road", "rd", "colony", "lane", "theru", "veedhi", "veethi", "marg", "layout", "avenue", "mandapam", "homes",
+            "नगर", "रोड", "मार्ग", "कॉलोनी", "स्ट्रीट", "सलाई", "நகர்", "சாலை", "தெரு", "வீதி", "ரோடு", "காலனி"}      # "Anna Salai", and not "anna, 12 Gandhi Street"
 _STARTS_OVER = re.compile(r" (?:wait|sorry|oops|ruko|rukiye|again|full address|fresh se|phir se|fir se|pura|puri|pora|poora|रुको|रुकिए|सॉरी|फिर से|पूरा|இருங்க|மறுபடி|முழு|முழுசா) ")
 
 
@@ -229,11 +232,14 @@ def city_for(address: Address) -> str:
     return CITY_OF_PINCODE.get(address.pincode[:3]) or address.city
 
 
-def merge(old: Address, new: Address, adding: bool = False) -> Address:
+def merge(old: Address, new: Address, adding: bool = False, swap: tuple = ()) -> Address:
     """Adds what a new message says to what we already know. "No, flat 6" changes only the flat.
     adding: we only miss the pincode, so an area name is more of the same address and not a new one."""
     line1 = new.line1 or old.line1
-    if adding and new.line1 and old.line1 and not re.search(r"\d", new.line1):
+    swapped = _swap_number(old.line1, new, swap)
+    if swapped:
+        line1 = swapped
+    elif adding and new.line1 and old.line1 and not re.search(r"\d", new.line1):
         line1 = f"{old.line1}, {new.line1}"
     elif new.line1 and old.line1:
         first, _, rest = old.line1.partition(",")
@@ -356,6 +362,32 @@ def _pins_taken_back(text: str) -> set[int]:
                      for place in range(text.count(" ", 0, match.start()), text.count(" ", 0, match.end() - 1))}
 
 
+def number_swap(text: str) -> tuple:
+    """("88", "89") for "89, not 88": the wrong number and the right one."""
+    for pattern in _NOT_THAT_NUMBER:
+        match = pattern.search(text)
+        if match:
+            beside = text[match.start():match.start(1)] or text[match.end(1):]
+            wrong, right = (re.search(r"(?<= )\d+(?:[/-]\d+)?(?: ?[a-z](?= ))?", f" {part} ") for part in (match.group(1), beside))
+            return (wrong.group().replace(" ", ""), right.group().replace(" ", "")) if wrong and right else ()
+    return ()
+
+
+def _swap_number(line1: str, new: Address, swap: tuple) -> str:
+    """The old street with the right number in it. Empty if the message names another street or the wrong number is not there."""
+    others = [word for word in re.findall(r"[^\W\d]{3,}", new.line1.lower()) if word not in _LABELS and word not in line1.lower()]
+    if not (swap and new.line1) or others:
+        return ""
+    wrong, right = swap
+    before = r"(?:\d+[/-])?" if "/" in right and "/" not in wrong else ""             # "5/23, not 22"
+    pattern = rf"(?<!\d){before}{re.sub(r'(?<=[0-9])(?=[a-z])', '[ -]?', wrong)}(?![\w/])"
+    fixed = re.sub(pattern, right.upper(), line1, count=1, flags=re.IGNORECASE)
+    return fixed if fixed != line1 else ""
+
+
+_LABELS = {"flat", "house", "door", "plot", "shop", "room", "number", "makan", "ghar", "veetu", "kathavu", "फ्लैट", "मकान", "घर", "नंबर", "கதவு", "வீட்டு", "வீடு", "எண்", "நம்பர்", "பிளாட்"}
+
+
 def _denied_numbers(text: str) -> set[int]:
     """Places of a house number the customer rules out: the "12B" in "12C, not 12B"."""
     found = [match for pattern in _NOT_THAT_NUMBER for match in pattern.finditer(text)]
@@ -469,6 +501,8 @@ def _strip_talk(tokens: list, chunk: list, talk: set) -> list:
         by_number, by_place = neighbour[0].isdigit(), bool(PLACE.search(f" {neighbour} "))
         if len(word) == 1 and word.isascii():          # "B 17", "H No", "Tower A"
             return by_number or by_place or neighbour in ("no", "number")
+        if step == 1 and word in _NAMED and neighbour in _STREETS:
+            return True
         return step == 1 and (by_number and word in ("no", "number") or by_place and word in _PART_OF_NAME)
 
     start, end = 0, len(chunk)

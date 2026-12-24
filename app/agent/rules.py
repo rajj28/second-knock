@@ -7,7 +7,7 @@ import copy
 import re
 
 from app.agent import words as w
-from app.agent.address import BID, MONEY, read_address
+from app.agent.address import BID, MONEY, number_swap, read_address
 from app.agent.text import Words, phrases
 from app.agent.types import COURIER_NOTES, Reading
 from app.agent.when import AWAY, odd_hour, read_when
@@ -26,10 +26,16 @@ _NOT = r"(?:mat|na|nahi|nahin|nhi|nai|not|no|dont|never|without|मत|न|न�
 _SEND_IT = r"(?:kar|karo|kardo|karke|do|de|dijiye|lo|le|lelo|bhej|bhejo|कर|करो|करके|दो|दे|दीजिए|लो|ले|भेज|भेजो|பண்ணு[^ ]*|பண்ணிடு[^ ]*|அனுப்பு[^ ]*|அனுப்பிடு[^ ]*|pannu[^ ]*|pannidu[^ ]*|anupu[^ ]*|anupidu[^ ]*)"
 _NOT_BACK = re.compile(rf"(?<= )(?:{_BACK}(?: (?!{_NOT} |{_SEND_IT} (?:do |दो )?(?:nahi|nahin|nhi|नहीं|नही|வேண்டாம்|வேணாம்|vendam|venam) )[^ |]+){{0,2}} {_NOT}|"      # "send it back, don't want it" is a return
                        rf"(?:dont|not|never|without|do not) (?:[^ |]+ ){{0,2}}{_BACK}|no {_BACK}(?! (?:it|this|the|my|that)))(?= )")
-_DESTINATION = re.compile(r"(?<= )(?:send|deliver|bring)(?: (?:it|this|the|parcel|order|my))* (?:to|at|on)(?: (?:my|the|this|our|address|home))*(?= [~|])|"
+_DESTINATION = re.compile(r"(?<= ~ )(?:(?:pe|par|pr|per|ko|me|mein|पे|पर|को|में|ku|kku|la|க்கு|ல) )?(?:hi |ही )?(?:bhej|bhejo|bhejna|bhejiye|bhijwa|bhijwao|भेज|भेजो|भेजना|भेजिए|anup|अनुप|அனுப்பு|அனுப்புங்க|anupunga|anuppunga|anupu)(?: (?:do|dena|dijiye|karo|kar|दो|देना|दीजिए|करो))*(?= )|"
+                          r"(?<= )(?:send|deliver|bring)(?: (?:it|this|the|parcel|order|my))* here(?: (?:please|pls))?(?= [~|])|"
+                          r"(?<= )(?:send|deliver|bring)(?: (?:it|this|the|parcel|order|my))* (?:to|at|on)(?: (?:my|the|this|our|address|home))*(?= [~|])|"
                           r"(?<= )(?:is|इस) (?:address|adress|pate|jagah|पते|एड्रेस|जगह) (?:pe|par|pr|पे|पर) (?:bhej|bhejo|bhejna|bhejiye|deliver|भेज|भेजो|भेजना|भेजिए)(?: (?:do|dena|karo|kar|दो|देना|करो))*(?= )|"
                           r"(?<= )(?:inda|indha|intha|இந்த) (?:address|adress|அட்ரஸ்|அட்ரஸுக்கு|அட்ரஸ்க்கு|முகவரிக்கு)(?: ?ku)? (?:anup|அனுப்)[^ ]*(?= )")
 # "Naye ghar pe bhejo, <address>", "send it here: <address>": where it goes, not a wish for a day.
+_INSTEAD_I_PAY = re.compile(r"(?:(?<=^ )|(?<=[|] ))(?:(?:no|nahi|nahin|nhi|nai|are|arey|illa|illai|ila|नहीं|नही|अरे|இல்ல|இல்லை) (?:[|] )?)*(?:rehne do|rahne do|rehne dijiye|chhodo|chodo|leave it|leave that|forget it|forget that|scrap that|scratch that|"
+                            r"on second thoughts?|second thoughts?|रहने दो|रहने दीजिए|छोड़ो|छोड़ो|வேண்டாம்|வேணாம்|வேணா|vendam|venam|venda|vena|விடுங்க|vidunga)(?= (?:(?!paid|already|bought)[^ ]+ ){0,6}?"
+                            r"(?:pay|gpay|upi|phonepe|paytm|prepaid|पे|भुगतान|पेमेंट|payment|கட்டு|கட்டி|kattu|katti|பே|ஜிபே)[^ ]* )")
+_WEEKDAYS_ONLY = re.compile(r"(?<= )(?:only (?:on )?(?:a )?(?:weekdays?|working days?)|(?:weekdays?|working days?) (?:only|please|pls|ko|me|mein|hi)(?: (?:only|please|pls|ko|hi))*)(?= )")
 _HERE_IT_IS = re.compile(r"(?<=^ )(?:(?:yes|ok|okay|han|please|ab|हां|अब) )*(?:(?:(?:mere|meri|naye|naya|nae|new|apne|मेरे|नए|नये|अपने) )*(?:ghar|office|home|shop|dukan|yaha|yahan|घर|ऑफिस|दुकान|यहां) "
                          r"(?:(?:pe|par|pr|me|mein|per|पे|पर|में) )?(?:bhej|bhejo|bhejna|bhejiye|deliver|भेज|भेजो|भेजना|भेजिए|डिलीवर)(?: (?:do|dena|dijiye|karo|kar|karna|दो|देना|दीजिए|करो|कर|करना))*|"
                          r"(?:send|deliver|bring)(?: (?:it|this|the|parcel|order|my))* here) \|(?= .*\d)")
@@ -48,7 +54,7 @@ _AT_A_PLACE = re.compile(r"(?<= )(ghar|gate|geat|phone|number|time|samay|address
                          r"घर|गेट|फोन|फ़ोन|नंबर|समय|टाइम|पता|पते|ऑफिस|दुकान|जगह|दरवाजे|दरवाज़े|सोसाइटी|व्हाट्सएप) (?:par|pr|पर)(?= )")
 _WHY_NOT = re.compile(r"(?<= )why not(?= (?:\||$))")          # "Why not" says yes, "why not today?" asks
 _WEB_LINK = re.compile(r"(?:https?://|www\.|maps\.app|goo\.gl/)\S+", re.IGNORECASE)
-_QUESTIONS = (("trust", w.NO_TRUST), ("open_box", w.ASK_OPEN_BOX), ("rider", w.ASK_RIDER), ("which_address", w.ASK_WHICH_ADDRESS), ("hour", w.ASK_HOUR), ("when", w.ASK_WHEN), ("why", w.ASK_WHY), ("amount", w.ASK_AMOUNT), ("item", w.ASK_ITEM), ("who", w.ASK_WHO), ("where", w.ASK_WHERE), ("explain", w.NOT_CLEAR))
+_QUESTIONS = (("trust", w.NO_TRUST), ("open_box", w.ASK_OPEN_BOX), ("rider", w.ASK_RIDER), ("which_address", w.ASK_WHICH_ADDRESS), ("hour", w.ASK_HOUR), ("when", w.ASK_WHEN), ("why", w.ASK_WHY), ("amount", w.ASK_AMOUNT), ("item", w.ASK_ITEM), ("who", w.ASK_WHO), ("where", w.ASK_WHERE), ("explain", w.NOT_CLEAR), ("nothing_more", w.ASK_NOTHING_MORE))
 
 
 _STOP_MISTYPED = re.compile(r"\W*(?:stpo|sotp|stopp+|sto+op|sttop|tsop|st0p|stp|sstop|stop[a-z])\W*", re.IGNORECASE)      # the word alone
@@ -117,6 +123,10 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         out.question = "where"
     elif words.take(w.MAP_LOCATION):
         out.question = "location"
+    instead = _INSTEAD_I_PAY.search(words.text)
+    if instead:                                       # "cash tomorrow... no, leave it, I'll pay online": what came before is taken back
+        words.hide(range(words.text.count(" ", 0, instead.end())))
+        asks.add("forget_it")
     on_time = words.take(w.ON_TIME)                             # before the day is read: "tomorrow, but don't ring the bell"
     if words.take(w.NO_BELL):
         asks.add("no_bell")
@@ -140,6 +150,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         if not when.day and not when.not_days:        # "not Wednesday, the day after" counts from Wednesday
             words.take(w.A_DAY_LATER)
             asks.add("day_later")
+    words.text = _WEEKDAYS_ONLY.sub(_not_on_weekends, words.text)
     none_works = words.take(w.NONE_WORKS)             # before the days and the yes: "nothing this week works for me"
     when = read_when(words, expecting)
     told = (_clauses_of(words, words.places(w.TELL)) - _clauses_of(words, words.places(w.DELIVER))) & _clauses_of(words, when.places)
@@ -160,6 +171,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.add("change")
     words.text = _HERE_IT_IS.sub(lambda m: re.sub(r"[^ |]+", "~", m.group()), words.text)
     out.address, used = read_address(words, when, expecting)
+    out.swap = number_swap(words.text)
     words.hide(used)
     details = when.places | used | words.places(w.PREPAID)
     if any((out.address.line1, out.address.landmark, out.address.pincode)):
@@ -195,11 +207,15 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         amounts += [int(number) for match in BID.findall(words.text) for number in match if number and int(number) >= 50]
     if "?" not in message:
         words.take(w.NO_DISCOUNT_FINE)
+    if words.take(w.ASK_SPLIT):
+        out.question = "split"
     discount = words.take(w.DISCOUNT) or any(cod_amount and amount < cod_amount for amount in amounts)
     if discount and "extra_money" not in asks and not (cod_amount and cod_amount in amounts):
         asks.add("discount")
     if words.take(w.KEEP):
         asks.add("keep")
+    if not (out.day or out.slot or out.earliest or words.has(w.SOMEONE_ELSE)) and words.take(w.ABROAD):
+        none_works = True
     if none_works:
         asks.add("none_works")
         out.reply = "no"
@@ -320,7 +336,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.add("someone_else")
     if "address" in asks:
         words.take(_OH_WAIT)
-    if words.take(w.LATER) and not (out.day or out.slot) and "not_ordered" not in asks and not (again and unwanted):   # "not later either, send it back"
+    if words.take(w.LATER) and not (out.day or out.slot) and out.question != "split" and "not_ordered" not in asks and not (again and unwanted):   # "not later either, send it back"
         asks.add("later")
     if words.has(w.FORGET_IT):
         asks.add("forget_it")
@@ -524,6 +540,11 @@ def _clause_at(words: Words, place: int) -> int:
 
 def _places_in(words: Words, clauses: set) -> set:
     return {place for place in range(len(words.spans)) if _clause_at(words, place) in clauses}
+
+
+def _not_on_weekends(match) -> str:
+    """"Weekdays only" is "not Saturday", as there is no Sunday delivery. The number of words stays the same."""
+    return "~ " * (len(match.group().split()) - 2) + "not saturday"
 
 
 def _clauses_of(words: Words, places: set) -> set:

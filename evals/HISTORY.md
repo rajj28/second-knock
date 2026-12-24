@@ -32,6 +32,7 @@ More rounds, each written by AI agents that did not see our code, each played on
 | Fourth round, half of it Hindi and Tamil | 120 | 115 (96%) | 120 |
 | Fifth round, written the way a judge would test us | 120 | 111 (93%) | 120 |
 | Sixth round, by a new writer who was asked to trip us up | 140 | 120 (86%) | 140 |
+| Seventh round, in the style of the brief's samples | 200 | 187 (94%) | 200 |
 
 **The label problem in the second round.** 35 chats that should end without any write were labelled `close_politely`. Our judge keeps that
 label for insults and then wants the closing line. The earlier rounds used `none` for such chats, so we changed the 35 labels to `none`.
@@ -62,6 +63,13 @@ a person. The others: "yes, but how much is it?" lost the yes; "the landmark is 
 28 of 35, Hindi 29 of 35, Tamil 33 of 35, two changes nobody asked for, none booked twice. What was not read: "24 ki shaam", days written in another
 script, "jahan se aaya wahi bhej do" (a return), "done kardo" (a yes), a pincode corrected in the same line ("400021, not 400013"). The score is lower
 than in the two rounds before it, so a new kind of customer still costs us: expect roughly one chat in ten to need a second look in the first weeks.
+
+**Seventh round (24 December, night).** 200 chats by new writers who were asked for chats like the samples in the brief. English 45 of 50, Hinglish 48 of
+50, Hindi 47 of 50, Tamil 47 of 50, eight changes nobody asked for, none booked twice. The worst find was our own typing-mistake fixer: it turned "any
+chance of this evening?" into "any cancel of this evening?" and the parcel would have gone back after the next yes. We then ran the fixer over 16,767
+ordinary words and took the harmful changes out. Also misread: "Anna Salai" lost its "Anna" (a way to address someone), "फोन पे समझाऊंगा" (I will
+explain on the phone) was read as PhonePe, "cash tomorrow... no, I will pay online now" kept the visit for tomorrow, and "5/23, not 22" replaced the
+whole street and not just the number.
 
 ## Does the AI help? (24 December)
 The third round was played twice before any fix: with the word rules alone, and with Gemini 3.5 Flash-Lite reading every message as well.

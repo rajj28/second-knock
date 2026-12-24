@@ -981,3 +981,29 @@ when|jahan se aaya wahi bhej do|return
 when|जहाँ से आया वहीं भेज दो|return
 confirm|ask the delivery boy to call me|call_first !desk
 confirm|ask your manager to call me|desk !call_first
+hello|is there a chance you come this evening|mon evening !return
+hello|one more chance please|!return
+confirm|fine, but i am not deciding now|later !yes
+hello|could you change where it is delivered|address !deliver
+hello|फोन पे बात करके बताऊंगा|desk !prepaid
+hello|phone pe baat karni hai|desk !prepaid
+hello|फोन पे से भेज दूंगा|prepaid
+hello|kal cash de dunga.. nahi rehne do, online pay kar deta hu|prepaid forget_it !tue
+hello|நாளைக்கு பணம் தரேன். வேணாம், ஆன்லைன்ல கட்டிடுறேன்|prepaid forget_it !tue !return
+hello|venam, vera online la vaangiten|return !prepaid
+confirm|on second thought i will pay by upi|prepaid forget_it
+hello|absolutely useless service|upset !yes
+hello|you are all jokers|abusive
+hello|kaam karna nahi aata tumko|abusive !discount
+hello|mujhe paisa wapas chahiye|discount !deliver
+hello|i want my money back|discount !deliver
+hello|i am out of the country now|none_works
+hello|हम विदेश में हैं|none_works
+hello|my son is abroad, i am home tomorrow|tue !none_works
+hello|i am abroad, my father will take it tomorrow|tue !none_works
+hello|only on weekdays please|not-sat
+hello|can i pay half now and half later|split !later
+hello|आधा अभी आधा बाद में दे दूं?|split !later
+hello|anything else needed from me|nothing_more
+hello|और कुछ करना है?|nothing_more
+hello|வேற ஏதாவது செய்யணுமா|nothing_more

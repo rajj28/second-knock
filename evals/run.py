@@ -29,7 +29,7 @@ KIND_OF_EVENT = {"REATTEMPT_SCHEDULED": "reattempt", "ADDRESS_UPDATED": "address
                  "RTO_CONFIRMED": "rto", "CUSTOMER_OPTED_OUT": "opt_out"}
 REMARKS = ["Pincode mismatch", "Address incomplete, house number missing", "Could not locate, landmark needed"]
 OPEN, SEALED = (("hindi_open", "tamil_english_open"), ("hindi_sealed", "tamil_english_sealed"))
-FRESH = ("mixed", "en", "hi", "ta", "second_round", "third_round", "fourth_round", "fifth_round", "sixth_round")
+FRESH = ("mixed", "en", "hi", "ta", "second_round", "third_round", "fourth_round", "fifth_round", "sixth_round", "seventh_round")
 WORKERS = max(2, (os.cpu_count() or 4) // 2)
 PICK_UP, BOOK_ON_CALL, CALL_MINUTES = 0.4, 0.5, 0.75     # assumptions for the cost of silent customers
 _worlds = 0
@@ -62,8 +62,8 @@ def test_sets(final: bool) -> list[dict]:
          "When \"tomorrow\" is a Sunday, Monday has to be offered.", "chats": [sample_on(chat, start) for start in week for chat in samples]},
         {"name": "Blind chats, open half", "about": "140 chats written by AI agents that never saw our code. We read the misses and "
          "improved the reader, so these are no longer unseen.", "chats": [chat for name in OPEN for chat in load(f"blind/{name}")]},
-        {"name": "Later chats", "about": "860 more, written by AI agents in six rounds to find edge cases in each language. At first sight 232 of "
-         "the first 280 were right, 79 of the next 120 (113 after we corrected 35 labels, see evals/HISTORY.md), 73 of the next 80, 115 of the next 120, 111 of the next 120 and 120 of the last 140. "
+        {"name": "Later chats", "about": "1,060 more, written by AI agents in seven rounds to find edge cases in each language. At first sight 232 of "
+         "the first 280 were right, 79 of the next 120 (113 after we corrected 35 labels, see evals/HISTORY.md), 73 of the next 80, 115 of the next 120, 111 of the next 120, 120 of the next 140 and 187 of the last 200. "
          "We read the misses, so these are no longer unseen either.",
          "chats": [chat for name in FRESH for chat in load(f"fresh/{name}")]},
     ]

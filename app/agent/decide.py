@@ -201,6 +201,11 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
         pass                                                # they wrote it out as well, and that is what we show
     elif said.question == "where" and (out.state.booked or out.state.returned):    # no day is left to choose
         out.say.append(("answer_where_set", {}))
+    elif said.question == "nothing_more":
+        if out.state.booked or out.state.returned:          # before that, what we ask next is the answer
+            out.say.append(("answer_nothing_more", {}))
+    elif said.question == "split" and not parcel.cod_amount:
+        out.say.append(("answer_paid", {}))
     elif said.question and said.question != "link":         # no link was sent yet: "cash is fine" is all this can mean
         out.say.append(("answer_" + said.question, {}))
 
@@ -636,7 +641,7 @@ def _remember(state: State, said: Reading) -> None:
             state.line1 = state.landmark = ""
     elif "address" in said.asks:
         known = merge(Address(state.line1, state.landmark, state.city, state.pincode), said.address,
-                      adding=state.asked == "pincode" or bool(said.address.city))
+                      adding=state.asked == "pincode" or bool(said.address.city), swap=said.swap)
         state.line1, state.landmark, state.city, state.pincode = known.line1, known.landmark, known.city, known.pincode
     ruled_out = {day.isoformat() for day in said.not_days}
     state.not_days = sorted(set(state.not_days) | ruled_out)

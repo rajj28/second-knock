@@ -13,7 +13,8 @@ _CLAUSE_END = re.compile(r"[.,;:!?।॥()\n…]+$")
 KEY_WORDS = ("tomorrow morning afternoon evening monday tuesday wednesday thursday friday saturday sunday cancel "
              "address delivery deliver return confirm message payment discount pincode landmark").split()
 _NOT_TYPOS = {"cancer", "cancelled", "canceled", "delivered", "returned", "confirmed", "messages", "deliveries", "delivering",
-              "returning", "messaging", "messaged", "addresses", "mornings", "evenings", "payments", "messenger"}
+              "returning", "messaging", "messaged", "addresses", "mornings", "evenings", "payments", "messenger",
+              "chance", "chances", "chanel", "channel", "preventing"}
 
 
 _SHORT_DAYS = {"2mor+ow|2moro|2mro|2mrw|2mrow|tmr+w|tmoro|tomorow|tomow|tomoro|tommorow|tomm?or+ow": "tomorrow", "2day|2dy": "today", "2nite|2night": "tonight", "aftr": "after"}

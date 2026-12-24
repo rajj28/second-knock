@@ -57,6 +57,7 @@ class Reading:
     not_days: set = field(default_factory=set)
     not_slots: set = field(default_factory=set)
     address: Address = Address()
+    swap: tuple = ()                       # ("88", "89") for "89, not 88": only this number of the address changes
     doubt: bool = False                    # "yes, if ...", "ok, but later": no yes, whatever else reads it as one
     question: str = ""                     # item, amount, when, hour, why, who, open_box, where, paid, link, change, rider, next_time, which_address, other
     stop: bool = False

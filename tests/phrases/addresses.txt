@@ -72,3 +72,7 @@ Punjab National Bank likho landmark||Punjab National Bank|
 14 Rose Villa, Hill Road, pin 400013 hai, 400012 nahi|14 Rose Villa, Hill Road||400013
 14 Rose Villa, Hill Road 400012. my mistake, 400013|14 Rose Villa, Hill Road||400013
 14 Rose Villa, Hill Road, 400013 instead of 400012|14 Rose Villa, Hill Road||400013
+Plot 8, Anna Salai, near Ganesh temple, pin 600020|Plot 8, Anna Salai|Ganesh temple|600020
+anna, 14 Bharathi Street, near water tank, 600020|14 Bharathi Street|water tank|600020
+flat 3, Budh Vihar, near metro gate, 110016|flat 3, Budh Vihar|metro gate|110016
+9 Velli Street, near post office, 641012|9 Velli Street|post office|641012

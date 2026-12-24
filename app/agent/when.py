@@ -12,7 +12,7 @@ from app.agent.text import Words, phrases
 from app.agent.types import SLOTS
 
 DAYS = {
-    0: phrases("""today, टुडे, டுடே, tdy, 2day, tonight, aj, आज, இன்று*, இன்னைக்*, இன்னிக்*, இன்றைக்*, innaik*, innik*, inniku*, indru*"""),
+    0: phrases("""/this(?= (?:evening|evng|eve|afternoon)(?: |$))/, today, टुडे, டுடே, tdy, 2day, tonight, aj, आज, இன்று*, இன்னைக்*, இன்னிக்*, இன்றைக்*, innaik*, innik*, inniku*, indru*"""),
     1: phrases("""tomorrow*, टुमॉरो*, टुमारो*, टुमोरो*, टुमौरो*, டுமாரோ*, டுமாரா*, tmrw*, tmrow, tomo, tmr, tmw, tomm, 2moro, 2mrw, 2morrow, next day, kal, kl, कल, நாளை, நாளைக்கு*, நாளைக்கி*, நாளக்கி*, நாளக்கு*, நாளைக்கே, நாளைய,
         nalai*, nalak*, nalek*, nalik*, nale, naley"""),
     2: phrases("""day after tomorrow*, day after tmrw*, day after tmr, /(?<! any )day after(?! (?:that|it) )/, dayafter*, overmorrow, parso*, parson, parsu, prso*, kal ke bad, kal ke agle din,
@@ -30,7 +30,7 @@ WEEKDAYS = [phrases(names) for names in (
     "saturday*, sat, weekend*, वीकेंड*, வீக்கெண்ட்*, shaniwar*, shanivar*, sanivar*, saniwar*, shanibar*, shani ko, शनिवार*, शनि को, सैटरडे*, சனி*, sani, /sani ?k[ie](?:zh|z|l)a[^ ]*/",
     "sunday*, itwar*, itvar*, raviwar*, ravivar*, रविवार*, इतवार*, संडे*, ஞாயிறு*, ஞாயிற்று*, சண்டே*, nayiru*, nyayiru*, gnayiru*",
 )]
-PLACE_AFTER = re.compile(r"(?= (?:peth|peeth|market|bazar|bazaar|road|nagar|colony|lane|पेठ|बाजार|मार्केट|रोड|नगर|சந்தை|நகர்))")
+PLACE_AFTER = re.compile(r"(?= (?:peth|peeth|market|bazar|bazaar|road|nagar|colony|lane|vihar|marg|street|salai|theru|veedhi|veethi|chowk|bhairav|पेठ|बाजार|मार्केट|रोड|नगर|विहार|मार्ग|चौक|सड़क|சந்தை|நகர்|வீதி|தெரு|சாலை))")
 MONTHS = {name: number for number, names in enumerate(
     ("jan january जनवरी ஜனவரி", "feb february फरवरी பிப்ரவரி", "mar march मार्च மார்ச்", "apr april अप्रैल ஏப்ரல்", "may मई மே", "jun june जून ஜூன்",
      "jul july जुलाई ஜூலை", "aug august अगस्त ஆகஸ்ட்", "sep sept september सितंबर செப்டம்பர்", "oct october अक्टूबर அக்டோபர்",
@@ -52,7 +52,7 @@ shm, evening*, evng, evg, eve, evenin, eveng, tonight, night*, nite, nyt, late e
         शाम*, साम, सायं*, रात*, ऑफिस के बाद*, மாலை*, மாலைல*, சாயங்கால*, சாயங்கல*, சாய்ந்தர*, சாய்ந்திர*, சாய்ங்கால*, ஈவினிங்*, ஈவ்னிங்*, சாயந்திர*, சாயந்தர*, சாயுங்கால*, இரவு*, ராத்திரி*, நைட்*, ஈவ்னிங்*, ஆபீஸ் முடிஞ்சு*, malai*, malaila*, /say[au]n[dgkt][^ ]*/, iravu*, rathiri*, rathri*, office mudinj*"""),
 }
 # "Evening Bazaar Lane" and "Good Morning Bakery" are names too.
-NAME_AFTER = re.compile(r"(?= (?:peth|peeth|bazar|nagar|colony|lane|bakery|hotel|stores?|cafe|school|sweets|medicals?|बाजार|नगर|கடை|நகர்))")
+NAME_AFTER = re.compile(r"(?= (?:peth|peeth|bazar|nagar|colony|lane|vihar|marg|street|salai|bakery|hotel|stores?|cafe|school|sweets|medicals?|बाजार|नगर|கடை|நகர்))")
 HOUR_AFTER = re.compile(r"(?= (?:baje|bje|bajey|baj|bajkar|o ?clock|oclock))")          # "saat baje" is seven o'clock, not Saturday
 DAYTIME = re.compile(r"(?<= )(?<!\d )(?<!kuch )(?<!kitne )(?<!ek )(?<!do )(?<!teen )(?<!कुछ )(?<!कितने )(?<!एक )(?<!दो )(?<!तीन )(?:din (?:me|mein|ke time|ke samay|ko)|दिन (?:में|के समय|के टाइम|को)|day ?time|during the day|in the day|பகல்[^ ]*|பகலில்[^ ]*)(?= )")
 NUMBERS = {word: number for number, words in enumerate((
@@ -98,7 +98,7 @@ UNTIL = phrases("until, till, til, upto, up to, by, tak, तक, வரை*, var
 # "Salary comes on Wednesday, after that" at the end of the message. Not "Wednesday, after that no more messages".
 AFTER_THAT = re.compile(r" (?:only )?(?:after (?:that|it|this)|uske (?:bad|baad)|us ke bad|उसके बाद|அதுக்கு அப்புறம்|அதுக்கு பிறகு|அதன் பிறகு|adhuku apram|athuku apram)"
                         r"(?: (?:only|hi|ही|please|pls|deliver|send|come|bhejna|bhejo|bhej do|ana|aana|a jana|lana|भेजना|भेज दो|आना|लाना|தான்|வாங்க|அனுப்புங்க|vanga|anupunga))*(?: \|)* $")
-AFTER = phrases("after, post, ke bad*, k bad*, bad mein, के बाद*, அப்புறம்*, பிறகு*, கழித்து*, மேல*, apram*, appuram*, piragu*, aprom*, mela*, mudinj*, முடிஞ்சு*")
+AFTER = phrases("after, /post(?! (?:office|ofis|box|graduate))/, ke bad*, k bad*, bad mein, के बाद*, அப்புறம்*, பிறகு*, கழித்து*, மேல*, apram*, appuram*, piragu*, aprom*, mela*, mudinj*, முடிஞ்சு*")
 BEFORE = phrases("before, ke pehle, se pehle*, se pahle*, pehle, से पहले*, के पहले*, முன்*, முன்னாடி*, முன்னால*, munnadi*, munnad*, munna*, kulla*, உள்ள*, குள்ள*")
 IN_DAYS = re.compile(r"(?<= )(?:in |after )?(\d{1,2}|[^ \d]+) (?:days?|din|dino|दिन|दिनों|நாள்[^ ]*|நாட்[^ ]*|nal|nall?ai|naal[^ ]*|nal[^ ]*)(?: (?:later|after|ke bad|bad|में|के बाद|बाद|கழித்து|கழிச்சு|அப்புறம்|பிறகு|la|kalichu|kazhichu|kalithu|kazhithu|apram|appuram))?(?= )")
 IN_DAYS_CUE = re.compile(r" (?:in|after|later|bad|बाद|में|கழித்து|கழிச்சு|அப்புறம்|பிறகு|kalichu|kazhichu|kalithu|kazhithu|apram|appuram) ")
@@ -128,7 +128,7 @@ DATES = [
     re.compile(r"(?<= )(1[3-9]|2\d|3[01]) ?(?:ku|kku|க்கு)(?= )"),                                                               # "23 ku", but "6 ku" is a time
 ]
 CLOCK = re.compile(
-    rf"(?<= )(?P<pre>half past |quarter past |quarter to |sadhe |sade |साढ़े |at |by |around |about |after |before |between |from |post |till |until )?(?P<h>\d{{1,2}}|{_HOUR})(?:[:.](?P<m>\d\d))?(?:(?: ?- ?| to | se | and | से | முதல் | mudhal )(?:\d{{1,2}}|{_HOUR})(?:[:.]\d\d)?)?"
+    rf"(?<= )(?P<pre>half past |quarter past |quarter to |sadhe |sade |साढ़े |at |by |around |about |after |before |between |from |post (?!office)|till |until )?(?P<h>\d{{1,2}}|{_HOUR})(?:[:.](?P<m>\d\d))?(?:(?: ?- ?| to | se | and | से | முதல் | mudhal )(?:\d{{1,2}}|{_HOUR})(?:[:.]\d\d)?)?"
     r"(?P<unit> ?(?:am|pm|ish|o ?clock|oclock|bje|baje|baj|bajay|बजे|बज|மணி[^ ]*|mani|manikk?u?|manik[^ ]*|hrs))?(?= )")
 # "not tomorrow", "instead of Friday": in English the "no" stands right before the day it rules out.
 NOT_NEXT = re.compile(r"(?<= )(?:not|except|excluding|instead of|rather than|other than|apart from|avoid|skip|better than)(?: (?:on|in|the|by|at|for|this))*(?= $)")
