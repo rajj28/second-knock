@@ -2,6 +2,7 @@
 import difflib
 import re
 import unicodedata
+from functools import lru_cache
 
 # One word, number, clause end or symbol. Indian vowel signs are not "\w" in Python, so the blocks are listed.
 _LETTER = r"[^\W\d_]|[\u0900-\u0963\u0971-\u097f\u0b80-\u0be5\u0bf0-\u0bff]"
@@ -44,6 +45,20 @@ def _fix_typo(word: str) -> str:
     return close[0] if close else word
 
 
+@lru_cache(maxsize=64)      # one message is looked at about twenty times while we answer it
+def _split(raw: str) -> tuple[str, str, tuple]:
+    """The cleaned message, its words as one text, and where each word sits in the cleaned message."""
+    text = clean(raw)
+    words, spans = [], []
+    for match in _TOKEN.finditer(text):
+        token = match.group()
+        word = "|" if _CLAUSE_END.match(token) else _fix_typo(plain(token))
+        if word:
+            words.append(word)
+            spans.append(match.span())
+    return text, " " + " ".join(words) + " ", tuple(spans)
+
+
 class Words:
     """A message as " word word | word ", where "|" marks the end of a clause.
 
@@ -52,16 +67,7 @@ class Words:
     """
 
     def __init__(self, raw: str):
-        self.raw = clean(raw)
-        self.spans = []  # where each word sits in self.raw
-        found = []
-        for match in _TOKEN.finditer(self.raw):
-            token = match.group()
-            word = "|" if _CLAUSE_END.match(token) else _fix_typo(plain(token))
-            if word:
-                found.append(word)
-                self.spans.append(match.span())
-        self.text = " " + " ".join(found) + " "
+        self.raw, self.text, self.spans = _split(raw)
 
     def has(self, words: re.Pattern) -> bool:
         return bool(words.search(self.text))
