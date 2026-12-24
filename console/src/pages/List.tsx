@@ -81,7 +81,7 @@ export default function List() {
         <p className="muted order">First the customers who need an answer from you, the longest wait on top. Below them those who went quiet, the newest on top.</p>
       )}
       {view === 'not_messaged' && rows.length > 0 && (
-        <p className="muted order">Nobody has messaged these customers. The agent starts by itself only when a failure is under 14 hours old, so with older ones you decide. The newest is on top.</p>
+        <p className="muted order">Nobody has messaged these customers. The agent starts by itself only when a failure is under 14 hours old, so with older ones you decide. The newest is on top, those the courier has closed come last.</p>
       )}
       {rows.length > 0 && (
         <ul className="rows">

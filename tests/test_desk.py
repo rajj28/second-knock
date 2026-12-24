@@ -176,6 +176,13 @@ def test_list_filters_and_counts(client):
     assert client.get("/api/desk/parcels?page=2").json()["rows"] == []
 
 
+def test_a_parcel_closed_by_the_courier_before_we_wrote_is_not_messaged_and_comes_last(client):
+    with store.session() as db:
+        add_parcel(db, 8).closed_at = clock.now()                  # newer than the open one
+    body = client.get("/api/desk/parcels?view=not_messaged").json()
+    assert [row["status"] for row in body["rows"]] == ["not_started", "closed_elsewhere"] and body["counts"]["closed"] == 0
+
+
 def test_conversation_view_masks_and_merges(client, tms):
     body = client.get("/api/desk/conversations/c1").json()
     assert body["parcel"]["phone_masked"] == "******1521"

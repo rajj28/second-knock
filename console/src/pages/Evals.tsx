@@ -47,7 +47,7 @@ export default function Evals({ run }: { run: EvalRun }) {
       {run.ablation && <Ablation rows={run.ablation} />}
       {run.cost && (
         <section>
-          <h3>Cost per rescue: {money(run.cost.per_rescue_inr)}</h3>
+          <h3>Cost per rescue in the sample chats: {money(run.cost.per_rescue_inr)}</h3>
           <p>Per chat: AI {money(run.cost.model_inr_per_chat)}, messages {money(run.cost.message_inr_per_chat)}.</p>
           <ul>
             {run.cost.scenarios.map((s) => <li key={s.replies}>If {Math.round(s.replies * 100)}% reply: {money(s.per_rescue_inr)} per rescue</li>)}

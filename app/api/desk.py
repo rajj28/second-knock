@@ -140,6 +140,8 @@ def parcels(filters: Filters = Depends(), page: int = Query(1, ge=1)):
     rows = [row for view, row in found if filters.view in ("all", view)]
     if filters.view == "needs_person":
         rows.sort(key=_who_first)
+    if filters.view == "not_messaged":                       # nothing is left to do for those the courier has closed
+        rows.sort(key=lambda row: row["status"] == "closed_elsewhere")
     counts = {"all": len(found), **{name: sum(v == name for v, _ in found) for name in VIEWS}}
     return clean({"rows": rows[(page - 1) * PAGE_SIZE:page * PAGE_SIZE], "total": len(rows), "page": page,
                   "pages": max(1, math.ceil(len(rows) / PAGE_SIZE)), "counts": counts,

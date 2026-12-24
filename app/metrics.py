@@ -91,7 +91,7 @@ class Parcel:
         """Which list in the console the parcel belongs to."""
         chat = self.conversation
         if not chat:
-            return "closed" if self.ndr.closed_at else "not_messaged"
+            return "not_messaged"
         if chat.status == "desk" or (chat.human and chat.status == "waiting"):
             return "needs_person"
         if self.resolved:
