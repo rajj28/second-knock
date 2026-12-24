@@ -1,0 +1,111 @@
+"""Simulated customers, so that a visitor finds a working pilot and not an empty console. On only with SIMULATE=1.
+
+Every parcel under our own key is made up, so nobody real could ever answer. Here the client's own sample chats
+(evals/samples.jsonl) answer instead, a few minutes after our message. Everything else is the real thing: the failed
+delivery is created in the courier's sandbox, comes in by webhook or poll, and every booking is a real write to it.
+The chats are marked "simulated" in the console. They show that the system runs. They do not show how customers behave.
+"""
+import json
+import logging
+import random
+from collections import defaultdict
+from datetime import timedelta
+from functools import cache
+from pathlib import Path
+
+from sqlalchemy import select
+
+from app import clock, followup, intake, store
+from app.agent import turn
+from app.config import settings
+from app.store import Call, Conversation, Message, Ndr
+from app.tms import client as tms
+from app.voice import flow
+
+log = logging.getLogger(__name__)
+SAMPLES = Path(__file__).resolve().parents[1] / "evals" / "samples.jsonl"
+NAMES = ["Aarav Mehta", "Diya Nair", "Kabir Khanna", "Meera Iyer", "Rohan Das", "Sana Sheikh", "Vikram Rao", "Anitha Selvam", "Neha Joshi", "Imran Ali"]
+REASONS = {"CUSTOMER_NOT_REACHABLE": 38, "ADDRESS_ISSUE": 23, "FUTURE_DELIVERY_REQUESTED": 14, "CUSTOMER_REFUSED": 13, "COD_NOT_READY": 12}  # as in the 2,000 rows
+THANKS = {"en": "Okay, thank you", "hinglish": "Theek hai, thank you", "hi": "ठीक है, धन्यवाद", "ta": "சரி, நன்றி"}
+WATCHED = timedelta(days=2)
+
+
+def new_failure() -> None:
+    """One more failed delivery in the sandbox. It reaches us the same way as any other."""
+    tenant_id = intake.our_tenant()
+    if not (settings.simulate and tenant_id) or followup.quiet_now():
+        return
+    reason = random.choices(list(REASONS), list(REASONS.values()))[0]
+    tms.client_for(tenant_id).create_test_ndr(reason, random.choice(["en", "hi", "hi", "ta"]), random.choice(NAMES))
+
+
+def answer() -> None:
+    """Let every customer whose time has come write their next message or pick up the phone."""
+    if not settings.simulate:
+        return
+    with store.session() as db:
+        chats = db.scalars(select(Conversation.id).where(
+            Conversation.channel == "simulated", Conversation.status != "opted_out", Conversation.created_at >= clock.now() - WATCHED)).all()
+        calls = db.scalars(select(Call.id).join(Conversation).where(
+            Conversation.channel == "simulated", Call.status.in_(("ringing", "answered")))).all()
+    for work, ids in ((_write, chats), (_phone, calls)):
+        for one in ids:
+            try:
+                work(one)
+            except Exception as error:          # one broken chat must not silence the others
+                log.warning("simulated customer %s: %s", one, type(error).__name__)
+
+
+def _write(conversation_id: str) -> None:
+    with store.session() as db:
+        chat = db.get(Conversation, conversation_id)
+        messages = db.scalars(select(Message).where(Message.conversation_id == chat.id).order_by(Message.id)).all()
+        lines = _lines(db.get(Ndr, chat.ndr_id))
+    if not messages or messages[-1].sender == "customer":
+        return
+    written = sum(message.sender == "customer" for message in messages)
+    waited = (clock.now() - messages[-1].at).total_seconds()
+    if chat.human:
+        if messages[-1].sender == "desk" and waited > 30:
+            turn.receive(chat.id, THANKS[chat.language])
+    elif written < len(lines) and waited > _between(20, 400 if not written else 60, chat.awb, written):
+        turn.receive(chat.id, lines[written])
+
+
+def _phone(call_id: str) -> None:
+    with store.session() as db:
+        call = db.get(Call, call_id)
+        awb = db.get(Conversation, call.conversation_id).awb
+    rung = (clock.now() - call.created_at).total_seconds()
+    if call.status == "answered" and rung > 45:
+        flow.press(call_id, "1")
+    elif call.status == "ringing" and rung > 15 and _between(1, 100, awb, "phone") <= 40:   # four in ten pick up
+        flow.answer(call_id)
+    elif call.status == "ringing" and rung > 40:
+        flow.hang_up(call_id)
+
+
+# --- What a customer says: always the same for the same parcel, also after a restart ---------------------------------
+
+@cache
+def _samples() -> dict[tuple, list[dict]]:
+    found = defaultdict(list)
+    for line in SAMPLES.read_text(encoding="utf-8").splitlines():
+        sample = json.loads(line)
+        if sample["gold"]["action"] == "opt_out" and _between(1, 3, sample["conversation_id"]) > 1:
+            continue        # one STOP in twenty samples is close to the limit at which our pilot pauses itself
+        found[sample["reason_code"], sample["language"]].append(sample)
+    return found
+
+
+def _lines(ndr: Ndr) -> list[str]:
+    """The sample chat that this customer plays. An empty one never writes."""
+    tamil = ndr.preferred_language == "ta" or not ndr.preferred_language and ndr.city in ("Chennai", "Coimbatore")
+    language = "ta" if tamil else "en" if ndr.preferred_language == "en" else ("hi", "hinglish")[_between(0, 1, ndr.awb, "language")]
+    fitting = _samples()[ndr.reason, language]
+    fitting = [sample for sample in fitting if sample["city"] == ndr.city] or fitting       # an address in their own city
+    return fitting[_between(0, len(fitting) - 1, ndr.awb, "chat")]["customer_turns"] if fitting else []
+
+
+def _between(low: int, high: int, *about) -> int:
+    return random.Random("/".join(map(str, about))).randint(low, high)

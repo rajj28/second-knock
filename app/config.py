@@ -17,6 +17,9 @@ class Settings:
     # The two contest test hooks exist only when this is on.
     eval_hooks: bool = _flag("EVAL_HOOKS")
 
+    # Simulated customers answer our messages, because every parcel under our own key is made up.
+    simulate: bool = _flag("SIMULATE")
+
     # The AI that reads messages: a Claude or a Gemini model. Without a key for it, the word rules read on their own.
     anthropic_api_key: str = os.getenv("ANTHROPIC_API_KEY", "")
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
@@ -35,6 +38,11 @@ class Settings:
     twilio_account_sid: str = os.getenv("TWILIO_ACCOUNT_SID", "")
     twilio_auth_token: str = os.getenv("TWILIO_AUTH_TOKEN", "")
     twilio_from: str = os.getenv("TWILIO_FROM", "")
+
+    @property
+    def channel(self) -> str:
+        """What we write on the chats that we start ourselves."""
+        return "simulated" if self.simulate else "web"
 
     @property
     def model_enabled(self) -> bool:

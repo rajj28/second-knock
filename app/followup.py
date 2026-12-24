@@ -102,7 +102,7 @@ def tick() -> None:
     with store.session() as db:
         query = select(store.Conversation.id).where(
             store.Conversation.status == "waiting", store.Conversation.human.is_(False),
-            store.Conversation.channel.in_(["web", "eval"]))
+            store.Conversation.channel.in_(["web", "eval", "simulated"]))
         waiting = list(db.scalars(query))
     for conversation_id in waiting:
         try:

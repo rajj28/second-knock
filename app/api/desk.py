@@ -15,6 +15,7 @@ from app.agent import turn
 from app.agent.types import LANGUAGES
 from app.api.shapes import clean, entry, iso, write_json
 from app.auth import require_desk
+from app.config import settings
 from app.metrics import Parcel, costs, load_parcels, metrics, view_of
 from app.store import Brand, Conversation, Ndr, SavedCase, TmsWrite, log_event
 from app.tms.writer import AlreadyDecided
@@ -178,7 +179,7 @@ def start_chat(ndr_id: str):
             raise HTTPException(409, "This parcel is already closed in the courier's system.")
     if followup.quiet_now():
         raise HTTPException(409, "It is too late or too early to message a customer. Try again between 8 am and 9 pm.")
-    return {"conversation_id": turn.start(ndr_id)[0]}
+    return {"conversation_id": turn.start(ndr_id, settings.channel)[0]}
 
 
 @router.post("/conversations/{conversation_id}/takeover")

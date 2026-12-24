@@ -2,7 +2,7 @@
 import logging
 import threading
 
-from app import clock, followup, intake
+from app import clock, followup, intake, simulate
 from app.agent import turn
 from app.tms import writer
 
@@ -19,7 +19,8 @@ def settle() -> None:
 
 # name, seconds between two runs, what to do
 JOBS = [("settle", 10, settle), ("follow-ups", 20, followup.tick), ("contact", 60, intake.start_waiting),
-        ("poll", 300, intake.poll), ("webhook", 600, intake.listen)]
+        ("poll", 300, intake.poll), ("webhook", 600, intake.listen),
+        ("new test failure", 1500, simulate.new_failure), ("simulated customers", 10, simulate.answer)]
 
 
 def run(name: str, work) -> None:
