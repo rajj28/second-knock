@@ -503,3 +503,6 @@ confirm|சரி, மாத்திடுங்க|yes
 confirm|yes flat no 7|yes
 |it doesn't fit, take it away|return
 |don't call my husband, bring it tomorrow evening|tue evening
+|Wednesday no one is home, send it the day after that|thu !wed
+|the day after that, forenoon|morning !tue !wed
+|I am out of station till wednesday nite|earliest !evening

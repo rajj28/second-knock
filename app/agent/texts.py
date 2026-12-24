@@ -42,15 +42,15 @@ def when(offer: dict, language: str) -> str:
 TEXTS = {
     # --- The first message ------------------------------------------------------------------------------------
     "hello": (
-        "Hi! This is the automated assistant of the {brand} delivery desk.",
-        "Hi! Yeh {brand} delivery desk ka automated assistant hai.",
-        "नमस्ते! यह {brand} डिलीवरी डेस्क का ऑटोमेटेड असिस्टेंट है।",
-        "வணக்கம்! இது {brand} டெலிவரி பிரிவின் தானியங்கி உதவியாளர்."),
+        "Hi{name}! This is the automated assistant of the {brand} delivery desk.",
+        "Hi{name}! Yeh {brand} delivery desk ka automated assistant hai.",
+        "नमस्ते{name}! यह {brand} डिलीवरी डेस्क का ऑटोमेटेड असिस्टेंट है।",
+        "வணக்கம்{name}! இது {brand} டெலிவரி பிரிவின் தானியங்கி உதவியாளர்."),
     "hello_formal": (
-        "Hello. This is the automated assistant of the {brand} delivery desk.",
-        "Namaste. Yeh {brand} delivery desk ka automated assistant hai.",
-        "नमस्कार। यह {brand} डिलीवरी डेस्क का ऑटोमेटेड असिस्टेंट है।",
-        "வணக்கம். இது {brand} டெலிவரி பிரிவின் தானியங்கி உதவியாளர்."),
+        "Hello{name}. This is the automated assistant of the {brand} delivery desk.",
+        "Namaste{name}. Yeh {brand} delivery desk ka automated assistant hai.",
+        "नमस्कार{name}। यह {brand} डिलीवरी डेस्क का ऑटोमेटेड असिस्टेंट है।",
+        "வணக்கம்{name}. இது {brand} டெலிவரி பிரிவின் தானியங்கி உதவியாளர்."),
     "not_delivered": (
         "We could not deliver your parcel.",
         "Aapka parcel deliver nahi ho paya.",

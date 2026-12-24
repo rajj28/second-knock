@@ -6,12 +6,12 @@ from app.agent import turn
 from app.store import Conversation, Event, Ndr
 
 
-def parcel(fake, reason="CUSTOMER_NOT_REACHABLE", language="en", **fields) -> str:
+def parcel(fake, reason="CUSTOMER_NOT_REACHABLE", language="en", customer_name="Asha Rao", **fields) -> str:
     """A failed delivery that both the TMS and our database know. Returns our id for it."""
     row = fake.add_ndr(reason_code=reason, **fields)
     with store.session() as db:
         ndr = Ndr(id=f"t1:{row['ndr_id']}", tenant_id="t1", awb=row["awb"], brand="Plum", reason=reason, remark=row["courier_remark"],
-                  payment_mode="COD", cod_amount=799, customer_name="Asha Rao", phone=row["customer"]["phone"],
+                  payment_mode="COD", cod_amount=799, customer_name=customer_name, phone=row["customer"]["phone"],
                   preferred_language=language, line1=row["address"]["line1"], city=row["address"]["city"],
                   pincode=row["address"]["pincode"], items=[{"sku": "S1", "name": "Kurta", "qty": 1}])
         db.add(ndr)

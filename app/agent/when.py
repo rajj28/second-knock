@@ -15,7 +15,7 @@ DAYS = {
     0: phrases("""today, tdy, 2day, tonight, aj, आज, இன்று*, இன்னைக்*, இன்னிக்*, இன்றைக்*, innaik*, innik*, inniku*, indru*"""),
     1: phrases("""tomorrow*, tmrw*, tmrow, tomo, tmr, tmw, tomm, 2moro, 2mrw, 2morrow, next day, kal, kl, कल, நாளை, நாளைக்கு*, நாளைக்கி*, நாளக்கி*, நாளக்கு*, நாளைக்கே, நாளைய,
         nalai*, nalak*, nalek*, nalik*, nale, naley"""),
-    2: phrases("""day after tomorrow*, day after tmrw*, day after tmr, /day after(?! (?:that|it) )/, dayafter*, day aftr*, overmorrow, parso*, parson, parsu, prso*, kal ke bad, kal ke agle din,
+    2: phrases("""day after tomorrow*, day after tmrw*, day after tmr, /day after(?! (?:that|it) )/, dayafter*, overmorrow, parso*, parson, parsu, prso*, kal ke bad, kal ke agle din,
         परसों*, परसो*, कल के बाद, நாளைக்கு மறுநாள்*, நாளை மறுநாள்*, நாளைக்கு மறுநாள்*, நாளை மறுதினம்*, மறுநாள்*, நாளன்*, நாளானி*, நாளான்*, நாளைக்கழித்து*,
         nalai marunal*, nalaiku marunal*, nalaikku marunal*, nalai maru nal*, marunal*, maru nal*, nalanik*, nalannik*, nalaniku*, /nal+[ai]*n+[ai]+k+[ui]?(?:than|dhan)?/"""),
     3: phrases("""narso*, tarso*, tarson, नरसों*, तरसों*"""),
@@ -150,7 +150,7 @@ EITHER_DATE = re.compile(r"(?<= )(1[3-9]|2\d|3[01]) (?:or|ya|या|allathu|alla
 LEADS = set("| make it yes ok okay haan han ha ji sari seri sure on for or ya no nahi sorry हां जी ठीक या नहीं ஆம் ஆமா சரி இல்ல அல்லது".split())
 SLOT_NEXT = re.compile("|".join(pattern.pattern.replace("(?<= )", "(?: )", 1) for pattern in SLOT_WORDS.values()))
 _NAMED_DAY = re.compile("|".join(f"(?: {pattern.pattern.replace('(?<= )', '', 1)})" for pattern in WEEKDAYS) + "| (?:~|christmas|xmas)")
-NEXT_DAY = phrases("/(?:the )?next day(?! after )/, next day after that, next day after those, next day after it, the following day, following day, agle din, agle hi din, अगले दिन, अगले ही दिन, அடுத்த நாள்*, அடுத்தநாள்*, adutha nal*, aduthanal*")
+NEXT_DAY = phrases("/(?:the )?next day(?! after )/, the day after that, day after that, the day after it, next day after that, next day after those, next day after it, the following day, following day, agle din, agle hi din, अगले दिन, अगले ही दिन, அடுத்த நாள்*, அடுத்தநாள்*, adutha nal*, aduthanal*")
 ISO_DATE = re.compile(r"(?<= )(\d{4})-(\d{1,2})-(\d{1,2})(?= )")
 # "Out of town for 10 days"
 AWAY_FOR = re.compile(r"(?<= )(?:for (?:the )?(?:next )?(?P<n>\d{1,2}|[^ \d|~]+) (?:days?|weeks?))(?= )|"
@@ -200,6 +200,7 @@ def read_when(words: Words, expecting: str = "") -> When:
     text = TYPING.sub(lambda m: " ".join("|" for _ in m.group().split()), words.text)
     text = _TIME_IN_NAME.sub("~ ~", text)
     text = OTHERWISE.sub("| |", text)
+    text = _UNTIL_NIGHT.sub(r" \g<1>~ ", _UNTIL_NIGHT_TAK.sub(r" ~ \1 ", text))
     text = _HALF_DAY.sub(lambda m: f" {'first' if m.group(1) == '1' else 'second'} half ~ ", text)
     text = _PLEA.sub(r" \1 ~ ", text)
     text = _REASON.sub(" | ", text)
@@ -338,6 +339,9 @@ def _signals(text: str) -> list:
 
 # --- Finding the mentions -------------------------------------------------------------------------------------
 
+# "Away till Wednesday night": Wednesday evening is gone too.
+_UNTIL_NIGHT = re.compile(r" ((?:till|until|upto) (?:tomorrow |(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?)(?:day)? ))(?:night|nite|nyt) ")
+_UNTIL_NIGHT_TAK = re.compile(r" ((?:kal|parso|\S+var|\S+day|कल|परसों|\S+वार)) (?:rat|raat|rath|night|रात) (?=(?:tak|तक) (?!bhej|de|la|pahu|aa|भेज|दे|ला|पहु|आ))")
 _NEXT_MONTH = phrases("next month*, agle mahin*, agle mahene*, अगले महीन*, அடுத்த மாச*, அடுத்த மாத*, adutha maas*, adutha mas*, adutha madh*, adutha math*")
 _WEEKS_ON = re.compile(r"(?<= )(?:(?:in|after|for|another) (?:another )?(?P<n>\d{1,2}|[^ \d|~]+) (?:weeks?|months?)|"
                        r"(?P<m>\d{1,2}|[^ \d|~]+) (?:hafte|haftey|hafton|mahine|हफ्ते|हफ़्ते|हफ्तों|महीने|வாரம்|மாசம்|மாதம்|varam|vaaram|masam|maasam) "
@@ -426,7 +430,8 @@ def _find(text: str, asked_when: bool = False) -> list[Mention]:
             mention.start, mention.day = lead.start(), mention.day + timedelta(days=1)
     for match in following:                          # "out till Wednesday, come the next day"
         named = [m.day for m in sorted(found, key=lambda m: m.start) if m.day and m.start < match.start()]
-        add(match, _next_open_day(named[-1]) if named else today + timedelta(days=1))
+        after_what = " after " in match.group() and not named        # "the day after that": the day we showed them stays
+        add(match, _next_open_day(named[-1]) if named else None if after_what else today + timedelta(days=1))
     for slot, pattern in (*SLOT_WORDS.items(), ("daytime", DAYTIME)):
         for match in pattern.finditer(text):
             if not NAME_AFTER.match(text, match.end()):

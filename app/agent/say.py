@@ -1,4 +1,5 @@
 """Turns a decision into the message a customer reads. The sentences are fixed (texts.py), only the values change."""
+import re
 from datetime import date
 
 from app.agent import calendar
@@ -6,11 +7,20 @@ from app.agent.texts import TEXTS, day_text, weekday, when
 from app.agent.types import LANGUAGES, Parcel
 
 
+_FIRST_SENTENCE = re.compile(r"[^.।:\n]+[.।] (?=\S)")
+
+
 def render(say: list, language: str, parcel: Parcel, tone: str = "warm") -> str:
     """One message with each part on its own line. say is the list of (text key, values) from a decision."""
     lines = []
     for key, values in say:
+        if key == "gap":
+            lines.append("")
+            continue
         line = _confirm(values, language) if key == "ask_confirm" else _line(key, values, language, parcel, tone)
+        sorry = _FIRST_SENTENCE.match(line)
+        if sorry and any(said.startswith(sorry.group()) for said in lines):     # one "Sorry about that." is enough
+            line = line[sorry.end():]
         if line not in lines:
             lines.append(line)
     return "\n".join(lines)
@@ -29,7 +39,8 @@ def _line(key: str, values: dict, language: str, parcel: Parcel, tone: str) -> s
         key = "open_cash_only"
     if tone == "formal" and key + "_formal" in TEXTS:
         key += "_formal"
-    known = {"brand": parcel.brand, "items": parcel.items, "tail": parcel.awb[-4:], **values}
+    known = {"brand": parcel.brand, "items": parcel.items, "tail": parcel.awb[-4:],
+             "name": f" {parcel.name}" if parcel.name else "", **values}
     if "amount" in values:
         known["amount"] = money(values["amount"])
     if key == "open_end":

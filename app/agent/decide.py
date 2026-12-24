@@ -29,7 +29,8 @@ def opening(parcel: Parcel) -> Decision:
     """The first message. It asks an open question and never assumes a slot."""
     address = parcel.reason == "ADDRESS_ISSUE"
     question = "ask_address" if address else "open_" + parcel.reason
-    say = [("hello", {}), ("not_delivered", {}), ("why_" + parcel.reason, {}), (question, {}), ("open_end", {})]
+    say = [("hello", {}), ("not_delivered", {}), ("why_" + parcel.reason, {}), ("gap", {}),
+           (question, {}), ("gap", {}), ("open_end", {})]
     return Decision(State(asked="address" if address else "when"), say, because="First message for this failed delivery")
 
 

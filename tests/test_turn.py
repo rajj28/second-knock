@@ -29,6 +29,13 @@ def test_a_new_slot_is_booked_only_after_the_yes(world):
     assert chat.events == ["CONVERSATION_STARTED", "WRITE_PLANNED", "WRITE_CONFIRMED", "RESOLVED"]
 
 
+@pytest.mark.parametrize("saved, hello", [("Priya Sharma", "Hi Priya! "), ("प्रिया", "Hi प्रिया! "), ("9876501234", "Hi! "), ("", "Hi! ")])
+def test_the_greeting_uses_the_first_name_if_there_is_one(world, saved, hello):
+    opening = Chat(world, customer_name=saved).opening[0]
+    assert opening.startswith(hello)
+    assert "9876501234" not in opening and "Sharma" not in opening
+
+
 def test_an_address_and_a_day_go_out_in_that_order(world):
     chat = Chat(world, "ADDRESS_ISSUE")
     chat.says("Flat 4, Green Park Society, near City Mall, Pune 411021. Tomorrow morning")

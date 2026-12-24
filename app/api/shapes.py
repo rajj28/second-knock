@@ -63,6 +63,9 @@ REASONS = {"CUSTOMER_NOT_REACHABLE": "Could not reach the customer", "ADDRESS_IS
            "FUTURE_DELIVERY_REQUESTED": "Asked for a later day", "CUSTOMER_REFUSED": "Refused the parcel",
            "COD_NOT_READY": "Cash was not ready"}
 
+CALL_ENDS = {"done": "Answered", "missed": "Not answered", "cancelled": "Not needed any more",
+             "failed": "The call did not go through"}
+
 
 def entry(at: str, kind: str, detail, source: str) -> dict:
     title = TITLES.get(kind, kind.replace("_", " ").capitalize())
@@ -85,6 +88,11 @@ def _in_words(kind: str, detail) -> str:
         return f"In {LANGUAGE_NAMES.get(detail.get('language'), 'English')}"
     if kind in ("SENT_TO_DESK", "TAKEN_OVER", "HANDED_BACK"):
         return _plain(detail.get("reason") or detail.get("by"))
+    if kind == "CALL_STARTED":
+        return {"browser": "In the browser", "twilio": "On the phone"}.get(detail.get("carrier"), "")
+    if kind == "CALL_ENDED":
+        how = CALL_ENDS.get(detail.get("status"), "")
+        return f"{how}. Pressed {detail['pressed']}" if detail.get("pressed") else how
     if kind == "PINCODE_REJECTED":
         why = "the courier does not deliver there" if detail.get("why") == "not serviceable" else "there is no such pincode"
         return f"{detail.get('pincode')}: {why}"

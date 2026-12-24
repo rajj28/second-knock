@@ -3,6 +3,7 @@ import { FormEvent, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, Chat, Trace, usePoll } from '../api'
 import CallScreen from '../call/CallScreen'
+import { Example, EXAMPLES, NO_REPLY } from '../examples'
 import { suggestions } from '../replies'
 import { Bubbles, Facts, Logo, Problem, Timeline } from '../ui'
 import { ACTIONS, LANGS, REASONS, rupees } from '../words'
@@ -21,16 +22,20 @@ export default function Try() {
   const [name, setName] = useState('Priya')
   const [faults, setFaults] = useState<string[]>([])
   const [starting, setStarting] = useState(false)
+  const [example, setExample] = useState<Example>()       // the one that plays now
   const [error, setError] = useState<Error>()
   const phone = useRef<HTMLElement>(null)
 
-  async function start(event: FormEvent) {
-    event.preventDefault()
+  async function start(chosen?: Example) {
+    const setup = chosen ?? { reason, language, faults }
     setStarting(true)
     setError(undefined)
     try {
-      const made = await api<{ conversation_id: string }>('/api/try', { reason, language, name: name.trim() || 'Priya', faults })
-      setParams({ chat: made.conversation_id, reason, language })
+      const made = await api<{ conversation_id: string }>('/api/try', {
+        reason: setup.reason, language: setup.language, faults: setup.faults ?? [], name: name.trim() || 'Priya',
+      })
+      setExample(chosen)
+      setParams({ chat: made.conversation_id, reason: setup.reason, language: setup.language })
       phone.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
     } catch (e) {
       setError(e as Error)
@@ -48,33 +53,47 @@ export default function Try() {
         <Link to="/desk">Open the delivery desk</Link>
       </header>
       <main className="try">
-        <section className="intro">
+        <section className={id ? 'intro small' : 'intro'}>
           <h1>A delivery failed. This agent chats with the customer and books it again.</h1>
-          <p>You play the customer. Start a chat, reply on the phone, and watch what gets written to the courier system.</p>
-          <form onSubmit={start}>
-            <label>Why the delivery failed
-              <select value={reason} onChange={(e) => setReason(e.target.value)}>
-                {Object.entries(REASONS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
-              </select>
-            </label>
-            <fieldset className="choices">
-              <legend>Language</legend>
-              {Object.entries(LANGS).map(([code, label]) => (
-                <label key={code}><input type="radio" name="language" checked={language === code} onChange={() => setLanguage(code)} />{label}</label>
-              ))}
-            </fieldset>
-            <label>Your name<input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} /></label>
-            <fieldset>
-              <legend>Break the courier system (TMS) on purpose</legend>
-              {FAULTS.map(([code, label]) => (
-                <label key={code} className="check"><input type="checkbox" checked={faults.includes(code)} onChange={() => toggle(code)} />{label}</label>
-              ))}
-            </fieldset>
-            <button className="primary" disabled={starting}>{starting ? 'Starting the chat' : id ? 'Start a new chat' : 'Start the chat'}</button>
+          {!id && <p>You play the customer. Reply on the phone and watch what gets written to the courier system.</p>}
+          <form onSubmit={(e) => { e.preventDefault(); start() }}>
+            <div className="setup">
+              <label>Why the delivery failed
+                <select value={reason} onChange={(e) => setReason(e.target.value)}>
+                  {Object.entries(REASONS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+                </select>
+              </label>
+              <label>Language
+                <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+                  {Object.entries(LANGS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+                </select>
+              </label>
+              <button className="primary" disabled={starting}>{starting ? 'Starting the chat' : id ? 'Start a new chat' : 'Start the chat'}</button>
+            </div>
+            <details>
+              <summary>Your name, and ways to break the courier system{faults.length > 0 && ` (${faults.length} on)`}</summary>
+              <label>Your name<input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} /></label>
+              <fieldset>
+                <legend>Break the courier system (TMS) on purpose</legend>
+                {FAULTS.map(([code, label]) => (
+                  <label key={code} className="check"><input type="checkbox" checked={faults.includes(code)} onChange={() => toggle(code)} />{label}</label>
+                ))}
+              </fieldset>
+            </details>
             {error && <Problem error={error} />}
           </form>
+          <h2>{id ? 'Watch another example' : 'Or watch an example play by itself'}</h2>
+          <div className={id ? 'examples short' : 'examples'}>
+            {EXAMPLES.map((e) => (
+              <button key={e.title} disabled={starting} aria-pressed={!!id && e === example} onClick={() => start(e)}>
+                <strong>{e.title}</strong>
+                {!id && <span>{e.shows}</span>}
+              </button>
+            ))}
+          </div>
+          {starting ? <p className="shows" role="status">Making a test parcel in the courier system</p> : id && example && <p className="shows">{example.shows}</p>}
         </section>
-        <Live key={id ?? 'none'} id={id} reason={params.get('reason') ?? reason} language={params.get('language') ?? language} phone={phone} />
+        <Live key={id ?? 'none'} id={id} steps={example?.steps ?? []} reason={params.get('reason') ?? reason} language={params.get('language') ?? language} phone={phone} />
       </main>
     </>
   )
@@ -87,7 +106,9 @@ const NEXT: Record<string, string> = {
   nothing: 'There is no follow-up left for this chat.',
 }
 
-function Live({ id, reason, language, phone }: { id: string | null; reason: string; language: string; phone: React.RefObject<HTMLElement | null> }) {
+type LiveProps = { id: string | null; steps: string[]; reason: string; language: string; phone: React.RefObject<HTMLElement | null> }
+
+function Live({ id, steps, reason, language, phone }: LiveProps) {
   const chat = usePoll<Chat>(id && `/api/chat/${id}`, 2000)
   const trace = usePoll<Trace>(id && `/api/chat/${id}/trace`, 1500)
   const [text, setText] = useState('')
@@ -96,6 +117,8 @@ function Live({ id, reason, language, phone }: { id: string | null; reason: stri
   const [note, setNote] = useState('')
   const [error, setError] = useState<Error>()
   const [callId, setCallId] = useState('')
+  const [left, setLeft] = useState(steps)      // what the example still has to say
+  const list = useRef<HTMLDivElement>(null)
   const realCalls = usePoll<{ real_calls: boolean }>('/api/voice/status').data?.real_calls
   const data = chat.data
   const call = data?.call
@@ -105,6 +128,12 @@ function Live({ id, reason, language, phone }: { id: string | null; reason: stri
   useEffect(() => {
     if (ringing) setCallId(ringing)
   }, [ringing])
+
+  // The newest step is at the bottom, so the list follows along like a chat does.
+  const seen = trace.data?.timeline.length
+  useEffect(() => {
+    if (list.current) list.current.scrollTop = list.current.scrollHeight
+  }, [seen])
 
   function closeCall() {
     setNote('')
@@ -120,6 +149,7 @@ function Live({ id, reason, language, phone }: { id: string | null; reason: stri
       await Promise.all([chat.reload(), trace.reload()])
     } catch (e) {
       setError(e as Error)
+      setLeft([])
     }
   }
 
@@ -137,6 +167,20 @@ function Live({ id, reason, language, phone }: { id: string | null; reason: stri
   const saved = data?.messages.slice(before).some((m) => m.sender === 'customer')
   const skip = () => run(async () => setNote(NEXT[(await api<{ did: string }>(`/api/chat/${id}/skip-wait`, {})).did] ?? ''))
 
+  // An example says its next line once the agent has answered and there was time to read the answer.
+  const next = left[0]
+  const last = data?.messages.at(-1)
+  const playable = !!next && !!data && !pending && !callId
+  useEffect(() => {
+    if (!playable) return
+    const timer = setTimeout(async () => {
+      if (next === NO_REPLY) await skip()
+      else await send(next)
+      setLeft((lines) => lines.slice(1))
+    }, Math.min(1500 + 15 * (last?.text.length ?? 0), 4000))
+    return () => clearTimeout(timer)
+  }, [playable, next, left.length, last?.id])
+
   return (
     <>
       <section className="phone-column" ref={phone} aria-label="The customer's phone">
@@ -145,24 +189,34 @@ function Live({ id, reason, language, phone }: { id: string | null; reason: stri
             <strong>{data?.brand ?? 'Your phone'}</strong>
             <span>{data ? `${data.item}, ${rupees(data.amount)} cash on delivery` : 'The customer sees only this'}</span>
           </div>
-          {!id && <p className="phone-empty">Press <b>Start the chat</b> and the first message arrives here, as it would on the customer's phone.</p>}
+          {!id && <p className="phone-empty">Press <b>Start the chat</b> or pick an example. The first message arrives here, as it would on the customer's phone.</p>}
           {id && !data && !chat.error && <p className="phone-empty" role="status">Opening the chat</p>}
           {id && !data && chat.error && <div className="phone-empty"><Problem error={chat.error} retry={chat.reload} /><p>Or start a new chat from the form.</p></div>}
           {data && <Bubbles messages={data.messages} mine="customer" pending={saved ? '' : pending} working={!!pending} />}
           {data && (
             <div className="composer">
-              <div className="suggestions" aria-label="Suggested replies">
-                {suggestions(reason, language).map((s) => <button key={s} disabled={!!pending} onClick={() => send(s)}>{s}</button>)}
-              </div>
-              <form onSubmit={(e) => { e.preventDefault(); send(text) }}>
-                <input aria-label="Your reply" placeholder="Type any reply" value={text} onChange={(e) => setText(e.target.value)} />
-                <button className="primary" disabled={!!pending || !text.trim()}>Send</button>
-              </form>
+              {data.status === 'opted_out' && !next && <p className="note">This customer said STOP, so they get no more messages.</p>}
+              {next ? (
+                <div className="playing">
+                  <p role="status">{next === NO_REPLY ? <>Next: the customer <b>does not reply</b></> : <>Next: <b dir="auto">{next}</b></>}</p>
+                  <button onClick={() => setLeft([])}>Stop and reply myself</button>
+                </div>
+              ) : (
+                <>
+                  <div className="suggestions" aria-label="Suggested replies">
+                    {suggestions(data.asking, reason, language).map((s) => <button key={s} disabled={!!pending} onClick={() => send(s)}>{s}</button>)}
+                  </div>
+                  <form onSubmit={(e) => { e.preventDefault(); send(text) }}>
+                    <input aria-label="Your reply" placeholder="Type any reply" value={text} onChange={(e) => setText(e.target.value)} />
+                    <button className="primary" disabled={!!pending || !text.trim()}>Send</button>
+                  </form>
+                </>
+              )}
             </div>
           )}
           {callId && data && <div className="call-over"><CallScreen callId={callId} brand={data.brand} onEnded={closeCall} /></div>}
         </div>
-        {data && <button onClick={skip} disabled={!!pending || !!callId}>Customer does not reply: skip the wait</button>}
+        {data && !next && data.status === 'waiting' && !data.human && <button onClick={skip} disabled={!!pending || !!callId}>Customer does not reply: skip the wait</button>}
         <p className="note" role="status">{note}</p>
         {realCalls && data?.status === 'waiting' && !data.human && <RingMe id={id!} onCalled={() => setCallId('')} />}
         {error && <Problem error={error} />}
@@ -189,7 +243,7 @@ function Live({ id, reason, language, phone }: { id: string | null; reason: stri
                 </tbody>
               </table>
             )}
-            <Timeline entries={trace.data.timeline} />
+            <div className="steps" ref={list} tabIndex={0} role="region" aria-label="Steps so far"><Timeline entries={trace.data.timeline} /></div>
             {trace.data.reading.length > 0 && (
               <details className="reading">
                 <summary>What the agent understood from each reply</summary>

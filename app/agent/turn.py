@@ -7,6 +7,7 @@ Every customer message takes the same steps:
 4. Save the new state together with the answer, which says what the TMS really did.
 No database session is open while we wait for the TMS or the AI.
 """
+import re
 import threading
 from dataclasses import replace
 
@@ -344,8 +345,14 @@ def _about(db, chat: Conversation, before=None) -> tuple[Ndr, store.Brand, Parce
         reason=ndr.reason if ndr.reason in REASONS else "CUSTOMER_NOT_REACHABLE", remark=ndr.remark,
         address=Address(ndr.line1, "", ndr.city, ndr.pincode),
         cod_amount=0 if ndr.payment_mode == "PREPAID" else int(ndr.cod_amount), items=ndr.items[0]["name"] if ndr.items else "",
-        brand=ndr.brand, allowed=tuple(brand.actions), awb=ndr.awb)
+        brand=ndr.brand, allowed=tuple(brand.actions), awb=ndr.awb, name=_first_name(ndr.customer_name))
     return ndr, brand, _moved(parcel, corrected.payload) if corrected else parcel
+
+
+def _first_name(name: str | None) -> str:
+    """For the greeting. Nothing if the shop saved something that is not a name, such as a number or an email."""
+    first = (name or "").strip().split(" ")[0]
+    return first if 1 < len(first) <= 20 and not re.search(r"[\d@_/<>{}]", first) else ""
 
 
 def _moved(parcel: Parcel, payload: dict) -> Parcel:

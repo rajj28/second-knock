@@ -260,8 +260,9 @@ def test_a_chat_cannot_grow_for_ever(web, monkeypatch):
 def test_one_visitor_cannot_use_up_the_page_for_the_others(web):
     def tries(visitor):
         body = {"reason": "ADDRESS_ISSUE", "language": "en", "name": "Priya"}
-        return [web.post("/api/try", json=body, headers={"x-visitor": visitor}).status_code for _ in range(11)]
-    assert tries("1.1.1.1") == [200] * 10 + [429]
+        return [web.post("/api/try", json=body, headers={"x-visitor": visitor}).status_code for _ in range(31)]
+    codes = tries("1.1.1.1")
+    assert 429 not in codes[:30] and codes[30] == 429
     assert tries("2.2.2.2")[0] == 200
 
 
@@ -334,7 +335,10 @@ def test_the_history_is_in_plain_words():
     assert words("WRITE_REJECTED", kind="reattempt", code="SUNDAY") == "Delivery. There are no deliveries on Sunday."
     assert words("PINCODE_REJECTED", pincode="744101", why="not serviceable") == "744101: the courier does not deliver there"
     assert words("SENT_TO_DESK", reason="No reply") == "No reply"
-    assert words("CALL_ENDED", status="done", pressed="1") == "status: done, pressed: 1"
+    assert words("CALL_STARTED", carrier="browser") == "In the browser"
+    assert words("CALL_ENDED", status="done", pressed="1") == "Answered. Pressed 1"
+    assert words("CALL_ENDED", status="missed", pressed=None) == "Not answered"
+    assert words("SOMETHING_NEW", size=1, pressed=None) == "size: 1"
 
 
 def test_a_person_cannot_promise_money_either(web, case):

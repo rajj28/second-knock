@@ -22,12 +22,21 @@ class FaultTransport(httpx.BaseTransport):
             return httpx.Response(500, json={"error": {"code": "INTERNAL", "message": "Simulated"}}, request=request)
         if fault == "slow":
             clock.sleep(SLOW_SECONDS)
-        response = self.inner.handle_request(request)
-        if fault == "lost_answer":          # the TMS has done the work, we never hear about it
+        try:
+            response = self.inner.handle_request(request)
+        except httpx.TransportError:        # a real failure came first, so ours waits for the next try
+            self._put_back(request, fault)
+            raise
+        if fault == "lost_answer" and not response.is_success:      # only the answer to a done write can get lost
+            self._put_back(request, fault)
+        elif fault == "lost_answer":        # the TMS has done the work, we never hear about it
             response.read()
             response.close()
             raise httpx.ReadTimeout("Simulated lost answer", request=request)
         return response
+
+    def _put_back(self, request: httpx.Request, fault: str) -> None:
+        self.fired.discard((request.url.path.split("/")[-2], fault))
 
     def _take(self, request: httpx.Request) -> str:
         parts = request.url.path.split("/")             # /v1/shipments/{awb}/{action}

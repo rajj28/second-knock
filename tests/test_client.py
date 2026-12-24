@@ -23,6 +23,25 @@ def client_of(fake, key="key-a"):
     return tms.TmsClient(key, transport=fake.transport())
 
 
+def test_a_lost_answer_waits_for_a_write_that_was_done():
+    """On a bad line the first try may never arrive. The visitor still has to see the answer to the second one get lost."""
+    answers = [httpx.ConnectError("down"), httpx.Response(500), httpx.Response(200), httpx.Response(200)]
+
+    def tms_server(request):
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    line = httpx.Client(transport=FaultTransport(httpx.MockTransport(tms_server), ["lost_answer"]), base_url="http://tms")
+    with pytest.raises(httpx.ConnectError):
+        line.post("/v1/shipments/A1/reattempt")
+    assert line.post("/v1/shipments/A1/reattempt").status_code == 500
+    with pytest.raises(httpx.ReadTimeout):
+        line.post("/v1/shipments/A1/reattempt")
+    assert line.post("/v1/shipments/A1/reattempt").status_code == 200
+
+
 def test_reads_retry_through_every_fault(fake):
     awb = fake.add_ndr()["awb"]
     fake.fail("server_error", "connect_error", "reset", "rate_limited", "lost_answer")

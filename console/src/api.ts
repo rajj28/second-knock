@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 export type Message = { id: number; sender: 'customer' | 'agent' | 'desk'; text: string; at: string; why?: Record<string, unknown> }
 export type Chat = {
-  brand: string; item: string; amount: number; awb: string; status: string; human: boolean
+  brand: string; item: string; amount: number; awb: string; status: string; human: boolean; asking: string
   messages: Message[]; call: { id: string; status: string; carrier: string } | null
 }
 export type Entry = { at: string; kind: string; title: string; detail: unknown; source?: 'ours' | 'tms' }

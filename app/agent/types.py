@@ -27,6 +27,7 @@ class Parcel:
     brand: str = ""
     allowed: tuple = ACTIONS
     awb: str = ""                      # the customer sees only its last four characters
+    name: str = ""                     # first name, only for the greeting
 
 
 @dataclass

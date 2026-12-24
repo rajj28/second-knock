@@ -56,9 +56,25 @@ legend { padding: 0; margin-bottom: 6px; font-weight: 500; }
 
 /* Try it */
 .try { display: grid; grid-template-columns: minmax(280px, 340px) minmax(340px, 390px) minmax(0, 1fr); gap: 28px; max-width: 1440px; margin: 0 auto; padding: 20px; align-items: start; }
-.intro h1 { font-size: 1.75rem; }
-.intro form { margin-top: 16px; }
-.intro form > .primary { width: 100%; min-height: 44px; }
+.intro h1 { font-size: 1.75rem; text-wrap: balance; }
+.intro.small h1 { font-size: 1.2rem; }
+.intro h2 { margin: 18px 0 8px; }
+.setup { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: end; margin: 14px 0 10px; }
+.setup label { margin: 0; }
+.setup .primary { min-height: 40px; }
+.intro details > label { margin-top: 10px; }
+.examples { display: grid; gap: 8px; }
+.examples button { display: grid; gap: 2px; align-content: start; padding: 9px 12px; text-align: left; font-weight: 400; }
+.examples button:hover:not(:disabled) { border-color: var(--accent); }
+.examples button[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.examples strong { font-weight: 600; }
+.examples span { font-size: 0.9rem; line-height: 1.35; color: var(--muted); }
+.examples.short { display: flex; flex-wrap: wrap; gap: 6px; }
+.examples.short button { min-height: 32px; padding: 3px 11px; border-radius: 16px; font-size: 0.9rem; }
+.examples.short strong { font-weight: 500; }
+.shows { margin: 10px 0 0; }
+.playing { display: grid; gap: 8px; padding: 4px; }
+.playing p { margin: 0; overflow-wrap: anywhere; }
 .phone-column { display: grid; gap: 8px; scroll-margin-top: 8px; }
 .phone { position: relative; display: flex; flex-direction: column; height: clamp(540px, calc(100vh - 150px), 760px); border: 8px solid var(--ink); border-radius: 30px; overflow: hidden; background: var(--chat); }
 @media (prefers-color-scheme: dark) { .phone { border-color: var(--line); } }
@@ -66,11 +82,18 @@ legend { padding: 0; margin-bottom: 6px; font-weight: 500; }
 .phone-head span { font-size: 0.85rem; color: var(--muted); }
 .phone-empty { margin: auto; padding: 24px; text-align: center; }
 .call-over { position: absolute; inset: 0; overflow: auto; background: var(--paper); }
-.call-over .call { width: 100%; min-height: 100%; border: 0; border-radius: 0; }
+.call-over .call { display: flex; flex-direction: column; width: 100%; min-height: 100%; height: 100%; padding: 14px 16px; border: 0; border-radius: 0; }
+.call-over .call-captions { flex: 1 1 0; min-height: 4.5rem; max-height: none; }
+.call-over .call-choices { margin: 8px 0; }
+.call-over .call-pad { gap: 6px 10px; }
+.call-over .call-pad button { height: 2.75rem; }
+.call-over .call-actions { margin-top: 10px; }
+.call-over .call-ringing { margin: auto 0 28px; }
 .note { margin: 0; min-height: 1.45em; }
 /* The call screen's own green button has white text, which is too faint on the light green used in dark mode. */
 .call-over .call button.call-accept { color: var(--on-accent); }
 .behind h2 { margin-top: 0; }
+.steps { max-height: calc(100vh - 230px); min-height: 200px; overflow-y: auto; padding-top: 10px; }
 
 /* Chat */
 .bubbles { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 12px; }
@@ -197,15 +220,26 @@ dialog h2 { margin-top: 0; }
 .narrow-only { display: none; }
 
 @media (max-width: 1150px) {
-  .try { grid-template-columns: minmax(260px, 1fr) minmax(340px, 390px); }
-  .behind { grid-column: 1 / -1; }
+  /* The steps behind the chat go under the examples, so that they stay in view next to the phone. */
+  .try { grid-template-columns: minmax(260px, 1fr) minmax(340px, 390px); grid-template-rows: auto 1fr; gap: 20px 28px; }
+  .phone-column { grid-column: 2; grid-row: 1 / 3; position: sticky; top: 12px; }
+  .behind { grid-column: 1; grid-row: 2; }
+  .steps { max-height: max(225px, calc(100vh - 575px)); }
+  .setup { grid-template-columns: 1fr 1fr; }
+  .setup .primary { grid-column: 1 / -1; }
+  .intro.small .setup { grid-template-columns: 1.3fr 0.8fr auto; }
+  .intro.small .setup .primary { grid-column: auto; }
+  .examples { grid-template-columns: 1fr 1fr; }
   .row { grid-template-columns: 1fr 1.2fr 1fr 1.2fr 70px; }
   .row > :nth-child(5) { display: none; }
   .numbers { grid-template-columns: repeat(3, 1fr); }
   .brand form { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 760px) {
-  .try { grid-template-columns: minmax(0, 1fr); padding: 14px 12px; gap: 20px; }
+  .try { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 14px 12px; gap: 20px; }
+  .phone-column, .behind { grid-column: 1; grid-row: auto; position: static; }
+  .steps { max-height: none; }
+  .examples { grid-template-columns: 1fr; }
   .intro h1 { font-size: 1.5rem; }
   .phone { height: 660px; max-height: calc(100vh - 20px); border-width: 5px; border-radius: 22px; }
   .page { padding: 12px 12px 40px; }
