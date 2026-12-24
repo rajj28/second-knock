@@ -11,8 +11,11 @@ _CLAUSE_END = re.compile(r"[.,;:!?।॥()\n…]+$")
 # English words that people mistype in ways that change the result. Longer words only: short ones are too alike.
 KEY_WORDS = ("tomorrow morning afternoon evening monday tuesday wednesday thursday friday saturday sunday cancel "
              "address delivery deliver return confirm message payment discount pincode landmark").split()
-_NOT_TYPOS = {"cancelled", "canceled", "delivered", "returned", "confirmed", "messages", "deliveries", "delivering",
+_NOT_TYPOS = {"cancer", "cancelled", "canceled", "delivered", "returned", "confirmed", "messages", "deliveries", "delivering",
               "returning", "messaging", "messaged", "addresses", "mornings", "evenings", "payments", "messenger"}
+
+
+_SHORT_DAYS = {"2mor+ow|2moro|2mro|2mrw|2mrow|tmr+w|tmoro|tomorow|tomow|tomoro|tommorow|tomm?or+ow": "tomorrow", "2day|2dy": "today", "2nite|2night": "tonight", "aftr": "after"}
 
 
 def clean(raw: str) -> str:
@@ -21,6 +24,9 @@ def clean(raw: str) -> str:
     text = "".join(ch for ch in text if unicodedata.category(ch) != "Cf")
     text = "".join(str(unicodedata.decimal(ch)) if ch.isdecimal() else ch for ch in text)
     text = re.sub(r"\bb4(?= (?:noon|lunch|evening|evng|eve|night|dinner|[1-9]\b|1[0-2]\b))", "before", text)       # "b4 noon", but not flat B4
+    text = re.sub(r"\b(\d{1,2})[-–]?ish\b", r"\1 ish", text)
+    for short, whole in _SHORT_DAYS.items():
+        text = re.sub(rf"\b(?:{short})\b", whole, text, flags=re.IGNORECASE)
     return re.sub(r"\b([ap])\. ?m\b\.?", r"\1m", text, flags=re.IGNORECASE)
 
 

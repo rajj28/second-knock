@@ -83,3 +83,5 @@ tomorrow is fine but not in the morning, afternoon please|22 afternoon !morning
 let's do Wednesday afternoon instead of tomorrow evening|23 afternoon
 actually make it Thursday instead of Wednesday|24 - x23
 rather than tomorrow, Wednesday|23 - x22
+bring it on Tuesday evening, that is my last chance|22 evening
+hv a meeting tmrw. make it wednesday afternoon instead|23 afternoon

@@ -25,6 +25,7 @@ function headline(m: Metrics): [string, string, string][] {
     ['Returned', `${m.returned}`, 'Parcels the customer asked to send back.'],
     ['Asked us to stop', `${m.opted_out}`, 'Customers who opted out. They get no more messages.'],
     ['Nobody came', `${m.nobody_came}`, 'Customers who say the rider never visited.'],
+    ['Rider complaints', `${m.complaints}`, 'Rude, asked for extra money, told to fetch the parcel, or marked as delivered by mistake.'],
   ]
 }
 

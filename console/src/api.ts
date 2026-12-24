@@ -25,7 +25,7 @@ export type Replayed = { turns: { text: string; then: Turn; now: Turn; same: boo
 type Turn = { replies: unknown[]; writes: unknown[] }
 export type Metrics = Record<
   'received' | 'contacted' | 'replied' | 'resolved' | 'rescued' | 'needs_person' | 'opted_out' |
-  'returned' | 'nobody_came' | 'model_cost_inr' | 'message_cost_inr' | 'call_cost_inr' | 'double_bookings' | 'simulated', number
+  'returned' | 'nobody_came' | 'complaints' | 'model_cost_inr' | 'message_cost_inr' | 'call_cost_inr' | 'double_bookings' | 'simulated', number
 > & {
   rescued_percent: number | null; reached_percent: number | null
   median_minutes_to_resolve: number | null; median_minutes_to_first_message: number | null; median_minutes_to_first_message_day_failures: number | null; cost_per_rescue_inr: number | null

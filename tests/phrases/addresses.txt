@@ -49,3 +49,13 @@ Flat 6, Rose Villa, five sixty 038|Flat 6, Rose Villa||560038
 வீடு 6, காந்தி தெரு, 641012. இந்த அட்ரஸுக்கு அனுப்புங்க|வீடு 6, காந்தி தெரு||641012
 veedu 6, Gandhi theru, 641012. indha address ku anupunga|veedu 6, Gandhi theru||641012
 The address is Ram Janki Apartment, Flat 301, Kankarbagh, pincode 800012|Ram Janki Apartment, Flat 301, Kankarbagh||800012
+Flat 6, Morning Glory Heights, bank ke paas, 411021|Flat 6, Morning Glory Heights|bank|411021
+the Pune one is 411021, everything else is the same|||411021
+my home is 600020|||600020
+please add a landmark: Durga temple||Durga temple|
+லேண்ட்மார்க் மட்டும் மாத்துங்க, பழைய தபால் நிலையம்||பழைய தபால் நிலையம்|
+அருகில் முருகன் கோவில்||முருகன் கோவில்|
+Shop 11, Gandhi Market, near Clock Tower, 4110|Shop 11, Gandhi Market|Clock Tower|4110
+ek 3 zyada lag gaya tha, 411021 hai|||411021
+18, Lotus Street, Adyar, 600020|18, Lotus Street, Adyar||600020
+7A/12, Lake View Apartments, Kothrud, Pune 411021|7A/12, Lake View Apartments, Kothrud||411021

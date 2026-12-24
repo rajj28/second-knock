@@ -32,6 +32,7 @@ from app.store import Call, Conversation, Event, Message, ModelCall, Ndr, TmsWri
 
 MESSAGE_INR = 0.115
 CALL_MINUTE_INR = 4.6
+COMPLAINTS = ("MISSING_PARCEL", "EXTRA_MONEY", "RUDE_RIDER", "TOLD_TO_COLLECT")
 
 
 @dataclass
@@ -205,6 +206,7 @@ def metrics(db, days: int = 7) -> dict:
         "needs_person": sum(p.view == "needs_person" for p in parcels),
         "opted_out": sum(p.opted_out for p in contacted), "returned": sum(p.returned for p in parcels),
         "nobody_came": sum(p.has_event("NOBODY_CAME") for p in parcels),
+        "complaints": sum(any(p.has_event(kind) for kind in COMPLAINTS) for p in parcels),
         "cost_per_rescue_inr": round(total / rescued, 2) if rescued else None,
         "model_cost_inr": round(model, 2), "message_cost_inr": round(messages, 2), "call_cost_inr": round(calls, 2),
         "double_bookings": sum(p.booked_twice for p in parcels),

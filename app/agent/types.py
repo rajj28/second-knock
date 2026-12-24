@@ -75,6 +75,7 @@ class State:
     booked: dict = field(default_factory=dict)    # {"date", "slot"} once the TMS confirmed it
     returned: bool = False
     stranger: bool = False                 # they said it is the wrong number: no more details about the order
+    address_ok: bool = False               # they said the saved address is right, whatever the courier wrote
     no_landmark: bool = False              # they said there is none, so we stop asking
     misses: int = 0                        # messages in a row that brought us no further
     bad_pincodes: int = 0

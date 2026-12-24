@@ -35,12 +35,21 @@ _POLITE = phrases("bhai, bhaiya, yaar, please, pls, plz, ji, sir, ye, yeh, ab, a
 _VENDAM_ALONE = phrases("வேண்டாம், வேணாம், வேணா, வேண்டா, vendam, venam, venda, vena, vendaam")
 _JOINERS = phrases("and, then, but, also, aur, phir, fir, par, lekin, bas, और, फिर, पर, लेकिन, बस, மற்றும், பிறகு, அப்புறம், ஆனா, ஆனால், appuram, aana")
 _AROUND_STOP = phrases("actually, no, nope, enough, just, kindly, now, right now, everything, hey, hello, bas, abhi, bus, வேண்டாம், போதும், podhum")
+_NUMBER_NO = re.compile(r"(?<= )(gate|flat|lift|door|shop|room|house|tower|block|lane|plot|street|building) no(?= \w+ )")
 _WHY_NOT = re.compile(r"(?<= )why not(?= (?:\||$))")          # "Why not" says yes, "why not today?" asks
 _QUESTIONS = (("open_box", w.ASK_OPEN_BOX), ("when", w.ASK_WHEN), ("why", w.ASK_WHY), ("amount", w.ASK_AMOUNT), ("item", w.ASK_ITEM), ("who", w.ASK_WHO), ("where", w.ASK_WHERE))
 
 
+_STOP_MISTYPED = re.compile(r"\W*(?:stpo|sotp|stopp+|sto+op|sttop|tsop|st0p|stp|sstop|stop[a-z])\W*", re.IGNORECASE)      # the word alone
+
+
+_COMPLAINTS = (("missing", w.MISSING), ("extra_money", w.EXTRA_MONEY), ("rude", w.RUDE), ("collect", w.COLLECT), ("bereaved", w.BEREAVED))
+
+
 def says_stop(message: str) -> bool:
     """True for "stop writing to me", also inside a longer message. Not for "stop the delivery" or "bus stop"."""
+    if _STOP_MISTYPED.fullmatch(message):
+        return True
     words = Words(message)
     words.take(w.NOT_STOP)
     if words.has(w.STOP):
@@ -77,6 +86,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     asks = out.asks
     if out.stop:
         _hide_stop(words)
+        words.take(w.NO_BOT)
 
     words.take(w.NEVER_MIND)
     never = words.has(w.NEVER)
@@ -108,12 +118,18 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
 
     if words.take(w.CALL_FIRST):
         asks.add("call_first")
+    if words.take(w.NO_BOT):
+        asks.add("desk")
+    for name, pattern in _COMPLAINTS:
+        if words.take(pattern):
+            asks.add(name)
+    not_now = "bereaved" in asks and words.has(w.NOT_NOW)
     words.take(w.NEUTRAL)
     amounts = [int(number) for match in MONEY.findall(words.text) for number in re.findall(r"\d+", match)]
     if expecting not in ("address", "house", "landmark", "pincode"):
         amounts += [int(number) for match in BID.findall(words.text) for number in match if number and int(number) >= 50]
     discount = words.take(w.DISCOUNT) or any(cod_amount and amount < cod_amount for amount in amounts)
-    if discount and not (cod_amount and cod_amount in amounts):
+    if discount and "extra_money" not in asks and not (cod_amount and cod_amount in amounts):
         asks.add("discount")
     if words.take(w.KEEP):
         asks.add("keep")
@@ -134,6 +150,10 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.add("exchange")
     if words.take(w.PAID):
         out.question = "paid"
+    words.take(_BOUGHT_ONLINE)                        # "I ordered it online last week" is no wish to pay online
+    changed_mind = words.has(w.CHANGED_MIND) and expecting != "return" and not (out.day or out.slot or words.has(w.DELIVER))
+    if changed_mind:                                  # "I've changed my mind, keep it"
+        asks.discard("keep")
     if words.take(w.NOT_PREPAID):
         asks.add("cod")
 
@@ -145,6 +165,9 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     if words.has(w.NOT_ORDERED):
         asks.add("not_ordered")
     returning = words.places(w.RETURN) | words.places(w.NOT_ORDERED)
+    if out.not_days or out.not_slots:                 # "don't deliver it tomorrow": another day is fine
+        not_then = _clauses_of(words, words.places(_DONT_BRING)) & dated
+        returning = {place for place in returning if _clause_at(words, place) not in not_then}
     cancelling = words.places(_CANCEL) & returning
     unwanted = {place for place in words.places(w.DONT_WANT) if _clause_at(words, place) not in dated}
     again = expecting == "return" and "keep" not in asks and "?" not in message and bool(returning or words.has(w.RETURN_AGAIN)) and not _NOT_BACK.search(words.text)
@@ -162,10 +185,19 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
             asks.add("keep")                          # "வேண்டாம் விடுங்க, அம்மா வேணும்னு சொல்றாங்க": now they want it
         elif not moved and (alone or expecting != "return"):   # to "shall I send it back?" it could mean either
             asks.add("return")
+    if not_now:                                       # "my father died, not now" is no return
+        asks.discard("return")
+        asks.add("later")
     words.take(w.IF_POSSIBLE)
     condition = words.has(w.CONDITION)
     if returning and condition and out.not_days and not out.day:   # "if not by tomorrow, cancel": they want tomorrow
         out.day, out.not_days = min(out.not_days), set()
+    if changed_mind and "keep" not in asks:
+        asks.add("return")
+    if "prepaid" in asks and "exchange" in asks and not (words_said.has(w.SIZE) or words_said.has(w.DAMAGED)):
+        asks.discard("exchange")                      # "UPI ku maathi kudunga": change the payment, not the product
+    if "return" in asks and "exchange" in asks and not (words_said.has(w.SWAP) or _EXCHANGE_SAID.search(words_said.text)):
+        asks.discard("exchange")                      # "wrong size, take it back": there is nothing left to exchange
     if "keep" in asks or condition or ("discount" in asks and words.has(w.OTHERWISE)):   # "50% off or I cancel"
         asks.discard("return")
 
@@ -182,6 +214,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     out.question = out.question or ("where" if waiting else "")
     anytime = words.take(w.ANYTIME)
     words.text = _WHY_NOT.sub("no problem", words.text)
+    words.text = _NUMBER_NO.sub(r"\1 ~", words.text)      # "yes gate no 2"
     for name, pattern in _QUESTIONS:
         if words.take(pattern) and not out.question:
             out.question = name
@@ -189,6 +222,11 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         words.take(_DESTINATION)
     if out.day or out.slot or words.has(w.DELIVER):
         words.take(w.NO_CALL)
+    if words.take(w.GATE_DESK):                       # "leave it at the security desk"
+        asks.add("someone_else")
+    if "call_first" in asks:
+        words.take(_PHONE_ME)                         # "ek phone kar dena" before coming is a note, no wish to talk
+    words.take(_NO_CALL_CAME)                         # "the boy did not even call me"
     called = _clauses_of(words, words.places(w.PERSON))
     if words.take(w.PERSON):
         asks.add("desk")
@@ -196,7 +234,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
             out.day, out.slot = None, ""
     if words.take(w.SOMEONE_ELSE):
         asks.add("someone_else")
-    if words.take(w.LATER) and not (out.day or out.slot) and not (again and unwanted):   # "not later either, send it back"
+    if words.take(w.LATER) and not (out.day or out.slot) and "not_ordered" not in asks and not (again and unwanted):   # "not later either, send it back"
         asks.add("later")
     if words.has(w.FORGET_IT):
         asks.add("forget_it")
@@ -209,7 +247,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     if anytime:
         asks.add("anytime")
     if out.reply != "no":
-        out.reply = _yes_or_no(words, details)
+        out.reply = _yes_or_no(words, details, bool(out.day or out.slot or "call_first" in asks) and not when.several)
+    words.take(w.COURIER)
     coming = _clauses_of(words, words.places(w.DELIVER))
     if coming - paying and "return" not in asks:          # "send me a UPI link" is not "send the parcel"
         asks.add("deliver")
@@ -249,10 +288,20 @@ def _hide_stop(words: Words) -> None:
     words.hide(stop | after | (set() if before & wish else before))
 
 
-def _yes_or_no(words: Words, details: set) -> str:
+# "Yes, but only after 6 please", "yes but ask him to call me": words that add no condition to the yes.
+_DONT_BRING = phrases("dont deliver*, do not deliver*, dont bring*, do not bring*, dont send*, do not send*")
+_PHONE_ME = phrases("call me*, phone me*, ring me*, please call, pls call, call please, call pls, call karo*, phone karo*, call kar do, call kar dijiye, call kijiye*, phone kijiye*, mujhe call*, mujhe phone*, कॉल करो*, कॉल कीजिए*, कॉल करें*, कॉल कर दीजिए*, फोन करो*, फोन कीजिए*, फोन करें*, मुझे कॉल*, मुझे फोन*, போன் பண்ணு*, போன் செய்யு*, கால் பண்ணு*, கால் செய்யு*, கூப்பிடு*, phone pannunga*, phone panunga*, call pannunga*, call panunga*, koopidu*, kupdu*")
+_NO_CALL_CAME = phrases("/(?:didnt|did not|didn t|never|not|nobody|noone|no one|without)(?: even)? (?:call|called|calling|phone|phoned|ring|rang) (?:me|us)(?: once)?/, /(?:kitni|itni|kitne) bar (?:call|phone) kar[^ ]*/, /(?:कितनी|इतनी) बार (?:कॉल|फोन|फ़ोन) कर[^ ]*/")
+_SMALL_EXTRAS = set("ek ஒரு oru karna karna phone call only just ask tell him them the boy guy to me and before after coming he she they comes come first by at please pls hi bas usko unko use bolna bolo bol dena kehna sirf mattum avar avara kitta kita solli sollunga".split())
+_BOUGHT_ONLINE = phrases("order* it online, order* online, order* this online, order* .. online, bought .. online, purchase* .. online, online order*, online se order*, online mangaya*, online mangwaya*, online kharid*")
+_EXCHANGE_SAID = re.compile(r" (?:exchang|replac|badal|badl|एक्सचेंज|बदल|रिप्लेस|எக்ஸ்சேஞ்ச்|மாத்தி|மாற்றி)")
+
+
+def _yes_or_no(words: Words, details: set, understood: bool = False) -> str:
+    """understood: a day, a time or "call me first" was read, so "yes, but after 6" is a yes with a detail."""
     fine = words.places(w.NOT_WORRIED)
     words.take(w.NOT_WORRIED)
-    no = words.places(w.NO)
+    no = {place for place in words.places(w.NO) if not _is_question(words, place) or len(words.left()) < 2}   # "there is no extra charge, right?"
     words.take(w.NO)
     yes = {place for place in words.places(w.YES) | _orders(words, details) if not _is_question(words, place)} | fine
     words.take(w.YES)
@@ -268,7 +317,7 @@ def _yes_or_no(words: Words, details: set) -> str:
         return "yes" if weak and not rest.left() and "~" not in words.text else ""
     rest.take(w.FILLER)
     rest.take(w.DELIVER)
-    if yes and condition and rest.left():             # "yes, but only if you open the box"
+    if yes and condition and rest.left() and not (understood and not no and all(word in _SMALL_EXTRAS or word.isdigit() and int(word) <= 12 for word in rest.left())):   # "yes, but only if you open the box"
         return "no" if no and max(no) > max(yes) else ""
     return "yes" if yes and (not no or max(yes) > max(no)) else "no"
 

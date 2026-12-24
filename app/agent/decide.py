@@ -53,6 +53,9 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
         return _to_desk(out, "other_parcel", "The customer wrote about another parcel")
     if "damaged" in said.asks:
         return _to_desk(out, "desk", "The customer says the parcel is damaged or was opened")
+    if "missing" in said.asks:
+        out.events.append(("MISSING_PARCEL", {}))
+        return _to_desk(out, "missing", "Marked as delivered, but the customer does not have it")
     if "received" in said.asks and "return" not in said.asks:     # "it came twice, take this one back" is a return
         return _to_desk(out, "desk", "The customer says the parcel is already there")
     if "exchange" in said.asks:
@@ -66,6 +69,10 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
         said.reply = ""
     if _only_an_impossible_day(state, said):
         return _to_desk(out, "desk", "The customer can only take a day that we cannot book")
+    if "bereaved" in said.asks:
+        if not (said.day or said.slot or said.asks & {"deliver", "return", "anytime"}):
+            return _to_desk(out, "condolence", "There was a death in the family, so a person handles this with care")
+        out.say.append(("sorry_loss", {}))
     _notes(out, said, parcel)
     if state.returned:
         return _after_return(out, said)
@@ -116,12 +123,21 @@ def _stranger(out: Decision) -> Decision:
     return _to_desk(out, "wrong_number" if first else "ask_desk", "The number may belong to someone else")
 
 
+# Said and noted first, then the chat goes on with the delivery.
+COMPLAINTS = {"extra_money": "EXTRA_MONEY", "rude": "RUDE_RIDER", "collect": "TOLD_TO_COLLECT"}
+
+
 def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
     """Things to say before the main answer. They never decide anything alone."""
     if "nobody_came" in said.asks:
         out.say.append(("nobody_came", {}))
         out.events.append(("NOBODY_CAME", {}))
         out.because = "The customer says nobody came, which is flagged for the courier"
+    for complaint, event in COMPLAINTS.items():
+        if complaint in said.asks:
+            out.say.append((complaint, {}))
+            out.events.append((event, {}))
+            out.because = "A complaint about the rider, which is noted for the team"
     if "no_landmark" in said.asks:
         out.state.no_landmark = True
     if said.asks & {"later", "return"}:                     # "my wife may have ordered it, I will ask her"
@@ -272,7 +288,7 @@ def _details(out: Decision, said: Reading, parcel: Parcel, serviceable) -> bool:
         return True
     if said.earliest and said.day and said.day > delivery_days()[-1] and not state.booked:
         state.day = state.slot = ""                                 # an earlier day would find nobody at home
-        _to_desk(out, "desk", "The customer is away until after the last day we can book")
+        _to_desk(out, "away", "The customer is away until after the last day we can book", {"date": delivery_days()[-1].isoformat()})
         return True
     if (wanted["reattempt"] or state.day) and not state.booked:
         _choose_slot(out)
@@ -461,6 +477,10 @@ def _agreed_to(state: State, said: Reading) -> list[dict]:
 def _remember(state: State, said: Reading) -> None:
     if "forget_it" in said.asks and state.asked == "confirm":      # "forget it, I will pay online"
         state.day = state.slot = ""
+    if "address_ok" in said.asks:
+        state.address_ok = True
+    elif "address" in said.asks and said.address == Address():
+        state.address_ok = False
     if "address" in said.asks and said.address == Address():        # "the address is wrong", and no new one yet
         state.pincode = state.city = ""
         if "pincode" in said.asks:
@@ -534,7 +554,7 @@ def _has_address(state: State) -> bool:
 
 def _full_address(state: State, parcel: Parcel) -> Address:
     """The saved address with the customer's changes on top. A pincode that is in doubt is not taken over."""
-    doubted = "pincode" in parcel.remark.lower() or state.bad_pincodes
+    doubted = "pincode" in parcel.remark.lower() and not state.address_ok or state.bad_pincodes
     saved = Address(parcel.address.line1, "" if state.line1 else parcel.address.landmark, parcel.address.city,
                     "" if doubted else parcel.address.pincode)
     return merge(saved, Address(state.line1, state.landmark, state.city, state.pincode))
@@ -556,7 +576,7 @@ def _address_question(out: Decision, said: Reading, parcel: Parcel, serviceable)
                 _ask(out, "pincode", parcel)
             return True
     address = _full_address(state, parcel)
-    missing_house = "house" in parcel.remark.lower()                # the courier says the saved one has no house number
+    missing_house = "house" in parcel.remark.lower() and not (state.address_ok or state.landmark or state.pincode)                # the courier says the saved one has no house number
     if "address" in said.asks and said.address == Address():
         question = "pincode" if "pincode" in said.asks else "address"
     elif not has_house(state.line1 if missing_house else address.line1):

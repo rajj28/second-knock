@@ -1,5 +1,11 @@
 # These opt the customer out, also in the middle of a longer message.
 STOP
+STPO
+stopp
+இனிமே மெசேஜ் அனுப்பாதீங்க
+உங்க list-ல இருந்து என்னை எடுத்துடுங்க
+मुझे अपनी लिस्ट से हटा दीजिए
+अब कोई संदेश मत भेजना
 stop messaging me
 Stop sending me messages every evening
 Stop messaging me about paying online
@@ -44,3 +50,6 @@ parcel band karo
 stop the delivery
 my whatsapp was off
 my phone was off, I got no message
+abhi message mat karo, meeting me hu, shaam ko baat karte hai
+don't text my wife, text me
+store

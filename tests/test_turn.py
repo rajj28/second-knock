@@ -200,6 +200,17 @@ def test_the_agent_is_silent_while_a_person_has_the_chat(world):
     assert chat.booked == [(TUESDAY, "evening")]
 
 
+def test_after_the_hand_back_the_agent_answers_what_was_written_meanwhile(world):
+    chat = Chat(world)
+    take(chat)
+    chat.says("tomorrow evening please")
+    [reply] = turn.hand_back(chat.id)
+    assert "Tuesday, 22 December" in reply and chat.writes == []
+    chat.says("yes")
+    assert chat.booked == [(TUESDAY, "evening")]
+    assert turn.hand_back(chat.id) == []
+
+
 def test_stop_counts_while_a_person_has_the_chat(world):
     chat = Chat(world)
     take(chat)

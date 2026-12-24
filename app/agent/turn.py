@@ -100,22 +100,31 @@ def receive(conversation_id: str, text: str) -> list[str]:
                 return []
             if chat.status == "desk" and (chat.desk_reason or "").startswith(NO_REPLY):
                 chat.status, chat.desk_reason = "waiting", None     # nobody was promised a person, and here is the reply
-        deadline = clock.monotonic() + (SECONDS_IN_TESTS if chat.channel == "eval" else SECONDS)
-        said, seen = reader.read(text, State.from_json(chat.state), chat.language, parcel, _private(ndr, parcel), chat.id, chat.channel)
-        texts = _news(chat.id, LATE_SECONDS)
-        with store.session() as db:             # the news may have changed the state or the address
-            chat = db.get(Conversation, conversation_id)
-            parcel = _about(db, chat)[2]
-        state = State.from_json(chat.state)
-        out = decide.decide(state, said, parcel, _pincode_check(chat))
-        if state.asked == "confirming" and out.status == "desk":    # a change of mind: drop what the TMS has not seen yet
-            with store.session() as db:
-                writer.cancel_planned(db, chat.ndr_id)
-        if secret and not stop:
-            out.say.insert(0, ("no_secrets", {}))
-        why = {"read": reader.labels(said), "decided": out.because, "model_saw": seen, "reader": said.source}
-        out, rows = _carry_out(chat.id, out, parcel, deadline - clock.monotonic())
-        return texts + _finish(chat.id, out, rows, said.language, (message.id, why), last_words=first_stop)
+        return _answer(chat.id, message.id, text, first_stop, secret)
+
+
+def _answer(conversation_id: str, message_id: int, text: str, first_stop: bool = False, secret: bool = False) -> list[str]:
+    """Reads the text, decides, tells the TMS and writes the reply. The caller holds the lock of this chat."""
+    with store.session() as db:
+        chat = db.get(Conversation, conversation_id)
+        ndr, _, parcel = _about(db, chat)
+    stop = first_stop or rules.says_stop(text)
+    deadline = clock.monotonic() + (SECONDS_IN_TESTS if chat.channel == "eval" else SECONDS)
+    said, seen = reader.read(text, State.from_json(chat.state), chat.language, parcel, _private(ndr, parcel), chat.id, chat.channel)
+    texts = _news(chat.id, LATE_SECONDS)
+    with store.session() as db:             # the news may have changed the state or the address
+        chat = db.get(Conversation, conversation_id)
+        parcel = _about(db, chat)[2]
+    state = State.from_json(chat.state)
+    out = decide.decide(state, said, parcel, _pincode_check(chat))
+    if state.asked == "confirming" and out.status == "desk":    # a change of mind: drop what the TMS has not seen yet
+        with store.session() as db:
+            writer.cancel_planned(db, chat.ndr_id)
+    if secret and not stop:
+        out.say.insert(0, ("no_secrets", {}))
+    why = {"read": reader.labels(said), "decided": out.because, "model_saw": seen, "reader": said.source}
+    out, rows = _carry_out(chat.id, out, parcel, deadline - clock.monotonic())
+    return texts + _finish(chat.id, out, rows, said.language, (message_id, why), last_words=first_stop)
 
 
 def press(conversation_id: str, digit: str, offers: list[dict]) -> str:
@@ -232,9 +241,26 @@ def desk_write(conversation_id: str, kind: str, payload: dict) -> TmsWrite:
         return write
 
 
-def hand_back(conversation_id: str) -> None:
-    """The person is done. The agent answers again and starts from what is booked now."""
-    with _lock(conversation_id), store.session() as db:
+def hand_back(conversation_id: str) -> list[str]:
+    """The person is done. The agent starts from what is booked now, and answers what the customer wrote in the meantime."""
+    with _lock(conversation_id):
+        _let_go(conversation_id)
+        with store.session() as db:
+            if db.get(Conversation, conversation_id).status == "opted_out":
+                return []
+            open_messages = _unanswered(db, conversation_id)
+        return _answer(conversation_id, open_messages[-1].id, "\n".join(m.text for m in open_messages)) if open_messages else []
+
+
+def _unanswered(db, conversation_id: str) -> list[Message]:
+    """What the customer wrote after our last message, oldest first."""
+    messages = db.scalars(select(Message).where(Message.conversation_id == conversation_id).order_by(Message.id)).all()
+    last = max((index for index, message in enumerate(messages) if message.sender != "customer"), default=-1)
+    return messages[last + 1:]
+
+
+def _let_go(conversation_id: str) -> None:
+    with store.session() as db:
         chat = db.get(Conversation, conversation_id)
         state = State.from_json(chat.state)
         state.asked, state.proposal, state.misses, state.stranger = "", [], 0, False

@@ -62,7 +62,7 @@ def test_the_ai_never_sees_who_or_where(message, asked, secret):
 @pytest.mark.parametrize("message", ["tmrw evng pls", "kal shaam ko bhej do", "நாளை மாலை அனுப்புங்க", "stop messaging me",
                                      "I am not at home tomorrow", "main ghar pe nahi hu", "Please deliver on Friday evening"])
 def test_the_ai_still_sees_the_wish(message):
-    assert safety.for_model(message, "when", "Asha Rao 9876543210 12 Lake Road") == message
+    assert safety.for_model(message, "when", "Asha Rao 9876543210 12 Lake Road") == message.replace("tmrw", "tomorrow")
 
 
 def test_logs_are_masked_down_to_the_traceback():

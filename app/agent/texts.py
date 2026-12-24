@@ -347,6 +347,39 @@ TEXTS = {
         "Iska jawab hum yahan nahi de sakte. DESK likhein, ek person aapko likhega.",
         "इसका जवाब हम यहाँ नहीं दे सकते। DESK लिखिए, एक व्यक्ति आपको लिखेगा।",
         "இதற்கு இங்கே பதில் சொல்ல முடியாது. DESK என்று பதில் அனுப்புங்கள், ஒருவர் உங்களுக்கு எழுதுவார்."),
+    "missing": (
+        "Sorry about that. You should have the parcel, and you don't. A person on our team will check this with the courier and write to you here.",
+        "Iske liye maaf kijiye. Parcel aapke paas hona chahiye tha, par nahi hai. Hamari team ka ek person courier se check karke aapko yahin likhega.",
+        "इसके लिए माफ़ कीजिए। पार्सल आपके पास होना चाहिए था, पर नहीं है। हमारी टीम का एक व्यक्ति कूरियर से जाँच करके आपको यहीं लिखेगा।",
+        "இதற்கு மன்னிக்கவும். பார்சல் உங்களிடம் இருக்க வேண்டும், ஆனால் இல்லை. எங்கள் குழுவில் ஒருவர் கூரியரிடம் சரிபார்த்து உங்களுக்கு இங்கேயே எழுதுவார்."),
+    "extra_money": (
+        "Sorry about that. Please don't pay the rider anything on top of the order amount. We have noted this for our team.",
+        "Iske liye maaf kijiye. Order ki keemat ke upar rider ko kuch bhi mat dijiye. Humne yeh apni team ke liye note kar liya hai.",
+        "इसके लिए माफ़ कीजिए। ऑर्डर की कीमत के ऊपर राइडर को कुछ भी मत दीजिए। हमने यह अपनी टीम के लिए दर्ज कर लिया है।",
+        "இதற்கு மன்னிக்கவும். ஆர்டர் தொகைக்கு மேல் ரைடருக்கு எதுவும் கொடுக்க வேண்டாம். இதை எங்கள் குழுவுக்காகக் குறித்துக்கொண்டோம்."),
+    "rude": (
+        "Sorry about that. Nobody should speak to you like that. We have noted it for our team.",
+        "Iske liye maaf kijiye. Aapse aise baat nahi honi chahiye thi. Humne yeh apni team ke liye note kar liya hai.",
+        "इसके लिए माफ़ कीजिए। आपसे ऐसे बात नहीं होनी चाहिए थी। हमने यह अपनी टीम के लिए दर्ज कर लिया है।",
+        "இதற்கு மன்னிக்கவும். உங்களிடம் அப்படிப் பேசியிருக்கக் கூடாது. இதை எங்கள் குழுவுக்காகக் குறித்துக்கொண்டோம்."),
+    "collect": (
+        "Sorry about that. You don't have to collect the parcel yourself. The courier brings it to your address.",
+        "Iske liye maaf kijiye. Aapko parcel khud lene jaane ki zaroorat nahi hai. Courier use aapke address par laata hai.",
+        "इसके लिए माफ़ कीजिए। आपको पार्सल ख़ुद लेने जाने की ज़रूरत नहीं है। कूरियर उसे आपके पते पर लाता है।",
+        "இதற்கு மன்னிக்கவும். பார்சலை நீங்களே சென்று வாங்க வேண்டியதில்லை. கூரியர் அதை உங்கள் முகவரிக்குக் கொண்டு வருவார்."),
+    "sorry_loss": (
+        "We are very sorry for your loss.", "Aapke dukh mein hum aapke saath hain.",
+        "आपके दुख में हम आपके साथ हैं।", "உங்கள் இழப்புக்கு எங்கள் ஆழ்ந்த இரங்கல்."),
+    "condolence": (
+        "We are very sorry for your loss. We won't ask you anything more about this parcel for now. A person on our team will look after it, and you can write here at any time.",
+        "Aapke dukh mein hum aapke saath hain. Abhi hum is parcel ke baare mein aur kuch nahi poochhenge. Hamari team ka ek person ise dekhega, aur aap kabhi bhi yahin likh sakte hain.",
+        "आपके दुख में हम आपके साथ हैं। अभी हम इस पार्सल के बारे में और कुछ नहीं पूछेंगे। हमारी टीम का एक व्यक्ति इसे देखेगा, और आप कभी भी यहीं लिख सकते हैं।",
+        "உங்கள் இழப்புக்கு எங்கள் ஆழ்ந்த இரங்கல். இப்போது இந்த பார்சலைப் பற்றி வேறு எதுவும் கேட்க மாட்டோம். எங்கள் குழுவில் ஒருவர் இதைக் கவனித்துக்கொள்வார், நீங்கள் எப்போது வேண்டுமானாலும் இங்கேயே எழுதலாம்."),
+    "away": (
+        "The last day we can book is {day}. If someone else can take the parcel by then, write the day here. A person on our team will also look at this.",
+        "Hum zyada se zyada {day} tak ki booking kar sakte hain. Agar tab tak koi aur parcel le sakta hai, to din yahin likh dein. Hamari team ka ek person bhi ise dekhega.",
+        "हम ज़्यादा से ज़्यादा {day} तक की बुकिंग कर सकते हैं। अगर तब तक कोई और पार्सल ले सकता है, तो दिन यहीं लिख दीजिए। हमारी टीम का एक व्यक्ति भी इसे देखेगा।",
+        "அதிகபட்சம் {day} வரை மட்டுமே பதிவு செய்ய முடியும். அதற்குள் வேறு யாராவது பார்சலை வாங்க முடிந்தால், நாளை இங்கேயே எழுதுங்கள். எங்கள் குழுவில் ஒருவரும் இதைப் பார்ப்பார்."),
     "nobody_came": (
         "Sorry about that. The courier's note says something else, so we have marked this to be checked.",
         "Iske liye maaf kijiye. Courier ke note mein kuch aur likha hai, isliye humne ise check ke liye mark kiya hai.",

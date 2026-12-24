@@ -466,3 +466,40 @@ when|tomorrow when I get home from office|tue evening
 when|kal duty ke baad|tue evening
 when|कल काम के बाद|tue evening
 when|நாளைக்கு வேலை முடிஞ்சு வந்த பிறகு|tue evening
+confirm|haan theek hai, par aane se pehle call kar dena|yes call_first !desk
+confirm|ஆமா, வர்றதுக்கு முன்னாடி ஒரு கால் பண்ணுங்க|yes call_first !desk
+confirm|yes, but please ring me before coming|yes call_first !desk
+confirm|Yes, but after 6 only|yes evening
+|nobody came and the rider never even called me|nobody_came
+|no idea what this parcel is, I didn't buy anything from you|not_ordered !later
+|card chalega kya delivery pe?|prepaid
+pincode|Canara Bank ATM|address
+pincode|I am at the bank right now|!address
+address|I live on the 2nd floor|address
+confirm|ok note kar lijiye|yes
+confirm|சரி, மாத்திடுங்க|yes
+|दूसरी जगह से ले लिया, वापस कर दो|return
+|வாங்க விருப்பமில்லை, எடுத்துட்டு போங்க|return
+|cash on delivery வேண்டாம், online-ல கட்டுறேன்|prepaid !return
+|My app says it is delivered but I have nothing here|missing !received
+|the rider took the OTP and went away, no parcel|missing
+|app mein delivered likha hai par parcel nahi mila|missing
+|டெலிவரி ஆயிடுச்சுன்னு வருது, ஆனா பார்சல் கைக்கு வரல|missing
+|delivery boy asked for 100 extra|extra_money !discount
+|rider tip maang raha tha|extra_money
+|டெலிவரி பையன் கூடுதல் பணம் கேட்டார்|extra_money
+|your delivery guy shouted at me|rude
+|डिलीवरी वाले ने गाली दी|rude
+|he asked me to come and collect it from the hub|collect
+|rider bola khud aake le jao|collect
+|my grandmother passed away yesterday, not now please|bereaved later !return
+|வீட்ல ஒருத்தர் இறந்துட்டாங்க, இப்போ வேண்டாம்|bereaved !return
+|my phone died yesterday, please come tomorrow|tue !bereaved
+|I am away, send it next month|earliest
+|2 hafte baad bhejna|earliest
+|12 din baad aana|earliest
+|dont bring it tomorrow|not-tue !return
+|cancel it, dont come tomorrow|return
+confirm|yes flat no 7|yes
+|it doesn't fit, take it away|return
+|don't call my husband, bring it tomorrow evening|tue evening

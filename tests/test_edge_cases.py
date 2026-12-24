@@ -268,6 +268,26 @@ def test_a_yes_after_midnight_does_not_book_yesterdays_tomorrow(world, fake_cloc
     assert told(chat) == "book Tue evening"
 
 
+@pytest.mark.parametrize("message, part, status", [
+    ("The app says delivered but I have no parcel", "check this with the courier", "desk"),
+    ("My father passed away", "very sorry for your loss", "desk"),
+    ("I am away, send it next month", "The last day we can book is", "desk"),
+    ("rider asked for 50 extra", "don't pay the rider anything on top", "waiting"),
+    ("your delivery boy was rude", "Nobody should speak to you like that", "waiting"),
+    ("he told me to collect it from the office", "don't have to collect the parcel yourself", "waiting"),
+])
+def test_a_complaint_gets_its_own_answer_and_books_nothing(world, message, part, status):
+    chat = Chat(world, LATER)
+    reply = chat.says(message)
+    assert part in reply and told(chat) == "" and chat.row.status == status
+
+
+def test_after_a_complaint_the_delivery_is_still_booked(world):
+    chat = Chat(world, LATER)
+    chat.says("rider was very rude. come tomorrow evening", "yes")
+    assert told(chat) == "book Tue evening"
+
+
 def test_thinking_about_it_is_not_a_yes(world):
     chat = Chat(world)
     chat.says("tomorrow evening", "Soch ke batata hu", "ok thanks")

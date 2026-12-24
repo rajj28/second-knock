@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-24T13:21:09+05:30",
+ "run_at": "2026-12-24T15:45:31+05:30",
  "reader": "word rules, no AI",
  "sets": [
   {
@@ -201,7 +201,7 @@
    "name": "Blind chats, open half",
    "about": "140 chats written by AI agents that never saw our code. We read the misses and improved the reader, so these are no longer unseen.",
    "total": 140,
-   "correct": 137,
+   "correct": 136,
    "unasked": 0,
    "booked_twice": 0,
    "by_language": {
@@ -215,7 +215,7 @@
     },
     "en": {
      "n": 30,
-     "correct": 30
+     "correct": 29
     },
     "ta": {
      "n": 30,
@@ -229,7 +229,7 @@
    "by_action": {
     "reattempt": {
      "n": 67,
-     "correct": 66
+     "correct": 65
     },
     "none": {
      "n": 22,
@@ -261,7 +261,13 @@
      "id": "ta-022",
      "said": "டோர் நம்பர் 5 பை 112 ரெண்டாவது கிராஸ் / பீளமேடு கோயம்புத்தூர் / 641012 / பால் பூத் பக்கத்துல / ஆமா சரி",
      "wanted": "address_update 5/112, 2வது கிராஸ், பீளமேடு பால் பூத் 641012",
-     "got": "address டோர் நம்பர் 5/112 ரெண்டாவது கிராஸ், பீளமேடு பால் பூத் Coimbatore 641012"
+     "got": "address டோர் நம்பர் 5/112 ரெண்டாவது கிராஸ் பால் பூத் Coimbatore 641012"
+    },
+    {
+     "id": "en-037",
+     "said": "I am out of station till wednesday nite / send it the day after that, forenoon / yes do it",
+     "wanted": "reattempt 2026-12-24 morning",
+     "got": "reattempt 2026-12-23 morning"
     },
     {
      "id": "ta-035",
