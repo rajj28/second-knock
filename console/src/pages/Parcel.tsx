@@ -127,11 +127,14 @@ function Review({ base, name }: { base: string; name: string }) {
   const [title, setTitle] = useState(name)
   const [note, setNote] = useState('')
   const [error, setError] = useState<Error>()
+  const [busy, setBusy] = useState(false)
 
   async function run(action: () => Promise<void>) {
     setError(undefined)
     setNote('')
+    setBusy(true)
     await action().catch(setError)
+    setBusy(false)
   }
   const replay = () => run(async () => setResult(await api<Replayed>(`${base}/replay`, {})))
   const keep = (event: FormEvent) => {
@@ -147,7 +150,7 @@ function Review({ base, name }: { base: string; name: string }) {
     <div className="review">
       <h2>Check the agent's work</h2>
       <p className="muted">Replay runs the same customer messages through today's code. Nothing is sent to the customer or the courier system.</p>
-      <button onClick={replay}>Replay with today's code</button>
+      <button disabled={busy} onClick={replay}>{busy ? 'Working…' : "Replay with today's code"}</button>
       {result && (
         <>
           <p role="status" className={changed ? 'warn' : 'ok'}>
@@ -167,7 +170,7 @@ function Review({ base, name }: { base: string; name: string }) {
       )}
       <form className="keep" onSubmit={keep}>
         <label>Name for this test<input required value={title} onChange={(e) => setTitle(e.target.value)} /></label>
-        <button>Keep as a test</button>
+        <button disabled={busy}>Keep as a test</button>
       </form>
       <p className="ok" role="status">{note}</p>
       {error && <Problem error={error} />}
