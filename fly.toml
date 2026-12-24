@@ -7,6 +7,9 @@ PORT = "8080"
 DB_PATH = "/data/second-knock.db"
 EVAL_HOOKS = "1"
 SIMULATE = "1"
+MODEL = "gemini-3.5-flash-lite"
+MODEL_CALLS_PER_MINUTE = "15"     # the free plan of Gemini
+MODEL_DAILY_LIMIT_INR = "25"      # about its 500 requests a day
 CLIENT_IP_HEADER = "Fly-Client-IP"
 PUBLIC_URL = "https://second-knock.fly.dev"
 
