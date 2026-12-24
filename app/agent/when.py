@@ -150,6 +150,14 @@ WORK_HOURS = re.compile(r"(?<= )(?:office|duty|shift|work|job|college|school|ऑ
 _NEXT_BEFORE = re.compile(r" (?:next|agle|agla|agli|अगले|अगला|அடுத்த|adutha) $")
 BARE_DATE = re.compile(r"(?<= )(1[3-9]|2\d|3[01])(?= )")
 EITHER_DATE = re.compile(r"(?<= )(1[3-9]|2\d|3[01]) (?:or|ya|या|allathu|alladhu|அல்லது) (1[3-9]|2\d|3[01])(?= )(?! (?:[a-z]*floor|cross|street|main|[a-z]* ?road)\b)")
+# "Not on 22, 23 or 24", "22, 23 ko nahi", "24/25 ko": days in a list, when the words around it say that they are days.
+_IN_LIST, _LINK = r"(?:1[3-9]|2\d|3[01])(?: ?(?:st|nd|rd|th))?", r"or|and|n|nor|ya|aur|या|और|allathu|alladhu|அல்லது|மற்றும்"
+DATE_LIST = re.compile(rf"(?<= ){_IN_LIST}(?:(?: \|)?(?: (?:{_LINK}))? {_IN_LIST}|/{_IN_LIST})+(?= )(?! (?:[a-z]*floor|cross|street|main|[a-z]* ?road|nagar)\b)")
+# "22 nahi 24": the first one is wrong
+_NOT_THIS_BUT = re.compile(rf"(?<= )({_IN_LIST}) (?:nahi|nahin|nhi|not|no|नहीं|नही|illa|illai|இல்ல|இல்லை)(?: \|)? ({_IN_LIST})(?= )")
+_COME = set("come deliver send bring only not aao aana ana bhejo आओ आना भेजो வாங்க vaanga vanga".split())
+_LIST_AFTER = re.compile(r" (?:on|not|except|excluding|but|avoid|skip|either|dates?|tarikh|tareekh|तारीख|தேதி) $")
+_LIST_BEFORE = re.compile(r" (?:dono |both |the )?(?:ko|dates?|tarikh|tareekh|को|तारीख|தேதி[^ ]*|nahi|nahin|nhi|नहीं|नही|not|no|illa|illai|vendam|venam|இல்ல|இல்லை|வேண்டாம்|வேணாம்|both|dono|दोनों|any|either) ")
 LEADS = set("| make it yes ok okay haan han ha ji sari seri sure on for or ya no nahi sorry हां जी ठीक या नहीं ஆம் ஆமா சரி இல்ல அல்லது".split())
 SLOT_NEXT = re.compile("|".join(pattern.pattern.replace("(?<= )", "(?: )", 1) for pattern in SLOT_WORDS.values()))
 DATES.append(re.compile(rf"(?<= )(1[3-9]|2\d|3[01]) (?:ki|kee|ke|की|के|oda|ஓட)(?={SLOT_NEXT.pattern.replace('(?: )', ' ')})"))      # "24 ki shaam", but "24 ke paas" is a place
@@ -249,6 +257,7 @@ def read_when(words: Words, expecting: str = "") -> When:
         if one.day and other.day and one.verdict == "wanted" and other.verdict == "ruled_out" and _AND.fullmatch(text[one.end:other.start]) \
                 and not _signals(text[:one.start].rpartition("|")[2]):
             one.verdict = "ruled_out"
+    _share_the_not(mentions, text)
     result = When()
     for mention in mentions:
         first = text.count(" ", 0, mention.start) - 1
@@ -360,7 +369,7 @@ def _away_between(first: Mention, second: Mention, between: str) -> bool:
 
 def _choose(options: list, text: str):
     """The last one said is what they settled on, except in "tomorrow or Friday", where any will do."""
-    either = len(options) > 1 and OR.search(text[options[0].end:options[-1].start])
+    either = len(options) > 1 and re.search(rf"{OR.pattern}|^/$", text[options[0].end:options[-1].start])
     return options[0] if either else options[-1]
 
 
@@ -375,7 +384,50 @@ _REMEMBERED = phrases("remember*, yaad*, yad aa*, yad ay*, yad aya*, woke up, wa
 _FUTURE = re.compile(r" (?:tomorrow|tomorow|day after tomorrow|nalai\w*|நாளை\w*|நாளைக்கு) ")
 
 
-_AND = re.compile(r" (?:and|n|aur|or|और|மற்றும்|um|yum)? ?")
+# Between two days of one list. The word is empty for a comma.
+_NEXT_IN_LIST = re.compile(rf"(?:/| (?:\| )?(?:(?P<word>{_LINK}) )?(?:(?:on|the) )?)")
+
+
+def _share_the_not(mentions: list[Mention], text: str) -> None:
+    """ "Not on Tuesday or Wednesday", "away on 22, 23 and 24", "22, 23 nahi": the "not" counts for the whole list."""
+    index = 0
+    while index < len(mentions):
+        chain, words = [mentions[index]], []
+        for other in mentions[index + 1:]:
+            link = _NEXT_IN_LIST.fullmatch(text[chain[-1].end:other.start])
+            if not link or not other.day or not chain[0].day or chain[-1].slot:
+                break
+            chain.append(other)
+            words.append(bool(link["word"]))
+        index += len(chain)
+        if len(chain) < 2:
+            continue
+        numbers = all(text[m.start].isdigit() for m in chain)
+        if chain[-1].verdict == "ruled_out" and numbers and all(m.verdict == "wanted" for m in chain[:-1]):
+            ends_with_no = re.match(r" (?:(?:ko|dono|tarikh|tareekh|dates?|को|दोनों|तारीख|தேதி[^ ]*) )*(?:nahi|nahin|nhi|not|no|नहीं|नही|illa|illai|vendam|venam|இல்ல|இல்லை|வேண்டாம்|வேணாம்) ", text[chain[-1].end:])
+            if ends_with_no and all(one.day < other.day for one, other in zip(chain, chain[1:])):
+                for mention in chain:                # "22, 23 nahi", but not "24, on 23 I am away" or "24, 23 nahi"
+                    mention.verdict = "ruled_out"
+            continue
+        elif chain[0].verdict != "ruled_out" or any(m.verdict != "wanted" or m.slot for m in chain[1:]):
+            continue
+        elif words[0]:                               # "not today or tomorrow, Thursday"
+            shared = chain[:([*words, False]).index(False) + 1]
+        elif _LISTED.search(text[:chain[0].start]):
+            shared = chain
+        elif any(words) and chain[0].day - clock.today() > timedelta(days=1):        # but "not today, Thursday or Friday"
+            shared = chain[:len(words) - words[::-1].index(True) + 1]
+        else:
+            continue
+        after = mentions.index(shared[-1]) + 1
+        rest = text[shared[-1].end:mentions[after].start if after < len(mentions) else len(text)]
+        if not _signals(rest.partition("|")[0]):     # but "not Tuesday and Wednesday is fine"
+            for mention in shared:
+                mention.verdict = "ruled_out"
+
+
+_LISTED = re.compile(r" (?:on|except|excluding|avoid|skip|any day but) $")
+_AND = re.compile(r" (?:and|n|aur|ya|या|or|और|மற்றும்|um|yum)? ?")
 _IF, _IS_NOT = re.compile(r" (?:if|agar|agr|अगर) $"), re.compile(r"^ (?:(?:tak|तक|ko|को) )?(?:nahi|nahin|nhi|nai|not|नहीं|नही) ")
 
 
@@ -526,6 +578,17 @@ def _find(text: str, asked_when: bool = False) -> list[Mention]:
         if count and IN_DAYS_CUE.search(f" {match.group()} ") and not (match.group().endswith("after") and _NAMED_DAY.match(text, match.end())):
             add(match, today + timedelta(days=count))
             found[-1].earliest = count > 3
+    for match in DATE_LIST.finditer(text):
+        before, after = text[:match.start()], text[match.end():]
+        days = [_nearest(int(part.group()), None) for part in re.finditer(r"\d+", match.group())]
+        said = _LIST_AFTER.search(before) or _LIST_BEFORE.match(after) or AWAY.search(before) or asked_when and not f"{before}{after}".strip(" |")
+        if said and all(day and day - today < timedelta(days=12) for day in days) and days == sorted(set(days)):
+            found += [Mention(match.start() + part.start(), match.start() + part.end(), day) for part, day in zip(re.finditer(_IN_LIST, match.group()), days)]
+            text = before + re.sub(_IN_LIST, lambda m: re.sub(r"[^ ]", "~", m.group()), match.group()) + after
+    for match in _NOT_THIS_BUT.finditer(text) if asked_when else ():
+        for part in (1, 2):
+            found.append(Mention(match.start(part), match.end(part), _nearest(int(re.match(r"\d+", match.group(part)).group()), None)))
+        text = text[:match.start()] + "~" * len(match.group(1)) + text[match.end(1):match.start(2)] + "~" * len(match.group(2)) + text[match.end():]
     for match in EITHER_DATE.finditer(text):         # "23 or 24"
         for part in (1, 2):
             found.append(Mention(match.start(part), match.end(part), _nearest(int(match.group(part)), None)))
@@ -546,6 +609,9 @@ def _find(text: str, asked_when: bool = False) -> list[Mention]:
     for match in BARE_DATE.finditer(text):           # "haan 24 shaam", but not "flat 24" or "5 nahi 24"
         lead, end = text[:match.start()].split()[-1:], text[match.end():].strip(" |")
         if (not lead or lead[0] in LEADS) and (SLOT_NEXT.match(text, match.end()) or (asked_when and not end and not re.search(r"\d", text[:match.start()]))):
+            add(match, _nearest(int(match.group(1)), None))
+        elif asked_when and lead and lead[0] in _COME and re.match(r" (?:\||$)", text[match.end():]) \
+                and not re.search(r"\d", text[:match.start()].rpartition("|")[2]):      # "busy on 23, come 25", but not "door 5/23, not 22"
             add(match, _nearest(int(match.group(1)), None))
     for match in _DATE_IN_WORDS.finditer(text):
         add(match, _nearest(DATE_WORDS[match.group(1)], None))

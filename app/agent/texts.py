@@ -210,6 +210,16 @@ TEXTS = {
         "Courier ke liye note: parcel haath mein hi dein, kahin chhod kar na jayein",
         "कूरियर के लिए नोट: पार्सल हाथ में ही दें, कहीं छोड़कर न जाएँ",
         "கூரியருக்குக் குறிப்பு: பார்சலை நேரில் கொடுக்கவும், எங்கும் வைத்துச் செல்ல வேண்டாம்"),
+    "no_call": (
+        "Note for the courier: please do not call",
+        "Courier ke liye note: call na karein",
+        "कूरियर के लिए नोट: कॉल न करें",
+        "கூரியருக்குக் குறிப்பு: அழைக்க வேண்டாம்"),
+    "no_call_ok": (
+        "We will not call you about this parcel. If you want no messages either, reply STOP.",
+        "Hum is parcel ke liye aapko call nahi karenge. Message bhi nahi chahiye to STOP likhein.",
+        "हम इस पार्सल के लिए आपको कॉल नहीं करेंगे। मैसेज भी नहीं चाहिए तो STOP लिखिए।",
+        "இந்த பார்சலுக்காக உங்களை அழைக்க மாட்டோம். மெசேஜும் வேண்டாம் என்றால் STOP என்று எழுதுங்கள்."),
     "confirm_end": (
         "Is this right? Reply YES, or tell us what to change.",
         "Kya yeh sahi hai? HAAN likhein, ya batayein kya badalna hai.",

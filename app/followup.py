@@ -6,6 +6,7 @@ from sqlalchemy import select
 
 from app import clock, store
 from app.agent import turn
+from app.agent.types import COURIER_NOTES
 
 log = logging.getLogger(__name__)
 
@@ -37,6 +38,8 @@ def _next_step(conversation_id: str, wait: bool) -> str:
         remind_after = brand.remind_after_min if brand else 45
         call_after = brand.call_after_min if brand else 45
         calls_enabled = brand.calls_enabled if brand else True
+        if COURIER_NOTES["no_call"] in (chat.state or {}).get("note", ""):
+            calls_enabled = False           # they asked us not to call
 
         query = select(store.Call).where(store.Call.conversation_id == chat.id, store.Call.status == "answered")
         if any((clock.now() - call.created_at).total_seconds() < ANSWERED_CALL_SECONDS for call in db.scalars(query)):

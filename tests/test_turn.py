@@ -7,6 +7,7 @@ from sqlalchemy import select
 
 from app import clock, followup, safety, store
 from app.agent import turn
+from app.agent.types import COURIER_NOTES
 from app.store import Conversation, Event, Message, Ndr, OptOut, TmsWrite
 from app.tms import client as tms
 from app.tms import writer
@@ -637,3 +638,13 @@ def test_a_stop_at_the_end_of_a_very_long_message_counts(world):
     chat = Chat(world, "ADDRESS_ISSUE")
     chat.says("the parcel was late and nobody told me anything " * 40 + ". STOP")
     assert chat.writes == ["stop"]
+
+
+def test_no_calls_please_reaches_the_courier_and_is_no_opt_out(world):
+    chat = Chat(world, "CUSTOMER_NOT_REACHABLE")
+    assert "will not call you" in str(chat.says("do not call me"))
+    chat.says("tomorrow morning")
+    chat.says("yes")
+    assert chat.writes == ["book"]
+    with store.session() as db:
+        assert COURIER_NOTES["no_call"] in str(db.scalars(select(TmsWrite)).one().payload)

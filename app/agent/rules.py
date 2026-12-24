@@ -73,6 +73,20 @@ _COMPLAINTS = (("missing", w.MISSING), ("extra_money", w.EXTRA_MONEY), ("rude", 
 _START = re.compile(r"\W*(?:please |pls |plz )?(?:start|unstop|resume|restart|subscribe|शुरू|chalu)(?: (?:again|messages?|messaging|chat|karo|please|pls|plz))*\W*", re.IGNORECASE)
 
 
+def _no_calls(words: Words) -> bool:
+    """Takes "do not call me" out. Not "do not call before 10" or "call him, not me": those set a limit, or are about others."""
+    places = set()
+    start = 0
+    for clause in words.text.split("|"):
+        if not w.CALL_LIMITS.search(clause):
+            alone = Words(clause)
+            alone.text = f" {clause.strip()} "
+            places |= {start + place for place in alone.places(w.NO_CALL_ME)}
+        start += len(clause.split()) + 1                      # the bar counts as a word
+    words.hide(places)
+    return bool(places)
+
+
 def says_start(message: str) -> bool:
     """START after an earlier STOP. Only asked about people who opted out."""
     return bool(_START.fullmatch(message)) or Words(message).has(w.START_AGAIN)
@@ -322,6 +336,9 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
             out.question = ""
     if words.take(w.CASH) and "prepaid" not in asks:
         asks.add("cod")
+    no_call = _no_calls(words)
+    if no_call:
+        asks.add("no_call")
     if words.take(w.NOBODY_CAME):
         asks.add("nobody_came")
     if words.has(w.ASK_NEXT_TIME) and "?" in message and not out.question:
@@ -340,7 +357,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         out.slot = ""                                 # "till what time does the evening slot run?" picks nothing
     if "address" in asks:                             # "send it to <address>" says where, not when
         words.take(_DESTINATION)
-    no_call = words.take(w.NO_CALL)
+    no_call = words.take(w.NO_CALL) or no_call
     if no_call:                                       # no message, no phone: nothing left to say yes to
         words.take(_WRITE_ME)
     if words.take(w.GATE_DESK):                       # "leave it at the security desk"
@@ -348,6 +365,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     if "no_bell" in asks and words.has(_PHONE_ME):    # "the baby sleeps, don't ring the bell, phone me"
         asks.add("call_first")
     if "call_first" in asks:
+        asks.discard("no_call")
         words.take(_PHONE_ME)                         # "ek phone kar dena" before coming is a note, no wish to talk
     words.take(_NO_CALL_CAME)                         # "the boy did not even call me"
     called = _clauses_of(words, words.places(w.PERSON))

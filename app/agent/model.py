@@ -54,6 +54,7 @@ ASKS = {
     "someone_else": "another person will take the parcel",
     "no_bell": "the courier should not ring the bell",
     "in_person": "the courier must not leave the parcel outside or with a guard or neighbour",
+    "no_call": "nobody should phone them",
     "thanks": "only says thanks or goodbye",
 }
 # What the rules saw stays, even if the AI does not mention it: a complaint must not get lost, and some have no word above.

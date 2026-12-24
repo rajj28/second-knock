@@ -683,7 +683,7 @@ when|tomorrow morning but dont ring the bell|tue morning no_bell
 when|kal subah, bell mat bajana|tue morning no_bell
 return|dont delay, send it back|return
 return|dont cancel again, i want it|keep
-confirm|dont call me again|!yes
+confirm|dont call me again|STOP !yes
 confirm|no calls please|!yes
 confirm|bell is not working, call me|call_first
 confirm|bell kharab hai, phone kar lena|call_first
@@ -1022,3 +1022,95 @@ confirm|cash தான் குடுப்பேன்|cod
 hello|मुझे message मत करो|STOP
 hello|message அனுப்பாதீங்க|STOP
 hello|எனக்கு evening slot எத்தனை மணி வரை|hour !deliver
+
+# No phone calls: a wish for this parcel, and only "never again" on its own ends the messages too
+reason|do not call me|no_call !doubt
+reason|dont call me|no_call
+reason|Please don't call me again|STOP
+reason|never call me|no_call
+reason|call mat karo|no_call
+reason|phone mat karna|no_call
+reason|mujhe call mat karna|no_call
+reason|कॉल मत करो|no_call
+reason|फोन मत करना|no_call
+reason|call பண்ணாதீங்க|no_call !no
+reason|போன் பண்ணாதீங்க|no_call
+reason|call pannadheenga|no_call
+reason|dobara call mat karna|STOP
+reason|मुझे दोबारा कॉल मत करना|STOP
+reason|இனிமே கால் பண்ணாதீங்க|STOP
+reason|don't call, just deliver tomorrow morning|no_call tue morning
+reason|call mat karo, kal subah bhej do|no_call tue morning
+reason|don't call me, message me|no_call !STOP
+reason|call mat karo message karo|no_call !STOP
+reason|कॉल मत करो मैसेज करो|no_call !STOP
+reason|call mat karo message mat karo|STOP
+reason|no calls please|no_call !nobody_came
+reason|no calls, nobody came|nobody_came !no_call
+reason|dont call me i am in a meeting|later
+reason|do not call the old number|!no_call !STOP
+reason|dont call before 10|!no_call
+reason|you never call me, just write not reachable|!no_call !STOP
+reason|rider did not call me|!no_call !STOP
+reason|rider ko bolo call mat kare gate pe chhod de|no_call
+reason|call mat karo abhi|!no_call !STOP
+reason|dont call me, call my wife|!STOP
+reason|dobara call mat karo, kal subah bhej do|no_call tue morning !STOP
+confirm|yes but dont call me|yes no_call
+confirm|haan, call mat karna|yes no_call
+confirm|ஆமா, போன் பண்ணாதீங்க|yes no_call
+reason|aane se pehle call karna, bina call ke mat aana|call_first !no_call
+
+# One "not" for a whole list of days, and days as bare numbers
+when|not on 22 or 23|not-tue not-wed !wed
+when|not on 22 and 23|not-tue not-wed
+when|22, 23 nahi|not-tue not-wed !address
+when|not 22, 23|wed not-tue !address
+when|not on 22, 23|not-tue not-wed !address
+when|not on 22,23,24|not-tue not-wed not-thu !address
+when|not on 22, 23, 24 or 25|not-tue not-wed not-thu not-fri !address !thu
+when|except 22, 23|not-tue not-wed
+when|22, 23 not possible|not-tue not-wed !address
+when|22 23 ko nahi hu|not-tue not-wed
+when|22, 23 tareekh nahi|not-tue not-wed
+when|22 और 23 को नहीं|not-tue not-wed
+when|22, 23 வேண்டாம்|not-tue not-wed !return
+when|23, 24 ko aa jao|doubt
+when|24/25 ko aana|thu doubt
+when|no 22, 23 mg road|address
+when|not on 22nd, 23rd|not-tue not-wed
+when|not on tuesday or wednesday|not-tue not-wed !wed
+when|not tuesday, wednesday|wed not-tue
+when|i am away on tuesday and wednesday|not-tue not-wed !wed
+when|not today or tomorrow, thursday|thu not-tue !doubt
+when|not today, thursday or friday|thu doubt
+when|not on tuesday, wednesday is fine|wed not-tue
+when|not tuesday and wednesday is fine|wed not-tue
+when|not tuesday but wednesday|wed not-tue
+when|not 22, come 23|wed not-tue
+when|not on 22, 23 is ok|wed not-tue !address
+when|22 nahi 24|thu not-tue !address
+when|tuesday aur wednesday ko nahi|not-tue not-wed
+when|any day except tuesday and wednesday|not-tue not-wed
+when|not monday, tuesday or wednesday|not-tue not-wed
+when|busy on 23 and 24, come 25|fri not-wed not-thu
+when|out of town 22 and 23|not-tue not-wed
+address|flat 22, 23 mg road, andheri|address !tue
+address|22, 23 cross, jayanagar|address !tue
+when|22 ya 23 ko aana|tue
+when|tuesday and wednesday i am free|doubt
+when|not 22|not-tue
+when|come 24|thu
+when|not 22, 24|thu not-tue
+confirm|22 nahi 24|thu
+when|i have 24 orders|!thu
+when|send 2 of 24|!thu
+address|flat 22, not 24|address
+when|22 no 24|thu
+when|not on 24 or 25 but 26 is ok|sat not-thu not-fri
+when|cannot take it tomorrow or on wednesday|not-tue not-wed
+when|kal ya parso nahi|not-tue not-wed
+when|நாளைக்கு இல்ல புதன் கிழமை வேண்டாம்|not-tue not-wed
+when|not on tuesday or wednesday morning|not-tue
+when|friday or saturday|fri
+when|not available today and tomorrow|not-tue

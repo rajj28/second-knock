@@ -19,11 +19,15 @@ from app.agent.types import LANGUAGES
 from app.api.shapes import clean, entry, iso, write_json
 from app.auth import require_desk
 from app.config import settings
+from app.limits import Limit
 from app.metrics import Parcel, costs, failed_at, load_parcels, metrics
 from app.store import Brand, Conversation, Ndr, SavedCase, TmsWrite, log_event
 from app.tms.writer import AlreadyDecided
 
 router = APIRouter(prefix="/api/desk", dependencies=[Depends(require_desk)])
+# Anybody with the link can use the demo desk: one address must not use up the AI or our requests to the TMS.
+CHANGES = [Depends(Limit(40, 60))]
+AI = [Depends(Limit(20, 60))]
 PAGE_SIZE = 25
 VIEWS = ("needs_person", "waiting", "resolved", "closed", "not_messaged")
 EVAL_RESULTS = Path(__file__).resolve().parents[2] / "evals"
@@ -222,7 +226,7 @@ def conversation_view(conversation_id: str):
     })
 
 
-@router.post("/parcels/{ndr_id}/start")
+@router.post("/parcels/{ndr_id}/start", dependencies=CHANGES)
 def start_chat(ndr_id: str):
     """The desk asks the agent to message a customer from the backlog."""
     with store.session() as db:
@@ -241,7 +245,7 @@ def start_chat(ndr_id: str):
         raise HTTPException(503, "The courier's system did not answer, so we cannot check whether this customer opted out. Try again in a moment.")
 
 
-@router.post("/conversations/{conversation_id}/takeover")
+@router.post("/conversations/{conversation_id}/takeover", dependencies=CHANGES)
 def takeover(conversation_id: str, body: TakeOver, name: str = Depends(require_desk)):
     with store.session() as db:
         c = _find(db, conversation_id)
@@ -271,7 +275,7 @@ def _mine(db, conversation_id: str, name: str) -> Conversation:
     return c
 
 
-@router.post("/conversations/{conversation_id}/reply")
+@router.post("/conversations/{conversation_id}/reply", dependencies=CHANGES)
 def reply(conversation_id: str, body: Reply, name: str = Depends(require_desk)):
     with store.session() as db:
         c = _mine(db, conversation_id, name)
@@ -285,7 +289,7 @@ def reply(conversation_id: str, body: Reply, name: str = Depends(require_desk)):
     return {"ok": True}
 
 
-@router.post("/conversations/{conversation_id}/translate")
+@router.post("/conversations/{conversation_id}/translate", dependencies=AI)
 def translate(conversation_id: str, body: Reply, name: str = Depends(require_desk)):
     """A reply written in English, in the customer's language. Nothing is sent: the person reads it first."""
     with store.session() as db:
@@ -299,7 +303,7 @@ def translate(conversation_id: str, body: Reply, name: str = Depends(require_des
     return {"text": text}
 
 
-@router.post("/conversations/{conversation_id}/english")
+@router.post("/conversations/{conversation_id}/english", dependencies=AI)
 def english(conversation_id: str):
     """For a person who does not read the customer's language."""
     with store.session() as db:
@@ -309,7 +313,7 @@ def english(conversation_id: str):
     return {"ok": True}
 
 
-@router.post("/conversations/{conversation_id}/write")
+@router.post("/conversations/{conversation_id}/write", dependencies=CHANGES)
 def write(conversation_id: str, body: Write, name: str = Depends(require_desk)):
     with store.session() as db:
         c = _mine(db, conversation_id, name)
@@ -334,7 +338,7 @@ def write(conversation_id: str, body: Write, name: str = Depends(require_desk)):
     return clean(write_json(result))
 
 
-@router.post("/conversations/{conversation_id}/keep")
+@router.post("/conversations/{conversation_id}/keep", dependencies=CHANGES)
 def keep(conversation_id: str, body: Keep):
     with store.session() as db:
         _find(db, conversation_id)
@@ -372,7 +376,7 @@ def _brand_json(brand: Brand) -> dict:
             "resets_after": demo.resets_after()}
 
 
-@router.put("/brands/{name}")
+@router.put("/brands/{name}", dependencies=CHANGES)
 def save_brand(name: str, rules: BrandRules, person: str = Depends(require_desk)):
     with store.session() as db:
         brand = db.get(Brand, name)
@@ -394,7 +398,7 @@ def _pilot_json(db) -> dict:
     return {**pilot.report(db), "resets_after": demo.resets_after()}
 
 
-@router.post("/pilot")
+@router.post("/pilot", dependencies=CHANGES)
 def pause_pilot(body: Pause, name: str = Depends(require_desk)):
     with store.session() as db:
         pilot.set_paused(db, body.paused, name)

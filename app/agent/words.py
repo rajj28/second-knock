@@ -30,7 +30,9 @@ address, details, detail, time, slot, date, day, plan, booking, message, deliver
 🏻, 🏼, 🏽, 🏾, 🏿, 😊, 🙂, 😀, 😄, ❤, 🎉, ☺, 😅, 😂""")
 
 # --- Stop writing to me -----------------------------------------------------------------------------------------
-NOT_STOP = phrases("""/(?:dont|do not) (?:message|msg|text|call|whatsapp) (?:her|him|them|my (?:wife|husband|mother|mom|father|dad|son|daughter|brother|sister|parents|family|office|old number|other number))/, abhi message mat*, abhi msg mat*, abhi call mat*, abhi phone mat*, अभी मैसेज मत*, अभी मेसेज मत*, अभी कॉल मत*, अभी फोन मत*, अभी फ़ोन मत*, dont message now, dont message me now, dont text now, dont text me now, dont msg now, dont msg me now, இப்போ மெசேஜ் பண்ணாதீ*, இப்போ message பண்ணாதீ*, ippo message pannath*, ippo message pannadh*, ippo msg pannadh*, 
+NOT_STOP = phrases("""/(?:dont|do not) (?:call|phone) (?:me )?(?:[|] )?(?:just |only |pls |please )?(?:message|msg|text|whatsapp)(?: me)?/,
+/(?:call|phone) mat (?:karo|karna|karen|kare|kijiye|kariye|kar) (?:[|] )?(?:sirf |only |bas |just )?(?:message|msg|whatsapp) (?:kar|kijiye|bhej)[^ ]*/,
+/(?:कॉल|फोन|फ़ोन) (?:मत|न|ना) (?:करो|करना|करें|कीजिए|करिए) (?:[|] )?(?:सिर्फ |बस )?(?:मैसेज|मेसेज|व्हाट्सएप) (?:कर|कीज|भेज)[^ ]*/, /(?:dont|do not) (?:message|msg|text|call|whatsapp) (?:her|him|them|my (?:wife|husband|mother|mom|father|dad|son|daughter|brother|sister|parents|family|office|old number|other number))/, abhi message mat*, abhi msg mat*, abhi call mat*, abhi phone mat*, अभी मैसेज मत*, अभी मेसेज मत*, अभी कॉल मत*, अभी फोन मत*, अभी फ़ोन मत*, dont message now, dont message me now, dont text now, dont text me now, dont msg now, dont msg me now, இப்போ மெசேஜ் பண்ணாதீ*, இப்போ message பண்ணாதீ*, ippo message pannath*, ippo message pannadh*, ippo msg pannadh*, 
 stop at the*,
 message karo call mat, message kar do call mat, message karo phone mat, msg karo call mat, msg karo phone mat, मैसेज करो कॉल मत, मैसेज करो फोन मत,
 bus stop*, metro stop*, auto stop*, last stop, next stop, non stop, nonstop, dont stop, do not stop, stop at, stop near, stop by, stop asking*, stop wasting*,
@@ -218,6 +220,15 @@ phone pannunga*, phone panunga*, call pannunga*, call panunga*, kupdu*, koopidu*
 # "Don't call, just come" is about how they are reached, not a wish to talk to a person.
 NO_CALL = phrases("""
 dont call*, do not call*, dont phone*, do not phone*, dont ring*, no need to call*, no calls, no call, without calling*, call mat, phone mat, call na kar*, phone na kar*, कॉल मत, फोन मत, कॉल न कर*, फोन न कर*, கால் பண்ணாதீ*, போன் பண்ணாதீ*, கால் பண்ண வேண்டாம், போன் பண்ண வேண்டாம், call pannath*, call pannadh*, phone pannath*, phone pannadh*""")
+# The same as a wish for themselves: "do not call me". Then our own call is left out as well, and the courier gets a note.
+NO_CALL_ME = phrases("""no calls please, no call please, please no calls, no calls pls, no phone calls please, no phone calls, no calls thanks, no calls only message*,
+/(?<! you )(?<! u )(?<! they )(?<! he )(?<! she )(?<! people )(?<! guys )(?<! rider )(?<! riders )(?<! boy )(?<! why )(?:dont|do not|never) (?:ever )?(?:call|phone|ring) (?:me|us|this number|on this number|here)/,
+/(?:dont|do not) (?:call|phone)(?= (?:[|]|$))/, /(?:dont|do not) (?:call|phone) (?=(?:just|only|message|msg|text|come|deliver) )/,
+/(?:call|phone|fone|kall) (?:mat|na) (?:kar|kij|kr)[^ ]*/, /(?:कॉल|फोन|फ़ोन) (?:मत|न|ना) (?:कर|कीज)[^ ]*/,
+/(?:கால்|போன்|ஃபோன்|call|phone) (?:பண்ணாத|செய்யாத|பண்ண வேண்டாம்|பண்ண வேணாம்|செய்ய வேண்டாம்)[^ ]*/, /(?:call|phone|fone) (?:pannath|pannadh|panna vend|panna ven|pannavend)[^ ]*/""")
+# Not for ever, or not about them: "do not call before 10", "call her, not me", "not on the old number"
+CALL_LIMITS = phrases("""before, after, until, till, unless, between, now, right now, today, tonight, pehle, pahle, baad, bad, tak, abhi, aaj, jab, her, him, them, wife, husband, mother, father, son, daughter, brother, sister,
+unko, usko, unhe, use, wahan, old, other, purane, purana, dusre, dusra, पहले, बाद, तक, अभी, आज, जब, उनको, उसको, उन्हें, उसे, पुराने, दूसरे, முன்னாடி, முன், முன்பு, அப்புறம், வரை, வரைக்கும், இப்போ*, இப்ப, இன்னைக்கு, அவங்களுக்கு, அவருக்கு, பழைய, வேற, munnadi, appuram, varaikkum, ippo*, ippa, avangalukku, avarukku, pazhaya, bell, ghanti, घंटी, பெல்""")
 # The names of languages, with any ending: "tamil", "tamilla", "தமிழ்ல".
 LANGUAGE_NAMES = {
     "en": "english|inglish|englis|angrezi|angreji|aangilam|इंग्लिश|अंग्रेजी|अंग्रेज़ी|ஆங்கில|இங்கிலீஷ்|இங்லீஷ்",
@@ -561,7 +572,11 @@ NEVER = phrases("""never, as if, kabhi nahi*, kabhi nhi*, kabhi nai*, kabhi bhi 
 NEVER_MIND = phrases("""never mind, nevermind, telling you again, tell you again, saying again, i repeat, phir se bol*, phir se keh*, phir bol raha*, phir bol rahi*, dobara bol*, maine bola na, maine kaha na, bola na, kaha na,
 फिर से बोल*, फिर से कह*, दोबारा बोल*, मैंने बोला ना, मैंने कहा ना, மறுபடியும் சொல்*, திரும்ப சொல்*, திரும்பவும் சொல்*, marupadiyum sol*, marubadiyum sol*, thirumba sol*, thirumbavum sol*, solliten la""")
 # "Please don't disturb me" with nothing else asks us to stop. With an insult or a reason it does not: "in a meeting, don't disturb".
-DISTURB = phrases("""dont disturb, do not disturb, dont disturb me, do not disturb me, dont disturb us, stop disturbing, stop disturbing me, stop disturbing us, stop bothering me, dont bother me, do not bother me,
+DISTURB = phrases("""/(?:dont|do not|never) (?:ever )?(?:call|phone|ring) (?:me |us |here |this number )?(?:again|anymore|any more|ever|ever again)/,
+/(?:dobara|dubara|phir se|fir se|aage se|kabhi|ab) (?:mujhe |hume |kabhi )?(?:call|phone|fone) (?:mat|na) (?:kar|kij|kr)[^ ]*/, /(?:call|phone|fone) (?:mat|na) (?:kar|kij|kr)[^ ]* (?:dobara|dubara|phir se|kabhi)/,
+/(?:दोबारा|दुबारा|फिर से|आगे से|कभी|अब) (?:मुझे |हमें |कभी )?(?:कॉल|फोन|फ़ोन) (?:मत|न|ना) (?:कर|कीज)[^ ]*/,
+/(?:மறுபடி|மறுபடியும்|திரும்ப|இனி|இனிமே|இனிமேல்) (?:எனக்கு )?(?:கால்|போன்|ஃபோன்|call|phone) (?:பண்ணாத|செய்யாத|பண்ண வேண்டாம்|பண்ண வேணாம்)[^ ]*/,
+/(?:inime|inimel|marupadi|marubadi|thirumba) (?:enakku )?(?:call|phone) (?:pannath|pannadh|panna vend|panna ven)[^ ]*/, dont disturb, do not disturb, dont disturb me, do not disturb me, dont disturb us, stop disturbing, stop disturbing me, stop disturbing us, stop bothering me, dont bother me, do not bother me,
 pareshan mat karo, pareshan mat kare, pareshan mat kariye, pareshan mat kijiye, pareshan na karo, pareshan na kare, pareshan na karen, pareshan karna band karo, pareshan karna band kare, pareshan karna band kijiye, pareshan karna band kar do, tang mat karo, tang mat kare, tang karna band karo,
 परेशान मत करो, परेशान मत करें, परेशान मत करिए, परेशान मत कीजिए, परेशान न करें, परेशान न करो, परेशान ना करें, परेशान करना बंद करो, परेशान करना बंद करें, परेशान करना बंद कीजिए, परेशान करना बंद कर दो, तंग मत करो, तंग करना बंद करो,
 தொந்தரவு பண்ணாதீங்க*, தொந்தரவு பண்ணாதிங்க*, தொந்தரவு செய்யாதீர்கள், தொந்தரவு செய்யாதீங்க*, தொந்தரவு செய்ய வேண்டாம், தொந்தரவு பண்ண வேண்டாம், தொல்லை பண்ணாதீங்க*, தொல்லை பண்ணாதிங்க*, தொல்லை கொடுக்காதீங்க*, தொல்ல பண்ணாதீங்க*,

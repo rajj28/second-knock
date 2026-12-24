@@ -102,7 +102,7 @@ as such, rest is same, rest same, rest all same, rest is ok, rest is correct, re
     likhta*, likhti*, likh raha*, likh rahi*, bhejta hu, bhejti hu, bata raha*, bata rahi*, लिखता*, लिखती*, लिख रहा*, लिख रही*, बता रहा*, बता रही*, எழுதுறேன், அனுப்புறேன், சொல்றேன், eluthuren, solren""")
 # Shops and places whose name holds an everyday word.
 NAMES = phrases("/(?:बस|bus) (?:अड्ड|स्टैंड|स्टैण्ड|स्टॉप|स्टाप|डिपो|स्टेशन|ad+[ae]|stand|depot|station)[^ ]*/, /(?:morning|evening|sunday|monday) (?:star|glory|dew|breeze|view|mist|walk)/, bus stop*, shoppers stop, link road, /good (?:morning|evening) (?:bakery|hotel|stores?|cafe|school|sweets|medicals?)/, /(?:morning|evening|sham|subah|sandhya) (?:bazar|nagar|lane|colony|bakery)/, cafe coffee day, coffee day, easy day, big bazar, reliance fresh, reliance smart, more supermarket, more megastore, sunday market, sunday bazar, monday market, friday market, good luck, morning star, evening star, new market")
-_TALK = [value for value in vars(w).values() if isinstance(value, re.Pattern)] + [EDGE_TALK, EDGE_TALK_TOO]
+_TALK = [value for name, value in vars(w).items() if isinstance(value, re.Pattern) and name != "CALL_LIMITS"] + [EDGE_TALK, EDGE_TALK_TOO]
 _PART_OF_NAME = {"main", "new", "old", "the", "नया", "मेन"}      # "Main Road", "New Colony"
 _NAMED = {"anna", "amma", "appa", "akka", "bhai", "boss", "raja", "velli", "good", "happy", "welcome", "royal", "अन्ना", "अम्मा", "அண்ணா", "அம்மா", "அப்பா", "வெள்ளி"}
 _STREETS = {"street", "st", "salai", "nagar", "road", "rd", "colony", "lane", "theru", "veedhi", "veethi", "marg", "layout", "avenue", "mandapam", "homes",

@@ -251,6 +251,25 @@ def test_stop_on_a_real_call_blocks_that_number(fake_clock, pressed, twilio_on):
     assert ring(make_chat(awb="A2")).status_code == 409
 
 
+def stop(phone):
+    """What a STOP in a chat leaves behind."""
+    with store.session() as db:
+        db.add(store.OptOut(tenant_id="t", who=store.identity(phone, "A9"), at=clock.now()))
+
+
+def test_a_stop_in_any_chat_blocks_a_real_call(fake_clock, twilio_on):
+    stop("9876543210")          # typed on another parcel: ring() asks for a call to this number
+    assert ring(make_chat()).status_code == 409 and not twilio_on
+
+
+def test_a_call_that_still_rings_says_nothing_after_a_stop(fake_clock):
+    chat = make_chat(phone="9000000001")
+    call_id = ringing_call(chat)
+    stop("9000000001")
+    with pytest.raises(flow.CallOver):
+        flow.answer(call_id)
+
+
 @pytest.fixture
 def sarvam_on(monkeypatch, tmp_path):
     monkeypatch.setattr(sarvam, "settings", dataclasses.replace(settings, sarvam_api_key="sk-test", db_path=str(tmp_path / "x.db")))

@@ -35,7 +35,12 @@ def answer(call_id: str) -> dict:
         call, chat = _load(db, call_id)
         if chat.human or chat.status != "waiting":
             raise CallOver("This parcel no longer needs a call. Please check the chat.")
-        brand = db.get(store.Ndr, chat.ndr_id).brand
+        ndr = db.get(store.Ndr, chat.ndr_id)
+        if store.opted_out(db, chat.tenant_id, ndr.phone, ndr.awb):      # a STOP in another chat while it rang
+            _end(db, call, chat, "cancelled")
+            db.commit()
+            raise CallOver("This number does not want to be called.")
+        brand = ndr.brand
         if "offers" not in call.offer:
             # A new dict, because SQLAlchemy does not notice changes inside a JSON value.
             call.offer = {**call.offer, "offers": next_slots(2),

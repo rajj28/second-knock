@@ -7,6 +7,7 @@ from pathlib import Path
 import anyio.to_thread
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
@@ -48,6 +49,12 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="Second Knock", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 for part in (auth, chat, desk, hooks, voice, webhook):
     app.include_router(part.router)
+
+
+@app.exception_handler(RequestValidationError)
+async def not_understood(request: Request, error: RequestValidationError):
+    """What is wrong with the request. FastAPI's own answer repeats what was sent, and that can be a TMS key or an address."""
+    return JSONResponse({"detail": [{"loc": list(e["loc"]), "msg": e["msg"], "type": e["type"]} for e in error.errors()]}, 422)
 
 
 @app.middleware("http")

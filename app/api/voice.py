@@ -90,7 +90,8 @@ def _reserve_call(conversation_id: str, phone: str) -> str:
         if chat.status != "waiting" or chat.human:
             raise HTTPException(409, "This parcel no longer needs a call.")
         ndr = db.get(store.Ndr, chat.ndr_id)
-        stopped = db.scalars(select(store.OptOut.id).where(store.OptOut.who == who)).first()
+        in_chat = hashlib.sha256(phone.removeprefix("+91").encode()).hexdigest()      # how a STOP in any chat is kept: the TMS has ten digits
+        stopped = db.scalars(select(store.OptOut.id).where(store.OptOut.who.in_((who, in_chat)))).first()
         if stopped or store.opted_out(db, chat.tenant_id, ndr.phone, ndr.awb):
             raise HTTPException(409, "Calls were stopped for this number or parcel.")
         query = select(store.Call).where(store.Call.carrier == "twilio",

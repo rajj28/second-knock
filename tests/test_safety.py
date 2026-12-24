@@ -29,14 +29,19 @@ def test_addresses_and_phone_numbers_are_no_secrets(message):
     "आपका पैसा वापस मिल जाएगा", "Aapko cashback milega", "உங்களுக்கு தள்ளுபடி கிடைக்கும்",
     "Your money will be returned tomorrow", "You only need to pay Rs 100 less", "We will give you Rs 100 off", "We will send your money back",
     "We cannot come today but will refund you", "We cannot come today and we will give a discount", "aapko 100 rupaye kam dene honge",
-    "आपके पैसे वापस हो जाएंगे", "உங்க பணம் திரும்ப வரும்"])
+    "आपके पैसे वापस हो जाएंगे", "உங்க பணம் திரும்ப வரும்",
+    "No delivery charge for you", "Why not take a 10% discount", "We will give you 100 rupees", "If you do not get it we will refund you",
+    "You need not pay for this one", "We won't charge you for delivery", "delivery charges nahi lagenge", "aapko 100 rupaye denge",
+    "हम आपको 100 रुपये देंगे", "டெலிவரி கட்டணம் இல்லை"])
 def test_promises_of_money_are_caught(message):
     assert safety.promises_money(message)
 
 
 @pytest.mark.parametrize("message", [
     "We cannot offer a discount.", "Refund ka vaada hum nahi kar sakte.", "Please keep ₹799 ready.", "No problem, we come tomorrow.",
-    "We cannot promise a refund or a discount", "Refund nahi milega", "रिफंड नहीं दे सकते", "Please pay Rs 499 in cash", "Your parcel will be returned to the seller"])
+    "We cannot promise a refund or a discount", "Refund nahi milega", "रिफंड नहीं दे सकते", "Please pay Rs 499 in cash", "Your parcel will be returned to the seller",
+    "You don't have to pay online, cash is fine", "The rider will not ask for extra money", "We will not take the parcel back today",
+    "aapko rider ko 799 rupaye dene honge", "Nobody can promise a discount"])
 def test_normal_answers_are_no_promise(message):
     assert not safety.promises_money(message)
 
@@ -53,6 +58,13 @@ def test_none_of_our_own_texts_promises_money():
     ("என் பெயர் கார்த்திக், நாளைக்கு வாங்க", "when", ["கார்த்திக்"]),
     ("mail me at asha@example.com or 98765 43210", "when", ["asha@", "98765", "43210"]),
     ("yes, but the pincode is 560038", "confirm", ["560038"]),
+    ("tomorrow, or ring 9812 3456 78", "when", ["9812", "3456", "78"]),
+    ("+91 98 12 34 56 78 is my number", "when", ["98", "12", "34", "56", "78"]),
+    ("मेरा नंबर ९८१२ ३४५६ ७८ है", "when", ["९८१२", "३४५६", "७८"]),
+    ("nine eight one two three four five six seven eight is my number", "when", ["nine", "eight"]),
+    ("PLEASE CALL RAMESH KUMAR TOMORROW", "when", ["ramesh", "kumar"]),
+    ("paid from ramesh.k@okbank already", "when", ["ramesh", "okbank"]),
+    ("is https://pay.example/i/Ab12?c=77 a real link", "when", ["pay.example", "ab12", "77"]),
 ])
 def test_the_ai_never_sees_who_or_where(message, asked, secret):
     seen = safety.for_model(message, asked, "Asha Rao 9876543210 12 Lake Road")
@@ -60,8 +72,9 @@ def test_the_ai_never_sees_who_or_where(message, asked, secret):
 
 
 @pytest.mark.parametrize("message", ["tmrw evng pls", "kal shaam ko bhej do", "நாளை மாலை அனுப்புங்க", "stop messaging me",
-                                     "I am not at home tomorrow", "main ghar pe nahi hu", "Please deliver on Friday evening"])
-def test_the_ai_still_sees_the_wish(message):
+                                     "I am not at home tomorrow", "main ghar pe nahi hu", "Please deliver on Friday evening",
+                                     "not on 24, 25 or 26", "24 or 25 between 10 and 11", "is it 1299 or 1399?"])
+def test_the_ai_still_sees_the_wish(fake_clock, message):
     assert safety.for_model(message, "when", "Asha Rao 9876543210 12 Lake Road") == message.replace("tmrw", "tomorrow")
 
 

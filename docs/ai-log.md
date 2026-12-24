@@ -23,6 +23,10 @@
 | Our own safety table looked as if the idempotency key did the work | Taking the protections away one at a time | Reading the parcel does most of it. README says so |
 | "Nobody will be home that day", said to the visit we showed, was read as a yes and booked it. So was "kitne baje aayega exactly" | Typing about 150 more likely replies to one shown visit. No chat set had them | A refusal or a question in the same breath is never a yes. All 150 are tests now |
 | A test of the simulated customers passed or failed by chance | It failed on the second run | Fixed random seed, a looser threshold |
+| A phone number typed in groups ("9876 5432 10") went to the AI unmasked. So did UPI ids and names in capitals | An AI reviewer that was told to break our privacy rules | Numbers are masked in any grouping, in digits or words. UPI ids and links are masked whole |
+| "Not on 22 or 23" was read as "come on the 23rd" | A test sentence for the fix above failed for another reason | One "not" counts for the whole list of days. 56 ways to say it are tests now |
+| Ring-me could call a number that had said STOP in a chat. My first fix compared "+91..." with ten digits and would never have matched | Looked at how the TMS stores numbers before trusting the fix | Both forms are compared, with a test |
+| One incomplete change from the desk stopped the check of all unclear writes | Same reviewer | The desk refuses incomplete changes, and one bad row no longer stops the others |
 
 ## What was not checked by a person yet
 The Hindi and Tamil texts have not been read by a native speaker. No real phone has been called.

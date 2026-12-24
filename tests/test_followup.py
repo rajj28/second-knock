@@ -5,6 +5,7 @@ import pytest
 
 from app import clock, followup, store
 from app.agent import turn
+from app.agent.types import COURIER_NOTES
 
 pytestmark = pytest.mark.usefixtures("database")
 
@@ -77,6 +78,14 @@ def test_eval_chat_and_calls_off_never_ring(fake_clock, sent):
     assert [followup.advance(chat) for _ in range(3)] == assert_no_call
     assert calls() == []
     assert sent[-1] == ("desk", "No reply after a reminder")
+
+
+def test_who_asked_for_no_calls_is_not_rung(fake_clock, sent):
+    chat = make_chat()
+    with store.session() as db:
+        db.get(store.Conversation, chat).state = {"note": f"Leave it with the guard. {COURIER_NOTES['no_call']}"}
+    assert [followup.advance(chat) for _ in range(2)] == ["reminder", "desk"]
+    assert calls() == []
 
 
 def test_brand_with_calls_off(fake_clock, sent):

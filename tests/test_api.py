@@ -431,3 +431,10 @@ def test_the_live_check_passes_on_our_own_app(web, fake_clock, day):
             fake_clock.time += timedelta(minutes=1)
             right, line = live.play(web, own, "judge-key", customer)
             assert right, line
+
+
+def test_an_answer_about_a_bad_request_never_repeats_it(web):
+    said = web.post(HOOK, json={"awb": ["DLV1"], "tms_api_key": "tms_secret_key"})
+    assert said.status_code == 422 and "awb" in said.text and "tms_secret_key" not in said.text
+    said = web.post(HOOK, json={"tms_api_key": {"key": "tms_secret_key"}})
+    assert said.status_code == 422 and "tms_secret_key" not in said.text

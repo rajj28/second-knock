@@ -172,6 +172,9 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
     for wish, note in COURIER_NOTES.items():
         if wish in said.asks and note not in out.state.note:
             out.state.note = "; ".join(filter(None, [out.state.note, note]))
+    if "no_call" in said.asks:
+        out.say.append(("no_call_ok", {}))
+        out.because = "Wants no calls: ours is left out and the courier gets a note"
     if "discount" in said.asks:
         out.say.append(("no_discount", {}))
         out.because = "Asked for money off, which nobody may promise"
