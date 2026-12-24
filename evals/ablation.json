@@ -26,7 +26,7 @@
  {
   "name": "Without both: sent again until there is an answer",
   "chats": 300,
-  "right": 263,
+  "right": 262,
   "booked_twice": 17,
   "false_promise": 0,
   "left_in_doubt": 0

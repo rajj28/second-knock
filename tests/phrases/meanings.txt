@@ -561,3 +561,25 @@ when|kaunsa address hai aapke paas|which_address
 when|hello?|hello
 when|வணக்கம்|hello
 when|any day after 7pm works for me|!wed evening
+slot|शाम को, सुबह दुकान पर रहता हूँ|evening
+slot|dopahar ko, subah college rehta hai|afternoon
+slot|subah meeting rehti hai shaam ko|evening
+slot|சாயங்காலம் வைங்க, காலைல ஆபீஸ் இருக்கும்|evening
+slot|evening, i am at office in the morning|evening
+slot|evening, in the morning i have class|evening
+when|mangalvar ko kaam rehta hai budhvar ko aana|wed
+when|செவ்வாய் பரீட்சை இருக்கு புதன் வைங்க|wed
+when|come wednesday not home friday|wed
+when|கல்யாணமே முடிஞ்சு போச்சு இனி எதுக்கு|return
+when|kalyanam mudinjiduchu ini enaku edhuku|return
+when|puja nikal gayi ab iska kya karungi|return
+when|त्योहार निकल गया अब किस काम का|return
+when|the wedding is done, what will i do with it now|return
+when|bazar se khareed liya humne|return
+when|मार्केट से ख़रीद लिया अब|return
+when|i purchased it from a shop|return
+when|the exam is over, i am free now, send it on wednesday|wed
+when|thambi kitta naalaiku kudunga|tue deliver !address
+when|வாட்ச்மேன் கிட்ட நாளைக்கு குடுங்க|tue !address
+when|you remembered me after ten days|!thu
+when|हफ्ते बाद याद आई आपको|!earliest

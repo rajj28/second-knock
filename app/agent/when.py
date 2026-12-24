@@ -63,7 +63,7 @@ NUMBERS = {word: number for number, words in enumerate((
 
 PAST = phrases("""was, were, came, had, did, didnt, couldnt, wasnt, missed, visited, yesterday, tha, thi, thay, aya, ayi, aye the, aye, hui, hua, gaya tha, gaye the, kiya, diya, nahi mila, mila nahi,
     था, थी, थे, आया, आई, आए, आये, हुई, हुआ, गया था, गए थे, किया, दिया, வந்தார்*, வந்தாங்க*, வந்தது*, வந்தீங்க*, வந்தான்*, இருந்தேன்*, இருந்தது*, போயிருந்தேன்*, வரல*, வரவில்லை*, வரலை*, vandhar*, vanthar*, vandhang*, vanthang*, irundhen*, irunthen*, poirunthen*, varala*, varale*""")
-SEND = phrases("""send*, come*, deliver*, bring*, drop*, reattempt*, retry*, try*, give*, book*, schedule*, reschedule*, please, works, work, better, best, ideal*, prefer*, good, fine, ok, okay, great, perfect, possible, convenient, suits*, available, free, ஃப்ரீ*, ப்ரீ*, ஃபிரீ*, at home, be home, be there, am home, am there, is ok, prefer*, only, confirm*, yes, sure,
+SEND = phrases("""/(?:வைங்க|வைங்களேன்|வையுங்க|வெச்சுக்கோங்க|வச்சுக்கோங்க|vainga|vaynga|vechukonga|vachukonga|vachukkonga)/, send*, come*, deliver*, bring*, drop*, reattempt*, retry*, try*, give*, book*, schedule*, reschedule*, please, works, work, better, best, ideal*, prefer*, good, fine, ok, okay, great, perfect, possible, convenient, suits*, available, free, ஃப்ரீ*, ப்ரீ*, ஃபிரீ*, at home, be home, be there, am home, am there, is ok, prefer*, only, confirm*, yes, sure,
     ao, ana, a jao, a jana, a jaiye*, a jaiyega, aiye*, aiyega, ajao, ajana, ajaiye*, ayega, ayenge, bhej*, bhjo, bej*, le ao, le ana, lao, lana, la do, dena, de do, de dena, dijiye*, dijiyega, chahiye*, chaiye*, rakh*, theek*, thik*, sahi, chalega*, kar do, kar dena, karo, kardo, krdo, milunga*, milungi*, rahunga*, rahungi*, rahenge*, hoga, hu, hoon, hun, ghar pe hu*, ghar par hu*, ghar pe hoon, ghar par hoon, le lunga, le lungi, le lenge, haan, han, ho sakta*, sakte*, mil jayega, pakka,
     भेज*, आओ, आना, आइए*, आइये*, आ जाओ, आ जाइए*, आ जाना, आएं, आएगा, लाओ, लाना, लाइए*, ले आओ, ला दो, दे दो, देना, दीजिए*, चाहिए*, रख*, ठीक*, सही, चलेगा*, कर दो, कीजिए*, कर देना, करना, करो, मिलूंगा*, मिलूंगी*, रहूंगा*, रहूंगी*, रहेंगे*, हूं, हां, ले लूंगा*, ले लूंगी*, सकते*, होगा,
     வா, வாங்க*, வாருங்*, வரவும்*, வரலாம்*, வர*, வந்து*, அனுப்பு*, அனுப்பி*, கொண்டு*, எடுத்து*, கொடு*, குடு*, தாருங்*, இருப்பேன்*, இருப்போம்*, இருக்கேன்*, சரி*, ஓகே*, பண்ணு*, பண்ணி*, செய்*, முடியும்*, வேண்டும்*, வேணும்*, பரவாயில்ல*, நல்ல*, டெலிவரி*, டெலிவர்*,
@@ -74,7 +74,7 @@ RULED_OUT = phrases("""anupad*, anupath*, varadhing*, varathing*, varading*, can
 AWAY = phrases("""
 no one is home*, no one is at home*, nobody is home*, nobody is at home*, noone is home*, no one will be*, puja me*, pooja me*, पूजा में*,
 guests are*, guests will*, guests coming*, have guests*, mehman a*, mehmaan a*, मेहमान आ*, விருந்தாளி*,
-have to go*, need to go*, got to go*, have work*, have a meeting*, have an exam*, have an appointment*, have a function*, have a wedding*, jana hai*, jana he, jana padega*, jana h, kaam hai*, meeting hai*, exam hai*, shadi hai*, function hai*, hospital me hu*, hospital me rah*, जाना है*, जाना पड़ेगा*, काम है*, मीटिंग है*, परीक्षा है*, शादी है*, अस्पताल में*, போகணும்*, போகனும்*, போக வேண்டும்*, போறேன்*, போகிறேன்*, poganum*, poganam*, poren*, porom*, கல்யாணம்*, kalyanam*,
+have to go*, need to go*, got to go*, have work*, have a meeting*, have an exam*, have an appointment*, have a function*, have a wedding*, jana hai*, jana he, jana padega*, jana h, kaam hai*, meeting hai*, exam hai*, i am at college*, im at college*, i am in college*, im in college*, i have college*, i have class*, i have office*, i have work*, i have school*, i have a class*, i work on, i work in the, i work during*, i work till, i work until, i work from, office rehta hu*, office rehta hoon*, office rehti hu*, office rehti hoon*, office rahta hu*, office rahti hu*, office rehta hai*, office rahta hai*, office rehte*, office me rehta*, office mein rehta*, office me rehti*, office mein rehti*, office me hota*, office mein hota*, office me hoti*, office mein hoti*, dukan par rehta*, dukan pe rehta*, college rehta*, college rahta*, school rehta*, school rahta*, class rehti*, class rahti*, class hoti hai*, meeting rehti*, meeting rahti*, kaam rehta*, kam rehta*, kaam rahta*, kam rahta*, ऑफिस रहता*, ऑफिस रहती*, ऑफिस रहते*, ऑफिस में रहता*, ऑफिस में रहती*, ऑफिस में होता*, ऑफिस में होती*, ऑफिस होता*, दुकान पर रहता*, दुकान पर रहती*, कॉलेज रहता*, कॉलेज होता*, स्कूल रहता*, स्कूल होता*, क्लास रहती*, क्लास होती*, मीटिंग रहती*, मीटिंग होती*, काम रहता*, ஆபீஸ் இருக்*, ஆபீஸ்ல இருப்*, ஆஃபீஸ் இருக்*, ஆஃபீஸ்ல இருப்*, ஆபிஸ் இருக்*, ஆபிஸ்ல இருப்*, காலேஜ் இருக்*, ஸ்கூல் இருக்கும்*, கிளாஸ் இருக்*, மீட்டிங் இருக்*, வேலை இருக்கும்*, எக்ஸாம் இருக்*, பரீட்சை இருக்*, office iruku*, office irukk*, office irukum*, officela irup*, office la irup*, college iruku*, college irukk*, college irukum*, class iruku*, class irukum*, meeting iruku*, meeting irukum*, exam iruku*, exam irukk*, velai irukum*, velai irukkum*, shadi hai*, function hai*, hospital me hu*, hospital me rah*, जाना है*, जाना पड़ेगा*, काम है*, मीटिंग है*, परीक्षा है*, शादी है*, अस्पताल में*, போகணும்*, போகனும்*, போக வேண்டும்*, போறேன்*, போகிறேன்*, poganum*, poganam*, poren*, porom*, கல்யாணம்*, kalyanam*,
 not in town, not in city, not in the city, not in station, not in delhi, not in mumbai, not in chennai, not in bangalore, not in pune,
 busy*, out of station, out of town, out of city, outstation*, travelling*, traveling*, not home, not at home, not be home, not be at home, not be there, not be available, not available, not there, nobody home, nobody at home, nobody will*, no one will*, no one home, no one at home, out, away, outside, on leave, in office, at office, at work,
     bahar*, busy hu, nahi hu*, nahi hoon*, nahi hun*, nahi rahunga*, nahi rahungi*, nahi rahenge*, nahi milunga*, nahi milungi*, nahi honga*, nahi hoga*, nahi ho paunga*, nahi le paunga*, koi nahi hai*, koi nahi hoga*, koi nahi rahega*, koi nahi milega*, shehar se bahar*, gaon ja*, ja raha*, ja rahi*, office mein*, office me*,
@@ -214,8 +214,12 @@ def read_when(words: Words, expecting: str = "") -> When:
             after = NOT_NEXT.sub("", after)
             if after.strip() in ("after", "post"):       # "Wednesday after lunch": the "after" belongs to the lunch
                 after = " "
+        if index + 1 < len(mentions) and _told_before(mention, mentions[index + 1], after, text):
+            after = " "
         if mention.slot in SLOTS and re.match(r"(?:till|until|upto) ", text[mention.start:]) and AFTER_THAT.match(after.replace(" |", "")):
             mention.slot = SLOTS[min(SLOTS.index(mention.slot) + 1, 2)]      # "meetings till 5, after that only"
+        if index and _busy_then(mentions[index - 1], mention, before, text):
+            before = " "
         _judge(mention, before.rsplit("|", 1)[-1], after, f" {text[mention.start:mention.end]} ")
     result = When()
     for mention in mentions:
@@ -251,6 +255,21 @@ def read_when(words: Words, expecting: str = "") -> When:
     return result
 
 
+def _busy_then(last: Mention, mention: Mention, between: str, text: str) -> bool:
+    """"Subah kaam rehta hai dopahar ko": the work is in the morning, so it says nothing against the afternoon."""
+    return _away_between(last, mention, between) and not _signals(text[:last.start].rsplit("|", 1)[-1])
+
+
+def _told_before(mention: Mention, following: Mention, between: str, text: str) -> bool:
+    """"Come tomorrow not home friday": the verb comes first, so "not home" is about Friday."""
+    return _away_between(mention, following, between) and bool(SEND.search(text[:mention.start].rsplit("|", 1)[-1]))
+
+
+def _away_between(first: Mention, second: Mention, between: str) -> bool:
+    alike = (first.slot and second.slot) or (first.day and second.day)
+    return bool(alike and "|" not in between and AWAY.search(between) and not OR.search(between))
+
+
 def _choose(options: list, text: str):
     """The last one said is what they settled on, except in "tomorrow or Friday", where any will do."""
     either = len(options) > 1 and OR.search(text[options[0].end:options[-1].start])
@@ -261,6 +280,10 @@ def _choose(options: list, text: str):
 LEAVE = phrases("i leave, we leave, i have to leave, i need to leave, i will leave, i am leaving, im leaving, leave for work, leave for office, leave for college, leaving for work, leaving for office, office nikal*, ghar se nikal*, nikal jata*, nikal jati*, nikal jaunga*, nikal jaungi*, nikalna hai, nikalna h, ऑफिस निकल*, घर से निकल*, निकल जाता*, निकल जाती*, निकल जाऊ*, निकलना है, office kelamb*, office kilamb*, kelambiduven*, kilambiduven*, ஆபீஸ் கிளம்ப*, கிளம்பிடுவேன்*, கிளம்பிடுவோம்*")
 # Said about the visit, and neither a yes nor a no to the day.
 _ASIDE = re.compile(r" (?:(?:उससे|उस से|usse|us se) (?:पहले|pehle|phle) (?:घर (?:पे|पर) |ghar (?:pe|par) )?(?:कोई |koi )?(?:नहीं|nahi)(?: (?:मिलेगा|रहेगा|होगा|milega|rahega|hoga))?|(?:is |are |was |hai )?(?:my |the |your )?last (?:chance|time|warning)|(?:and |but |please |pls )?(?:do not|dont) (?:be|come|get) late|(?:do not|dont) (?:miss|forget|delay)|late mat (?:karna|hona|ana)|der mat karna|bhul(?:na)? mat|last (?:chance|time)|without fail|(?:my|the|your|ur) last)(?= )")
+# "Evening, I am at the office in the morning": the office belongs to the morning.
+_OF_THE_NEXT = re.compile(r"^[^|]* (?:in the|during the|on|every|at) $")
+# "You remembered me after ten days": how long it took, not when to come.
+_REMEMBERED = phrases("remember*, yaad*, yad aa*, yad ay*, yad aya*, woke up, wake up, याद*, ஞாபகம்*, நினைவு*, nyabagam*, nyabaga*, gnabagam*, niyabagam*, nenapu*")
 _FUTURE = re.compile(r" (?:tomorrow|tomorow|day after tomorrow|nalai\w*|நாளை\w*|நாளைக்கு) ")
 
 
@@ -268,6 +291,8 @@ def _judge(mention: Mention, before: str, after: str, spoken: str = "") -> None:
     """Decides what the words around a day say about it. "before" ends at the last clause break."""
     same_clause, _, next_clause = after.partition("|")
     if mention.earliest:
+        if _REMEMBERED.search(before + same_clause):
+            mention.verdict = "ignored"
         return
     before, after = _ASIDE.sub(" ~", before), _ASIDE.sub(" ~", after)
     same_clause, _, next_clause = after.partition("|")
@@ -322,7 +347,7 @@ def _judge(mention: Mention, before: str, after: str, spoken: str = "") -> None:
         if gone and not _FUTURE.search(spoken) and not any(position > gone[-1] for position, _ in said):
             mention.verdict = "ignored"  # "nobody came kal"
             return
-    if not said:
+    if not said and not _OF_THE_NEXT.search(next_clause):
         said = _signals(f" {next_clause.partition('|')[0].strip()} ")[:1]
     if any(answer == "no" for _, answer in said):
         mention.verdict = "ruled_out"

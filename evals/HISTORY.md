@@ -29,6 +29,7 @@ Three more rounds, each written by AI agents that did not see our code, each pla
 | Dialect, slang, typos, mixed languages | 180 | 149 (83%) | 176 |
 | Second round, after the first fixes | 120 | 79 with the labels as written, 113 with corrected labels | 120 |
 | Third round, with short and odd wordings | 80 | 73 (91%) | 77 |
+| Fourth round, half of it Hindi and Tamil | 120 | 115 (96%) | 120 |
 
 **The label problem in the second round.** 35 chats that should end without any write were labelled `close_politely`. Our judge keeps that
 label for insults and then wants the closing line. The earlier rounds used `none` for such chats, so we changed the 35 labels to `none`.
@@ -43,6 +44,11 @@ because the pincode, which must match exactly, already says which city it is.
 
 **Five chats are still wrong.** In one we follow the client's rule and not the label: who insists that they never ordered gets a return.
 One label can be argued either way. Three are Tamil address chats where the customer corrects a part of the address in their own words.
+
+**Fourth round (24 December, code at 1471e17).** English 30 of 30, Hinglish 30 of 30, Hindi 28 of 30, Tamil 27 of 30, one change nobody asked
+for, none booked twice. What was wrong: "in the afternoon, I am at the office in the morning" gave the morning (twice); "I bought it from a shop"
+and "the function is over, what for now?" were not read as returns; "give it to the watchman" in Tamil became a landmark. The writer of these
+chats was a language model too, and had seen only a description of the task. Real customers will be harder.
 
 ## Does the AI help? (24 December)
 The third round was played twice before any fix: with the word rules alone, and with Gemini 3.5 Flash-Lite reading every message as well.

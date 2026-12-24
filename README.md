@@ -59,7 +59,8 @@ A chat counts only if the TMS holds the right thing at the end, and nothing else
 | 120 more, **at first sight** | 79 (66%) with the labels as written, 113 (94%) after we corrected 35 labels | 1 | 0 |
 | 80 more, **at first sight** | 73 (91%) | 3 | 0 |
 | The same 80 with Gemini reading every message too, **at first sight** | 72 (90%) | 2 | 0 |
-| All 620 after we fixed what they showed | 609 | 5 | 0 |
+| 120 more, **at first sight** | 115 (96%) | 1 | 0 |
+| All 740 after we fixed what they showed | 729 | 5 | 0 |
 
 These are the word rules alone, unless the row says otherwise. The live link asks Gemini 3.5 Flash-Lite only when the rules find nothing or the message is long: about one message in nine. The samples were used to write the rules, so 300 of 300 says little; the first-sight rows say more. About the 35 labels: the writer had marked chats where nothing should be written as "close politely", which our judge keeps for insults. We saw that only after the run, so both numbers stand here. Another 140 chats stay unopened until the last day. All results, also the bad ones: [evals/HISTORY.md](evals/HISTORY.md).
 
@@ -89,7 +90,7 @@ set -a && . ./.env && set +a
 python -m app.main                                # http://localhost:8000
 ```
 ```bash
-python -m pytest                                  # about 1,530 tests, no network needed
+python -m pytest                                  # about 1,550 tests, no network needed
 python -m evals.run --show 10                     # the scores above, and ten misses
 docker build -t second-knock . && docker run --env-file .env -p 8000:8000 second-knock
 ```

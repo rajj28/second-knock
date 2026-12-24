@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-24T18:47:39+05:30",
+ "run_at": "2026-12-24T18:59:39+05:30",
  "reader": "word rules, no AI",
  "sets": [
   {
@@ -280,56 +280,56 @@
   {
    "name": "Later chats",
    "about": "480 more, written by AI agents in three rounds to find edge cases in each language. At first sight 232 of the first 280 were right, 79 of the next 120 (113 after we corrected 35 labels, see evals/HISTORY.md) and 73 of the last 80. We read the misses, so these are no longer unseen either.",
-   "total": 480,
-   "correct": 472,
+   "total": 600,
+   "correct": 592,
    "unasked": 5,
    "booked_twice": 0,
    "by_language": {
     "ta": {
-     "n": 135,
-     "correct": 130
+     "n": 165,
+     "correct": 160
     },
     "hinglish": {
-     "n": 125,
-     "correct": 125
+     "n": 155,
+     "correct": 155
     },
     "en": {
-     "n": 115,
-     "correct": 112
+     "n": 145,
+     "correct": 142
     },
     "hi": {
-     "n": 105,
-     "correct": 105
+     "n": 135,
+     "correct": 135
     }
    },
    "by_action": {
     "reattempt": {
-     "n": 179,
-     "correct": 179
+     "n": 226,
+     "correct": 226
     },
     "none": {
-     "n": 87,
-     "correct": 86
+     "n": 115,
+     "correct": 114
     },
     "address_update": {
-     "n": 72,
-     "correct": 69
+     "n": 79,
+     "correct": 76
     },
     "rto": {
-     "n": 47,
-     "correct": 47
+     "n": 58,
+     "correct": 58
     },
     "prepaid": {
-     "n": 41,
-     "correct": 38
+     "n": 47,
+     "correct": 44
     },
     "several": {
-     "n": 25,
-     "correct": 24
+     "n": 39,
+     "correct": 38
     },
     "opt_out": {
-     "n": 24,
-     "correct": 24
+     "n": 31,
+     "correct": 31
     },
     "close_politely": {
      "n": 5,

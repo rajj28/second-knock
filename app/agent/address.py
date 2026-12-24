@@ -44,9 +44,15 @@ BID = re.compile(r"(?<= )(?:(?:give|take|make|do|sell|let me have|final)(?: (?:i
 _LANDMARK_WORD = r"(?:land ?mark|landmrk|लैंड ?मार्क|लैण्डमार्क|லேண்ட் ?மார்க்|லேன்ட்மார்க்|லேண்டுமார்க்|அருகில் உள்ள அடையாளம்|அடையாளம்|அடையாளத்துக்கு)(?: (?:மட்டும்|மாத்துங்க|மாத்தணும்|mattum|maathunga|only|sirf|bas|is|hai|h|है|:|ka|me|mein|ke liye|k liye|ko|में|के लिए|को|ku|kku|la|add karo|add karna tha|add kar do|add kardo|add|likh lo|likho|likh do|\|))*"
 NEAR_BEFORE = re.compile(rf"(?<= )(?:{_LANDMARK_WORD} (?:near|close to|opposite to)|{_LANDMARK_WORD}|near by to|near by|nearby|near to|near|nr|close to|beside|besides|next to|adjacent to|just near|(?<!ke )(?<!k )(?<!ki )pas (?:me|mein)|(?<!के )पास में|(?<!ke )(?<!k )bagal (?:me|mein)|(?<!के )बगल में|(?<=^ )(?:அருகில்|அருகே|பக்கத்துல|பக்கத்தில்)(?! (?:இருக்|உள்ள)))(?= )(?! (?:me|us|you|here|by|my (?:place|house|home|area|flat)|our (?:place|house|home|area)|is|was|are|were|has|have|and|but|so|does|doesnt|isnt) )")
 FACING_BEFORE = re.compile(r"(?<= )(?:just |right )?(?:opposite to|opposite|opp to|opp|behind|in front of|across from|above|below)(?= )")
+# "Thambi kitta kudunga" is "give it to my brother": the same word as "near", said of a person.
+_NO_PERSON = "".join(f"(?<!{who} )" for who in """
+    தம்பி அண்ணன் அண்ணா அக்கா தங்கச்சி தங்கை மனைவி கணவர் பையன் பொண்ணு மகன் மகள் ஆன்ட்டி அங்கிள் பாட்டி தாத்தா வாட்ச்மேன் செக்யூரிட்டி காவலாளி மேனேஜர்
+    ஓனர் நண்பர் ஃப்ரெண்ட் வீட்டுக்காரர் thambi tambi anna annan aka thangachi paiyan ponu magan magal aunty uncle paati thatha watchman security guard
+    manager owner friend neighbour neighbor""".split())
 NEAR_AFTER = re.compile(r"(?<= )(?:(?:ke|k|ki) (?:pas|nazdeek|nazdik|najdik|najdeek|karib|kareeb|bagal|baju|bazu|side|near)(?: (?:me|mein|hi|wala|wali))*|के (?:पास|नजदीक|करीब|बगल|बाजू|साइड)(?: (?:में|ही|वाला|वाली))*|"
                         r"அருகில்|அருகே|அருகாமையில்|பக்கத்தில்[^ ]*|பக்கத்துல[^ ]*|பக்கத்து|பக்கம்|"
-                        r"(?<!அவர் )(?<!அவன் )(?<!அவள் )(?<!அவங்க )(?<!அம்மா )(?<!அப்பா )(?<!உங்க )(?<!உங்கள் )(?<!எங்க )(?<!என் )(?<!யார் )கிட்ட[^ ]*|pakkathula|pakathula|pakkathil|pakkam|arugil|aruge|arukil|(?<!avar )(?<!avan )(?<!aval )(?<!avanga )(?<!ivar )(?<!amma )(?<!apa )(?<!husband )(?<!wife )(?<!unga )(?<!ungal )(?<!enga )(?<!en )(?<!yar )kitta)(?= )")
+                        rf"{_NO_PERSON}(?<!அவர் )(?<!அவன் )(?<!அவள் )(?<!அவங்க )(?<!அம்மா )(?<!அப்பா )(?<!உங்க )(?<!உங்கள் )(?<!எங்க )(?<!என் )(?<!யார் )கிட்ட[^ ]*|pakkathula|pakathula|pakkathil|pakkam|arugil|aruge|arukil|"
+                        rf"{_NO_PERSON}" r"(?<!avar )(?<!avan )(?<!aval )(?<!avanga )(?<!ivar )(?<!amma )(?<!apa )(?<!husband )(?<!wife )(?<!unga )(?<!ungal )(?<!enga )(?<!en )(?<!yar )kitta)(?= )")
 FACING_AFTER = re.compile(r"(?<= )(?:(?:ke|k) (?:(?:thik|theek|bilkul|ekdum|just|exact) )?(?:samne|same|piche|peeche|pichhe|upar|niche)(?: (?:wala|wali|hi))*|के (?:(?:ठीक|बिल्कुल|बिलकुल|एकदम) )?(?:सामने|पीछे|ऊपर|नीचे)(?: (?:वाला|वाली|ही))*|"
                           r"எதிரில்|எதிர்ல|எதிரே|எதிர்புறம்|எதிர்|பின்னாடி|பின்னால்|பின்புறம்|பின்னால|மேல்|ethiril|ethirla|ethire|ethir|edhirla|edhiril|pinnadi|pinnaadi|pinpuram)(?= )")
 # "Wipro gate opposite": Indian English often puts it last.
