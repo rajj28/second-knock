@@ -136,7 +136,7 @@ def _answer(conversation_id: str, message_id: int, text: str, first_stop: bool =
         out.say.insert(0, ("no_secrets", {}))
     why = {"read": reader.labels(said), "decided": out.because, "model_saw": seen, "reader": said.source}
     out, rows = _carry_out(chat.id, out, parcel, deadline - clock.monotonic())
-    return texts + _finish(chat.id, out, rows, said.language, (message_id, why), last_words=first_stop)
+    return texts + _finish(chat.id, out, rows, out.state.speak or said.language, (message_id, why), last_words=first_stop)
 
 
 def press(conversation_id: str, digit: str, offers: list[dict]) -> str:
@@ -342,11 +342,11 @@ def replay(conversation_id: str) -> list[dict]:
                 rows = [TmsWrite(status="confirmed", reply=replies.get(change["kind"]), **change) for change in out.writes]
                 out = decide.after_writes(out, rows, parcel)
             if out.say:
-                turn["replies"] = [say.render(out.say, _spoken(said.language, brand), parcel, brand.tone)]
+                turn["replies"] = [say.render(out.say, _spoken(out.state.speak or said.language, brand), parcel, brand.tone)]
         for change in turn["writes"]:
             if change["kind"] == "address":
                 parcel = _moved(parcel, change["payload"])
-        state, language, stopped = out.state, said.language, out.status == "opted_out"
+        state, language, stopped = out.state, out.state.speak or said.language, out.status == "opted_out"
     return turns
 
 

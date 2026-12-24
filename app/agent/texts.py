@@ -355,6 +355,26 @@ TEXTS = {
     "answer_amount": (
         "₹{amount} is due on delivery.", "Delivery par ₹{amount} dena hai.", "डिलीवरी पर ₹{amount} देने हैं।",
         "டெலிவரியின்போது ₹{amount} செலுத்த வேண்டும்."),
+    "amount_wrong": (
+        "Our record says ₹{amount} is due on delivery. We can't change it here. If it looks wrong, reply DESK and a person will check.",
+        "Hamare record mein delivery par ₹{amount} dena hai. Hum ise yahan badal nahi sakte. Galat lage to DESK likhein, ek person check karega.",
+        "हमारे रिकॉर्ड में डिलीवरी पर ₹{amount} देने हैं। हम इसे यहाँ बदल नहीं सकते। गलत लगे तो DESK लिखिए, एक व्यक्ति जाँच करेगा।",
+        "எங்கள் பதிவின்படி டெலிவரியின்போது ₹{amount} செலுத்த வேண்டும். இதை இங்கே மாற்ற முடியாது. தவறாக இருந்தால் DESK என்று எழுதுங்கள், ஒருவர் சரிபார்ப்பார்."),
+    "answer_explain": (
+        "In short: the courier could not deliver your parcel ({items}). We can bring it again.",
+        "Seedhi baat: courier aapka parcel ({items}) deliver nahi kar paaya. Hum ise dobara la sakte hain.",
+        "सीधी बात: कूरियर आपका पार्सल ({items}) नहीं पहुँचा पाया। हम इसे दोबारा ला सकते हैं।",
+        "சுருக்கமாக: கூரியரால் உங்கள் பார்சலை ({items}) டெலிவரி செய்ய முடியவில்லை. நாங்கள் மீண்டும் கொண்டு வரலாம்."),
+    "language_ok": (
+        "Sure, we will write in English.", "Theek hai, ab hum Hinglish mein likhenge.", "ज़रूर, अब हम हिंदी में लिखेंगे।",
+        "சரி, இனி தமிழில் எழுதுகிறோம்."),
+    "other_language": (
+        "Sorry, we can only write in English, Hindi or Tamil here. For another language, reply DESK and a person will help.",
+        "Maaf kijiye, yahan hum sirf English, Hindi ya Tamil mein likh sakte hain. Kisi aur bhasha ke liye DESK likhein, ek person madad karega.",
+        "माफ़ कीजिए, यहाँ हम सिर्फ़ अंग्रेज़ी, हिंदी या तमिल में लिख सकते हैं। किसी और भाषा के लिए DESK लिखिए, एक व्यक्ति मदद करेगा।",
+        "மன்னிக்கவும், இங்கே ஆங்கிலம், இந்தி அல்லது தமிழில் மட்டுமே எழுத முடியும். வேறு மொழிக்கு DESK என்று எழுதுங்கள், ஒருவர் உதவுவார்."),
+    "earliest": (
+        "That is the earliest we can come.", "Isse pehle hum nahi aa sakte.", "इससे पहले हम नहीं आ सकते।", "இதற்கு முன் எங்களால் வர முடியாது."),
     "answer_paid": (
         "There is nothing to pay on delivery for this order.",
         "Is order mein delivery par kuch nahi dena hai.",

@@ -44,6 +44,10 @@ def reminder(state: State, parcel: Parcel) -> Decision:
 def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[str], bool | None]) -> Decision:
     """serviceable(pincode) is the TMS pincode check: True, False, or None if the TMS did not answer."""
     out, said = Decision(copy.deepcopy(state)), copy.deepcopy(said)
+    _speak(out.state, said)
+    if "day_later" in said.asks and _shown(state):          # later than the day we showed, not later than today
+        shown = date.fromisoformat(state.day)
+        said.day = shown + timedelta(days=2 if shown.weekday() == 5 else 1)
     if state.asked == "nothing" and not said.abusive:       # they calmed down after an abusive message
         if "upset" in said.asks and not _new_details(said):    # still scolding
             said.abusive = True
@@ -82,7 +86,7 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
     _notes(out, said, parcel)
     if state.returned:
         return _after_return(out, said)
-    understood = (_waiting(out, said, parcel) or _return(out, said, parcel) or _not_then(out, said, parcel) or _yes(out, said, parcel) or _change_of_booking(out, said)
+    understood = (_waiting(out, said, parcel) or _return(out, said, parcel) or _not_then(out, said, parcel) or _earlier(out, said, parcel) or _yes(out, said, parcel) or _change_of_booking(out, said)
                   or _abuse(out, said) or _details(out, said, parcel, serviceable) or _no(out, said, parcel)
                   or _later(out, said) or _thanks(out, said, parcel))
     same_question = understood and out.state.asked == state.asked and state.asked in ADDRESS_QUESTIONS
@@ -169,7 +173,13 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
         out.because = "Asked for money off, which nobody may promise"
     if parcel.pays_online:
         _paying_online(out, said, parcel)
-    if said.question == "amount":
+    if "language" in said.asks:
+        out.say.append(("language_ok", {}))
+    if "other_language" in said.asks:
+        out.say.append(("other_language", {}))
+    if said.question == "wrong_amount":
+        out.say.append(("amount_wrong", {"amount": parcel.cod_amount}) if parcel.cod_amount else ("answer_paid", {}))
+    elif said.question == "amount":
         out.say.append(("answer_amount", {"amount": parcel.cod_amount}) if parcel.cod_amount else ("answer_paid", {}))
     elif said.question == "paid":
         out.say.append(("paid_check", {"amount": parcel.cod_amount}) if parcel.cod_amount else ("answer_paid", {}))
@@ -189,14 +199,14 @@ def _paying_online(out: Decision, said: Reading, parcel: Parcel) -> None:
     """The order was changed to online payment. No cash is due any more, and the TMS has no way back to cash."""
     if said.question == "link" or said.asks & {"prepaid", "no_cash"}:
         out.say.append(("pay_link_again", {"link": parcel.pay_link}) if parcel.pay_link else ("prepaid_noted", {}))
-    elif said.question in ("amount", "change"):
+    elif said.question in ("amount", "change", "wrong_amount"):
         out.say.append(("amount_online", {"amount": parcel.cod_amount}))
     elif said.question == "paid":
         out.say.append(("paid_online", {}))
     elif "cod" in said.asks:
         out.say.append(("cash_after_link", {}))
     said.asks -= {"prepaid", "send_link", "no_cash", "cod"}
-    if said.question in ("link", "amount", "change", "paid"):
+    if said.question in ("link", "amount", "change", "paid", "wrong_amount"):
         said.question = ""
 
 
@@ -292,9 +302,9 @@ def _change_of_booking(out: Decision, said: Reading) -> bool:
     """A booked delivery is never booked twice. Only a person can move it."""
     booked = out.state.booked
     same = (said.day is None or said.day.isoformat() == booked.get("date")) and (not said.slot or said.slot == booked.get("slot"))
-    if not booked or (same and not said.not_days and not said.not_slots and not said.asks & set(COURIER_NOTES)):
+    if not booked or (same and not said.not_days and not said.not_slots and not said.asks & {*COURIER_NOTES, "earlier", "day_later", "not_then"}):
         return False
-    if same and not said.not_days and not said.not_slots:
+    if same and not said.not_days and not said.not_slots and said.asks & set(COURIER_NOTES):
         _to_desk(out, "wish_booked", "A wish for the courier after the booking", booked)
     else:
         _to_desk(out, "change_booked", "The customer wants to change a delivery that is already booked", booked)
@@ -357,6 +367,37 @@ def _not_then(out: Decision, said: Reading, parcel: Parcel) -> bool:
     out.because = "Nobody is there at the time we showed, so we ask for another"
     _ask(out, "when", parcel)
     return True
+
+
+def _earlier(out: Decision, said: Reading, parcel: Parcel) -> bool:
+    """"Can it come earlier?" to the visit we showed: the first free one, or the news that this is it."""
+    state = out.state
+    if "earlier" not in said.asks or not _shown(state) or _new_details(said):
+        return False
+    first = next(((day.isoformat(), slot) for day in delivery_days() for slot in open_slots(day)
+                  if day.isoformat() not in state.not_days and slot not in state.not_slots), None)
+    if first and first != (state.day, state.slot):
+        state.day, state.slot = first
+        state.proposal = _proposal(state, parcel)
+        out.because = "They want it earlier, so the first free slot is offered"
+    else:
+        out.say.append(("earliest", {}))
+        out.because = "They want it earlier, but this is the first free slot"
+    _ask(out, "confirm", parcel)
+    return True
+
+
+def _shown(state: State) -> bool:
+    return bool(state.asked == "confirm" and state.day and state.slot and not state.booked)
+
+
+def _speak(state: State, said: Reading) -> None:
+    """"Hindi me bolo" holds for the rest of the chat, whatever they type in. Tamil after "hindi me bolo" ends it."""
+    if "language" in said.asks:
+        state.speak = said.language
+    elif state.speak and "ta" in (state.speak, said.language) and not {state.speak, said.language} & {"en"} and state.speak != said.language:
+        state.speak = ""
+    said.language = state.speak or said.language
 
 
 def _no(out: Decision, said: Reading, parcel: Parcel) -> bool:
@@ -535,8 +576,7 @@ def _agreed_to(state: State, said: Reading) -> list[dict]:
 
 def _rules_out_the_visit(state: State, said: Reading) -> bool:
     """"Nobody will be home then", said to the visit we showed."""
-    shown = state.asked == "confirm" and state.day and state.slot and not state.booked
-    return bool(shown and "not_then" in said.asks and not (said.day or said.slot))
+    return bool(_shown(state) and "not_then" in said.asks and not (said.day or said.slot))
 
 
 def _remember(state: State, said: Reading) -> None:

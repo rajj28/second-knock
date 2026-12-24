@@ -695,3 +695,84 @@ confirm|haan, ghanti kharab hai call kar lena|yes call_first !desk
 confirm|सही है, घंटी खराब है|yes call_first
 confirm|ஆமா, பெல் வேலை செய்யாது|yes call_first
 when|kal shaam ko, bell kaam nahi karti|tue evening call_first
+confirm|hindi me bolo|language
+when|hindi mein baat karo|language
+when|please reply in hindi|language
+when|english please|language
+when|in english pls|language
+when|english|language
+when|tamil|language
+when|can you speak tamil?|language
+when|tamil la pesunga|language
+when|tamilla sollunga|language
+when|தமிழ்ல சொல்லுங்க|language
+when|தமிழில் பேசுங்கள்|language
+when|हिंदी में बात करो|language
+when|हिंदी में लिखिए|language
+when|अंग्रेजी में लिखो|language
+when|i dont know hindi|language
+when|i don't understand hindi, please write in english|language
+when|mujhe english nahi aati|language
+when|english theriyathu|language
+when|enakku hindi theriyathu|language
+when|எனக்கு ஹிந்தி தெரியாது|language
+when|मुझे अंग्रेजी नहीं आती|language
+when|telugu lo cheppandi|other_language
+when|speak in kannada|other_language
+when|marathi madhe bola|other_language
+when|मराठी में बोलो|other_language
+when|do you know malayalam|other_language
+when|tomorrow morning, and please write in hindi|tue morning language
+address|12 Tamil Sangam Road, Karol Bagh, 110005|!language address
+address|Hindi Vidyalaya ke paas, 4 MG Road, 411021|!language address
+when|i want it in tamilnadu|!language
+when|kal hindi exam hai, parso aao|!language wed
+confirm|earlier possible?|earlier
+confirm|can it come earlier|earlier
+confirm|isse pehle nahi ho sakta?|earlier
+confirm|इससे पहले नहीं हो सकता?|earlier
+confirm|இதுக்கு முன்னாடி வர முடியாதா?|earlier
+confirm|he should have told me earlier|!earlier
+confirm|isse pehle bhi koi nahi aaya tha|!earlier
+confirm|yes but come a bit earlier|earlier !yes
+confirm|ek din baad|day_later
+confirm|ஒரு நாள் கழிச்சு வாங்க|day_later
+confirm|oru naal kazhichu|day_later
+confirm|next day please|day_later
+confirm|amount is wrong|!no
+confirm|amount galat hai, 699 tha|!no
+confirm|why 799? it was 699|!why !discount
+confirm|yes but amount is wrong|!yes
+confirm|i already paid online|!prepaid
+confirm|maine online pay kar diya hai already|!prepaid
+confirm|kitne baje aayega exactly|hour !yes
+confirm|pakka kitne baje aaoge|hour !yes
+confirm|theek hai, kitne baje aaoge?|yes hour
+confirm|सही समय क्या है|!yes
+confirm|i didn't understand|!no
+confirm|samajh nahi aaya|!no
+confirm|kya matlab?|!no
+confirm|पुछ रहा हूं मतलब क्या है|!no
+confirm|புரியல|!no
+when|you don't understand me|!explain
+confirm|iru|later !yes
+confirm|konjam irunga|later !yes
+confirm|இருங்க|later !yes
+when|pehle hi pay kar diya hai|paid !prepaid
+when|maine pehle hi payment kar di|paid
+when|pehle hi pay kar dunga online|prepaid !paid
+when|card se pehle hi payment kar deti hu|prepaid !paid
+when|क्यूआर भेज दो पहले ही पे कर दूंगी कैश का झंझट नहीं|prepaid !paid
+when|पहले ही पे कर दिया है|paid
+when|पहले ही पेमेंट हो गया|paid
+when|already paid online via upi|paid !prepaid
+when|i paid already but how do i know|paid
+when|not paid yet, i will pay online|prepaid
+when|usse pehle possible hi nahi|!earlier
+confirm|usse pehle possible hi nahi|!yes
+confirm|Wednesday no one is home, send it the day after that|thu
+confirm|haan thoda jaldi bhejna|yes
+confirm|konjam seekiram anuppunga|!earlier
+confirm|no, a day later|day_later
+when|hindi nahi aati, tamil me bolo|language !no
+when|main pehle hi paise bhar dunga|!paid

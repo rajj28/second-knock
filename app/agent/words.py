@@ -137,7 +137,7 @@ online nahi*, upi nahi*, gpay nahi*, link mat, link nahi*, online payment nahi*,
 ஆன்லைன் வேண்டாம், ஆன்லைனில் முடியாது, ஆன்லைன்ல முடியாது, யுபிஐ இல்லை*, யுபிஐ இல்ல*, லிங்க் வேண்டாம், லிங்க் அனுப்பாதீ*, ஆன்லைன்ல வேண்டாம், ஆன்லைனில் வேண்டாம், online la mudiyathu, online mudiyathu, online vendam, upi illa*, link vendam""")
 PAID = phrases("""
 already paid*, i paid*, i have paid*, have already paid*, paid it*, paid already*, payment done*, payment is done*, payment completed*, made the payment*, did the payment*, prepaid tha*, prepaid order*, prepaid already*, already prepaid*, already online*,
-payment kar diya*, payment kar di*, payment ho gay*, pay kar diya*, paise de diye*, paise bhej diye*, pehle hi pay*, पेमेंट कर दिया*, पेमेंट कर दी*, पेमेंट हो गया*, भुगतान कर दिया*, भुगतान हो गया*, पैसे दे दिए*, पहले ही पे*,
+payment kar diya*, payment kar di*, payment ho gay*, pay kar diya*, paise de diye*, paise bhej diye*, /pehle hi (?:online )?(?:pay|payment|paise)[^ ]*(?! (?:kar |ka |bhar )?(?:du|de|lu|leta|leti|karu|karta|karti|karna|kare|karke|sak)[^ ]*)(?: (?:kar )?(?:diy|chuk|ho|kiya|kar di)[^ ]*)?(?! kar)/, पेमेंट कर दिया*, पेमेंट कर दी*, पेमेंट हो गया*, भुगतान कर दिया*, भुगतान हो गया*, पैसे दे दिए*, /पहले ही (?:ऑनलाइन )?(?:पे|पेमेंट|भुगतान|पैसे)(?! (?:कर |का |भर )?(?:दूं|दूँ|दे|लूं|लूँ|लेत|करूं|करूँ|करत|करना|करें)[^ ]*)(?= )/,
 பணம் கட்டிட்டேன்*, பணம் கட்டிவிட்டேன்*, பணம் செலுத்திவிட்டேன்*, பணம் செலுத்திட்டேன்*, பணம் அனுப்பிட்டேன்*, பேமெண்ட் பண்ணிட்டேன்*, ஏற்கனவே பணம்*, panam kattiten*, panam kattitten*, payment panniten*, payment pannitten*""")
 SEND_LINK = phrases("""something i can tap, something to tap, something i can click, something i can pay*, 
 send .. link, share .. link, give .. link, forward .. link, i will pay online, i will pay now, i will pay it now, ill pay online, ill pay now, pay kar dunga, pay kar dungi, pay kar deta*, pay kar deti*,
@@ -196,6 +196,15 @@ phone pannunga*, phone panunga*, call pannunga*, call panunga*, kupdu*, koopidu*
 # "Don't call, just come" is about how they are reached, not a wish to talk to a person.
 NO_CALL = phrases("""
 dont call*, do not call*, dont phone*, do not phone*, dont ring*, no need to call*, no calls, no call, without calling*, call mat, phone mat, call na kar*, phone na kar*, कॉल मत, फोन मत, कॉल न कर*, फोन न कर*, கால் பண்ணாதீ*, போன் பண்ணாதீ*, கால் பண்ண வேண்டாம், போன் பண்ண வேண்டாம், call pannath*, call pannadh*, phone pannath*, phone pannadh*""")
+# The names of languages, with any ending: "tamil", "tamilla", "தமிழ்ல".
+LANGUAGE_NAMES = {
+    "en": "english|inglish|englis|angrezi|angreji|aangilam|इंग्लिश|अंग्रेजी|अंग्रेज़ी|ஆங்கில|இங்கிலீஷ்|இங்லீஷ்",
+    "hinglish": "hinglish",
+    "hi": "hindi|हिंदी|हिन्दी|ஹிந்தி|இந்தி(?!ய)",
+    "ta": "tamil(?!nad| nad)|thamil|tamizh|thamizh|tamizh|तमिल(?!ना| ना)|தமிழ்(?!நா| நா)|தமிழி",
+    "": "telugu|telgu|kannada|kannad|malayalam|marathi|bengali|bangla|gujarati|gujrati|punjabi|urdu|odia|oriya|assamese|bhojpuri|konkani|"
+        "तेलुगु|कन्नड़|मलयालम|मराठी|बंगाली|बांग्ला|गुजराती|पंजाबी|उर्दू|भोजपुरी|தெலுங்கு|தெலுங்க|மலையாள|கன்னட",
+}
 # "Yes, but don't be late this time" is a yes.
 ON_TIME = phrases("""
 /(?:dont|do not|not|never) (?:be |come |get |reach |deliver |bring it |make it )?(?:so |too |very )?(?:late|delayed)(?: again| this time| now| please| pls)*/, /(?:no|without|avoid) (?:more |any |further )?delays?(?: again| this time| now| please| pls)*/, /(?:dont|do not) (?:delay|miss|skip|forget|postpone)(?: it| this| me| the delivery| my delivery| my parcel)?(?: again| this time| now| please| pls)*/,
@@ -392,7 +401,7 @@ aur koi din, koi aur din, koi dusra din, और कोई दिन, कोई �
 waiting for money*, waiting for my salary*, waiting for salary*,
 if .. agree*, if .. agrees, if .. allow*, if .. says yes, if .. says ok*, if .. permit*, if .. approve*, agar .. maan*, agar .. haan bol*, agar .. bole*, अगर .. मान*, अगर .. बोल*, अगर .. बोले*,
 later, will tell*, ill tell*, let you know*, ill inform*, will inform*, ill confirm*, will confirm later, ill get back*, will get back*, not now, not right now, not yet, not sure*, dont know*, do not know*, no idea*, not decided*, havent decided*, need to check*, let me check*, let me think*, will think*, ill think*, think about it, think over*, let me see*, will check*, ill check*, need time*, give me some time, give me time, wait, hold on, one minute, one min, in a meeting*, driving*, am busy, im busy, busy now, busy right now, travelling now, ask my*, after some time, some other day, some other time, another day, other day, different day, another time, maybe,
-bad me*, bad mein*, baad me*, baad mein*, baad me batata*, bata dunga*, bata dungi*, bataunga*, bataungi*, batata hu*, batati hu*, batayenge*, abhi nahi*, abhi nhi*, pata nahi*, sochna*, soch ke*, soch kar*, sochta*, ruko*, rukiye*, ek minute*, thodi der*, thoda time*, thoda samay*, kuch din*, kisi aur din*, dusre din*, busy hu*, busy hoon*, abhi busy*, puch ke*, puchh ke*, puchke*, dekhta hu*, dekhte hai*, dekhte hain*,
+bad me*, bad mein*, baad me*, baad mein*, baad me batata*, bata dunga*, bata dungi*, bataunga*, bataungi*, batata hu*, batati hu*, batayenge*, abhi nahi*, abhi nhi*, pata nahi*, sochna*, soch ke*, soch kar*, sochta*, ruko*, rukiye*, ek minute*, iru, irunga, iringa, konjam iru*, இரு, இருங்க, கொஞ்சம் இரு*, thodi der*, thoda time*, thoda samay*, kuch din*, kisi aur din*, dusre din*, busy hu*, busy hoon*, abhi busy*, puch ke*, puchh ke*, puchke*, dekhta hu*, dekhte hai*, dekhte hain*,
 बाद में*, बता दूंगा*, बता दूंगी*, बताऊंगा*, बताऊंगी*, बताता हूं*, बताती हूं*, बताएंगे*, अभी नहीं*, पता नहीं*, सोचना*, सोच कर*, सोचकर*, सोच के*, रुको*, रुकिए*, एक मिनट*, थोड़ी देर*, थोड़ा समय*, कुछ दिन*, किसी और दिन*, दूसरे दिन*, व्यस्त*, बिजी*, पूछ कर*, पूछकर*, देखता हूं*, देखते हैं*,
 அப்புறம்*, அப்பறம்*, பிறகு*, பின்னர்*, பின்னாடி சொல்*, சொல்றேன்*, சொல்கிறேன்*, சொல்லுறேன்*, சொல்லறேன்*, தெரியல*, தெரியவில்லை*, /யோசி(?!த்துவிட்ட|த்துட்ட|ச்சுட்ட|ச்சிட்ட|ச்சாச்சு)[^ ]*/, கொஞ்ச நேரம்*, ஒரு நிமிஷ*, ஒரு நிமிட*, பிஸி*, வேற நாள்*, வேறு நாள்*, கேட்டு சொல்*, கேட்டுட்டு*, பார்த்து சொல்*,
 apram*, appuram*, aprom*, appram*, solren*, solluren*, solran*, theriyala*, theriyathu*, theriyadhu*, yosichu*, konja neram*, konjam neram*, oru nimisham*, oru nimsam*, vera nal*, kettu soll*, kettutu*""")
@@ -401,6 +410,26 @@ as early as*, within * day*, * din ke andar*, * din mein, * दिन के अ
 anytime*, any time*, any day*, whenever*, any slot*, as soon as*, asap, soon, soonest, earliest*, at the earliest, quickly, quick, fast, urgent*, immediately, right away, jaldi*, jldi*, kabhi bhi*, kbhi bhi*, kisi bhi din*, kisi bhi time*, koi bhi din*, koi bhi time*, jab bhi*, kisi bhi samay*, turant*, foran, jitni jaldi*, next available*, nearest*,
 जल्दी*, जल्द*, कभी भी*, किसी भी दिन*, किसी भी समय*, कोई भी दिन*, जब भी*, तुरंत*, சீக்கிரம*, சீக்கிர*, எப்ப வேணும்னாலும்*, எப்ப வேணா*, எப்பவேணா*, எப்போ வேணா*, எப்போது வேண்டுமானாலும்*, எப்ப வேண்டுமானாலும்*, எந்த நேரமும்*, உடனே*, உடனடி*, எந்த நாளும்*, ஏதாவது ஒரு நாள்,
 seekiram*, seekram*, sikiram*, eppo venum*, eppo vena*, eppa vena*, eppavena*, udane*, entha nalum*, endha nalum*""")
+# "What time exactly?", "pakka kitne baje?": inside a question these words are no yes.
+A_QUESTION = phrases("what, which, when, how, why, who, where, kya, kab, kitne, kitna, kaun, kahan, kaise, kyu, kyun, क्या, कब, कितने, कितना, कौन, कहाँ, कैसे, क्यों, enna, eppo, epo, ethana, ethanai, yaar, enga, epdi, eppadi, என்ன, எப்போ, எப்ப, எத்தனை, யாரு, எங்க, எப்படி")
+SURELY = phrases("exactly, exact, sahi, pakka, sure, confirm, confirmed, correct, correctly, perfect, सही, पक्का, कन्फर्म, சரியா, கரெக்டா, correcta, seriya")
+WRONG_AMOUNT = phrases("""
+/(?:amount|price|bill|total|cod|rate|cash|money|cost) (?:is |are |shown |showing |looks |seems |mentioned )*(?:wrong|incorrect|not correct|not right|too much|too high|more|different|extra|mistake|galat|galt|zyada|jyada|thappu|thappa|adhigam|athigam|jasti)[^ ]*/, wrong amount, wrong price, incorrect amount, different amount,
+/(?:why|kyu|kyun|kyon|yen|en) (?:is it |is this |is the amount |so much |rs )*[0-9][0-9][0-9]+/, /[0-9][0-9][0-9]+ (?:why|kyu|kyun|kyon|yen|kaise|eppadi)/, why so much, why is it so much, /it (?:was|is|should be|showed) (?:only |just )?(?:rs )?[0-9][0-9][0-9]+/, /[0-9][0-9][0-9]+ (?:tha|thi|dikha raha tha|dikhaya tha|bola tha|bataya tha|than|dhan|thaan|dhaan|potrundhuchu|irundhuchu)/,
+itna zyada kyu*, itna jyada kyu*, itne paise kyu*, itna kyu*, evlo jasti*, yen ivlo*,
+/(?:अमाउंट|रकम|कीमत|दाम|पैसे|बिल|राशि) (?:तो |ही )*(?:गलत|ग़लत|ज्यादा|ज़्यादा|अलग)[^ ]*/, इतना ज्यादा क्यों, इतने पैसे क्यों, इतना क्यों, /[0-9][0-9][0-9]+ (?:क्यों|था|थी|थे|दिखा रहा था|बताया था)/,
+/(?:தொகை|விலை|பணம்|அமவுண்ட்|பில்)[^ ]* (?:தப்பு|தப்பா|தவறு|அதிகம்|அதிகமா|ஜாஸ்தி)[^ ]*/, ஏன் இவ்ளோ*, /ஏன் [0-9][0-9][0-9]+/, /[0-9][0-9][0-9]+ (?:ஏன்|தான்|தானே|போட்டிருந்துச்சு)/""")
+NOT_CLEAR = phrases("""
+/(?<!you )(?<!they )(?:didnt|did not|dont|do not|cant|cannot|couldnt|not able to|unable to) (?:understand|get it|get you|get this|follow)(?: what you said| what you mean| this| that| it| you| anything| your message| the message)?/, didnt get what you said, what do you mean, what does this mean, what does it mean, what does that mean, meaning, means what, means, not clear, its confusing, confusing, im confused, i am confused, explain, please explain, explain me, explain this,
+/(?:kuch |kuchh |mujhe |muje |ye |yeh )*samaj[^ ]* (?:nahi|nhi|nahin|nai|me nahi|mein nahi) (?:aay|aya|aa r|aar|aati|aata|aai|ayi|pa)[^ ]*(?: raha| rahi| rha| hai)*/, /(?:nahi|nhi|nahin) samj[^ ]*/, main samjha nahi, mai samjha nahi, samjha nahi, samjhi nahi, kya matlab*, matlab kya*, matlab, kya bol rahe*, kya keh rahe*, samjhao*, samjhaiye*,
+/(?:कुछ |मुझे |ये |यह )*समझ (?:में )?नहीं (?:आ|पा)[^ ]*(?: रहा| रही| है)*/, /(?:नहीं|नही) समझ[^ ]*/, समझा नहीं, समझी नहीं, क्या मतलब*, मतलब क्या*, मतलब, क्या बोल रहे*, क्या कह रहे*, समझाओ*, समझाइए*, புரியல*, புரியலை*, புரியவில்லை*, புரியலியே, விளங்கல*, விளங்கவில்லை*, என்ன சொல்றீங்க*, என்ன சொல்ற*, என்ன அர்த்தம்*, புரியுற மாதிரி*, puriyala*, puriyale*, puriyalai*, puriyavillai*, puriyavilai*, purila*, vilangala*, enna solringa*, enna solreenga*, enna artham*""")
+EARLIER = phrases("""
+/(?:possible|come|coming|deliver|delivered|bring|send|it|any|anything|some|something|little|bit|need|want|get|have|or|is|even|slightly|much) (?:it |that |this |a bit |a little )?(?:earlier|sooner)(?: than (?:that|this|it))?/,
+/(?:earlier|sooner)(?: than (?:that|this|it))? (?:possible|please|pls|slot|date|day|time|delivery|available|only)/, /(?<=^ )(?:earlier|sooner)(?= (?:[|]|$))/, before that, before this, prepone*, /(?:(?:isse|is se|iske|aur) (?:pehle|pahle|phle|pehele|jaldi)|thod[ai] (?:pehle|pahle|phle|pehele))(?! bhi)/, /(?:(?:इससे|इस से|इसके|और) (?:पहले|जल्दी)|(?:थोड़ा|थोडा) पहले)(?! भी)/,
+/(?:(?:idhuku|ithuku|idhukku) (?:munna|mundhi|seekiram|seekram)|konjam (?:munna|mundhi))[^ ]*/, /(?:(?:இதுக்கு|இதற்கு) (?:முன்|சீக்கிர)|கொஞ்சம் முன்)[^ ]*/""")
+A_DAY_LATER = phrases("""
+/(?:one|1|a) (?:more )?day (?:later|after|more)/, the day after, day after that, the next day, next day, following day, /(?:ek|1) din (?:baad|bad|aur|aage)[^ ]*/, agle din*, uske agle din*, /(?:एक|1) दिन (?:बाद|और|आगे)[^ ]*/, अगले दिन*,
+/(?:oru|1) (?:naal|nal) (?:kazhi|kali|thalli|apram|apparam|later)[^ ]*/, adutha naal*, adutha nal*, /(?:ஒரு|1) நாள் (?:கழி|தள்ளி|அப்புறம்)[^ ]*/, அடுத்த நாள்*, மறுநாள்*, மறு நாள்*""")
 THE_DELIVERY = phrases("""for delivery, for the delivery, at delivery, on delivery, during delivery, at the time of delivery, delivery time, delivery ku, deliveryku, delivery ke liye, delivery ke time*, delivery ke waqt, delivery ke samay, delivery pe, delivery par,
 डिलीवरी के लिए, डिलीवरी के समय, डिलीवरी के टाइम, डिलीवरी पर, डिलिवरी के लिए, டெலிவரிக்கு, டெலிவரி டைம்ல, டெலிவரி நேரத்துல""")
 DELIVER = phrases("""

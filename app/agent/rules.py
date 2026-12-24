@@ -40,7 +40,7 @@ _NUMBER_NO = re.compile(r"(?<= )(gate|flat|lift|door|shop|room|house|tower|block
 _AT_A_PLACE = re.compile(r"(?<= )(ghar|gate|geat|phone|number|time|samay|address|adress|pata|pate|pte|office|shop|dukan|dukaan|whatsapp|jagah|darwaze|darwaza|society|desk|"
                          r"घर|गेट|फोन|फ़ोन|नंबर|समय|टाइम|पता|पते|ऑफिस|दुकान|जगह|दरवाजे|दरवाज़े|सोसाइटी|व्हाट्सएप) (?:par|pr|पर)(?= )")
 _WHY_NOT = re.compile(r"(?<= )why not(?= (?:\||$))")          # "Why not" says yes, "why not today?" asks
-_QUESTIONS = (("open_box", w.ASK_OPEN_BOX), ("rider", w.ASK_RIDER), ("which_address", w.ASK_WHICH_ADDRESS), ("hour", w.ASK_HOUR), ("when", w.ASK_WHEN), ("why", w.ASK_WHY), ("amount", w.ASK_AMOUNT), ("item", w.ASK_ITEM), ("who", w.ASK_WHO), ("where", w.ASK_WHERE))
+_QUESTIONS = (("open_box", w.ASK_OPEN_BOX), ("rider", w.ASK_RIDER), ("which_address", w.ASK_WHICH_ADDRESS), ("hour", w.ASK_HOUR), ("when", w.ASK_WHEN), ("why", w.ASK_WHY), ("amount", w.ASK_AMOUNT), ("item", w.ASK_ITEM), ("who", w.ASK_WHO), ("where", w.ASK_WHERE), ("explain", w.NOT_CLEAR))
 
 
 _STOP_MISTYPED = re.compile(r"\W*(?:stpo|sotp|stopp+|sto+op|sttop|tsop|st0p|stp|sstop|stop[a-z])\W*", re.IGNORECASE)      # the word alone
@@ -99,6 +99,10 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         _hide_stop(words)
         words.take(w.NO_BOT)
 
+    language = _asked_for(words, out.language)
+    if language is not None:
+        out.language = language or out.language
+        asks.add("language" if language else "other_language")
     words.take(w.ON_TIME)                             # before the day is read: "tomorrow, but don't ring the bell"
     if words.take(w.NO_BELL):
         asks.add("no_bell")
@@ -115,6 +119,13 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     if words.take(w.NO_LANDMARK):
         asks.add("no_landmark")
     words.take(w.NO_LIFT)
+    if expecting in ("confirm", "") and words.has(w.A_DAY_LATER):    # than the day we showed or booked
+        rest = copy.copy(words)
+        rest.take(w.A_DAY_LATER)
+        when = read_when(rest, expecting)
+        if not when.day and not when.not_days:        # "not Wednesday, the day after" counts from Wednesday
+            words.take(w.A_DAY_LATER)
+            asks.add("day_later")
     when = read_when(words, expecting)
     told = (_clauses_of(words, words.places(w.TELL)) - _clauses_of(words, words.places(w.DELIVER))) & _clauses_of(words, when.places)
     if told:                                          # "I will tell you tomorrow evening" says when they write
@@ -123,9 +134,11 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         when = read_when(rest, expecting)
         when.places |= places
     out.day, out.slot, out.not_days, out.not_slots, out.earliest = when.day, when.slot, when.not_days, when.not_slots, when.earliest
-    if expecting == "confirm" and not (out.day or out.slot or out.not_days or out.not_slots):
+    if expecting in ("confirm", "") and not (out.day or out.slot or out.not_days or out.not_slots):
         all_day, that_time = words.has(w.ALL_THAT_DAY), words.has(w.THAT_TIME)
-        if words.take(w.NOT_THEN) or that_time and words.take(AWAY):                   # "nobody will be home then"
+        if words.take(w.EARLIER):
+            asks.add("earlier")
+        elif words.take(w.NOT_THEN) or that_time and words.take(AWAY):                   # "nobody will be home then"
             asks |= {"not_then", "all_day"} if all_day else {"not_then"}
     out.address, used = read_address(words, when, expecting)
     words.hide(used)
@@ -152,6 +165,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     if words.take(w.LINK_FAILS):
         out.question = "link"
         asks.add("cod")                               # with no link of ours it is a reason to pay cash
+    if words.take(w.WRONG_AMOUNT):                    # "why 799? it was 699" is no haggling
+        out.question = "wrong_amount"
     amounts = [int(number) for match in MONEY.findall(words.text) for number in re.findall(r"\d+", match)]
     if expecting not in ("address", "house", "landmark", "pincode"):
         amounts += [int(number) for match in BID.findall(words.text) for number in match if number and int(number) >= 50]
@@ -175,7 +190,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.add("received")
     if words.take(w.EXCHANGE) or ("address" not in asks and words.has(w.SIZE) and words.has(w.SWAP)):
         asks.add("exchange")
-    if words.take(w.PAID):
+    paid = words.take(w.PAID)
+    if paid:
         out.question = "paid"
     words.take(_BOUGHT_ONLINE)                        # "I ordered it online last week" is no wish to pay online
     changed_mind = words.has(w.CHANGED_MIND) and expecting != "return" and not (out.day or out.slot or words.has(w.DELIVER))
@@ -278,6 +294,10 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     out.off_topic = words.take(w.OFF_TOPIC) or bool(chatter)
     if anytime:
         asks.add("anytime")
+    if out.question:
+        words.hide(_places_in(words, _clauses_of(words, words_said.places(w.A_QUESTION))) & words.places(w.SURELY))
+    if paid:                                          # "I already paid online" is no wish to pay online
+        asks -= {"prepaid", "no_cash"}
     if out.reply != "no":
         out.reply = _yes_or_no(words, details, bool(out.day or out.slot or no_call or asks & {"call_first", "no_bell", "in_person", "keep"}) and not when.several)
     words.take(w.COURIER)
@@ -303,14 +323,53 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     # A yes with a doubt is not a yes: "ok, but I pay only 300", "yes, if my husband agrees", "ok, who is this?"
     depends = condition and not asks & (set(COURIER_NOTES) | {"keep"})
     away = "missed_it" in asks and words_said.has(w.AWAY_NOW)
-    out.doubt = bool(depends or away or waiting or never or when.several or words_said.has(w.UNSURE) or out.question == "who" or asks & {"later", "discount"})
+    out.doubt = bool(depends or away or waiting or never or when.several or words_said.has(w.UNSURE) or out.question in ("who", "wrong_amount", "explain") or asks & {"later", "discount"})
     if "not_then" in asks and asks & {"someone_else", "return", "not_ordered"}:         # "nobody will be home, leave it with the guard"
         asks -= {"not_then", "all_day"}
-    if out.reply == "yes" and (out.doubt or "not_then" in asks):
+    if out.reply == "yes" and (out.doubt or asks & {"not_then", "earlier", "day_later"}):
         out.reply = ""
     if not (asks or out.reply or out.day or out.slot or out.question or out.stop or out.abusive or out.off_topic) and _only_hello(message):
         asks.add("hello")
     return out
+
+
+def _asked_for(words: Words, own: str) -> str | None:
+    """The language of "hindi me bolo" or "I don't know Hindi". Empty for one we do not have, None if they ask for none."""
+    not_known = None
+    for code, unknown in _NO_LANGUAGE.items():
+        said = unknown.search(words.text)
+        if said:
+            words.take(unknown)
+            not_known = code
+            own = next((spoken for spoken, sound in _SOUNDS.items() if sound.search(said.group())), own)
+    for code, wanted in _WANTS_LANGUAGE.items():
+        if words.take(wanted):
+            return code
+    if not_known is not None:                         # answered in the language they say it in
+        return "" if own == not_known else own
+    rest = [word for word in words.left() if word not in ("please", "pls", "plz", "only", "sir", "bhai", "ji")]
+    for code, names in w.LANGUAGE_NAMES.items():
+        if len(rest) == 1 and re.fullmatch(f"(?:{names})[^ ]*", rest[0]):
+            words.take(_POLITE)
+            words.text = words.text.replace(rest[0], "~")
+            return code
+    return None
+
+
+def _language_words(pattern: str) -> dict:
+    return {code: re.compile("(?<= )(?:" + pattern.replace("NAME", f"(?:{names})[^ ]*") + ")(?= )") for code, names in w.LANGUAGE_NAMES.items()}
+
+
+_VERBS = ("(?:(?:bolo|boliy|bolna|bol|likh|batao|bataiy|baat|bat|kar|kij|do|pesu|sollu|solra|ezhudh|eludh|theriyuma|teriyuma|therinja|aata hai kya|aati hai kya|samajh aati|बोल|लिख|बता|बात|कर|कीजिए|பேசு|பேசுவ|சொல்லு|எழுது|தெரியுமா)[^ ]*"
+          "|hi|only|please|pls|plz|sir|ही)")
+_WANTS_LANGUAGE = _language_words(
+    "(?:can you |could you |do you |pls |please )?(?:speak|talk|know|write|type|use|reply|answer|chat|message|text|tell|say|explain|send)(?: to me| with me| me| it| this)?(?: in)? NAME(?: only| please| pls| plz)*"
+    f"|in NAME(?: only| please| pls| plz)*|NAME (?:me|mein|mai|main|la|le|lo|il|madhe|में|मे|ல|ல்)(?: {_VERBS})*|NAME(?: {_VERBS})+(?! (?:nahi|nhi|नहीं))")
+_SOUNDS = {"hinglish": re.compile(r"\b(?:nahi|nhi|nahin|nai)\b"), "hi": re.compile("नहीं"), "ta": re.compile("theri|teri|puri|vara|தெரி|புரி|வரா")}
+_NO_LANGUAGE = _language_words(
+    "(?:i |we )?(?:dont|do not|cant|cannot|not|didnt)(?: able to)? (?:know|understand|read|speak|write|follow|get|able to read)(?: any| much)? NAME"
+    "|(?:mujhe |muje |humko |hame |hamko )?NAME (?:nahi|nhi|nahin|nai) (?:aat|at|aya|sama|pata|malum|jaan|padh)[^ ]*(?: hai| aati| aata)*|NAME (?:samajh|samaj) nahi (?:a?ati|a?ata)[^ ]*(?: hai)?"
+    "|(?:enaku |enakku )?NAME (?:theriya|teriya|puriya|vara)[^ ]*|(?:मुझे |हमें )?NAME नहीं (?:आत|समझ|पता|जान)[^ ]*(?: है| आती)*|(?:எனக்கு )?NAME (?:தெரியா|புரியா|வரா|தெரியல|புரியல)[^ ]*")
 
 
 def _only_hello(message: str) -> bool:

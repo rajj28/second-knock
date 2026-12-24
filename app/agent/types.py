@@ -47,7 +47,8 @@ class Reading:
     reply: str = ""                        # "yes" or "no" to our last question
     # deliver, anytime, address (new, or the one we have is wrong), pincode (the one we have is wrong), prepaid, cod,
     # no_cash, return, not_ordered, keep, desk, damaged, received (it is already there), exchange, only_day (no other day is possible), later, discount, nobody_came, missed_it, not_then (nobody is there at the time we showed), all_day (with not_then), upset, hello, wrong_number, other_parcel,
-    # call_first, someone_else, no_bell, in_person, thanks, send_link (with prepaid: they ask for the link, not only about it)
+    # call_first, someone_else, no_bell, in_person, language (they ask for another one), other_language (one we do not have),
+    # earlier, day_later (than what we showed), thanks, send_link (with prepaid: they ask for the link, not only about it)
     asks: set = field(default_factory=set)
     day: date | None = None
     slot: str = ""
@@ -94,6 +95,7 @@ class State:
     no_landmark: bool = False              # they said there is none, so we stop asking
     misses: int = 0                        # messages in a row that brought us no further
     bad_pincodes: int = 0
+    speak: str = ""                        # the language they asked for. It stays, whatever they type in
 
     def to_json(self) -> dict:
         return asdict(self)

@@ -121,6 +121,44 @@ def test_nobody_home_on_the_day_we_showed_is_no_yes(world, nobody):
     assert chat.booked == [(WEDNESDAY, "evening")]
 
 
+@pytest.mark.parametrize("asks", ["kitne baje aayega exactly", "amount is wrong, it was 699", "samajh nahi aaya", "புரியல", "i already paid online"])
+def test_a_question_about_the_visit_we_showed_is_no_yes_and_no_no(world, asks):
+    chat = Chat(world)
+    answer = chat.says("tomorrow morning", asks)
+    assert chat.booked == [] and "22" in answer                       # still shown, with the answer above it
+    chat.says("yes")
+    assert chat.booked == [(TUESDAY, "morning")]
+
+
+def test_earlier_and_a_day_later_count_from_the_visit_we_showed(world):
+    chat = Chat(world)
+    assert "23" in chat.says("tomorrow morning", "ek din baad")
+    first = chat.says("can it come earlier?")
+    assert "earliest we can come" in chat.says("earlier please")
+    assert "23" not in first and chat.booked == []
+
+
+@pytest.mark.parametrize("later", ["earlier possible?", "nobody will be home then", "ek din baad aa sakte ho?"])
+def test_a_booked_visit_that_no_longer_suits_goes_to_a_person(world, later):
+    chat = Chat(world)
+    assert "Only a person can move" in chat.says("tomorrow morning", "yes", later) or chat.row.language == "hinglish"
+    assert chat.booked == [(TUESDAY, "morning")] and chat.row.status == "desk"
+
+
+@pytest.mark.parametrize("wish, sign", [("hindi me bolo", "दिन"), ("speak in tamil", "நாள்"), ("मुझे हिंदी नहीं आती, english please", "day")])
+def test_the_language_they_ask_for_stays(world, wish, sign):
+    chat = Chat(world)
+    assert sign in chat.says(wish)
+    answer = chat.says("tomorrow morning")
+    assert {"दिन": "डिलीवरी", "நாள்": "டெலிவரி", "day": "Delivery"}[sign] in answer
+
+
+def test_a_language_we_do_not_have_is_said_so(world):
+    chat = Chat(world)
+    assert "English, Hindi or Tamil" in chat.says("speak in telugu")
+    assert chat.row.status == "waiting"
+
+
 # --- A TMS that fails -----------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("fault", ["lost_answer", "reset", "error_after_write", "server_error", "rate_limited", "connect_error"])

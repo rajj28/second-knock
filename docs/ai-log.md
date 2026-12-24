@@ -21,6 +21,7 @@
 | "Not before 8 AM" and "within 30 minutes" cannot both be true: 45% of failures are logged at night | Counting the hours in the data | The target is now "30 minutes, or by 8:30 AM" |
 | After a customer had switched to online payment, the recap still said "keep cash ready". All tests were green | Playing the Tamil payment example in the browser | The conversation knows about the switch, no text asks for cash after it, and a test holds that |
 | Our own safety table looked as if the idempotency key did the work | Taking the protections away one at a time | Reading the parcel does most of it. README says so |
+| "Nobody will be home that day", said to the visit we showed, was read as a yes and booked it. So was "kitne baje aayega exactly" | Typing about 150 more likely replies to one shown visit. No chat set had them | A refusal or a question in the same breath is never a yes. All 150 are tests now |
 | A test of the simulated customers passed or failed by chance | It failed on the second run | Fixed random seed, a looser threshold |
 
 ## What was not checked by a person yet

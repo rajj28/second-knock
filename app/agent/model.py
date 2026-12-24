@@ -58,11 +58,11 @@ ASKS = {
 }
 # What the rules saw stays, even if the AI does not mention it: a complaint must not get lost, and some have no word above.
 KEPT = {"address", "pincode", "address_ok", "no_landmark", "other_parcel", "discount", "wrong_number", "received", "exchange", "only_day",
-        "send_link", "missing", "extra_money", "rude", "collect", "bereaved", "upset", "not_then", "all_day", "no_bell", "in_person"}
+        "send_link", "missing", "extra_money", "rude", "collect", "bereaved", "upset", "not_then", "all_day", "no_bell", "in_person", "language", "other_language", "earlier", "day_later"}
 QUESTIONS = {
     "item": "what is in the parcel", "amount": "how much they have to pay", "when": "when it will come", "hour": "at what exact time the courier comes", "why": "why it was not delivered",
     "who": "who we are, or whether this is a fraud", "open_box": "may they open it before paying", "where": "where the parcel is now",
-    "paid": "they have paid already", "change": "whether the rider has change for a big note", "rider": "who the rider is, or the rider's number",
+    "paid": "they have paid already", "wrong_amount": "they say the amount is wrong", "explain": "they do not understand our message", "change": "whether the rider has change for a big note", "rider": "who the rider is, or the rider's number",
     "next_time": "what happens if they miss the parcel again", "which_address": "which address we have",
     "other": "any other question about this delivery"}
 NONE = "none"
