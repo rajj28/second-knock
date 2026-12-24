@@ -206,6 +206,7 @@ def read_when(words: Words, expecting: str = "") -> When:
     text = _REASON.sub(" | ", text)
     text = _CORRECTED.sub(" | | ", text)
     text = NEW_CLAUSE.sub(lambda m: " ".join("|" for _ in m.group().split()), text)
+    text = _free_after(text)
     mentions = _join(_find(text, expecting in ("when", "confirm")), text)
     for index, mention in enumerate(mentions):
         before = text[mentions[index - 1].end if index else 0:mention.start]
@@ -255,6 +256,60 @@ def read_when(words: Words, expecting: str = "") -> When:
     return result
 
 
+# "At the office till 6", "6 baje tak office", "busy till evening": they are free after that.
+_UNTIL_THEN = re.compile(
+    rf"(?<= )(?<!\d )(?:(?:till|until|til|upto|up to) (?:(?P<h>\d{{1,2}})(?:[:.]\d\d)?(?P<unit> ?(?:am|pm|o ?clock|baje))?(?! ?(?:th|st|nd|rd|{_MONTH}|days?|weeks?|tarikh|date)\b)"
+    r"|(?:the |late )?(?P<word>evening|eve|noon|lunch|afternoon|shaam|sham))"
+    r"|(?:\d{1,2}(?: baje| बजे| mani| மணி)? (?:se|से|to|mudhal|முதல்) )?(?:(?:shaam|sham|शाम|saayangalam|sayangalam|sayandhiram|சாயங்காலம்|சாயந்திரம்|மாலை) )?(?P<h2>\d{1,2})(?:[:.]\d\d)?(?P<unit2> ?(?:am|pm|baje|bje|baj|बजे|mani|மணி))"
+    r" (?:tak|tk|तक|varai[^ ]*|வரை[^ ]*)"
+    r"|(?P<word2>shaam|sham|evening|शाम|dopahar|dupahar|दोपहर|saayangalam|sayangalam|sayandhiram|சாயங்காலம்|சாயந்திரம்|மாலை|madhiyam|மதியம்) (?:tak|tk|तक|varai[^ ]*|வரை[^ ]*))(?= )")
+_AT_WORK = phrases("""busy*, bussy, bizy, office*, duty*, shift*, work, working, job, college*, school*, class, classes, meeting*, out, away, outside, kaam, kam, bahar*, velai*, veliya*, veliye*,
+    ऑफिस*, ड्यूटी*, काम, मीटिंग*, व्यस्त*, बिजी*, बाहर*, कॉलेज*, स्कूल*, क्लास*, ஆபீஸ்*, ஆபிஸ்*, ஆஃபீஸ்*, டியூட்டி*, வேலை*, வெளிய*, மீட்டிங்*, காலேஜ்*, ஸ்கூல்*, கிளாஸ்*, பிஸி*""")
+_AT_HOME = phrases("home, free, available, open, ghar*, gharpe, khali*, khula*, veetla*, veetula*, vitla*, घर*, फ्री*, खाली*, खुला*, வீட்ல*, வீட்டில*, வீட்டுல*, ஃப்ரீ*, ப்ரீ*")
+_NOT_THERE = phrases("not, wont, cant, cannot, nobody, no one, noone, no, nahi*, nahin*, nhi, नहीं*, नही, illa*, ille, மாட்*, maat*, mat*, இல்ல*, யாரும்*, yarum*")
+_BRING = phrases("deliver*, send*, bring*, come*, drop*, bhej*, ao, aao, ana, aana, aaiye*, aiye*, lao, le ao*, le ana*, भेज*, आओ, आना, आइए*, लाओ, ले आ*, anup*, kondu*, vanga*, vaanga*, varalam*, அனுப்*, கொண்டு*, வாங்க*, வரலாம்*")
+_AFTERWARDS = phrases("after, afterwards, then, uske bad*, us ke bad*, bad*, baad*, उसके बाद*, के बाद*, बाद*, apram*, appuram*, aprom*, piragu*, pinnadi*, அப்புறம்*, அப்பறம்*, பிறகு*")
+_TRAVELS = phrases("station, town, city, village, native, trip, vacation, holiday*, travel*, gaon*, गांव*, ooru*, oorla*, ஊரு*, ஊர்ல*")
+
+
+def _free_after(text: str) -> str:
+    """Puts the time from which they are free in place of the hours in which they are not. The number of words stays the same."""
+    for match in _UNTIL_THEN.finditer(text):
+        start, end = text.rfind("|", 0, match.start()) + 1, text.find("|", match.end())
+        end = end if end > 0 else len(text)
+        head, behind, later = text[start:match.start()], text[match.end():end], text[end:]
+        clause, slot = f"{head}~{behind}", _slot_from(match)
+        busy = _NOT_THERE.search(clause) if _AT_HOME.search(clause) else _AT_WORK.search(clause)
+        to_work = _BRING.search(clause) and not _AFTERWARDS.search(clause)         # "deliver it to my office till 6"
+        if busy and slot and not to_work and not _TRAVELS.search(clause):
+            free = " ".join(["~"] * (len(match.group().split()) - 1) + [slot])
+            return text[:start] + _blank(head) + free + _blank(behind) + AFTER_THAT.sub(_tildes, later, count=1)
+    return text
+
+
+def _slot_from(match) -> str:
+    """The first part of the day after "till 6"."""
+    word, hour = match["word"] or match["word2"], int(match["h"] or match["h2"] or 0)
+    unit = (match["unit"] or match["unit2"] or "").strip()
+    if word:
+        return "afternoon" if word in ("noon", "lunch") else "evening"
+    if not 1 <= hour <= 12 or unit == "pm" and 9 <= hour <= 11 or not unit and hour == 9:
+        return ""                                    # "till 9" leaves nothing of the day, or all of it
+    if unit == "am" or 9 <= hour <= 11:
+        return "morning" if hour <= 9 else "afternoon"
+    return "afternoon" if hour in (12, 1, 2) else "evening"
+
+
+def _blank(text: str) -> str:
+    for pattern in (AWAY, _AT_WORK, _AT_HOME, _NOT_THERE, SEND, AFTER_THAT, _AFTERWARDS):
+        text = pattern.sub(_tildes, text)
+    return text
+
+
+def _tildes(match) -> str:
+    return re.sub(r"[^ ]+", "~", match.group())
+
+
 def _busy_then(last: Mention, mention: Mention, between: str, text: str) -> bool:
     """"Subah kaam rehta hai dopahar ko": the work is in the morning, so it says nothing against the afternoon."""
     return _away_between(last, mention, between) and not _signals(text[:last.start].rsplit("|", 1)[-1])
@@ -277,7 +332,7 @@ def _choose(options: list, text: str):
 
 
 # "I leave at 11", "11 ke baad office nikalna hai": at home until then, away after it.
-LEAVE = phrases("i leave, we leave, i have to leave, i need to leave, i will leave, i am leaving, im leaving, leave for work, leave for office, leave for college, leaving for work, leaving for office, office nikal*, ghar se nikal*, nikal jata*, nikal jati*, nikal jaunga*, nikal jaungi*, nikalna hai, nikalna h, ऑफिस निकल*, घर से निकल*, निकल जाता*, निकल जाती*, निकल जाऊ*, निकलना है, office kelamb*, office kilamb*, kelambiduven*, kilambiduven*, ஆபீஸ் கிளம்ப*, கிளம்பிடுவேன்*, கிளம்பிடுவோம்*")
+LEAVE = phrases("i go to office*, i go to work*, i go to college*, office poiduv*, office poyiduv*, office ku poiduv*, office ku poyiduv*, ஆபீஸ் போயிடு*, ஆபீஸ் போய்டு*, ஆபீஸ் போயிருவேன்*, ஆபீஸுக்கு போயிடு*, office chala jata*, office chali jati*, ऑफिस चला जाता*, ऑफिस चली जाती*, i leave, we leave, i have to leave, i need to leave, i will leave, i am leaving, im leaving, leave for work, leave for office, leave for college, leaving for work, leaving for office, office nikal*, ghar se nikal*, nikal jata*, nikal jati*, nikal jaunga*, nikal jaungi*, nikalna hai, nikalna h, ऑफिस निकल*, घर से निकल*, निकल जाता*, निकल जाती*, निकल जाऊ*, निकलना है, office kelamb*, office kilamb*, kelambiduven*, kilambiduven*, ஆபீஸ் கிளம்ப*, கிளம்பிடுவேன்*, கிளம்பிடுவோம்*")
 # Said about the visit, and neither a yes nor a no to the day.
 _ASIDE = re.compile(r" (?:(?:उससे|उस से|usse|us se) (?:पहले|pehle|phle) (?:घर (?:पे|पर) |ghar (?:pe|par) )?(?:कोई |koi )?(?:नहीं|nahi)(?: (?:मिलेगा|रहेगा|होगा|milega|rahega|hoga))?|(?:is |are |was |hai )?(?:my |the |your )?last (?:chance|time|warning)|(?:and |but |please |pls )?(?:do not|dont) (?:be|come|get) late|(?:do not|dont) (?:miss|forget|delay)|late mat (?:karna|hona|ana)|der mat karna|bhul(?:na)? mat|last (?:chance|time)|without fail|(?:my|the|your|ur) last)(?= )")
 # "Evening, I am at the office in the morning": the office belongs to the morning.

@@ -583,3 +583,115 @@ when|thambi kitta naalaiku kudunga|tue deliver !address
 when|வாட்ச்மேன் கிட்ட நாளைக்கு குடுங்க|tue !address
 when|you remembered me after ten days|!thu
 when|हफ्ते बाद याद आई आपको|!earliest
+# "Nobody will be home then" to the visit we showed, "busy till 6", and yes with a wish for the courier
+confirm|ghar pe koi nahi hoga|not_then !yes
+confirm|us din ghar pe koi nahi hoga|not_then all_day !yes
+confirm|उस दिन घर पर कोई नहीं होगा|not_then all_day !yes
+confirm|उस समय घर पर नहीं रहूंगा|not_then !yes
+confirm|nobody will be home that day|not_then all_day !yes
+confirm|yes but nobody will be home|not_then !yes
+confirm|i'll have left for office by then|not_then !yes
+confirm|அன்னைக்கு யாரும் வீட்ல இருக்க மாட்டாங்க|not_then all_day !yes
+confirm|annaiku oorukku poren|not_then all_day !yes
+confirm|illa office poiduven|not_then !yes
+confirm|haan ghar par rahunga|yes
+confirm|हाँ गेट पर मिलूंगा|yes
+confirm|haan par us din ghar par koi nahi hai|not_then !yes
+when|i go to office at 9|!morning
+when|9 maniku office poiduven|!morning
+confirm|there is no cash for delivery, can i pay online?|no_cash prepaid !deliver
+confirm|delivery ku cash irukaadhu, online la kattalama?|no_cash prepaid !deliver
+confirm|delivery ke liye cash nahi hai, online kar sakta hu?|no_cash prepaid !deliver
+confirm|डिलीवरी के लिए कैश नहीं है, ऑनलाइन कर दूं?|no_cash prepaid !deliver
+confirm|டெலிவரிக்கு கேஷ் இல்ல, ஆன்லைன்ல கட்டலாமா?|no_cash prepaid !deliver
+confirm|yes my wife will be home then|yes !not_then
+confirm|nobody will be home, give it to the guard|someone_else !not_then
+confirm|i will be at work but my mother will be there|someone_else !not_then
+confirm|haan main ghar pe rahunga|yes !not_then
+confirm|main rahunga us time|!not_then
+confirm|yes i will be at home then|yes !not_then
+confirm|ok i will be there|yes !not_then
+confirm|haan us din ghar pe hi hu|yes !not_then
+confirm|ஆமா அன்னைக்கு வீட்ல இருப்பேன்|yes !not_then
+confirm|aama annaiku veetla iruppen|yes !not_then
+confirm|हां उस दिन घर पर रहूंगा|yes !not_then
+confirm|ok then|yes !not_then
+confirm|yes, that day is fine|yes !not_then
+confirm|theek hai us din bhej do|!not_then
+confirm|yes come that day, i am free|yes !not_then
+confirm|no cancel it, nobody will be home|return !not_then
+when|i am home till 5 tomorrow|tue !evening
+when|out of station till 5|!evening
+when|out till 24 dec|!evening
+when|office 10 se 6 baje tak hai|evening
+when|tomorrow, office till 6 so come after that|tue evening
+when|meeting till 11 am, then ok|afternoon
+when|subah 11 baje tak office hai|afternoon
+when|college till 1|afternoon
+when|not free till 6|evening
+when|6 baje tak ghar pe koi nahi|evening
+when|5 மணி வரை யாரும் வீட்ல இல்ல|evening
+when|come before 5, office after that|!evening
+when|i work from home till 6|!evening
+when|wife is home till 4|!evening
+confirm|i am in office till 6|evening
+confirm|us din 7 baje tak office me rahunga|evening
+confirm|yes but dont be late|yes
+confirm|yes, don't come late this time|yes
+confirm|ok but no delay this time|yes
+confirm|haan par late mat karna|yes
+confirm|haan der mat karna is baar|yes
+confirm|theek hai lekin late mat aana|yes
+confirm|हाँ पर देर मत करना|yes
+confirm|ठीक है, इस बार लेट मत होना|yes
+confirm|seri aana late panna vendam|yes
+confirm|aama late panadhinga|yes
+confirm|சரி ஆனா லேட் பண்ணாதீங்க|yes
+confirm|சரி, தாமதம் வேண்டாம்|yes
+confirm|yes but dont cancel again|yes
+confirm|haan cancel mat karna is baar|yes
+confirm|yes, dont send it back please|yes !return
+confirm|haan wapas mat bhejna|yes !return
+confirm|yes but please dont miss it again|yes
+confirm|yes, but dont ring the bell, baby is sleeping|yes
+confirm|haan par bell mat bajana, bachcha so raha hai|yes
+confirm|हाँ, घंटी मत बजाना|yes
+confirm|சரி, பெல் அடிக்காதீங்க|yes
+confirm|yes but dont leave it outside|yes
+confirm|haan par bahar mat chhodna|yes
+confirm|yes but dont give it to the guard|yes !someone_else
+confirm|haan guard ko mat dena|yes !someone_else
+confirm|yes, dont call, just message|yes
+confirm|haan call mat karna, msg karna|yes
+confirm|yes dont worry i will be home|yes
+confirm|yes, no need to call|yes
+confirm|don't be late|!yes !no
+confirm|late mat karna|!yes !no
+confirm|no, dont come|no
+confirm|no dont book it|no
+confirm|yes but dont ring me, just ring the bell|yes !no_bell
+confirm|ok, without ringing the bell please|yes no_bell
+confirm|yes, leave it with the guard|yes someone_else !in_person
+confirm|haan guard ko de dena|yes someone_else !in_person
+confirm|you people are always late|!yes
+confirm|yes, dont leave the parcel with the neighbour|yes in_person !someone_else
+confirm|சரி, வெளியே வைக்காதீங்க|yes in_person
+confirm|ठीक है, गार्ड को मत देना|yes in_person !someone_else
+confirm|theek hai, padosi ko mat dena|yes in_person !someone_else
+confirm|seri, security kitta kudukkadheenga|yes in_person !someone_else
+when|tomorrow morning but dont ring the bell|tue morning no_bell
+when|kal subah, bell mat bajana|tue morning no_bell
+return|dont delay, send it back|return
+return|dont cancel again, i want it|keep
+confirm|dont call me again|!yes
+confirm|no calls please|!yes
+confirm|bell is not working, call me|call_first
+confirm|bell kharab hai, phone kar lena|call_first
+confirm|घंटी खराब है, फोन कर देना|call_first
+confirm|பெல் வேலை செய்யல, கால் பண்ணுங்க|call_first
+when|tomorrow, bell is not working so please call|tue call_first
+confirm|yes, but the bell is not working|yes call_first !doubt
+confirm|haan, ghanti kharab hai call kar lena|yes call_first !desk
+confirm|सही है, घंटी खराब है|yes call_first
+confirm|ஆமா, பெல் வேலை செய்யாது|yes call_first
+when|kal shaam ko, bell kaam nahi karti|tue evening call_first

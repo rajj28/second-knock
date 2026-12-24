@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-24T19:49:09+05:30",
+ "run_at": "2026-12-24T20:01:53+05:30",
  "reader": "word rules, no AI",
  "sets": [
   {
@@ -281,13 +281,13 @@
    "name": "Later chats",
    "about": "600 more, written by AI agents in four rounds to find edge cases in each language. At first sight 232 of the first 280 were right, 79 of the next 120 (113 after we corrected 35 labels, see evals/HISTORY.md), 73 of the next 80 and 115 of the last 120. We read the misses, so these are no longer unseen either.",
    "total": 600,
-   "correct": 592,
-   "unasked": 5,
+   "correct": 594,
+   "unasked": 3,
    "booked_twice": 0,
    "by_language": {
     "ta": {
      "n": 165,
-     "correct": 160
+     "correct": 162
     },
     "hinglish": {
      "n": 155,
@@ -321,11 +321,11 @@
     },
     "prepaid": {
      "n": 47,
-     "correct": 44
+     "correct": 45
     },
     "several": {
      "n": 39,
-     "correct": 38
+     "correct": 39
     },
     "opt_out": {
      "n": 31,
@@ -362,22 +362,10 @@
      "got": "no change"
     },
     {
-     "id": "t-058",
-     "said": "Plot 18, Nanakramguda main road, Gachibowli, Hyderabad 500032. Wipro gate opposite / aama correct / delivery ku cash irukaadhu, online la kattalama? / seri link anupunga",
-     "wanted": "address_update Plot 18, Nanakramguda main road, Gachibowli, Hyderabad Wipro gate opposite 500032, prepaid",
-     "got": "address Plot 18, Nanakramguda main road, Gachibowli Wipro gate opposite Hyderabad 500032, prepaid, reattempt 2026-12-22 morning"
-    },
-    {
      "id": "q-048",
      "said": "address maathanum. No 8, 2nd Main Road, Adyar. landmark Ananda Bhavan hotel / pincode 600 / 020 / aama seri",
      "wanted": "address_update No 8, 2nd Main Road, Adyar Ananda Bhavan hotel 600020",
      "got": "no change"
-    },
-    {
-     "id": "q-060",
-     "said": "நாளைக்கு காலைல வாங்க / இல்ல, ஆபீஸ் போயிடுவேன். இப்பவே gpay ல கட்டிடுறேன் லிங்க் குடுங்க / ஆமா",
-     "wanted": "prepaid",
-     "got": "prepaid, reattempt 2026-12-22 morning"
     },
     {
      "id": "q-077",

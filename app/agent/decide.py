@@ -15,12 +15,12 @@ from typing import Callable
 from app import clock
 from app.agent.address import has_house, merge
 from app.agent.calendar import delivery_days, open_slots
-from app.agent.types import Address, Decision, Parcel, Reading, State
+from app.agent.types import COURIER_NOTES, Address, Decision, Parcel, Reading, State
 
 NOT_ORDERED = "Customer says they did not order this"
 NOT_WANTED = "Customer does not want the parcel"
 # Asks that change the delivery. A yes together with one of these may be a yes to something else than we showed.
-DETAILS = {"address", "prepaid", "cod", "no_cash", "deliver", "anytime", "keep", "call_first", "someone_else"}
+DETAILS = {"address", "prepaid", "cod", "no_cash", "deliver", "anytime", "keep", *COURIER_NOTES}
 ADDRESS_QUESTIONS = ("address", "house", "pincode")
 WAY_IN = re.compile(r"(?:(?:\d+(?:st|nd|rd|th)?|ground|first|second|third|fourth|fifth|top|last|back|front|main|side|left|right|gate|floor|lift|entrance|door|no|number|se|from|wala|manzil|mala|मंजिल|गेट|नंबर|मेन|மாடி|கேட்|எண்)[ .,-]*)+", re.IGNORECASE)
 
@@ -82,7 +82,7 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
     _notes(out, said, parcel)
     if state.returned:
         return _after_return(out, said)
-    understood = (_waiting(out, said, parcel) or _return(out, said, parcel) or _yes(out, said, parcel) or _change_of_booking(out, said)
+    understood = (_waiting(out, said, parcel) or _return(out, said, parcel) or _not_then(out, said, parcel) or _yes(out, said, parcel) or _change_of_booking(out, said)
                   or _abuse(out, said) or _details(out, said, parcel, serviceable) or _no(out, said, parcel)
                   or _later(out, said) or _thanks(out, said, parcel))
     same_question = understood and out.state.asked == state.asked and state.asked in ADDRESS_QUESTIONS
@@ -161,10 +161,9 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
         out.state.no_landmark = True
     if said.asks & {"later", "return"}:                     # "my wife may have ordered it, I will ask her"
         said.asks.discard("someone_else")
-    if "call_first" in said.asks:
-        out.state.note = "Please call the customer before arriving"
-    elif "someone_else" in said.asks:
-        out.state.note = "Someone else will receive the parcel"
+    for wish, note in COURIER_NOTES.items():
+        if wish in said.asks and note not in out.state.note:
+            out.state.note = "; ".join(filter(None, [out.state.note, note]))
     if "discount" in said.asks:
         out.say.append(("no_discount", {}))
         out.because = "Asked for money off, which nobody may promise"
@@ -293,9 +292,12 @@ def _change_of_booking(out: Decision, said: Reading) -> bool:
     """A booked delivery is never booked twice. Only a person can move it."""
     booked = out.state.booked
     same = (said.day is None or said.day.isoformat() == booked.get("date")) and (not said.slot or said.slot == booked.get("slot"))
-    if not booked or (same and not said.not_days and not said.not_slots and not said.asks & {"call_first", "someone_else"}):
+    if not booked or (same and not said.not_days and not said.not_slots and not said.asks & set(COURIER_NOTES)):
         return False
-    _to_desk(out, "change_booked", "The customer wants to change a delivery that is already booked", booked)
+    if same and not said.not_days and not said.not_slots:
+        _to_desk(out, "wish_booked", "A wish for the courier after the booking", booked)
+    else:
+        _to_desk(out, "change_booked", "The customer wants to change a delivery that is already booked", booked)
     return True
 
 
@@ -343,6 +345,17 @@ def _details(out: Decision, said: Reading, parcel: Parcel, serviceable) -> bool:
         out.status = "resolved"
     else:
         _ask(out, "when", parcel)
+    return True
+
+
+def _not_then(out: Decision, said: Reading, parcel: Parcel) -> bool:
+    if not _rules_out_the_visit(out.state, said) or _new_details(said):
+        return False
+    _remember(out.state, said)
+    out.state.proposal = []
+    out.say.append(("not_then", {}))
+    out.because = "Nobody is there at the time we showed, so we ask for another"
+    _ask(out, "when", parcel)
     return True
 
 
@@ -436,7 +449,7 @@ def _keep_result(out: Decision, row) -> None:
     if row.kind == "reattempt":
         state.booked = {"date": row.payload["date"], "slot": row.payload["slot"]}
         state.day = state.slot = state.note = ""
-        out.say.append(("booked", state.booked))
+        out.say.append(("booked", {**state.booked, "note": row.payload.get("note", "")}))
     elif row.kind == "address":
         state.line1 = state.landmark = state.city = state.pincode = ""
         out.say.append(("address_saved", {}))
@@ -520,7 +533,19 @@ def _agreed_to(state: State, said: Reading) -> list[dict]:
     return state.proposal if agreed else []
 
 
+def _rules_out_the_visit(state: State, said: Reading) -> bool:
+    """"Nobody will be home then", said to the visit we showed."""
+    shown = state.asked == "confirm" and state.day and state.slot and not state.booked
+    return bool(shown and "not_then" in said.asks and not (said.day or said.slot))
+
+
 def _remember(state: State, said: Reading) -> None:
+    if _rules_out_the_visit(state, said):
+        if "all_day" in said.asks:
+            state.not_days = state.not_days + [state.day]
+        else:
+            state.not_slots = state.not_slots + [state.slot]
+        state.day = state.slot = ""
     if "forget_it" in said.asks and state.asked == "confirm":      # "forget it, I will pay online"
         state.day = state.slot = ""
     if "address_ok" in said.asks:
@@ -659,6 +684,8 @@ def _ask(out: Decision, what: str, parcel: Parcel) -> None:
         values = {"changes": state.proposal, "address": address, "cash": 0 if state.prepaid or parcel.pays_online else parcel.cod_amount,
                   "check_pincode": bool(new and not state.pincode),
                   "add_landmark": bool(address and not address["landmark"] and "landmark" in parcel.remark.lower() and not state.no_landmark)}
+    if what == "when":
+        values = {"not_days": list(state.not_days)}
     out.say.append(("ask_" + what, values))
 
 

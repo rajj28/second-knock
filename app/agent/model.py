@@ -52,11 +52,13 @@ ASKS = {
     "wrong_number": "we are writing to the wrong person",
     "call_first": "the courier should phone before coming",
     "someone_else": "another person will take the parcel",
+    "no_bell": "the courier should not ring the bell",
+    "in_person": "the courier must not leave the parcel outside or with a guard or neighbour",
     "thanks": "only says thanks or goodbye",
 }
 # What the rules saw stays, even if the AI does not mention it: a complaint must not get lost, and some have no word above.
 KEPT = {"address", "pincode", "address_ok", "no_landmark", "other_parcel", "discount", "wrong_number", "received", "exchange", "only_day",
-        "send_link", "missing", "extra_money", "rude", "collect", "bereaved", "upset"}
+        "send_link", "missing", "extra_money", "rude", "collect", "bereaved", "upset", "not_then", "all_day", "no_bell", "in_person"}
 QUESTIONS = {
     "item": "what is in the parcel", "amount": "how much they have to pay", "when": "when it will come", "hour": "at what exact time the courier comes", "why": "why it was not delivered",
     "who": "who we are, or whether this is a fraud", "open_box": "may they open it before paying", "where": "where the parcel is now",

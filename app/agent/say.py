@@ -4,7 +4,7 @@ from datetime import date
 
 from app.agent import calendar
 from app.agent.texts import TEXTS, day_text, weekday, when
-from app.agent.types import LANGUAGES, Parcel
+from app.agent.types import COURIER_NOTES, LANGUAGES, Parcel
 
 
 _FIRST_SENTENCE = re.compile(r"[^.।:\n]+[.।] (?=\S)")
@@ -23,6 +23,8 @@ def render(say: list, language: str, parcel: Parcel, tone: str = "warm") -> str:
             line = line[sorry.end():]
         if line not in lines:
             lines.append(line)
+        if key == "booked":
+            lines += _notes(values.get("note", ""), language)
     return "\n".join(lines)
 
 
@@ -47,6 +49,7 @@ def _line(key: str, values: dict, language: str, parcel: Parcel, tone: str) -> s
         known["cash"] = text("open_cash", language, amount=money(parcel.cod_amount)) if parcel.cod_amount else ""
     if key in ("ask_when", "later_ok"):
         days = [day for day in calendar.delivery_days() if calendar.open_slots(day)]
+        days = [day for day in days if day.isoformat() not in values.get("not_days", ())] or days
         known["days"] = ", ".join(f"{weekday(day, language)} {day.day}" for day in days)
     if values.get("date"):
         known["day"] = day_text(date.fromisoformat(values["date"]), language)
@@ -68,9 +71,13 @@ def _confirm(values: dict, language: str) -> str:
             lines.append(text("confirm_reattempt", language, when=when(payload, language)))
             if values["cash"]:
                 lines.append(text("confirm_cash", language, amount=money(values["cash"])))
-            if payload.get("note"):
-                lines.append(text("note_call" if "call" in payload["note"] else "note_someone", language))
+            lines += _notes(payload.get("note", ""), language)
     return "\n".join(lines + [text("confirm_end", language)])
+
+
+def _notes(note: str, language: str) -> list[str]:
+    """The note is written in English for the courier. The customer reads it in their own language."""
+    return [text(wish, language) for wish, english in COURIER_NOTES.items() if english in note]
 
 
 def _address(address: dict) -> str:

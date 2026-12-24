@@ -101,6 +101,26 @@ def test_a_yes_with_a_wish_for_the_courier_is_still_a_yes(world):
     assert chat.row.status == "resolved"
 
 
+def test_wishes_for_the_courier_reach_the_tms_and_the_customer_sees_them(world):
+    chat = Chat(world)
+    answer = chat.says("tomorrow evening, but don't ring the bell", "yes, and please don't leave it with the guard")
+    assert "do not ring the bell" in answer and "in person" in answer
+    with store.session() as db:
+        note = db.scalars(select(TmsWrite).where(TmsWrite.kind == "reattempt")).one().payload["note"]
+    assert "ring the bell" in note and "in person" in note
+    assert "passed your wish on" in chat.says("don't leave it outside please")      # too late for the note
+    assert chat.booked == [(TUESDAY, "evening")] and chat.row.status == "desk"
+
+
+@pytest.mark.parametrize("nobody", ["nobody will be home that day", "us din ghar pe koi nahi hoga", "उस दिन घर पर कोई नहीं होगा", "annaiku yarum irukka maatanga"])
+def test_nobody_home_on_the_day_we_showed_is_no_yes(world, nobody):
+    chat = Chat(world)
+    answer = chat.says("tomorrow morning", nobody)
+    assert chat.booked == [] and "23" in answer and "22" not in answer             # the other days, not that one
+    chat.says("wednesday evening", "yes")
+    assert chat.booked == [(WEDNESDAY, "evening")]
+
+
 # --- A TMS that fails -----------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("fault", ["lost_answer", "reset", "error_after_write", "server_error", "rate_limited", "connect_error"])

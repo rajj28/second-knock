@@ -180,16 +180,26 @@ TEXTS = {
     "confirm_cash": (
         "Cash to keep ready: ₹{amount}", "Cash ready rakhein: ₹{amount}", "नकद तैयार रखिए: ₹{amount}",
         "தயாராக வைக்க வேண்டிய பணம்: ₹{amount}"),
-    "note_call": (
+    "call_first": (
         "Note for the courier: please call before coming",
         "Courier ke liye note: aane se pehle call karein",
         "कूरियर के लिए नोट: आने से पहले कॉल करें",
         "கூரியருக்குக் குறிப்பு: வருவதற்கு முன் அழைக்கவும்"),
-    "note_someone": (
+    "someone_else": (
         "Note for the courier: someone else will receive the parcel",
         "Courier ke liye note: parcel koi aur lega",
         "कूरियर के लिए नोट: पार्सल कोई और लेगा",
         "கூரியருக்குக் குறிப்பு: வேறொருவர் பார்சலைப் பெறுவார்"),
+    "no_bell": (
+        "Note for the courier: please do not ring the bell",
+        "Courier ke liye note: ghanti na bajayein",
+        "कूरियर के लिए नोट: घंटी न बजाएँ",
+        "கூரியருக்குக் குறிப்பு: மணி அடிக்க வேண்டாம்"),
+    "in_person": (
+        "Note for the courier: hand it over in person, do not leave it anywhere",
+        "Courier ke liye note: parcel haath mein hi dein, kahin chhod kar na jayein",
+        "कूरियर के लिए नोट: पार्सल हाथ में ही दें, कहीं छोड़कर न जाएँ",
+        "கூரியருக்குக் குறிப்பு: பார்சலை நேரில் கொடுக்கவும், எங்கும் வைத்துச் செல்ல வேண்டாம்"),
     "confirm_end": (
         "Is this right? Reply YES, or tell us what to change.",
         "Kya yeh sahi hai? HAAN likhein, ya batayein kya badalna hai.",
@@ -211,6 +221,11 @@ TEXTS = {
         "Aapki delivery book hai: {when}.",
         "आपकी डिलीवरी बुक है: {when}।",
         "உங்கள் டெலிவரி பதிவாகியுள்ளது: {when}."),
+    "wish_booked": (
+        "Your delivery stays booked: {when}. We have passed your wish on to our team. They will write to you here.",
+        "Aapki delivery book hai: {when}. Aapki baat humne apni team ko de di hai. Woh aapko yahin likhenge.",
+        "आपकी डिलीवरी बुक है: {when}। आपकी बात हमने अपनी टीम को दे दी है। वे आपको यहीं लिखेंगे।",
+        "உங்கள் டெலிவரி பதிவாகியுள்ளது: {when}. உங்கள் வேண்டுகோளை எங்கள் குழுவிடம் கொடுத்துள்ளோம். அவர்கள் உங்களுக்கு இங்கேயே எழுதுவார்கள்."),
     "change_booked": (
         "Your delivery is booked: {when}. Only a person can move a booked delivery, so we have passed this on. "
         "They will write to you here.",
@@ -452,6 +467,9 @@ TEXTS = {
     "nothing_changed": (
         "OK, nothing has been changed.", "Theek hai, kuch badla nahi gaya hai.", "ठीक है, कुछ बदला नहीं गया है।",
         "சரி, எதுவும் மாற்றப்படவில்லை."),
+    "not_then": (
+        "OK, we will not come at that time.", "Theek hai, us samay nahi aayenge.", "ठीक है, उस समय नहीं आएँगे।",
+        "சரி, அந்த நேரத்தில் வர மாட்டோம்."),
     "later_ok": (
         "No problem. Write here when you know. We can come on {days}.",
         "Koi baat nahi. Jab pata ho, yahin likh dein. Hum {days} ko aa sakte hain.",

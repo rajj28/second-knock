@@ -32,13 +32,22 @@ class Parcel:
     pay_link: str = ""
 
 
+# What a customer may ask of the courier, and the note the courier gets
+COURIER_NOTES = {
+    "call_first": "Please call the customer before arriving",
+    "someone_else": "Someone else will receive the parcel",
+    "no_bell": "Please do not ring the bell",
+    "in_person": "Please hand the parcel over in person, do not leave it anywhere",
+}
+
+
 @dataclass
 class Reading:
     """What one customer message says. Filled by the rules reader or the model reader."""
     reply: str = ""                        # "yes" or "no" to our last question
     # deliver, anytime, address (new, or the one we have is wrong), pincode (the one we have is wrong), prepaid, cod,
-    # no_cash, return, not_ordered, keep, desk, damaged, received (it is already there), exchange, only_day (no other day is possible), later, discount, nobody_came, missed_it, upset, hello, wrong_number, other_parcel,
-    # call_first, someone_else, thanks, send_link (with prepaid: they ask for the link, not only about it)
+    # no_cash, return, not_ordered, keep, desk, damaged, received (it is already there), exchange, only_day (no other day is possible), later, discount, nobody_came, missed_it, not_then (nobody is there at the time we showed), all_day (with not_then), upset, hello, wrong_number, other_parcel,
+    # call_first, someone_else, no_bell, in_person, thanks, send_link (with prepaid: they ask for the link, not only about it)
     asks: set = field(default_factory=set)
     day: date | None = None
     slot: str = ""
