@@ -169,6 +169,7 @@ function Live({ id, steps, reason, language, phone }: LiveProps) {
 
   // An example says its next line once the agent has answered and there was time to read the answer.
   const next = left[0]
+  const coming = pending ? left[1] : next      // the line being sent now is already in the chat
   const last = data?.messages.at(-1)
   const playable = !!next && !!data && !pending && !callId
   useEffect(() => {
@@ -195,10 +196,10 @@ function Live({ id, steps, reason, language, phone }: LiveProps) {
           {data && <Bubbles messages={data.messages} mine="customer" pending={saved ? '' : pending} working={!!pending} />}
           {data && (
             <div className="composer">
-              {data.status === 'opted_out' && !next && <p className="note">This customer said STOP, so they get no more messages.</p>}
-              {next ? (
+              {data.status === 'opted_out' && !coming && <p className="note">This customer said STOP, so they get no more messages.</p>}
+              {coming ? (
                 <div className="playing">
-                  <p role="status">{next === NO_REPLY ? <>Next: the customer <b>does not reply</b></> : <>Next: <b dir="auto">{next}</b></>}</p>
+                  <p role="status">{coming === NO_REPLY ? <>Next: the customer <b>does not reply</b></> : <>Next: <b dir="auto">{coming}</b></>}</p>
                   <button onClick={() => setLeft([])}>Stop and reply myself</button>
                 </div>
               ) : (
@@ -216,7 +217,7 @@ function Live({ id, steps, reason, language, phone }: LiveProps) {
           )}
           {callId && data && <div className="call-over"><CallScreen callId={callId} brand={data.brand} onEnded={closeCall} /></div>}
         </div>
-        {data && !next && data.status === 'waiting' && !data.human && <button onClick={skip} disabled={!!pending || !!callId}>Customer does not reply: skip the wait</button>}
+        {data && !coming && data.status === 'waiting' && !data.human && <button onClick={skip} disabled={!!pending || !!callId}>Customer does not reply: skip the wait</button>}
         <p className="note" role="status">{note}</p>
         {realCalls && data?.status === 'waiting' && !data.human && <RingMe id={id!} onCalled={() => setCallId('')} />}
         {error && <Problem error={error} />}
@@ -291,7 +292,7 @@ function RingMe({ id, onCalled }: { id: string; onCalled: () => void }) {
 function Preview() {
   return (
     <>
-      <p className="muted">Every step shows here as it happens. Tick "Lose the answer" and you will see this:</p>
+      <p className="muted">Every step shows here as it happens. In "The courier system loses an answer" you will see this:</p>
       <ol className="timeline example">
         {[
           ['', 'Booking sent to the courier system'],
