@@ -181,7 +181,7 @@ def metrics(db, days: int = 7) -> dict:
     for p in parcels:
         day = p.ndr.first_seen_at.astimezone(clock.IST).date().isoformat()
         for group in (by_reason[p.ndr.reason], by_day[day]):
-            group.update(contacted=p.contacted, rescued=p.rescued, returned=p.returned)
+            group.update(contacted=int(p.contacted), rescued=int(p.rescued), returned=int(p.returned))
     return {
         "received": len(parcels), "contacted": len(contacted),
         "replied": sum(p.replied for p in parcels), "resolved": sum(p.resolved for p in parcels),

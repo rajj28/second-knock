@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-24T10:22:34+05:30",
+ "run_at": "2026-12-24T11:07:53+05:30",
  "reader": "word rules, no AI",
  "sets": [
   {
@@ -201,7 +201,7 @@
    "name": "Blind chats, open half",
    "about": "140 chats written by AI agents that never saw our code. We read the misses and improved the reader, so these are no longer unseen.",
    "total": 140,
-   "correct": 135,
+   "correct": 137,
    "unasked": 0,
    "booked_twice": 0,
    "by_language": {
@@ -219,7 +219,7 @@
     },
     "ta": {
      "n": 30,
-     "correct": 26
+     "correct": 28
     },
     "ta_latin": {
      "n": 10,
@@ -229,7 +229,7 @@
    "by_action": {
     "reattempt": {
      "n": 67,
-     "correct": 65
+     "correct": 66
     },
     "none": {
      "n": 22,
@@ -237,7 +237,7 @@
     },
     "address_update": {
      "n": 18,
-     "correct": 15
+     "correct": 16
     },
     "opt_out": {
      "n": 11,
@@ -258,12 +258,6 @@
    },
    "misses": [
     {
-     "id": "ta-020",
-     "said": "புது அட்ரஸ் 33 ஏ முருகன் நகர் கணபதி கோயம்புத்தூர் ஆறு நாலு ஒண்ணு பூஜ்ஜியம் ஒண்ணு ரெண்டு / ஆமா",
-     "wanted": "address_update 33A, முருகன் நகர், கணபதி 641012",
-     "got": "address 33 ஏ முருகன் நகர் கணபதி Coimbatore 641012"
-    },
-    {
      "id": "ta-022",
      "said": "டோர் நம்பர் 5 பை 112 ரெண்டாவது கிராஸ் / பீளமேடு கோயம்புத்தூர் / 641012 / பால் பூத் பக்கத்துல / ஆமா சரி",
      "wanted": "address_update 5/112, 2வது கிராஸ், பீளமேடு பால் பூத் 641012",
@@ -280,12 +274,6 @@
      "said": "no 18 rendavathu cross st adyar chennai 6000020 / illa 600020 than / aama",
      "wanted": "address_update 18, 2nd Cross Street, Adyar 600020",
      "got": "address no 18 rendavathu cross st adyar Chennai 600020"
-    },
-    {
-     "id": "ta-049",
-     "said": "nalaiku னு டைப் பண்ண வரல நாளைக்கு மதியானம் / 👍 ஓகே",
-     "wanted": "reattempt 2026-12-22 afternoon",
-     "got": "reattempt 2026-12-22 morning"
     }
    ]
   }

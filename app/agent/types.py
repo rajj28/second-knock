@@ -34,11 +34,12 @@ class Reading:
     """What one customer message says. Filled by the rules reader or the model reader."""
     reply: str = ""                        # "yes" or "no" to our last question
     # deliver, anytime, address (new, or the one we have is wrong), pincode (the one we have is wrong), prepaid, cod,
-    # no_cash, return, not_ordered, keep, desk, damaged, later, discount, nobody_came, wrong_number, other_parcel,
+    # no_cash, return, not_ordered, keep, desk, damaged, received (it is already there), exchange, later, discount, nobody_came, wrong_number, other_parcel,
     # call_first, someone_else, thanks
     asks: set = field(default_factory=set)
     day: date | None = None
     slot: str = ""
+    earliest: bool = False                 # they cannot take it before this day ("I am out till Monday")
     not_days: set = field(default_factory=set)
     not_slots: set = field(default_factory=set)
     address: Address = Address()

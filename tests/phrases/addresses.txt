@@ -41,3 +41,10 @@ the pincode is wrong, it should be 560038|||560038
 pin 411021 nahi 400021 hai|||400021
 address is same, pincode 400021|||400021
 Address: 221B Baker Street, Pune, Maharashtra - 411021|221B Baker Street||411021
+Flat 11, Evening Bazaar Lane, Aundh, 411021|Flat 11, Evening Bazaar Lane, Aundh||411021
+Flat 6, Rose Villa, 800 0 one two|Flat 6, Rose Villa||800012
+Flat 6, Rose Villa, five sixty 038|Flat 6, Rose Villa||560038
+फ्लैट 6, रोज विला, पांच सौ साठ 038|फ्लैट 6, रोज विला||560038
+வீடு 6, காந்தி தெரு, ஐந்நூத்தி அறுபது 038|வீடு 6, காந்தி தெரு||560038
+வீடு 6, காந்தி தெரு, 641012. இந்த அட்ரஸுக்கு அனுப்புங்க|வீடு 6, காந்தி தெரு||641012
+veedu 6, Gandhi theru, 641012. indha address ku anupunga|veedu 6, Gandhi theru||641012

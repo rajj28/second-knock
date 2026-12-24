@@ -33,6 +33,20 @@ def test_addresses(row, fake_clock):
     assert [address.line1, address.landmark, address.pincode] == wanted
 
 
+@pytest.mark.parametrize("row", rows("meanings.txt"))
+def test_meanings(row, fake_clock):
+    """One message in English, Hinglish, Hindi or Tamil, and everything the rules must (or must not) read in it."""
+    asked, message, wanted = row.split("|")
+    said = rules.read(message, asked, "en", 499)
+    got = {said.slot, said.reply, said.question, *said.asks, said.address.line1 and "L:" + said.address.line1, said.address.pincode,
+           *(f"not-{day:%a}".lower() for day in said.not_days), *(f"not-{slot}" for slot in said.not_slots)}
+    got |= {f"{said.day:%a}".lower()} if said.day else set()
+    got |= {word for word, true in (("doubt", said.doubt), ("earliest", said.earliest), ("STOP", said.stop)) if true}
+    for word in wanted.split():
+        assert (word[1:] not in got) if word[0] == "!" else (word in got), got
+    assert said.stop == ("STOP" in wanted.split()), got
+
+
 def test_stop_and_its_look_alikes():
     text = (PHRASES / "stop.txt").read_text(encoding="utf-8")
     _, stops, others = text.split("# These")

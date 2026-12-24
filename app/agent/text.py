@@ -20,6 +20,7 @@ def clean(raw: str) -> str:
     text = unicodedata.normalize("NFC", raw)
     text = "".join(ch for ch in text if unicodedata.category(ch) != "Cf")
     text = "".join(str(unicodedata.decimal(ch)) if ch.isdecimal() else ch for ch in text)
+    text = re.sub(r"\bb4(?= (?:noon|lunch|evening|evng|eve|night|dinner|[1-9]\b|1[0-2]\b))", "before", text)       # "b4 noon", but not flat B4
     return re.sub(r"\b([ap])\. ?m\b\.?", r"\1m", text, flags=re.IGNORECASE)
 
 

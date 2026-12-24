@@ -28,12 +28,18 @@ NAMES = ["Aarav Mehta", "Diya Nair", "Kabir Khanna", "Meera Iyer", "Rohan Das", 
 REASONS = {"CUSTOMER_NOT_REACHABLE": 38, "ADDRESS_ISSUE": 23, "FUTURE_DELIVERY_REQUESTED": 14, "CUSTOMER_REFUSED": 13, "COD_NOT_READY": 12}  # as in the 2,000 rows
 THANKS = {"en": "Okay, thank you", "hinglish": "Theek hai, thank you", "hi": "ठीक है, धन्यवाद", "ta": "சரி, நன்றி"}
 WATCHED = timedelta(days=2)
+FILL_UP_TO = 20                     # a new installation gets its first parcels quickly, then one now and then
+NOW_AND_THEN = timedelta(minutes=25)
 
 
 def new_failure() -> None:
     """One more failed delivery in the sandbox. It reaches us the same way as any other."""
     tenant_id = intake.our_tenant()
     if not (settings.simulate and tenant_id) or followup.quiet_now():
+        return
+    with store.session() as db:
+        started = db.scalars(select(Conversation.created_at).where(Conversation.channel == "simulated")).all()
+    if len(started) >= FILL_UP_TO and clock.now() - max(started) < NOW_AND_THEN:
         return
     reason = random.choices(list(REASONS), list(REASONS.values()))[0]
     tms.client_for(tenant_id).create_test_ndr(reason, random.choice(["en", "hi", "hi", "ta"]), random.choice(NAMES))

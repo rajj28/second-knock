@@ -73,3 +73,12 @@ def test_off_unless_asked_for(world):
     simulate.answer()
     assert not world.ndrs
     assert "simulated customers" in [name for name, _, _ in jobs.JOBS]
+
+
+def test_a_new_installation_fills_up_quickly_and_then_slows_down(busy, fake_clock):
+    for _ in range(40):
+        simulate.new_failure()
+        intake.poll()
+        intake.start_waiting()
+        fake_clock.sleep(180)
+    assert 20 <= len(busy.ndrs) <= 24

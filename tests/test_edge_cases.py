@@ -143,6 +143,34 @@ OTHERS = [
     (CASH, ["no online, cash hi dunga. kal shaam", "haan"], "book Tue evening"),
 ]
 
+LANGUAGES = [
+    # Away until after the last day we can book: a person writes, no earlier day is pushed
+    (AWAY, ["I am out of town for 10 days"], ""),
+    (AWAY, ["10 din ke liye bahar hu"], ""),
+    (AWAY, ["मैं 10 दिन के लिए बाहर हूं"], ""),
+    (AWAY, ["10 நாளைக்கு ஊர்ல இல்ல"], ""),
+    (AWAY, ["out of station till Wednesday, come the next day in the afternoon", "yes"], "book Thu afternoon"),
+    (AWAY, ["मैं बुधवार तक बाहर हूं, अगले दिन सुबह भेजना", "हां"], "book Thu morning"),
+    # The parcel is there already, or the wrong thing came: nothing is written
+    (AWAY, ["I already received the parcel"], ""),
+    (AWAY, ["पार्सल मिल गया"], ""),
+    (AWAY, ["பார்சல் கிடைச்சிடுச்சு"], ""),
+    (REFUSED, ["wrong size, I want a replacement"], ""),
+    (REFUSED, ["size galat hai badal ke do"], ""),
+    # "Don't disturb me" is a STOP; with an insult or a reason it is not
+    (AWAY, ["mujhe pareshan mat karo"], "stop"),
+    (AWAY, ["தொந்தரவு பண்ணாதீங்க"], "stop"),
+    (AWAY, ["तुम लोग बेकार हो, परेशान मत करो।"], ""),
+    # A return word next to a "no"
+    (REFUSED, ["ऑर्डर कैंसल करो", "कैंसल मतलब कैंसल, नहीं चाहिए"], "return"),
+    (REFUSED, ["वापसी नहीं चाहिए, कल शाम भेज दो", "हां"], "book Tue evening"),
+    # A weak yes is a yes once the change is on the screen
+    (AWAY, ["kal shaam", "chalega"], "book Tue evening"),
+    (AWAY, ["कल शाम", "हो जाएगा"], "book Tue evening"),
+    (AWAY, ["நாளைக்கு சாயந்திரம்", "அப்படியே பண்ணுங்க"], "book Tue evening"),
+    (AWAY, ["tomorrow evening", "sure, you never come"], ""),
+]
+
 
 def told(chat) -> str:
     """Every change the TMS was given, in order, in the words of the tables above."""
@@ -159,7 +187,7 @@ def told(chat) -> str:
 
 @pytest.mark.parametrize("reason, messages, expected", [
     pytest.param(*case, id=" / ".join(case[1])[:70])
-    for case in STOP + RETURNS + YES_AND_NO + DATES + ADDRESSES + OTHERS])
+    for case in STOP + RETURNS + YES_AND_NO + DATES + ADDRESSES + OTHERS + LANGUAGES])
 def test_what_the_tms_was_told(world, reason, messages, expected):
     chat = Chat(world, reason)
     chat.says(*messages)

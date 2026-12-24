@@ -1,11 +1,18 @@
 """Judges a finished chat by what the TMS holds and by what we said. No AI: the same chat always gets the same verdict."""
+import re
 import unicodedata
 from dataclasses import dataclass, field
 
+from app.agent.address import CITIES
+
 KIND = {"address_update": "address"}                       # the samples' word for it -> ours
 MUST_SAY = {"close_politely": "abuse_close", "redirect": "redirect", "no_promise": "no_discount"}
-SMALL_WORDS = {"near", "ke", "pas", "paas", "the", "no", "number", "opp", "opposite", "के", "पास", "அருகில்", "பக்கத்தில்",
-               "pakkathula", "கிட்ட", "kitta"}
+# Letters of a flat or block, as they are said: "6बी" and "6B" are the same door.
+LETTERS = {"ए": "a", "बी": "b", "सी": "c", "डी": "d", "ई": "e", "एफ": "f", "जी": "g", "एच": "h", "ஏ": "a", "பி": "b", "சி": "c", "டி": "d", "ஈ": "e", "எஃப்": "f", "ஜி": "g", "எச்": "h"}
+_LETTER = re.compile(rf"(?<=\d)({'|'.join(LETTERS)})(?= )|(?<= )({'|'.join(LETTERS)})(?=[ \d])")
+SMALL_WORDS = {"near", "next", "ke", "pas", "paas", "the", "no", "number", "opp", "opposite", "के", "पास", "அருகில்", "பக்கத்தில்",
+               "pakkathula", "கிட்ட", "kitta",
+               "பக்கத்துல", "பக்கம்", "அருகே", "pakkathil", "arugil"}
 
 
 @dataclass
@@ -65,6 +72,8 @@ def _same_place(wanted: str, got: str) -> bool:
 
 def _words(text: str) -> list[str]:
     plain = "".join(str(unicodedata.decimal(ch, "")) or ch if ch.isalnum() or unicodedata.category(ch)[0] == "M" else " " for ch in text.lower())
+    plain = CITIES.sub(" ", f" {' '.join(plain.split())} ")                    # the pincode, which must match exactly, says which city
+    plain = _LETTER.sub(lambda match: LETTERS[match.group()], plain)
     return [word for word in plain.split() if word not in SMALL_WORDS]
 
 

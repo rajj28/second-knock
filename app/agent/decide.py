@@ -53,6 +53,10 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
         return _to_desk(out, "other_parcel", "The customer wrote about another parcel")
     if "damaged" in said.asks:
         return _to_desk(out, "desk", "The customer says the parcel is damaged or was opened")
+    if "received" in said.asks and "return" not in said.asks:     # "it came twice, take this one back" is a return
+        return _to_desk(out, "desk", "The customer says the parcel is already there")
+    if "exchange" in said.asks:
+        return _to_desk(out, "desk", "The customer wants an exchange or says the wrong item came")
     if "desk" in said.asks:
         out.writes = _agreed_to(out.state, said)
         return _to_desk(out, "desk", "The customer asked for a person")
@@ -255,6 +259,10 @@ def _details(out: Decision, said: Reading, parcel: Parcel, serviceable) -> bool:
     if by_hand:
         _to_desk(out, "desk", f"This brand handles this by hand: {', '.join(by_hand)}")
         return True
+    if said.earliest and said.day and said.day > delivery_days()[-1] and not state.booked:
+        state.day = state.slot = ""                                 # an earlier day would find nobody at home
+        _to_desk(out, "desk", "The customer is away until after the last day we can book")
+        return True
     if (wanted["reattempt"] or state.day) and not state.booked:
         _choose_slot(out)
     if wanted["address"] and _address_question(out, said, parcel, serviceable):
@@ -433,6 +441,8 @@ def _agreed_to(state: State, said: Reading) -> list[dict]:
 
 
 def _remember(state: State, said: Reading) -> None:
+    if "forget_it" in said.asks and state.asked == "confirm":      # "forget it, I will pay online"
+        state.day = state.slot = ""
     if "address" in said.asks and said.address == Address():        # "the address is wrong", and no new one yet
         state.pincode = state.city = ""
         if "pincode" in said.asks:
