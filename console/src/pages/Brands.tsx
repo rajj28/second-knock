@@ -9,7 +9,8 @@ export default function Brands() {
   return (
     <main className="page">
       <h1>Brands</h1>
-      <p className="muted">Changes apply from the next message the agent reads.</p>
+      <p className="muted">Changes apply from the next message the agent reads.
+        {!!brands?.[0]?.resets_after && ` This is a shared demo, so they go back to the defaults after ${brands[0].resets_after} minutes.`}</p>
       {error && <Problem error={error} retry={reload} />}
       {!brands && !error && <p role="status">Loading brands</p>}
       {brands?.length === 0 && <p className="empty">No brands yet. A brand appears when its first failed delivery arrives.</p>}

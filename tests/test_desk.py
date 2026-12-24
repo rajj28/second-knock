@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from app import auth, casefile, clock, followup, pilot, store
+from app import auth, casefile, clock, demo, followup, pilot, store
 from app.agent import turn
 from app.api import desk
 from app.metrics import metrics
@@ -383,6 +383,23 @@ def test_replay_and_keep(client, tms, monkeypatch):
     assert "Lake Road" not in json.dumps(saved)
     tms.down = True
     assert client.post("/api/desk/conversations/c5/keep", json={"name": "No TMS"}).status_code == 503
+
+
+def test_on_the_open_demo_a_visitors_settings_go_back_after_an_hour(client, fake_clock, monkeypatch):
+    client.put("/api/desk/brands/Kiva", json={"tone": "formal", "languages": ["en"], "rollout_percent": 0})
+    client.post("/api/desk/pilot", json={"paused": True})
+    kiva = lambda: client.get("/api/desk/brands").json()[0]
+    fake_clock.sleep(50 * 60)
+    demo.tidy()
+    assert kiva()["rollout_percent"] == 0 and client.get("/api/desk/pilot").json()["paused"]
+    fake_clock.sleep(15 * 60)
+    monkeypatch.setattr(demo, "settings", dataclasses.replace(demo.settings, show_demo_passcode=False))      # a real desk keeps its settings
+    demo.tidy()
+    assert kiva()["rollout_percent"] == 0 and kiva()["resets_after"] is None
+    monkeypatch.setattr(demo, "settings", dataclasses.replace(demo.settings, show_demo_passcode=True))
+    demo.tidy()
+    assert {key: kiva()[key] for key in kiva()["defaults"]} == kiva()["defaults"] and kiva()["resets_after"] == 60
+    assert not client.get("/api/desk/pilot").json()["paused"]
 
 
 def test_brands(client):

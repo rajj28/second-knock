@@ -39,11 +39,11 @@ export type Pilot = {
   brands: { brand: string; rollout_percent: number; agent: Group; control: Group }[]
   stop_rules: { name: string; limit: number | string; value: number | string | null; ok: boolean }[]
   targets: { name: string; target: string; value: number | null; met: boolean | null; note: string }[]
-  paused: boolean; note?: string
+  paused: boolean; note?: string; resets_after?: number | null
 }
 export type Brand = {
   name: string; tone: string; languages: string[]; actions: string[]; remind_after_min: number; call_after_min: number
-  calls_enabled: boolean; rollout_percent: number; defaults?: Partial<Brand>
+  calls_enabled: boolean; rollout_percent: number; defaults?: Partial<Brand>; resets_after?: number | null
 }
 
 export class ApiError extends Error {

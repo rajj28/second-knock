@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app import casefile, clock, followup, pilot, safety, store
+from app import casefile, clock, demo, followup, pilot, safety, store
 from app.agent import turn
 from app.agent.texts import DESK_REPLIES
 from app.agent.types import LANGUAGES
@@ -359,24 +359,30 @@ def brands():
 
 def _brand_json(brand: Brand) -> dict:
     names, usual = [c.name for c in Brand.__table__.columns], store.default_brand()
-    return {**{key: getattr(brand, key) for key in names}, "defaults": {key: getattr(usual, key) for key in names if key != "name"}}
+    return {**{key: getattr(brand, key) for key in names}, "defaults": {key: getattr(usual, key) for key in names if key != "name"},
+            "resets_after": demo.resets_after()}
 
 
 @router.put("/brands/{name}")
-def save_brand(name: str, rules: BrandRules):
+def save_brand(name: str, rules: BrandRules, person: str = Depends(require_desk)):
     with store.session() as db:
         brand = db.get(Brand, name)
         if not brand:
             raise HTTPException(404, "No such brand.")
         for key, value in rules.model_dump(exclude_none=True).items():
             setattr(brand, key, value)
+        log_event(db, "", "", "BRAND_CHANGED", by=person, brand=name)
         return _brand_json(brand)
 
 
 @router.get("/pilot")
 def get_pilot():
     with store.session() as db:
-        return pilot.report(db)
+        return _pilot_json(db)
+
+
+def _pilot_json(db) -> dict:
+    return {**pilot.report(db), "resets_after": demo.resets_after()}
 
 
 @router.post("/pilot")
@@ -384,7 +390,7 @@ def pause_pilot(body: Pause, name: str = Depends(require_desk)):
     with store.session() as db:
         pilot.set_paused(db, body.paused, name)
         db.flush()
-        return pilot.report(db)
+        return _pilot_json(db)
 
 
 @router.get("/evals")

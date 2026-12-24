@@ -114,7 +114,7 @@ export default function Results() {
           {pilot.data.paused && <p className="signal">The pilot is paused. No new chats are started until someone resumes it.</p>}
           {asking ? (
             <p className="confirm">
-              {pilot.data.paused ? 'Resume the pilot? New chats will start again.' : 'Pause the pilot? No new chats will start.'}
+              {pilot.data.paused ? 'Resume the pilot? New chats will start again.' : `Pause the pilot? No new chats will start.${pilot.data.resets_after ? ` On this shared demo it resumes by itself after ${pilot.data.resets_after} minutes.` : ''}`}
               <button className="primary" onClick={() => pause(!pilot.data!.paused)}>{pilot.data.paused ? 'Yes, resume' : 'Yes, pause'}</button>
               <button onClick={() => setAsking(false)}>Cancel</button>
             </p>
