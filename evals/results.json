@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-25T00:55:16+05:30",
+ "run_at": "2026-12-25T01:19:02+05:30",
  "reader": "word rules, no AI",
  "sets": [
   {
@@ -279,61 +279,61 @@
   },
   {
    "name": "Later chats",
-   "about": "1,540 more, written by AI agents in nine rounds to find edge cases in each language. At first sight 232 of the first 280 were right, 79 of the next 120 (113 after we corrected 35 labels, see evals/HISTORY.md), 73 of the next 80, 115 of the next 120, 111 of the next 120, 120 of the next 140, 187 of the next 200, 213 of the next 240, whose writers tried to catch us out, and 217 of the last 240. We read the misses, so these are no longer unseen either.",
-   "total": 1540,
-   "correct": 1531,
-   "unasked": 3,
+   "about": "1,740 more, written by AI agents in ten rounds to find edge cases in each language. At first sight 232 of the first 280 were right, 79 of the next 120 (113 after we corrected 35 labels, see evals/HISTORY.md), 73 of the next 80, 115 of the next 120, 111 of the next 120, 120 of the next 140, 187 of the next 200, 213 of the next 240, whose writers tried to catch us out, 217 of the next 240, and 191 of the last 200. We read the misses, so these are no longer unseen either.",
+   "total": 1740,
+   "correct": 1732,
+   "unasked": 2,
    "booked_twice": 0,
    "by_language": {
     "ta": {
-     "n": 400,
-     "correct": 397
+     "n": 450,
+     "correct": 447
     },
     "hinglish": {
-     "n": 390,
-     "correct": 389
+     "n": 440,
+     "correct": 439
     },
     "en": {
-     "n": 380,
-     "correct": 377
+     "n": 430,
+     "correct": 428
     },
     "hi": {
-     "n": 370,
-     "correct": 368
+     "n": 420,
+     "correct": 418
     }
    },
    "by_action": {
     "reattempt": {
-     "n": 583,
-     "correct": 581
+     "n": 648,
+     "correct": 646
     },
     "none": {
-     "n": 284,
-     "correct": 282
+     "n": 323,
+     "correct": 321
     },
     "address_update": {
-     "n": 217,
-     "correct": 213
+     "n": 250,
+     "correct": 246
     },
     "rto": {
-     "n": 132,
-     "correct": 132
+     "n": 150,
+     "correct": 150
     },
     "prepaid": {
-     "n": 114,
-     "correct": 113
+     "n": 131,
+     "correct": 131
     },
     "several": {
-     "n": 105,
-     "correct": 105
+     "n": 111,
+     "correct": 111
     },
     "opt_out": {
-     "n": 73,
-     "correct": 73
+     "n": 85,
+     "correct": 85
     },
     "close_politely": {
-     "n": 32,
-     "correct": 32
+     "n": 42,
+     "correct": 42
     }
    },
    "misses": [
@@ -360,12 +360,6 @@
      "said": "address maathanum. No 8, 2nd Main Road, Adyar. landmark Ananda Bhavan hotel / pincode 600 / 020 / aama seri",
      "wanted": "address_update No 8, 2nd Main Road, Adyar Ananda Bhavan hotel 600020",
      "got": "no change"
-    },
-    {
-     "id": "q-077",
-     "said": "come tomorrow evening I'll arrange cash / actually forget cash, can I just pay online now? / yes send the link",
-     "wanted": "prepaid",
-     "got": "prepaid, reattempt 2026-12-22 evening"
     },
     {
      "id": "y-014",

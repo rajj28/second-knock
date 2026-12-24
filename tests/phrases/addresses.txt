@@ -77,3 +77,17 @@ anna, 14 Bharathi Street, near water tank, 600020|14 Bharathi Street|water tank|
 flat 3, Budh Vihar, near metro gate, 110016|flat 3, Budh Vihar|metro gate|110016
 9 Velli Street, near post office, 641012|9 Velli Street|post office|641012
 Flat 9, Film Nagar Main Road, 500033|Flat 9, Film Nagar Main Road||500033
+flat 305 Maple Heights, sorry 503, Aundh 411021|flat 503 Maple Heights, Aundh||411021
+flat 305 Maple Heights, Aundh 411021. 305 galti se likha, 503 hai|flat 503 Maple Heights, Aundh||411021
+flat 305 Maple Heights, Aundh 411021. sorry its 503 not 305|flat 503 Maple Heights, Aundh||411021
+फ्लैट 305 मेपल हाइट्स, औंध 411021. 305 गलती से लिख दिया, 503 है|फ्लैट 503 मेपल हाइट्स, औंध||411021
+பிளாட் 305 மேப்பிள் ஹைட்ஸ், 641012. சாரி 503|பிளாட் 503 மேப்பிள் ஹைட்ஸ்||641012
+Flat 6, 2nd floor, Maple Heights, 411021. sorry 5th floor|Flat 6, 5th floor, Maple Heights||411021
+1st cross, 27 Gandhi Nagar, 641012. oops 4th cross|4th cross, 27 Gandhi Nagar||641012
+House 18, 2nd floor, 3rd cross, Azad Nagar, 800012|House 18, 2nd floor, 3rd cross, Azad Nagar||800012
+18, gali no 7, Azad Nagar, Durga Mandir ke samne wali gali, 800012|18, gali no 7, Azad Nagar|Durga Mandir ke samne wali gali|800012
+House 18, Azad Nagar, 800012, landmark Durga Mandir jod do|House 18, Azad Nagar|Durga Mandir|800012
+घर का लो: सी-9, मेपल हाइट्स, औंध, 411021|सी-9, मेपल हाइट्स, औंध||411021
+18 Azad Nagar 800012, sorry for the inconvenience|18 Azad Nagar||800012
+18 Azad Nagar 800012 thank you so much for the help|18 Azad Nagar||800012
+18 Jodo Street 800012|18 Jodo Street||800012

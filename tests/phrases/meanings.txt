@@ -1134,3 +1134,13 @@ address|மூன்றாவது மாடி, சன் டவர்ஸ், 
 |sabse last din kaunsa hai|last_day
 |கடைசி நாள் எது|last_day
 |today is my last day in office|!last_day
+confirm|A4 illa A6|L:A6
+confirm|its D-110 not D-101|L:D-110
+confirm|drop the cash, I'll do upi|forget_it prepaid
+confirm|cash rehne do, paytm se kar deta hu|forget_it prepaid
+confirm|कैश छोड़ो, यूपीआई से कर दूंगी|forget_it prepaid
+confirm|i will leave cash with my brother|!forget_it
+when|whatsapp pe koi msg ni chahiye mujhe|STOP
+when|मुझे कोई मैसेज नहीं चाहिए|STOP
+when|i dont want your whatsapp updates|STOP
+when|i dont want updates of other parcels, only this one|!STOP

@@ -15,6 +15,7 @@ First look: `GET /api/health` shows how many seconds ago each background job las
 | The log says "voice: … so the browser reads this line itself" | Sarvam key, credit or limit problem (400 new lines a day) | Calls go on with the browser's voice. Check the key; recorded lines are kept in `voice/` next to the database |
 | "The AI cannot translate just now" on the desk | The free AI plan allows 15 calls a minute, or the day's budget is used up | Use a ready-made reply (they exist in all four languages), or try again in a minute |
 | "Try it" gives a parcel from the waiting list | The TMS did not create a test parcel in time | Nothing, the chat works the same |
+| You want to know whether the live link works from end to end, for example after a deploy | A check, not a fault | `TMS_API_KEY=<a test key, not the server's> python -m evals.live https://second-knock.fly.dev`: ten customers over the test hooks, then a look into the TMS. An answer can take up to a minute when that key has used its 30 requests |
 | Pilot settings went back by themselves | The open demo desk belongs to everybody who has the link: brand settings and a pause go back after an hour, cases older than three days are closed | Nothing. On a real desk, set `SHOW_DEMO_PASSCODE` to 0 |
 | Nobody can sign in | Ten wrong passcodes from one address lock it for 10 minutes | Wait, or restart the app |
 

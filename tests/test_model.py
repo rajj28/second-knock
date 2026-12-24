@@ -184,6 +184,12 @@ def test_what_the_rules_saw_and_the_ai_has_no_word_for_is_kept(world, message, k
     assert kept in both(message, expecting="when").asks
 
 
+def test_two_ways_to_pay_at_once_is_decided_by_the_rules(world):
+    """The AI ticked both for "I will pay by gpay, drop the cash". The day named before that was for the cash."""
+    said = both("छोड़ो, ATM दूर है। मैं अभी gpay से ही पे कर देती हूँ, कैश वाला हटा दो", asks=["prepaid", "cod"])
+    assert {"prepaid", "forget_it"} <= said.asks and "cod" not in said.asks
+
+
 def test_back_on_a_day_is_not_overruled(world):
     said = both("I will be back on 2 January", expecting="when", day="2026-12-22")
     assert said.earliest and said.day == date(2027, 1, 2)

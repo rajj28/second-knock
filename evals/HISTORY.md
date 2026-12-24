@@ -35,6 +35,7 @@ More rounds, each written by AI agents that did not see our code, each played on
 | Seventh round, in the style of the brief's samples | 200 | 187 (94%) | 200 |
 | Eighth round, by writers playing a judge who tries to catch us out | 240 | 213 (89%) | 236 |
 | Ninth round, four writers, one for each language, asked for ordinary people with awkward wishes | 240 | 217 (90%) | 240 |
+| Tenth round, four new writers with the same task | 200 | 191 (96%) | 200 |
 
 **The label problem in the second round.** 35 chats that should end without any write were labelled `close_politely`. Our judge keeps that
 label for insults and then wants the closing line. The earlier rounds used `none` for such chats, so we changed the 35 labels to `none`.
@@ -95,7 +96,12 @@ never mentioned, and one yes confirmed both. Three writers, who did not know of 
 saved on its own and then we ask for the day. In the eighth round we had changed four labels to fit the old behaviour; those have the writers' own
 labels again.
 
-## Does the AI help? (24 December)
+**The tenth round (25 December).** Nine of 200 went wrong at first sight, three of them with a change nobody had asked for. The worst one: "Unsubscribe.
+I dont want whatsapp updates from you" stopped the messages, as it should, but it also sent the parcel back. The others: a house number corrected in
+the same message ("210... sorry, 201"), "B2, no, B4" which became "BB4", "landmark temple, and the lane in front of it" which replaced the street,
+"your man had no change either" which was read as an address, and "leave the cash, I will pay online" which kept the visit that was meant for the cash.
+
+## Does the AI help? (24 and 25 December)
 The third round was played twice before any fix: with the word rules alone, and with Gemini 3.5 Flash-Lite reading every message as well.
 
 | Reader | Right at first sight | Changes nobody asked for | Booked twice |
@@ -115,6 +121,18 @@ worst, and the free plan refuses more than 15 calls a minute. So we asked when i
 
 We took the last one. These chats do not prove that the AI adds anything: none of the 80 needs it. We keep it for wordings that nobody
 here thought of. 80 chats are few, and the 77 are no longer first sight.
+
+The tenth round was played both ways as well, now with the rule we took: Gemini is asked only when the rules find nothing or the message is long.
+
+| Reader | Right at first sight | Changes nobody asked for | Booked twice |
+|---|---|---|---|
+| Rules alone | 191 of 200 | 3 | 0 |
+| As the live link reads | 190 of 200 | 4 | 0 |
+
+It was called 41 times, 1.4 seconds in the middle and 5.4 at worst. It repaired none of the nine and broke one: for "leave it, the ATM is far, I will
+pay by gpay, drop the cash" it ticked both cash and online. Now the rules decide when the AI ticks both. So on 280 unseen chats the AI has not
+earned its place: 262 right with it, 264 without. We keep it because it can only add a STOP or wishes that still need the customer's yes, and because it
+writes the desk's English view. Switching it off costs nothing: remove the key.
 
 **The three that are still wrong.** One pincode sent in two messages ("600", then "020"). Two customers name a day, then choose to pay
 online: we book both after they see both and say yes, the labels want only the payment.

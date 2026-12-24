@@ -59,7 +59,7 @@ ASKS = {
 }
 # What the rules saw stays, even if the AI does not mention it: a complaint must not get lost, and some have no word above.
 KEPT = {"address", "pincode", "address_ok", "no_landmark", "other_parcel", "discount", "wrong_number", "received", "exchange", "only_day", "none_works",
-        "send_link", "missing", "extra_money", "rude", "collect", "bereaved", "upset", "not_then", "all_day", "no_bell", "in_person", "language", "other_language", "earlier", "day_later", "last_day", "soonest", "change"}
+        "send_link", "missing", "extra_money", "rude", "collect", "bereaved", "upset", "not_then", "all_day", "no_bell", "in_person", "language", "other_language", "earlier", "day_later", "last_day", "soonest", "change", "forget_it"}
 QUESTIONS = {
     "item": "what is in the parcel", "amount": "how much they have to pay", "when": "when it will come", "hour": "at what exact time the courier comes", "why": "why it was not delivered",
     "who": "who we are, or whether this is a fraud", "open_box": "may they open it before paying", "where": "where the parcel is now",
@@ -202,6 +202,9 @@ def combine(rules: Reading, form: dict) -> Reading:
         said.day = rules.day
     if "not_ordered" in said.asks:                     # the rules read it the same way: they do not want the parcel
         said.asks.add("return")
+    pay = {"prepaid", "cod"}
+    if pay <= said.asks and len(pay & rules.asks) == 1:  # "I'll use gpay, drop the cash": the AI ticked both
+        said.asks -= pay - rules.asks
     said.not_days.discard(said.day)
     said.not_slots.discard(said.slot)
     wishes = said.day or said.slot or said.not_days or said.not_slots or said.asks - {"thanks", "deliver", "address_ok"}
