@@ -17,9 +17,10 @@ class Settings:
     # The two contest test hooks exist only when this is on.
     eval_hooks: bool = _flag("EVAL_HOOKS")
 
-    # Without an Anthropic key the rules reader does the reading on its own.
-    model: str = os.getenv("MODEL", "claude-opus-5-6")
-    model_enabled: bool = bool(os.getenv("ANTHROPIC_API_KEY"))
+    # The AI that reads messages: a Claude or a Gemini model. Without a key for it, the word rules read on their own.
+    anthropic_api_key: str = os.getenv("ANTHROPIC_API_KEY", "")
+    gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
+    model: str = os.getenv("MODEL") or ("gemini-3.5-flash-lite" if os.getenv("GEMINI_API_KEY") else "claude-opus-5-6")
     model_daily_limit_inr: float = float(os.getenv("MODEL_DAILY_LIMIT_INR", "150"))
 
     public_url: str = os.getenv("PUBLIC_URL", "").rstrip("/")
@@ -34,6 +35,10 @@ class Settings:
     twilio_account_sid: str = os.getenv("TWILIO_ACCOUNT_SID", "")
     twilio_auth_token: str = os.getenv("TWILIO_AUTH_TOKEN", "")
     twilio_from: str = os.getenv("TWILIO_FROM", "")
+
+    @property
+    def model_enabled(self) -> bool:
+        return bool(self.gemini_api_key if self.model.startswith("gemini") else self.anthropic_api_key)
 
 
 settings = Settings()

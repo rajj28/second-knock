@@ -94,7 +94,7 @@ def receive(conversation_id: str, text: str) -> list[str]:
             if chat.status == "desk" and (chat.desk_reason or "").startswith(NO_REPLY):
                 chat.status, chat.desk_reason = "waiting", None     # nobody was promised a person, and here is the reply
         deadline = clock.monotonic() + (SECONDS_IN_TESTS if chat.channel == "eval" else SECONDS)
-        said, seen = reader.read(text, State.from_json(chat.state), chat.language, parcel)
+        said, seen = reader.read(text, State.from_json(chat.state), chat.language, parcel, _private(ndr, parcel), chat.id, chat.channel)
         texts = _news(chat.id, LATE_SECONDS)
         with store.session() as db:             # the news may have changed the state or the address
             chat = db.get(Conversation, conversation_id)
@@ -220,7 +220,7 @@ def replay(conversation_id: str) -> list[dict]:
     """What today's code would answer to the same messages. Nothing is sent: every write is taken as confirmed."""
     with store.session() as db:
         chat = db.get(Conversation, conversation_id)
-        _, brand, parcel = _about(db, chat, as_reported=True)
+        ndr, brand, parcel = _about(db, chat, as_reported=True)
         messages = db.scalars(select(Message).where(Message.conversation_id == chat.id, Message.sender == "customer").order_by(Message.id)).all()
         replies = {row.kind: row.reply for row in db.scalars(select(TmsWrite).where(TmsWrite.conversation_id == chat.id, TmsWrite.status == "confirmed"))}
     state, language, turns, stopped = decide.opening(parcel).state, chat.language, [], False
@@ -230,7 +230,7 @@ def replay(conversation_id: str) -> list[dict]:
         if stopped:
             continue
         with clock.at(message.at):              # "tomorrow" means the day after they wrote it
-            said, _ = reader.read(message.text, state, language, parcel)
+            said, _ = reader.read(message.text, state, language, parcel, _private(ndr, parcel))
             out = decide.decide(state, said, parcel, _pincode_check(chat))
             turn["writes"] = out.writes
             if out.writes:
@@ -288,6 +288,11 @@ def _about(db, chat: Conversation, as_reported=False) -> tuple[Ndr, store.Brand,
         reason=ndr.reason if ndr.reason in REASONS else "CUSTOMER_NOT_REACHABLE", remark=remark, address=address,
         cod_amount=0 if ndr.payment_mode == "PREPAID" else int(ndr.cod_amount), items=ndr.items[0]["name"] if ndr.items else "",
         brand=ndr.brand, allowed=tuple(brand.actions), awb=ndr.awb)
+
+
+def _private(ndr: Ndr, parcel: Parcel) -> str:
+    """What the AI must never see, even when the customer repeats it."""
+    return " ".join([ndr.customer_name or "", ndr.phone or "", ndr.line1 or "", parcel.address.line1, parcel.address.landmark])
 
 
 def _spoken(language: str, brand: store.Brand) -> str:

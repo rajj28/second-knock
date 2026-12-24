@@ -168,7 +168,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.add("thanks")
     # A yes with a doubt is not a yes: "ok, but I pay only 300", "yes, if my husband agrees", "ok, who is this?"
     depends = condition and not asks & {"call_first", "someone_else"}
-    if out.reply == "yes" and (depends or waiting or out.question == "who" or asks & {"later", "discount"}):
+    out.doubt = bool(depends or waiting or out.question == "who" or asks & {"later", "discount"})
+    if out.reply == "yes" and out.doubt:
         out.reply = ""
     return out
 

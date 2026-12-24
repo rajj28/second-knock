@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from app import auth, clock, intake, jobs, safety, store
+from app.agent import model
 from app.api import chat, desk, hooks, voice, webhook
 
 PAGES = Path(__file__).resolve().parents[1] / "console" / "dist"
@@ -36,6 +37,7 @@ async def lifespan(_app: FastAPI):
     log_safely()
     store.open_db()
     intake.our_tenant()
+    model.warm_up()
     # A turn waits for the TMS in a thread. The usual 40 threads would be few if many chats come at once.
     anyio.to_thread.current_default_thread_limiter().total_tokens = 100
     jobs.start()

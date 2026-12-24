@@ -1,0 +1,166 @@
+"""The AI reader with a pretended provider: what it sees, what counts, and what happens when it fails."""
+import dataclasses
+import json
+import time
+from datetime import date
+
+import pytest
+
+from app import store
+from app.agent import model, rules
+from app.agent.types import Parcel, State
+from app.config import settings
+from tests.customer import Chat
+
+EMPTY = {"reply": "none", "day": "none", "slot": "none", "not_days": [], "not_slots": [], "asks": [], "question": "none",
+         "stop": False, "abusive": False, "off_topic": False}
+
+PARCEL = Parcel(reason="CUSTOMER_NOT_REACHABLE")
+
+
+def form(**values) -> dict:
+    return EMPTY | values
+
+
+def use(monkeypatch, **values) -> None:
+    monkeypatch.setattr(model, "settings", dataclasses.replace(settings, **values))
+
+
+@pytest.fixture
+def ai(monkeypatch):
+    """Switches the AI on. ai.answers is what it says next, ai.questions is what it was shown."""
+    class Fake:
+        answers, questions = [], []
+    fake = Fake()
+    fake.answers, fake.questions = [], []
+
+    def ask(question):
+        fake.questions.append(question)
+        answer = fake.answers.pop(0) if fake.answers else form()
+        if isinstance(answer, Exception):
+            raise answer
+        if callable(answer):
+            answer = answer()
+        return answer if isinstance(answer, str) else json.dumps(answer), 1000, 100
+
+    use(monkeypatch, anthropic_api_key="test", gemini_api_key="", model="claude-haiku-5-5")
+    monkeypatch.setattr(model, "_ask", ask)
+    monkeypatch.setattr(model, "_failures", 0)
+    monkeypatch.setattr(model, "_rest_until", 0.0)
+    return fake
+
+
+def calls() -> list:
+    with store.session() as db:
+        return db.query(store.ModelCall).all()
+
+
+def test_it_understands_what_the_rules_do_not(world, ai):
+    chat = Chat(world, "CUSTOMER_NOT_REACHABLE", "en")
+    ai.answers = [form(day="2026-12-22", slot="evening", asks=["deliver"])]
+    chat.says("swing by on the morrow once I am back from work", "Yes, correct")
+    assert chat.booked == [("2026-12-22", "evening")]
+
+
+def test_it_sees_no_name_number_or_address(world, ai):
+    chat = Chat(world, "ADDRESS_ISSUE", "en")
+    chat.says("I am Priya Raman, 9876543210. Flat 402, Lotus Heights, near City Mall, Pune 411021. Mail me at priya@example.com")
+    [question] = ai.questions
+    shown = question.partition("<message>")[2]
+    for secret in ("Priya", "Raman", "9876543210", "402", "Lotus", "411021", "example.com"):
+        assert secret not in shown
+    assert "411021" not in question
+
+
+def test_a_yes_needs_no_second_reader(world, ai):
+    chat = Chat(world, "CUSTOMER_NOT_REACHABLE", "en")
+    ai.answers = [form(day="2026-12-22", slot="evening", asks=["deliver"])]
+    chat.says("Tomorrow evening please", "Yes, correct")
+    assert len(ai.questions) == 1 and chat.booked
+
+
+@pytest.mark.parametrize("answer", [
+    ValueError("broken"), "no json", "{}", form(slot="midnight"), form(asks=["refund"]), form(stop="yes"), form(day=None)])
+def test_a_useless_answer_leaves_it_to_the_rules(world, ai, answer):
+    chat = Chat(world, "CUSTOMER_NOT_REACHABLE", "en")
+    ai.answers = [answer]
+    chat.says("Tomorrow evening please", "Yes, correct")
+    assert chat.booked == [("2026-12-22", "evening")]
+    assert [call.ok for call in calls()] == [False]
+
+
+def test_a_slow_answer_is_not_waited_for(world, ai, monkeypatch):
+    monkeypatch.setattr(model, "SECONDS", 0.2)          # instead of six
+    chat = Chat(world, "CUSTOMER_NOT_REACHABLE", "en")
+    ai.answers = [lambda: time.sleep(1) or form(day="2026-12-24")]
+    started = time.monotonic()
+    chat.says("Tomorrow evening please")
+    assert time.monotonic() - started < 0.9
+    chat.says("Yes, correct")
+    assert chat.booked == [("2026-12-22", "evening")]
+
+
+def test_after_two_failures_it_is_left_alone(world, ai):
+    ai.answers = [ValueError(), ValueError()]
+    for _ in range(3):
+        model.available() and model.read("hello", State(), PARCEL)
+    assert len(ai.questions) == 2
+
+
+def test_the_daily_limit(world, ai, monkeypatch):
+    use(monkeypatch, anthropic_api_key="test", model="claude-haiku-5-5", model_daily_limit_inr=1.0)
+    with store.session() as db:
+        db.add(store.ModelCall(model="x", cost_inr=0.7))
+    assert not model.available("web") and model.available("eval")
+    with store.session() as db:
+        db.add(store.ModelCall(model="x", cost_inr=0.4))
+    assert not model.available("eval")
+
+
+def test_every_call_is_logged_with_its_cost(world, ai):
+    model.read("hello", State(), PARCEL, None)
+    [call] = calls()
+    assert (call.input_tokens, call.output_tokens, call.ok) == (1000, 100, True)
+    assert call.cost_inr == pytest.approx((1000 * 0.10 + 100 * 0.50) / 1e6 * 92.82)
+
+
+# --- What counts when the two disagree ---------------------------------------------------------------------------
+
+def both(message: str, expecting="confirm", **answer):
+    return model.combine(rules.read(message, expecting), form(**answer))
+
+
+@pytest.mark.parametrize("message", ["No, not that day", "ok but who is this?", "Yes if you give me 100 off", "I will think about it", "call me"])
+def test_the_ai_alone_cannot_say_yes_against_the_rules(world, message):
+    assert both(message, reply="yes").reply == ""
+
+
+def test_a_yes_in_words_the_rules_do_not_know(world):
+    assert both("that would be splendid", reply="yes").reply == "yes"
+
+
+def test_a_yes_of_the_rules_falls_if_the_ai_sees_another_wish(world):
+    assert both("Yes, correct", reply="none", day="2026-12-24").reply == ""
+    assert both("Yes, correct", reply="none").reply == "yes"
+
+
+def test_stop(world):
+    assert both("STOP", expecting="when").stop
+    assert both("enough of these texts, leave me be", expecting="when", stop=True).stop
+    assert not both("not in the morning", expecting="when", stop=True, not_slots=["morning"]).stop
+
+
+def test_only_days_that_we_showed(world):
+    assert both("some day", expecting="when", day="2026-12-23").day == date(2026, 12, 23)
+    for wrong in ("2026-12-01", "2027-12-23", "tomorrow", "2026-02-31"):
+        assert both("some day", expecting="when", day=wrong).day is None
+
+
+def test_the_address_always_comes_from_the_rules(world):
+    said = both("Flat 402, Lotus Heights, near City Mall, Pune 411021", expecting="address")
+    assert said.address.pincode == "411021" and "402" in said.address.line1 and "address" in said.asks
+
+
+def test_no_key_no_call(world, monkeypatch):
+    use(monkeypatch, anthropic_api_key="", gemini_api_key="")
+    assert not model.available()

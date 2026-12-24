@@ -68,3 +68,14 @@ def test_these_are_not_a_yes(message, fake_clock):
 @pytest.mark.parametrize("message", ["Salary Wednesday ko aayegi", "I bought it in the Diwali sale", "Salad shop ke paas", "chorus road"])
 def test_everyday_words_are_not_abuse(message):
     assert not rules.read(message).abusive
+
+
+@pytest.mark.parametrize("message, discount", [
+    ("Yes if you give me 100 off", True), ("20 percent off", True), ("yes if it is free", True), ("yes, if I am free tomorrow evening", False)])
+def test_money_off_is_no_address_and_no_yes(message, discount):
+    said = rules.read(message, "confirm", "en", 799)
+    assert ("discount" in said.asks) == discount and not said.reply and said.doubt and not said.address.line1
+
+
+def test_thinking_about_it_is_no_answer_yet():
+    assert rules.read("I will think about it", "confirm").asks == {"later"}

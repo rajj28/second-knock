@@ -42,6 +42,7 @@ class Reading:
     not_days: set = field(default_factory=set)
     not_slots: set = field(default_factory=set)
     address: Address = Address()
+    doubt: bool = False                    # "yes, if ...", "ok, but later": no yes, whatever else reads it as one
     question: str = ""                     # item, amount, when, why, who, open_box, where, paid, other
     stop: bool = False
     abusive: bool = False
