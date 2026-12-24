@@ -55,9 +55,11 @@ A chat counts only if the TMS holds the right thing at the end, and nothing else
 | 300 samples from the brief | 300 | 0 | 0 |
 | The same, with 30% of TMS requests failing | 300 | 0 | 0 |
 | 140 new chats, **at first sight** | 109 (78%) | 4 | 0 |
-| The same 140 after we fixed what they showed | 135 | 0 | 0 |
+| 280 more, **at first sight** | 232 (83%) | 10 | 0 |
+| 120 more, **at first sight** | 79 (66%) with the labels as written, 113 (94%) after we corrected 35 labels | 1 | 0 |
+| All 540 after we fixed what they showed | 532 | 3 | 0 |
 
-These are the word rules alone, without AI. The samples were used to write the rules, so 300 of 300 says little; the first-sight row says more. Another 140 chats stay unopened until the last day. All results, also the bad ones: [evals/HISTORY.md](evals/HISTORY.md).
+These are the word rules alone, without AI. The samples were used to write the rules, so 300 of 300 says little; the first-sight rows say more. About the 35 labels: the writer had marked chats where nothing should be written as "close politely", which our judge keeps for insults. We saw that only after the run, so both numbers stand here. Another 140 chats stay unopened until the last day. All results, also the bad ones: [evals/HISTORY.md](evals/HISTORY.md).
 
 **Cost per rescued parcel:** about ₹4.50 if 35% of the customers reply, ₹5.80 if 20% do. This covers messages at the WhatsApp price and calls at a Twilio price. How many people pick up is a guess, to be measured in week 1.
 
@@ -72,7 +74,7 @@ set -a && . ./.env && set +a
 python -m app.main                                # http://localhost:8000
 ```
 ```bash
-python -m pytest                                  # about 800 tests, no network needed
+python -m pytest                                  # about 1,300 tests, no network needed
 python -m evals.run --show 10                     # the scores above, and ten misses
 docker build -t second-knock . && docker run --env-file .env -p 8000:8000 second-knock
 ```

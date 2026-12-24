@@ -29,7 +29,8 @@ KIND_OF_EVENT = {"REATTEMPT_SCHEDULED": "reattempt", "ADDRESS_UPDATED": "address
                  "RTO_CONFIRMED": "rto", "CUSTOMER_OPTED_OUT": "opt_out"}
 REMARKS = ["Pincode mismatch", "Address incomplete, house number missing", "Could not locate, landmark needed"]
 OPEN, SEALED = (("hindi_open", "tamil_english_open"), ("hindi_sealed", "tamil_english_sealed"))
-WORKERS = 6
+FRESH = ("mixed", "en", "hi", "ta", "second_round")
+WORKERS = max(2, (os.cpu_count() or 4) // 2)
 PICK_UP, BOOK_ON_CALL, CALL_MINUTES = 0.4, 0.5, 0.75     # assumptions for the cost of silent customers
 _worlds = 0
 
@@ -61,6 +62,10 @@ def test_sets(final: bool) -> list[dict]:
          "When \"tomorrow\" is a Sunday, Monday has to be offered.", "chats": [sample_on(chat, start) for start in week for chat in samples]},
         {"name": "Blind chats, open half", "about": "140 chats written by AI agents that never saw our code. We read the misses and "
          "improved the reader, so these are no longer unseen.", "chats": [chat for name in OPEN for chat in load(f"blind/{name}")]},
+        {"name": "Later chats", "about": "400 more, written by AI agents in three rounds to find edge cases in each language. At first sight 232 of "
+         "the first 280 were right, and 79 of the last 120 (113 after we corrected 35 labels, see evals/HISTORY.md). We read the misses, "
+         "so these are no longer unseen either.",
+         "chats": [chat for name in FRESH for chat in load(f"fresh/{name}")]},
     ]
     if final:
         sets.append({"name": "Blind chats, sealed half", "about": "140 more, opened only for this run. This is how the agent does on chats "

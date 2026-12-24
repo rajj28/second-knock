@@ -11,6 +11,8 @@ First look: `GET /api/health` shows how many seconds ago each background job las
 | `poll` in health is older than 10 minutes | We do not get new failures | Check the TMS key and the TMS status. The webhook may still deliver |
 | New failures arrive only every five minutes | The webhook is dropping events | Expected sometimes; the poll covers it. If always: is `PUBLIC_URL` right? It is registered again every 10 minutes |
 | Rows in `model_call` stop, chats go on | AI key, limit or provider problem | The rules read alone, more questions reach the desk. Check the key and `MODEL_DAILY_LIMIT_INR` |
+| The history says a booking "was changed in the TMS" | We compare our bookings with the TMS every two minutes, and somebody else changed this one | Open the parcel and check the date with the customer. Do not book again just because the dates differ |
+| "Try it" gives a parcel from the waiting list | The TMS did not create a test parcel in time | Nothing, the chat works the same |
 | Nobody can sign in | Ten wrong passcodes from one address lock it for 10 minutes | Wait, or restart the app |
 
 **A wrong booking, step by step.** 1. Take over the chat. 2. Look at the timeline: what did the customer write, what did we read back, what did they agree to? 3. Book the right slot ("replace the booking"). 4. Write to the customer. 5. Keep the chat as a test, so that this mistake cannot come back unnoticed.

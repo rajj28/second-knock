@@ -11,6 +11,7 @@ Half of them ("sealed") stay closed until the last day. The rest ("open") are us
 | 24 Dec 2026 | First sight (commit 3554e84) | word rules only | 300 | 109 (en 27/30, hinglish 29/35, hi 30/35, ta 18/30, Tamil in English letters 5/10) | 4 of 140 |
 | 24 Dec 2026 | After fixing what the first run showed (commit e3de1c1) | word rules only | 300 | 131 (en 29/30, hinglish 34/35, hi 34/35, ta 25/30, Tamil in English letters 9/10) | 0 of 140 |
 | 24 Dec 2026 | Whole turns against the TMS in memory, three more reading mistakes fixed | word rules only | 300, also with 30% of TMS requests failing, and on every other weekday | 135 (en 30/30, hinglish 35/35, hi 35/35, ta 26/30, Tamil in English letters 9/10) | 0 of 140 |
+| 24 Dec 2026 | Edge cases in four languages (commit 0d32d5f) | word rules only | 300, same checks | 137 (en 30/30, hinglish 35/35, hi 35/35, ta 28/30, Tamil in English letters 9/10) | 0 of 140 |
 
 From the second row on, the open chats are no longer unseen: we read the misses and fixed the word lists.
 Only the first row and the sealed half say how the reader does on chats it has never met.
@@ -18,3 +19,26 @@ Only the first row and the sealed half say how the reader does on chats it has n
 **The address rule changed once.** At first an address with more than two extra words was a miss, and so was "14" for "१४".
 Now the numbers must be the same and 80% of the wanted words must be there (`evals/judge.py`). All rows above use the new rule.
 With the old one the first two rows were 104 and 127.
+
+## Later chats (`evals/fresh/`)
+Three more rounds, each written by AI agents that did not see our code, each played once before anything was fixed.
+
+| Round | Chats | At first sight | Now |
+|---|---|---|---|
+| Mixed topics | 100 | 83 | 99 |
+| Dialect, slang, typos, mixed languages | 180 | 149 (83%) | 176 |
+| Second round, after the first fixes | 120 | 79 with the labels as written, 113 with corrected labels | 120 |
+
+**The label problem in the second round.** 35 chats that should end without any write were labelled `close_politely`. Our judge keeps that
+label for insults and then wants the closing line. The earlier rounds used `none` for such chats, so we changed the 35 labels to `none`.
+We did that after seeing the misses, so both numbers are here. The 85 chats whose labels we did not touch: 79 right (93%).
+
+**What the score does not see.** For `none` the judge checks only that nothing was written, not that the answer makes sense. We read the
+answers of the second round and found about eleven that count as right and still miss the point, for example "I'll tell you tomorrow"
+answered with "shall we come tomorrow?". Those are fixed and are now tests (`tests/phrases/meanings.txt`).
+
+**What the judge forgives.** In addresses it ignores the city name, words such as "next" and the way a letter is written ("6बी" is "6B"),
+because the pincode, which must match exactly, already says which city it is.
+
+**Five chats are still wrong.** In one we follow the client's rule and not the label: who insists that they never ordered gets a return.
+One label can be argued either way. Three are Tamil address chats where the customer corrects a part of the address in their own words.
