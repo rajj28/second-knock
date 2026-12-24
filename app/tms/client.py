@@ -185,6 +185,8 @@ class TmsClient:
     def _once(self, method, path, deadline, timeout=5.0, **request) -> dict:
         if not self.limiter.acquire(_background.get(), deadline):
             raise TmsNotSent("rate limit")
+        if method == "GET":             # part of the time may have gone into waiting for a place
+            timeout = min(timeout, max(1.0, deadline - clock.monotonic()))
         try:
             response = self._http.request(method, path, timeout=httpx.Timeout(timeout, connect=min(3.0, timeout)),
                                           **request)

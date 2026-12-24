@@ -57,6 +57,17 @@ def test_read_gives_up_inside_its_budget(fake):
     assert clock.monotonic() - start <= 10
 
 
+def test_a_read_that_waited_for_its_place_still_ends_in_time(fake):
+    awb = fake.add_ndr()["awb"]
+    client = client_of(fake)
+    given = []
+    send = client._http.request
+    client._http.request = lambda *args, timeout, **more: given.append(timeout.read) or send(*args, timeout=timeout, **more)
+    client.limiter.pause(8)
+    client.get_shipment(awb, budget=10)
+    assert given[0] <= 2
+
+
 @pytest.mark.parametrize("fault,error", [
     ("connect_error", tms.TmsNotSent), ("rate_limited", tms.TmsNotSent), ("lost_answer", tms.TmsUnclear),
     ("reset", tms.TmsUnclear), ("server_error", tms.TmsUnclear), ("error_after_write", tms.TmsUnclear)])
