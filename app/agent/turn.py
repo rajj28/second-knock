@@ -10,13 +10,16 @@ No database session is open while we wait for the TMS or the AI.
 import re
 import threading
 from dataclasses import replace
+from itertools import takewhile
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app import clock, safety, store
 from app.agent import decide, model, reader, rules, say
+from app.agent.text import Words
 from app.agent.types import LANGUAGES, REASONS, Address, Decision, Parcel, State
+from app.agent.when import read_when
 from app.store import Conversation, Message, Ndr, OptOut, TmsWrite
 from app.tms import client as tms
 from app.tms import writer
@@ -311,6 +314,7 @@ def _let_go(conversation_id: str) -> None:
         chat = db.get(Conversation, conversation_id)
         state = State.from_json(chat.state)
         state.asked, state.proposal, state.misses, state.stranger = "", [], 0, False
+        _take_the_offer(db, chat, state)
         chat.human, chat.taken_by, chat.state = False, None, state.to_json()
         ndr = db.get(Ndr, chat.ndr_id)
         if store.opted_out(db, ndr.tenant_id, ndr.phone, ndr.awb):
@@ -319,6 +323,21 @@ def _let_go(conversation_id: str) -> None:
             chat.status, chat.desk_reason = "closed" if state.returned else "resolved" if state.booked else "waiting", None
         for row in _untold(db, chat.id):
             row.told = row.status not in writer.OPEN
+
+
+def _take_the_offer(db, chat: Conversation, state: State) -> None:
+    """The person wrote "Would Saturday morning suit you?" A yes to that is about Saturday. It is shown in full before it is booked."""
+    if state.booked or state.returned:
+        return
+    messages = db.scalars(select(Message).where(Message.conversation_id == chat.id, Message.sender != "customer").order_by(Message.id.desc())).all()
+    for message in takewhile(lambda m: m.sender == "desk", messages):
+        with clock.at(message.at):              # "tomorrow" means the day after they wrote it
+            offer = read_when(Words(message.text))
+        if offer.day and not offer.several and offer.day >= clock.today():
+            state.day, state.slot, state.asked = offer.day.isoformat(), offer.slot, "confirm"
+            state.not_days = [day for day in state.not_days if day != state.day]
+            state.not_slots = [slot for slot in state.not_slots if slot != offer.slot]
+            return
 
 
 def replay(conversation_id: str) -> list[dict]:

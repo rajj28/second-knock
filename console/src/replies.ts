@@ -72,7 +72,7 @@ export type Settled = { stopped: boolean; returned: boolean; slot: string }
 
 /** asking: the question the agent is waiting on. Empty when it waits for nothing, for example after a booking. */
 export function suggestions(asking: string, reason: string, language: string, paysOnline: boolean, settled: Settled): string[] {
-  const answers = ANSWERS[asking] ?? [settled.slot === 'morning' ? changeToEvening : change, isBot]
+  const answers = ANSWERS[asking] ?? (settled.slot ? [settled.slot === 'morning' ? changeToEvening : change, isBot] : [tomorrow, later, isBot])
   const awkward = asking === 'return' ? [person] : [...(AWKWARD[reason] ?? [nobodyCame]), discount, person]
   const fitting = settled.stopped ? [hello, start] : settled.returned ? [wantItNow, thanks, person, stop] : [...answers, ...awkward, stop]
   return fitting.map((said) => (paysOnline && said === online ? linkFails : said)).map((said) => withDays(said[language as keyof Said] ?? said.en, language))

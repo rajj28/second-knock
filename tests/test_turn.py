@@ -339,6 +339,42 @@ def test_the_agent_is_silent_while_a_person_has_the_chat(world):
     assert chat.booked == [(TUESDAY, "evening")]
 
 
+@pytest.mark.parametrize("offer, answer, slot", [
+    ("Hello, this is Karan. Would Wednesday morning suit you?", "Yes, that works", (WEDNESDAY, "morning")),
+    ("हम कल शाम को आ सकते हैं, ठीक है?", "हाँ", (TUESDAY, "evening")),
+    ("Would Wednesday morning suit you?", "how much is it?", (WEDNESDAY, "morning")),
+    ("Would Wednesday morning suit you?", "afternoon is better", (WEDNESDAY, "afternoon"))])
+def test_after_the_hand_back_a_yes_is_about_the_day_the_person_offered(world, offer, answer, slot):
+    chat = Chat(world)
+    chat.says("I can't take it on Wednesday", "I want to talk to a person")
+    take(chat)
+    turn.desk_reply(chat.id, offer)
+    turn.hand_back(chat.id)
+    chat.says(answer)
+    assert chat.writes == [] and chat.row.state["proposal"][0]["payload"]["date"] == slot[0]
+    chat.says("yes")
+    assert chat.booked == [slot]
+
+
+def test_after_the_hand_back_a_no_to_the_offered_day_asks_for_another(world):
+    chat = Chat(world)
+    take(chat)
+    turn.desk_reply(chat.id, "Would Wednesday morning suit you?")
+    turn.hand_back(chat.id)
+    assert "Which day" in chat.says("no") and chat.writes == []
+    chat.says("tomorrow evening", "yes")
+    assert chat.booked == [(TUESDAY, "evening")]
+
+
+def test_a_no_to_a_person_is_no_return(world):
+    chat = Chat(world)
+    take(chat)
+    turn.desk_reply(chat.id, "Is there anything else we can help you with?")
+    turn.hand_back(chat.id)
+    answer = chat.says("no thanks")
+    assert "Which day" in answer and "send the parcel back" not in answer
+
+
 def test_after_the_hand_back_the_agent_answers_what_was_written_meanwhile(world):
     chat = Chat(world)
     take(chat)

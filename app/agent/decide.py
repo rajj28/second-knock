@@ -285,7 +285,7 @@ def _yes(out: Decision, said: Reading, parcel: Parcel) -> bool:
         out.say.append(("already_booked", state.booked))
         out.status, out.because = "resolved", "A second yes changes nothing"
         return True
-    if state.asked in ("when", ""):
+    if state.asked in ("when", "", "confirm"):                      # confirm: yes to the day a person on the desk offered
         said.asks.add("deliver")                                    # "When should we come?" "Yes, please"
     return False
 
@@ -441,6 +441,9 @@ def _no(out: Decision, said: Reading, parcel: Parcel) -> bool:
         out.say.append(("nothing_changed", {}))
         out.because = "The customer said no, so nothing is written"
         _ask(out, "address" if address else "when", parcel)
+    elif not state.asked:                       # "Anything else we can help with?" "No", to a person on the desk
+        out.because = "A no, but not to the parcel: the visit is still open"
+        _ask(out, "when", parcel)
     else:                                       # "When should we come?" "No"
         said.asks.add("return")
         return _return(out, said, parcel)
@@ -736,6 +739,10 @@ def _proposal(state: State, parcel: Parcel) -> list[dict]:
 def _ask(out: Decision, what: str, parcel: Parcel) -> None:
     """Every question we can ask. The same function repeats it later if the answer was about something else."""
     state, values = out.state, {}
+    if what == "confirm" and not state.proposal:                     # a person on the desk offered this day: now show it in full
+        _choose_slot(out)
+        state.proposal = _proposal(state, parcel)
+        what = "confirm" if state.proposal else "when"
     state.asked = what
     if what == "confirm":
         new = next((change["payload"] for change in state.proposal if change["kind"] == "address"), None)

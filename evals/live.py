@@ -106,7 +106,8 @@ def main() -> int:
         print(__doc__)
         return 2
     today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
-    with httpx.Client(base_url=sys.argv[1], timeout=60) as server, \
+    dial = httpx.HTTPTransport(retries=6)            # only a connection that never opened is tried again, so nothing is sent twice
+    with httpx.Client(base_url=sys.argv[1], timeout=httpx.Timeout(60, connect=5), transport=dial) as server, \
             httpx.Client(base_url=TMS, timeout=10, headers={"Authorization": f"Bearer {key}"}) as own, ThreadPoolExecutor(3) as pool:
         results = list(pool.map(lambda customer: play(server, own, key, customer), customers(today)))
     print("\n".join(line for _, line in results))
