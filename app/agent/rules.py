@@ -21,6 +21,8 @@ _CANCEL = phrases("cancel*, रद्द*, कैंसिल*, कैंसल*
 _POLITE = phrases("bhai, bhaiya, yaar, please, pls, plz, ji, sir, ye, yeh, ab, abhi, sab, ये, यह, अब, भाई, जी, यार, प्लीज, कृपया")
 _VENDAM_ALONE = phrases("வேண்டாம், வேணாம், வேணா, வேண்டா, vendam, venam, venda, vena, vendaam")
 _JOINERS = phrases("and, then, but, also, aur, phir, fir, par, lekin, bas, और, फिर, पर, लेकिन, बस, மற்றும், பிறகு, அப்புறம், ஆனா, ஆனால், appuram, aana")
+_AROUND_STOP = phrases("actually, no, nope, enough, just, kindly, now, right now, everything, hey, hello, bas, abhi, bus, வேண்டாம், போதும், podhum")
+_WHY_NOT = re.compile(r"(?<= )why not(?= (?:\||$))")          # "Why not" says yes, "why not today?" asks
 _QUESTIONS = (("open_box", w.ASK_OPEN_BOX), ("when", w.ASK_WHEN), ("why", w.ASK_WHY), ("amount", w.ASK_AMOUNT), ("item", w.ASK_ITEM), ("who", w.ASK_WHO), ("where", w.ASK_WHERE))
 
 
@@ -30,6 +32,8 @@ def says_stop(message: str) -> bool:
     words.take(w.NOT_STOP)
     if words.has(w.STOP):
         return True
+    if not message.isupper() and "STOP" in words.raw.split():   # the word we tell customers to send, in capitals
+        return "stop" in words.text.split()
     words.take(w.GREETING)
     words.take(w.THANKS)
     words.take(w.STOP_ALONE)
@@ -38,6 +42,7 @@ def says_stop(message: str) -> bool:
     for clause, original in zip(words.text.split("|"), before.text.split("|")):
         rest = Words(clause.replace("~", " "))
         rest.take(w.FILLER)
+        rest.take(_AROUND_STOP)
         if w.STOP_ALONE.search(original) and not rest.left():
             return True
     whole = Words(message)
@@ -60,6 +65,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.add("address_ok")
     if words.take(w.NO_LANDMARK):
         asks.add("no_landmark")
+    words.take(w.NO_LIFT)
     when = read_when(words)
     out.day, out.slot, out.not_days, out.not_slots = when.day, when.slot, when.not_days, when.not_slots
     out.address, used = read_address(words, when, expecting)
@@ -96,10 +102,11 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     alone = not words.places(_VENDAM_ALONE) or len(words.left()) > 1
     if words.has(w.NOT_ORDERED):
         asks.add("not_ordered")
-    returning = words.places(w.RETURN)
+    returning = words.places(w.RETURN) | words.places(w.NOT_ORDERED)
     cancelling = words.places(_CANCEL) & returning
     unwanted = {place for place in words.places(w.DONT_WANT) if _clause_at(words, place) not in dated}
     words.take(w.RETURN)
+    words.take(w.NOT_ORDERED)
     words.take(w.DONT_WANT)
     if returning or (unwanted and not (out.day or out.slot or "address" in asks)):
         moved = (out.day or out.slot) and not (returning - cancelling and _clause_at(words, min(returning)) in dated)
@@ -129,9 +136,12 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     waiting = words.take(w.STILL_WAITING)             # "great, still not delivered" is no yes
     out.question = out.question or ("where" if waiting else "")
     anytime = words.take(w.ANYTIME)
+    words.text = _WHY_NOT.sub("no problem", words.text)
     for name, pattern in _QUESTIONS:
         if words.take(pattern) and not out.question:
             out.question = name
+    if out.day or out.slot or words.has(w.DELIVER):
+        words.take(w.NO_CALL)
     called = _clauses_of(words, words.places(w.PERSON))
     if words.take(w.PERSON):
         asks.add("desk")
@@ -189,10 +199,10 @@ def _yes_or_no(words: Words, details: set) -> str:
     words.take(w.GREETING)
     rest = Words(words.text.replace("~", " ").replace("|", " "))
     rest.take(w.THANKS)
+    weak = rest.has(w.WEAK_YES)                       # looked for first: "aam" is Tamil for yes and also "am"
     rest.take(w.FILLER)
     rest.take(w.DELIVER)
     if not yes and not no:
-        weak = rest.has(w.WEAK_YES)
         rest.take(w.WEAK_YES)
         return "yes" if weak and not rest.left() and "~" not in words.text else ""
     if yes and condition and rest.left():             # "yes, but only if you open the box"

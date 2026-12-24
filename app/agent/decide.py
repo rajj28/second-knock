@@ -22,6 +22,7 @@ NOT_WANTED = "Customer does not want the parcel"
 # Asks that change the delivery. A yes together with one of these may be a yes to something else than we showed.
 DETAILS = {"address", "prepaid", "cod", "no_cash", "deliver", "anytime", "keep", "call_first", "someone_else"}
 ADDRESS_QUESTIONS = ("address", "house", "pincode")
+WAY_IN = re.compile(r"(?:(?:\d+(?:st|nd|rd|th)?|ground|first|second|third|fourth|fifth|top|last|back|front|main|side|left|right|gate|floor|lift|entrance|door|no|number|se|from|wala|manzil|mala|मंजिल|गेट|नंबर|मेन|மாடி|கேட்|எண்)[ .,-]*)+", re.IGNORECASE)
 
 
 def opening(parcel: Parcel) -> Decision:
@@ -184,6 +185,7 @@ def _yes(out: Decision, said: Reading, parcel: Parcel) -> bool:
     if said.reply != "yes" or "discount" in said.asks:
         return False
     if state.asked == "confirm" and state.proposal:
+        _way_in(state, said)
         if _new_details(said) and not _agrees(state, said):
             return False                                            # "yes, but in the evening" is a new wish
         if _refresh_slot(out, parcel):
@@ -205,6 +207,15 @@ def _yes(out: Decision, said: Reading, parcel: Parcel) -> bool:
     if state.asked in ("when", ""):
         said.asks.add("deliver")                                    # "When should we come?" "Yes, please"
     return False
+
+
+def _way_in(state: State, said: Reading) -> None:
+    """"Yes, 3rd floor" or "yes, gate no 2" helps the courier find the door. It does not replace the saved address."""
+    way_in = said.address.line1
+    if WAY_IN.fullmatch(way_in) and [change["kind"] for change in state.proposal] == ["reattempt"] and not said.address.pincode:
+        state.note = "; ".join(part for part in (state.note, f"Customer adds: {way_in}") if part)
+        said.asks.discard("address")
+        said.address = Address()
 
 
 def _change_of_booking(out: Decision, said: Reading) -> bool:
