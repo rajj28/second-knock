@@ -91,3 +91,8 @@ House 18, Azad Nagar, 800012, landmark Durga Mandir jod do|House 18, Azad Nagar|
 18 Azad Nagar 800012, sorry for the inconvenience|18 Azad Nagar||800012
 18 Azad Nagar 800012 thank you so much for the help|18 Azad Nagar||800012
 18 Jodo Street 800012|18 Jodo Street||800012
+9 Hill View, 411021|9 Hill View||411021
+14 KK Nagar 600020|14 KK Nagar||600020
+leave out the old one, new address is 5 Sunrise Lane, 641012|5 Sunrise Lane||641012
+ghar makan 7, Tilak Road, 411021|makan 7, Tilak Road||411021
+14, 2nd street, KK Nagar, 600020|14, 2nd street, KK Nagar||600020

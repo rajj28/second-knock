@@ -28,7 +28,7 @@ WEEKDAYS = [phrases(names) for names in (
     "thursday*, thu, thur, thurs, guruwar*, guruvar*, gurvar*, gurwar*, gurubar*, brihaspat*, veervar*, virvar*, brihaspativar*, brihaspatiwar*, गुरुवार*, गुरूवार*, बृहस्पतिवार*, वीरवार*, थर्सडे*, /guru(?= (?:(?:aur )?[^ ]+ )?dono din)/, /गुरु(?= (?:(?:और )?[^ ]+ )?दोनों दिन)/, வியாழன்*, வியாழக்*, /v[iy]+a(?:zh|z|l)a[^ ]*/",
     "friday*, fri, shukrawar*, shukravar*, shukrwar*, shukrvar*, sukravar*, sukrwar*, sukrvar*, shukarvar*, shukrabar*, shukr ko, shukra ko, shukarwar*, sukrawar*, jumma*, शुक्रवार*, फ्राइडे*, जुम्मे*, வெள்ளி*, ஃப்ரைடே*, velli*",
     "saturday*, sat, weekend*, वीकेंड*, வீக்கெண்ட்*, shaniwar*, shanivar*, sanivar*, saniwar*, shanibar*, shani ko, शनिवार*, शनि को, सैटरडे*, சனி*, sani, /sani ?k[ie](?:zh|z|l)a[^ ]*/",
-    "sunday*, itwar*, itvar*, raviwar*, ravivar*, रविवार*, इतवार*, संडे*, ஞாயிறு*, ஞாயிற்று*, சண்டே*, nayiru*, nyayiru*, gnayiru*",
+    "sunday*, itwar*, itvar*, raviwar*, ravivar*, रविवार*, इतवार*, संडे*, सन्डे*, सनडे*, सण्डे*, sundey*, sundy, sanday*, sundya, sunady, ஞாயிறு*, ஞாயிற்று*, சண்டே*, சன்டே*, ஸண்டே*, சண்டெ*, nayiru*, nyayiru*, gnayiru*",
 )]
 PLACE_AFTER = re.compile(r"(?= (?:peth|peeth|market|bazar|bazaar|road|nagar|colony|lane|vihar|marg|street|salai|theru|veedhi|veethi|chowk|bhairav|पेठ|बाजार|मार्केट|रोड|नगर|विहार|मार्ग|चौक|सड़क|சந்தை|நகர்|வீதி|தெரு|சாலை))")
 MONTHS = {name: number for number, names in enumerate(
@@ -140,7 +140,7 @@ CLOCK = re.compile(
 NOT_NEXT = re.compile(r"(?<= )(?:not|except|excluding|instead of|rather than|other than|apart from|avoid|skip|better than)(?: (?:on|in|the|by|at|for|this))*(?= $)")
 # In Hindi and Tamil it belongs to what was said before: "kal nahi, parso".
 IN_PLACE_OF = re.compile(r"^.* (?:ki jagah|ke jagah|ki jagha|ke bajay|ke bajaye|ke badle|ki bajay|ki bajaye|की जगह|के बजाय|के बजाए|के बदले|பதிலா|பதிலாக|பதில்|badhila|badhilaa|badhilaga|bathila|bathilaa|bathilaga|badila)(?: (?:me|mein|pe|par|में|पर))? $")
-SAYS_NO = re.compile(r"(?:(?<= )(?:nahi|nahin|nhi|nai|नहीं|नही|illa|illai|ila|vendam|venam|இல்லை|இல்ல|வேண்டாம்|வேணாம்) )+$|^(?: no)+ $|^(?: no)+(?= i am saying | i said | i meant | i mean | its | it is | make it )")
+SAYS_NO = re.compile(r"(?:(?<= )(?:nahi|nahin|nhi|nai|नहीं|नही|illa|illai|ila|vendam|venam|இல்லை|இல்ல|வேண்டாம்|வேணாம்) )+(?:(?:yaar|yar|bhai|bhaiya|ji|na|pls|please|sir|madam|beta|anna|akka|pa|nga|यार|भाई|भैया|जी|बेटा|அண்ணா|பா|ங்க) )*$|^(?: no)+ $|^(?: no)+(?= i am saying | i said | i meant | i mean | its | it is | make it )")
 BETWEEN = re.compile(r"^ (?:(?:in|the|at|by|around|during|only|ko|ke|ki|me|mein|hi|को|के|की|में|ही|la|அன்று|andru) )*$")
 
 # "9-11", "2-3ish", "7 or 8", "5 se 7" are hours when something next to them says so, and not the house "flat 9-11".
@@ -184,6 +184,7 @@ class Mention:
     verdict: str = "wanted"      # wanted | ruled_out | ignored
     earliest: bool = False       # "I am out till Monday": not before this day
     week: bool = False           # "this week", with no day named
+    hour: int = 0                # "6 baje", with no "am" and no part of the day
 
 
 @dataclass
@@ -194,6 +195,9 @@ class When:
     not_days: set = field(default_factory=set)
     not_slots: set = field(default_factory=set)
     several: bool = False                         # two different days are wanted: "24, no wait, 25"
+    hour: int = 0                                 # "6 baje" and nothing that says morning or evening
+    odd: bool = False                             # "in the morning. At 6": the courier does not start that early
+    weekend_only: bool = False                    # "Sunday please, on weekdays I am not at home"
     places: set = field(default_factory=set)      # which words of the message name a day or a time
 
 
@@ -223,6 +227,29 @@ _TIME_IN_NAME = re.compile(r"(?<= )(?:morning|evening|sunday|monday) (?:star|glo
 _NOT_SO = re.compile(r"( (?:tak|तक) (?:[^ |]+ ){0,3}?(?:[^ |]+(?:unga|ungi|enge|ूंगा|ूँगा|ूंगी|ूँगी|ेंगे|एंगे) )(?:nahi|nahin|nhi|नहीं|नही)) (?:to|toh|तो)(?= )")
 
 
+# "Shaam bola tha": what they said before is what they want. "Rider ne shaam bola tha" is not theirs.
+_I_SAID = re.compile(r" (?:(?:ko|ka|ke liye|hi|को|का|के लिए|ही) )?(?:(?:maine|mene|main ne|मैंने|मैने) )?(?:bola|bole|boli|kaha|kha|bataya|likha|likhi|बोला|कहा|बताया|लिखा)(?: (?:tha|thi|hai|h|hu|था|थी|है))?(?: (?:na|naa|ना|न|maine|mene|मैंने))*(?= )")
+_SOMEBODY = re.compile(r" (?:usne|unhone|unhon ne|उसने|उन्होंने|he|she|they|you|your|ap ne|apne|tumne|आपने|तुमने|(?:rider|driver|boy|wale|bhai|bhaiya|courier|delivery|agent|राइडर|वाले|भैया|कूरियर) (?:ne|ने)) ")
+_YESTERDAY_TOO = re.compile(r" ?(?:kal|kl|kall|parso|parson|कल|परसों) ?")
+# "Why Tuesday?", "Tuesday kahan se aaya?": they did not ask for that day.
+_WHY_BEFORE = re.compile(r" (?:why|y|who said|who told you|who asked for|kyu|kyun|kyon|kisne bola|kisne kaha|क्यों|क्यूं|किसने कहा|किसने बोला|yen|ஏன்|yaaru sonna|yaar sonna|யாரு சொன்னா|யார் சொன்னா) (?:(?:is|it|only|the|on|this|for|again) )*$")
+_WHY_AFTER = re.compile(r" (?:(?:ko|ka|hi|को|का|ही) )?(?:kyu|kyun|kyon|क्यों|क्यूं|kahan se|kaha se|kidhar se|कहाँ से|कहां से|kisne|किसने|yen|ஏன்|yaaru sonn[^ ]*|yaar sonn[^ ]*|யாரு? சொன்[^ ]*|enga irundhu|enga irunthu|எங்க இருந்து|எங்கிருந்து)(?= )(?! (?:nahi|nahin|nhi|not|नहीं|illa|இல்ல))")
+_ECHO = re.compile(r"(?: (?:phir|fir|se|firse|phirse|again|are|arre|arey|array|ab|now|oh|what|kya|then|फिर|से|अरे|अब|क्या|marubadiyum|marupadiyum|thirumba|thirumbavum|மறுபடியும்|திரும்ப|திரும்பவும்|ena|enna|என்ன|ayyo|ஐயோ|அய்யோ|aiyo))* ")
+# "Sunday please. Weekdays I am not at home"
+_WEEKDAYS_AWAY = re.compile(r" (?:(?:on|in|during|all) )?(?:the )?(?:weekdays?|week days?|working days?|mon to fri|monday to friday|mon to sat|monday to saturday) (?:[^ |]+ ){0,4}?(?:not|no one|nobody|noone|office|ofc|work|working|busy|away|out|nahi|nhi|nahin|illa|cant|wont|locked|closed)(?: [^ |]+)*(?= )")
+_OR_NOT = re.compile(r" (?:or not|or no|ya nahi|ya nahin|ya nhi|या नहीं|illaya|illaiya|illiya|இல்லையா|இல்லயா)(?= )")
+
+
+def _is_echo(mention: Mention, later: list, text: str, words: Words) -> bool:
+    """"Shaam?? Subah bola tha": they repeat with surprise what we showed them."""
+    start, end = text.rfind("|", 0, mention.start) + 1, text.find("|", mention.end)
+    if end < 0 or not any((m.slot and mention.slot) or (m.day and mention.day) for m in later):
+        return False
+    place = text.count(" ", 0, end) - 1
+    alone = _ECHO.fullmatch(text[start:mention.start]) and not text[mention.end:end].strip()
+    return bool(alone) and place < len(words.spans) and "?" in words.raw[words.spans[place][0]:words.spans[place][1]]
+
+
 def read_when(words: Words, expecting: str = "") -> When:
     text = TYPING.sub(lambda m: " ".join("|" for _ in m.group().split()), words.text)
     text = _NOT_SO.sub(r"\1 |", text)
@@ -241,6 +268,7 @@ def read_when(words: Words, expecting: str = "") -> When:
         start, end = text.rfind("|", 0, match.start() + 1) + 1, (text.find("|", match.end() - 1) + 1 or len(text) + 1) - 1
         text = text[:start] + _NOT_THERE.sub(_tildes, AWAY.sub(_tildes, text[start:end])) + text[end:]
     text = NEW_CLAUSE.sub(lambda m: " ".join("|" for _ in m.group().split()), text)
+    text, weekdays_away = _WEEKDAYS_AWAY.subn(_tildes, _OR_NOT.sub(_tildes, text))
     text = _free_after(text)
     mentions = _join(_find(text, expecting in ("when", "confirm")), text)
     for index, mention in enumerate(mentions):
@@ -256,13 +284,24 @@ def read_when(words: Words, expecting: str = "") -> When:
             mention.slot = SLOTS[min(SLOTS.index(mention.slot) + 1, 2)]      # "meetings till 5, after that only"
         if index and _busy_then(mentions[index - 1], mention, before, text):
             before = " "
+        clause = before.rsplit("|", 1)[-1]
+        if _WHY_BEFORE.search(clause) or _WHY_AFTER.match(after) or expecting == "confirm" and _is_echo(mention, mentions[index + 1:], text, words):
+            mention.verdict = "ignored"
+            continue
+        if not _YESTERDAY_TOO.fullmatch(text[mention.start:mention.end]) and not _SOMEBODY.search(text[:mention.start].rsplit("|", 1)[-1]):
+            after = _I_SAID.sub(_tildes, after, count=1) if _I_SAID.match(after) else after
         _judge(mention, before.rsplit("|", 1)[-1], after, f" {text[mention.start:mention.end]} ")
     for one, other in zip(mentions, mentions[1:]):     # "today and tomorrow I am out": both days are gone
         if one.day and other.day and one.verdict == "wanted" and other.verdict == "ruled_out" and _AND.fullmatch(text[one.end:other.start]) \
                 and not _signals(text[:one.start].rpartition("|")[2]):
             one.verdict = "ruled_out"
     _share_the_not(mentions, text)
-    result = When()
+    early, named = False, {m.slot for m in mentions if m.slot in SLOTS and not m.hour and m.verdict == "wanted"}
+    for mention in mentions:                          # "subah bola hai maine, 6 baje": six in the morning
+        if mention.hour and mention.slot == "evening" and named == {"morning"}:
+            mention.slot, early = "morning", mention.hour < 8
+            mention.hour = 0
+    result = When(odd=early, weekend_only=bool(weekdays_away) and any(m.day and m.day.weekday() > 4 for m in mentions))
     for mention in mentions:
         first = text.count(" ", 0, mention.start) - 1
         result.places.update(range(first, first + len(text[mention.start:mention.end].split())))
@@ -287,6 +326,7 @@ def read_when(words: Words, expecting: str = "") -> When:
     result.several = len({mention.day for mention in days}) > 1
     result.earliest = bool(days) and _choose(days, text).earliest
     result.slot = _choose(slots, text).slot if slots else ""
+    result.hour = _choose(slots, text).hour if slots and not named else 0
     for mention in mentions:
         if mention.verdict != "ruled_out":
             continue
@@ -687,6 +727,7 @@ def _find(text: str, asked_when: bool = False) -> list[Mention]:
         slot = _slot_of_hour(match, text)
         if slot:
             add(match, None, slot)
+            found[-1].hour = int(match["h"]) if match["h"].isdigit() and not re.search(r"[ap]m", match["unit"] or "") else 0
     return sorted(found, key=lambda m: m.start)
 
 
@@ -745,7 +786,7 @@ def _slot_of_hour(match, text: str) -> str:
 
 _NIGHT = r"(?:raat|rat|night|nite|रात|இரவு|rathiri|raathiri|iravu)"
 _LATE = re.compile(rf"(?<= )(?:(?:(?:1[01]|10[: ]30) ?pm|after 9(?: ?pm| in the night| at night)|{_NIGHT} (?:9|nau|नौ|ஒன்பது) (?:baje|बजे) ke? ?(?:bad|baad|बाद))|(?:{_NIGHT}(?: (?:ko|ke|ku|at))? (?:1[0-2]|das|gyarah|barah|दस|ग्यारह|बारह|பத்து)|(?:1[0-2]|ten|eleven|twelve) (?:baje |o ?clock )?(?:(?:at|in the|ko|ke) )?{_NIGHT})|midnight|aadhi raat)(?= )")
-_EARLY = re.compile(r"(?<= )(?:[3-6] ?am|(?:subah|subh|subah subah|सुबह|காலை|kaalai|kalai) (?:[3-5]|char|paanch|panch|चार|पाँच|पांच) (?:baje|बजे|மணி[^ ]*|mani[^ ]*)|[3-6] (?:o ?clock )?in the morning)(?= )")
+_EARLY = re.compile(r"(?<= )(?:[3-7] ?am|(?:subah|subh|subah subah|सुबह|காலை|kaalai|kalai) (?:(?:exact|exactly|sharp|theek|thik|ठीक|कल|kal|ek dam|ekdam|एकदम|சரியா|sariya) )?(?:[3-7]|char|paanch|panch|che|chhe|chah|saat|चार|पाँच|पांच|छह|छः|छे|सात|ஐந்து|ஆறு|ஏழு|aaru|ezhu) (?:baje|बजे|மணி[^ ]*|mani[^ ]*)|morning (?:at )?[3-7](?: ?am| o ?clock| mani[^ ]*|(?= \|))|[3-7] (?:o ?clock )?in the morning|[3-7] maniku? (?:kaalaila|kalaila))(?= )")
 _BEFORE_IT = re.compile(r" (?:before|by|till|til|until|upto|up to|not at|not after) $")       # "any time before 10 pm" is fine
 _UP_TO_IT = re.compile(r"(?: (?:baje|बजे|mani|மணி))? (?:tak|tk|तक|varai|வரை|se pehle|se phle|से पहले|ke pehle)(?= )")
 

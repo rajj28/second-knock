@@ -59,13 +59,14 @@ ASKS = {
 }
 # What the rules saw stays, even if the AI does not mention it: a complaint must not get lost, and some have no word above.
 KEPT = {"address", "pincode", "address_ok", "no_landmark", "other_parcel", "discount", "wrong_number", "received", "exchange", "only_day", "none_works",
-        "send_link", "missing", "extra_money", "rude", "collect", "bereaved", "upset", "not_then", "all_day", "no_bell", "in_person", "language", "other_language", "earlier", "day_later", "last_day", "soonest", "change", "forget_it"}
+        "send_link", "missing", "extra_money", "rude", "collect", "bereaved", "upset", "not_then", "all_day", "no_bell", "in_person", "language", "other_language", "earlier", "day_later", "last_day", "soonest", "change", "forget_it",
+        "not_yet", "no_visit", "cancel_visit", "drop_notes", "ring"}
 QUESTIONS = {
     "item": "what is in the parcel", "amount": "how much they have to pay", "when": "when it will come", "hour": "at what exact time the courier comes", "why": "why it was not delivered",
     "who": "who we are, or whether this is a fraud", "open_box": "may they open it before paying", "where": "where the parcel is now",
     "paid": "they have paid already", "trust": "they doubt that we are real, or fear a scam", "wrong_amount": "they say the amount is wrong", "explain": "they do not understand our message", "change": "whether the rider has change for a big note", "rider": "who the rider is, or the rider's number",
     "nothing_more": "whether they have to do anything else", "split": "whether they can pay in parts",
-    "next_time": "what happens if they miss the parcel again", "which_address": "which address we have", "location": "they want to send or sent a map location",
+    "leave_out": "they ask us to leave the parcel at the door, with nobody there", "how_got": "how we got their number or address", "next_time": "what happens if they miss the parcel again", "which_address": "which address we have", "location": "they want to send or sent a map location",
     "other": "any other question about this delivery"}
 NONE = "none"
 

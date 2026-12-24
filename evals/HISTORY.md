@@ -101,6 +101,32 @@ I dont want whatsapp updates from you" stopped the messages, as it should, but i
 the same message ("210... sorry, 201"), "B2, no, B4" which became "BB4", "landmark temple, and the lane in front of it" which replaced the street,
 "your man had no change either" which was read as an address, and "leave the cash, I will pay online" which kept the visit that was meant for the cash.
 
+## Customers who answer back (25 December)
+
+A written chat cannot react to what we say. So four players, one for each language, played 96 customers live against the agent, word rules only.
+Each had a card with what the customer wants and wrote one message at a time after reading our answer. The players were language models too.
+
+| | Chats | The TMS says exactly what the card says | Players' own verdict: got what they wanted |
+|---|---|---|---|
+| English | 24 | 16 | 19, 5 unsure |
+| Hinglish | 24 | 18 | 20, 2 unsure |
+| Hindi | 24 | 22 | 22, 1 unsure |
+| Tamil | 24 | 16 | 21 |
+| **All, at first sight** | **96** | **72 (75%)** | **82** |
+
+This is our lowest number since the third round, and the most useful one. 12 chats ended with a change the card did not have. In 10 of them the customer had
+agreed to what we showed (a visit after a new address, for example). The other two were our fault: we booked a visit after
+"no!! only save the address", and we offered a visit so often that one customer wrote STOP. None was booked twice. What the players ran into, now fixed and covered by tests:
+
+- "I never said yes" and "who said that?" were taken for agreement.
+- "Nobody rang the bell" became the note "do not ring the bell", and it could not be taken back. Notes can be removed now.
+- "Only save the address" kept getting the question for a day.
+- "Leave it with the guard" was read as "leave it", which means never mind. "Leave it at the gate" got no answer.
+- An address in pieces ("house 14, road no 3", then "Shivaji Nagar, 800012") lost its first piece.
+- "How did you get my number?" and "Will I be charged if I send it back?" got no answer.
+
+We do not give a score after the fixes: the customers' next lines answered our old replies, so playing the same lines again proves little.
+
 ## Does the AI help? (24 and 25 December)
 The third round was played twice before any fix: with the word rules alone, and with Gemini 3.5 Flash-Lite reading every message as well.
 

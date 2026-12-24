@@ -450,6 +450,31 @@ TEXTS = {
     "answer_rider": (
         "We don't have the rider's name or number here.", "Rider ka naam ya number hamare paas nahi hai.",
         "राइडर का नाम या नंबर हमारे पास नहीं है।", "ரைடரின் பெயரோ எண்ணோ எங்களிடம் இல்லை."),
+    "answer_door_upi": (
+        "We can't say here if the rider can take UPI or a card. Please keep the cash ready, or reply ONLINE to pay before the visit.",
+        "Rider UPI ya card le payega ya nahi, yeh hum yahan nahi bata sakte. Cash ready rakhein, ya delivery se pehle pay karne ke liye ONLINE likhein.",
+        "राइडर UPI या कार्ड ले पाएगा या नहीं, यह हम यहाँ नहीं बता सकते। नकद तैयार रखें, या डिलीवरी से पहले भुगतान के लिए ONLINE लिखें।",
+        "ரைடரால் UPI அல்லது கார்டு வாங்க முடியுமா என்று இங்கே சொல்ல முடியாது. பணத்தை தயாராக வைத்திருங்கள், அல்லது டெலிவரிக்கு முன்பே செலுத்த ONLINE என்று அனுப்புங்கள்."),
+    "answer_call_time": (
+        "We can't promise a call or its time. Everything can be settled here in this chat.",
+        "Call kab aayega, yeh hum pakka nahi bata sakte. Sab kuch isi chat mein ho sakta hai.",
+        "कॉल कब आएगा, यह हम पक्का नहीं बता सकते। सब कुछ इसी चैट में हो सकता है।",
+        "அழைப்பு எப்போது வரும் என்று உறுதியாகச் சொல்ல முடியாது. எல்லாவற்றையும் இந்த சாட்டிலேயே முடிக்கலாம்."),
+    "answer_not_saved": (
+        "Not yet. We save it once you reply YES.",
+        "Abhi nahi. Aapke HAAN likhne par save hoga.",
+        "अभी नहीं। आपके हाँ लिखने पर सेव होगा।",
+        "இன்னும் இல்லை. நீங்கள் ஆம் என்று அனுப்பியதும் சேமிப்போம்."),
+    "answer_how_got": (
+        "They came with your {brand} order. We use them only to bring you this parcel.",
+        "Yeh aapke {brand} order ke saath aaye hain. Hum inhe sirf yeh parcel pahunchane ke liye use karte hain.",
+        "ये आपके {brand} ऑर्डर के साथ आए हैं। हम इन्हें सिर्फ़ यह पार्सल पहुँचाने के लिए इस्तेमाल करते हैं।",
+        "இவை உங்கள் {brand} ஆர்டருடன் வந்தவை. இந்த பார்சலைக் கொண்டு வர மட்டுமே பயன்படுத்துகிறோம்."),
+    "answer_leave_out": (
+        "We can't promise that the courier leaves it without a person. Someone should be there to take it: you, a neighbour or a guard.",
+        "Courier parcel ko bina kisi ko diye chhod dega, yeh hum pakka nahi keh sakte. Lene ke liye koi hona chahiye: aap, padosi ya guard.",
+        "कूरियर पार्सल को बिना किसी को दिए छोड़ देगा, यह हम पक्का नहीं कह सकते। लेने के लिए कोई होना चाहिए: आप, पड़ोसी या गार्ड।",
+        "யாரும் இல்லாமல் கூரியர் பார்சலை வைத்துவிட்டுச் செல்வார் என்று உறுதி சொல்ல முடியாது. வாங்க ஒருவர் இருக்க வேண்டும்: நீங்கள், பக்கத்து வீட்டார் அல்லது காவலாளி."),
     "answer_nothing_more": (
         "No, nothing more is needed from you.",
         "Nahi, aapko aur kuch nahi karna hai.",

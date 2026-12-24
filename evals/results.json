@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-25T01:23:26+05:30",
+ "run_at": "2026-12-25T02:01:03+05:30",
  "reader": "word rules, no AI",
  "sets": [
   {
@@ -281,7 +281,7 @@
    "name": "Later chats",
    "about": "1,740 more, written by AI agents in ten rounds to find edge cases in each language. At first sight 232 of the first 280 were right, 79 of the next 120 (113 after we corrected 35 labels, see evals/HISTORY.md), 73 of the next 80, 115 of the next 120, 111 of the next 120, 120 of the next 140, 187 of the next 200, 213 of the next 240, whose writers tried to catch us out, 217 of the next 240, and 191 of the last 200. We read the misses, so these are no longer unseen either.",
    "total": 1740,
-   "correct": 1732,
+   "correct": 1733,
    "unasked": 2,
    "booked_twice": 0,
    "by_language": {
@@ -295,7 +295,7 @@
     },
     "en": {
      "n": 430,
-     "correct": 428
+     "correct": 429
     },
     "hi": {
      "n": 420,
@@ -313,7 +313,7 @@
     },
     "address_update": {
      "n": 250,
-     "correct": 246
+     "correct": 247
     },
     "rto": {
      "n": 150,
@@ -359,12 +359,6 @@
      "id": "q-048",
      "said": "address maathanum. No 8, 2nd Main Road, Adyar. landmark Ananda Bhavan hotel / pincode 600 / 020 / aama seri",
      "wanted": "address_update No 8, 2nd Main Road, Adyar Ananda Bhavan hotel 600020",
-     "got": "no change"
-    },
-    {
-     "id": "y-014",
-     "said": "address is wrong on it. its flat 302 Sai Krupa Residency / Baner Road, Baner, 411021 / yes thats the full one",
-     "wanted": "address_update Flat 302, Sai Krupa Residency, Baner Road, Baner 411021",
      "got": "no change"
     },
     {

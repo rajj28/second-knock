@@ -1144,3 +1144,20 @@ when|whatsapp pe koi msg ni chahiye mujhe|STOP
 when|मुझे कोई मैसेज नहीं चाहिए|STOP
 when|i dont want your whatsapp updates|STOP
 when|i dont want updates of other parcels, only this one|!STOP
+confirm|leave it with the guard|someone_else !forget_it
+confirm|guard ke paas chod do|someone_else !forget_it
+confirm|चौकीदार के पास छोड़ दो|someone_else !forget_it
+confirm|வாட்ச்மேன் கிட்ட விட்டுடுங்க|someone_else !forget_it
+confirm|just leave it|forget_it
+confirm|leave it at the gate|leave_out !forget_it
+confirm|darwaze pe rakh do|leave_out !yes
+confirm|गेट पर छोड़ देना|leave_out !yes
+confirm|வாசல்ல வெச்சுட்டு போங்க|leave_out !yes
+confirm|gate pe chhod ke mat jana|!leave_out
+confirm|please never leave it at the door|in_person !leave_out
+hello|how did you get my number|how_got
+hello|mera number kahan se mila aapko|how_got
+hello|who sent this parcel|item !deliver
+hello|yaaru anuppinathu|item !deliver
+confirm|remove that line about the guard|drop_notes
+confirm|i never said yes|not_yet !yes

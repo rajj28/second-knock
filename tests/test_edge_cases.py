@@ -330,3 +330,30 @@ def test_the_same_question_three_times_goes_to_a_person(world):
     chat = Chat(world)
     chat.says("hmm", "hmm hmm", "blah")
     assert chat.row.status == "desk" and told(chat) == ""
+
+
+@pytest.mark.parametrize("messages, line1, pincode", [                       # an address that comes in pieces
+    (["house no 14 road no 3", "Shivaji Nagar, near Hanuman mandir, 800012", "yes"], "house no 14 road no 3, Shivaji Nagar", "800012"),
+    (["house no 14 road no 3", "Shivaji Nagar, 800012", "i told you, house 14, road no 3", "yes"], "house no 14 road no 3, Shivaji Nagar", "800012"),
+    (["flat 7, Rose Apartments", "Hill View Colony, 411021", "yes"], "flat 7, Rose Apartments, Hill View Colony", "411021"),
+    (["flat 7, Rose Apartments", "9 Hill View, 411021", "yes"], "9 Hill View", "411021"),
+    (["14, 3rd cross", "RS Puram", "641012", "yes"], "14, 3rd cross, RS Puram", "641012"),
+])
+def test_an_address_in_pieces_keeps_every_piece(world, messages, line1, pincode):
+    chat = Chat(world, ADDRESS)
+    chat.says(*messages)
+    saved = world.shipments[chat.awb]["address"]
+    assert (saved["line1"], saved["pincode"]) == (line1, pincode)
+
+
+def test_the_parcel_is_not_left_at_the_door(world):
+    chat = Chat(world)
+    assert "without a person" in chat.says("tomorrow evening", "leave it at the gate") and told(chat) == ""
+    chat.says("ok leave it with the guard then", "yes")
+    assert told(chat) == "book Tue evening"
+
+
+def test_a_note_can_be_taken_back(world):
+    chat = Chat(world)
+    assert "someone else will receive" in chat.says("tomorrow evening, leave it with the guard")
+    assert "someone else will receive" not in chat.says("remove that line about the guard")

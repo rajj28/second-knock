@@ -54,6 +54,7 @@ class Reading:
     day: date | None = None
     slot: str = ""
     odd_hour: bool = False                 # "10 pm" or "5 in the morning": the TMS has no slot for that
+    hour: int = 0                          # "6 baje", and nothing in the message says morning or evening
     earliest: bool = False                 # they cannot take it before this day ("I am out till Monday")
     not_days: set = field(default_factory=set)
     not_slots: set = field(default_factory=set)
@@ -82,6 +83,7 @@ class State:
     missed_day: str = ""                   # the day they wished for, if we cannot book it
     prepaid: bool = False
     offered_online: bool = False           # paying online was our idea, after "I have no cash"
+    chosen: bool = False                   # they named the part of the day themselves
     guessed: bool = False                  # the visit we showed was our own suggestion; they named no time
     not_days: list = field(default_factory=list)
     not_slots: list = field(default_factory=list)
@@ -97,6 +99,8 @@ class State:
     stranger: bool = False                 # they said it is the wrong number: no more details about the order
     address_ok: bool = False               # they said the saved address is right, whatever the courier wrote
     no_landmark: bool = False              # they said there is none, so we stop asking
+    resting: bool = False                  # they want no visit for now: a thank-you or an "ok" needs no question
+    address_saved: bool = False
     misses: int = 0                        # messages in a row that brought us no further
     bad_pincodes: int = 0
     speak: str = ""                        # the language they asked for. It stays, whatever they type in
