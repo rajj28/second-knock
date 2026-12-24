@@ -453,3 +453,16 @@ when|24 ko do|thu !discount
 when|600020 la kudunga|!discount
 confirm|ok but 100 less|discount !yes
 confirm|haan par 50 kam|discount !yes
+when|mera order nahi aaya abhi tak|nobody_came !not_ordered !return
+when|मेरा ऑर्डर नहीं आया|nobody_came !not_ordered !return
+when|हमारा पार्सल नहीं मिला|nobody_came !not_ordered !return
+when|mera parcel nahi pahuncha|!not_ordered !return
+when|ye mera order nahi hai|not_ordered return
+when|हमारा ऑर्डर नहीं है ये|not_ordered return
+when|nethe vaangitten|received !return
+when|வேற கடைல வாங்கிட்டேன்|return
+when|come once I am back from work tomorrow|tue evening
+when|tomorrow when I get home from office|tue evening
+when|kal duty ke baad|tue evening
+when|कल काम के बाद|tue evening
+when|நாளைக்கு வேலை முடிஞ்சு வந்த பிறகு|tue evening

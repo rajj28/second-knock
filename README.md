@@ -4,7 +4,7 @@ When a cash-on-delivery parcel cannot be delivered, Second Knock writes to the c
 
 Built for Dellivery's failed-delivery (NDR) desk: AccioJob India AI Open, Round 2, Forward Deployed Engineer.
 
-**Live:** not deployed yet
+**Live:** https://second-knock.fly.dev (desk: [/desk](https://second-knock.fly.dev/desk), passcode `second-knock`)
 
 ## See it in three minutes
 1. Open the live link. Pick a reason and a language and press start. You are the customer; a real test parcel is created in the TMS sandbox.
@@ -57,9 +57,11 @@ A chat counts only if the TMS holds the right thing at the end, and nothing else
 | 140 new chats, **at first sight** | 109 (78%) | 4 | 0 |
 | 280 more, **at first sight** | 232 (83%) | 10 | 0 |
 | 120 more, **at first sight** | 79 (66%) with the labels as written, 113 (94%) after we corrected 35 labels | 1 | 0 |
-| All 540 after we fixed what they showed | 532 | 3 | 0 |
+| 80 more, **at first sight** | 73 (91%) | 3 | 0 |
+| The same 80 with Gemini reading every message too, **at first sight** | 72 (90%) | 2 | 0 |
+| All 620 after we fixed what they showed | 609 | 5 | 0 |
 
-These are the word rules alone, without AI. The samples were used to write the rules, so 300 of 300 says little; the first-sight rows say more. About the 35 labels: the writer had marked chats where nothing should be written as "close politely", which our judge keeps for insults. We saw that only after the run, so both numbers stand here. Another 140 chats stay unopened until the last day. All results, also the bad ones: [evals/HISTORY.md](evals/HISTORY.md).
+These are the word rules alone, unless the row says otherwise. The live link asks Gemini 3.5 Flash-Lite only when the rules find nothing or the message is long: about one message in nine. The samples were used to write the rules, so 300 of 300 says little; the first-sight rows say more. About the 35 labels: the writer had marked chats where nothing should be written as "close politely", which our judge keeps for insults. We saw that only after the run, so both numbers stand here. Another 140 chats stay unopened until the last day. All results, also the bad ones: [evals/HISTORY.md](evals/HISTORY.md).
 
 **Cost per rescued parcel:** about ₹4.50 if 35% of the customers reply, ₹5.80 if 20% do. This covers messages at the WhatsApp price and calls at a Twilio price. How many people pick up is a guess, to be measured in week 1.
 

@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-24T11:53:35+05:30",
+ "run_at": "2026-12-24T12:52:55+05:30",
  "reader": "word rules, no AI",
  "sets": [
   {
@@ -280,60 +280,60 @@
   {
    "name": "Later chats",
    "about": "400 more, written by AI agents in three rounds to find edge cases in each language. At first sight 232 of the first 280 were right, and 79 of the last 120 (113 after we corrected 35 labels, see evals/HISTORY.md). We read the misses, so these are no longer unseen either.",
-   "total": 400,
-   "correct": 395,
-   "unasked": 3,
+   "total": 480,
+   "correct": 472,
+   "unasked": 5,
    "booked_twice": 0,
    "by_language": {
     "ta": {
+     "n": 135,
+     "correct": 130
+    },
+    "hinglish": {
+     "n": 125,
+     "correct": 125
+    },
+    "en": {
      "n": 115,
      "correct": 112
     },
-    "hinglish": {
+    "hi": {
      "n": 105,
      "correct": 105
-    },
-    "en": {
-     "n": 95,
-     "correct": 93
-    },
-    "hi": {
-     "n": 85,
-     "correct": 85
     }
    },
    "by_action": {
     "reattempt": {
-     "n": 154,
-     "correct": 154
-    },
-    "address_update": {
-     "n": 64,
-     "correct": 62
+     "n": 179,
+     "correct": 179
     },
     "none": {
-     "n": 64,
-     "correct": 63
+     "n": 87,
+     "correct": 86
+    },
+    "address_update": {
+     "n": 72,
+     "correct": 69
     },
     "rto": {
-     "n": 39,
-     "correct": 39
+     "n": 47,
+     "correct": 47
     },
     "prepaid": {
-     "n": 35,
-     "correct": 34
+     "n": 41,
+     "correct": 38
     },
     "several": {
-     "n": 21,
-     "correct": 20
+     "n": 25,
+     "correct": 24
     },
     "opt_out": {
-     "n": 20,
-     "correct": 20
+     "n": 24,
+     "correct": 24
     },
     "close_politely": {
-     "n": 3,
-     "correct": 3
+     "n": 5,
+     "correct": 5
     }
    },
    "misses": [
@@ -366,6 +366,24 @@
      "said": "Plot 18, Nanakramguda main road, Gachibowli, Hyderabad 500032. Wipro gate opposite / aama correct / delivery ku cash irukaadhu, online la kattalama? / seri link anupunga",
      "wanted": "address_update Plot 18, Nanakramguda main road, Gachibowli, Hyderabad Wipro gate opposite 500032, prepaid",
      "got": "address Plot 18, Nanakramguda main road, Gachibowli Wipro gate opposite Hyderabad 500032, prepaid, reattempt 2026-12-22 morning"
+    },
+    {
+     "id": "q-048",
+     "said": "address maathanum. No 8, 2nd Main Road, Adyar. landmark Ananda Bhavan hotel / pincode 600 / 020 / aama seri",
+     "wanted": "address_update No 8, 2nd Main Road, Adyar Ananda Bhavan hotel 600020",
+     "got": "no change"
+    },
+    {
+     "id": "q-060",
+     "said": "நாளைக்கு காலைல வாங்க / இல்ல, ஆபீஸ் போயிடுவேன். இப்பவே gpay ல கட்டிடுறேன் லிங்க் குடுங்க / ஆமா",
+     "wanted": "prepaid",
+     "got": "prepaid, reattempt 2026-12-22 morning"
+    },
+    {
+     "id": "q-077",
+     "said": "come tomorrow evening I'll arrange cash / actually forget cash, can I just pay online now? / yes send the link",
+     "wanted": "prepaid",
+     "got": "prepaid, reattempt 2026-12-22 evening"
     }
    ]
   }

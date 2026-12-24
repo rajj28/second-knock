@@ -29,7 +29,7 @@ KIND_OF_EVENT = {"REATTEMPT_SCHEDULED": "reattempt", "ADDRESS_UPDATED": "address
                  "RTO_CONFIRMED": "rto", "CUSTOMER_OPTED_OUT": "opt_out"}
 REMARKS = ["Pincode mismatch", "Address incomplete, house number missing", "Could not locate, landmark needed"]
 OPEN, SEALED = (("hindi_open", "tamil_english_open"), ("hindi_sealed", "tamil_english_sealed"))
-FRESH = ("mixed", "en", "hi", "ta", "second_round")
+FRESH = ("mixed", "en", "hi", "ta", "second_round", "third_round")
 WORKERS = max(2, (os.cpu_count() or 4) // 2)
 PICK_UP, BOOK_ON_CALL, CALL_MINUTES = 0.4, 0.5, 0.75     # assumptions for the cost of silent customers
 _worlds = 0

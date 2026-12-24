@@ -1,10 +1,12 @@
-"""Reads one customer message. Our rules (rules.py) read every message; the AI (model.py) reads it again if there is a key."""
+"""Reads one customer message. Our rules (rules.py) read every message. The AI (model.py) reads it again if the rules found nothing
+in it or if it is long. Asking the AI about every message took 7 times as many calls and got no more chats right (evals/HISTORY.md)."""
 import re
 
 from app import safety
 from app.agent import model, rules
 from app.agent.types import Parcel, Reading, State
 
+LONG = 12                   # words. In a longer message the rules may have found one wish and missed another
 _PARCEL_NUMBER = re.compile(r"\bDLV[A-Z0-9]{6,}\b", re.I)
 
 
@@ -16,16 +18,18 @@ def read(message: str, state: State, language: str, parcel: Parcel, private: str
     said = rules.read(text, state.asked, language, parcel.cod_amount)
     if others:
         said.asks.add("other_parcel")
-    if said.stop or _plain_yes(text, said) or not model.available(channel):
+    if said.stop or _clear(text, said) or not model.available(channel):
         return said, ""
     shown = safety.for_model(text, state.asked, private)
     form = model.read(shown, state, parcel, conversation_id)
     return (model.combine(said, form) if form else said), shown
 
 
-def _plain_yes(message: str, said: Reading) -> bool:
-    """"Yes" or "haan ji" and nothing else. There is nothing for the AI to find in it, and the customer waits for the booking."""
-    return said.reply == "yes" and len(message.split()) <= 2 and not (said.asks or said.day or said.slot or said.question)
+def _clear(message: str, said: Reading) -> bool:
+    """The rules found something and the message is short: the AI has nothing to add, and the customer need not wait for it."""
+    found = (said.reply or said.asks - {"thanks"} or said.day or said.slot or said.not_days or said.not_slots
+             or said.question or said.abusive or said.off_topic)
+    return bool(found) and len(message.split()) <= LONG
 
 
 def labels(said: Reading) -> dict:

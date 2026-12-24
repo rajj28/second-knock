@@ -170,8 +170,9 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.discard("return")
 
     paying = _clauses_of(words, words.places(w.PREPAID))
+    send_link = words.has(w.SEND_LINK)
     if words.take(w.PREPAID) and "return" not in asks:
-        asks.add("prepaid")
+        asks |= {"prepaid", "send_link"} if send_link else {"prepaid"}
         asks.discard("cod")
     if words.take(w.CASH) and "prepaid" not in asks:
         asks.add("cod")

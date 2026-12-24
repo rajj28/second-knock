@@ -48,3 +48,4 @@ Flat 6, Rose Villa, five sixty 038|Flat 6, Rose Villa||560038
 வீடு 6, காந்தி தெரு, ஐந்நூத்தி அறுபது 038|வீடு 6, காந்தி தெரு||560038
 வீடு 6, காந்தி தெரு, 641012. இந்த அட்ரஸுக்கு அனுப்புங்க|வீடு 6, காந்தி தெரு||641012
 veedu 6, Gandhi theru, 641012. indha address ku anupunga|veedu 6, Gandhi theru||641012
+The address is Ram Janki Apartment, Flat 301, Kankarbagh, pincode 800012|Ram Janki Apartment, Flat 301, Kankarbagh||800012

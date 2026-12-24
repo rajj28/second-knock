@@ -134,12 +134,14 @@ def combine(rules: Reading, form: dict) -> Reading:
     """What counts when both have read the message. The AI knows more ways to say things; the rules guard what must not go wrong.
 
     Addresses, the language and a clear STOP always come from the rules. A yes needs both: one says yes, the other sees nothing against it."""
-    kept = rules.asks & {"address", "pincode", "address_ok", "no_landmark", "other_parcel", "discount", "wrong_number", "received", "exchange", "only_day"}
+    kept = rules.asks & {"address", "pincode", "address_ok", "no_landmark", "other_parcel", "discount", "wrong_number", "received", "exchange", "only_day", "send_link"}
     said = replace(rules, source="model", asks=set(form["asks"]) | kept, day=_day(form["day"]), slot=_word(form["slot"]),
                    not_days={day for day in map(_day, form["not_days"]) if day}, not_slots=set(form["not_slots"]),
                    question=_word(form["question"]), abusive=form["abusive"], off_topic=form["off_topic"], reply=_word(form["reply"]))
     if rules.earliest:                                # "I am back on 2 January": the form has no field for "not before"
         said.day = rules.day
+    if "not_ordered" in said.asks:                     # the rules read it the same way: they do not want the parcel
+        said.asks.add("return")
     said.not_days.discard(said.day)
     said.not_slots.discard(said.slot)
     wishes = said.day or said.slot or said.not_days or said.not_slots or said.asks - {"thanks", "deliver", "address_ok"}

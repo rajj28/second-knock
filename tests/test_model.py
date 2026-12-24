@@ -18,6 +18,9 @@ EMPTY = {"reply": "none", "day": "none", "slot": "none", "not_days": [], "not_sl
 PARCEL = Parcel(reason="CUSTOMER_NOT_REACHABLE")
 
 
+LONG = "Hello there, please do come by again tomorrow evening, I will surely be at home then"      # long enough to ask the AI
+
+
 def form(**values) -> dict:
     return EMPTY | values
 
@@ -58,7 +61,7 @@ def calls() -> list:
 def test_it_understands_what_the_rules_do_not(world, ai):
     chat = Chat(world, "CUSTOMER_NOT_REACHABLE", "en")
     ai.answers = [form(day="2026-12-22", slot="evening", asks=["deliver"])]
-    chat.says("swing by on the morrow once I am back from work", "Yes, correct")
+    chat.says("swing by on the morrow, not too early, once I am done with my work and rested", "Yes, correct")
     assert chat.booked == [("2026-12-22", "evening")]
 
 
@@ -72,11 +75,11 @@ def test_it_sees_no_name_number_or_address(world, ai):
     assert "411021" not in question
 
 
-def test_a_yes_needs_no_second_reader(world, ai):
-    chat = Chat(world, "CUSTOMER_NOT_REACHABLE", "en")
-    ai.answers = [form(day="2026-12-22", slot="evening", asks=["deliver"])]
-    chat.says("Tomorrow evening please", "Yes, correct")
-    assert len(ai.questions) == 1 and chat.booked
+@pytest.mark.parametrize("message, asked", [
+    ("Tomorrow evening please", 0), ("haan ji", 0), ("STOP", 0), ("thanks", 1), ("woh toh bada mushkil hai bhai", 1), (LONG, 1)])
+def test_it_is_asked_only_when_the_rules_found_nothing_or_the_message_is_long(world, ai, message, asked):
+    Chat(world, "CUSTOMER_NOT_REACHABLE", "en").says(message)
+    assert len(ai.questions) == asked
 
 
 @pytest.mark.parametrize("answer", [
@@ -84,7 +87,7 @@ def test_a_yes_needs_no_second_reader(world, ai):
 def test_a_useless_answer_leaves_it_to_the_rules(world, ai, answer):
     chat = Chat(world, "CUSTOMER_NOT_REACHABLE", "en")
     ai.answers = [answer]
-    chat.says("Tomorrow evening please", "Yes, correct")
+    chat.says(LONG, "Yes, correct")
     assert chat.booked == [("2026-12-22", "evening")]
     assert [call.ok for call in calls()] == [False]
 
@@ -94,7 +97,7 @@ def test_a_slow_answer_is_not_waited_for(world, ai, monkeypatch):
     chat = Chat(world, "CUSTOMER_NOT_REACHABLE", "en")
     ai.answers = [lambda: time.sleep(1) or form(day="2026-12-24")]
     started = time.monotonic()
-    chat.says("Tomorrow evening please")
+    chat.says(LONG)
     assert time.monotonic() - started < 0.9
     chat.says("Yes, correct")
     assert chat.booked == [("2026-12-22", "evening")]
@@ -188,3 +191,8 @@ def test_back_on_a_day_is_not_overruled(world):
 def test_no_key_no_call(world, monkeypatch):
     use(monkeypatch, anthropic_api_key="", gemini_api_key="")
     assert not model.available()
+
+
+def test_never_ordered_means_a_return_for_both_readers(world):
+    """Said twice, it confirms the return. The AI only fills in "not ordered", so the wish is added for it."""
+    assert "return" in both("I never placed this order", "return", asks=["not_ordered"], reply="no").asks

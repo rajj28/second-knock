@@ -100,7 +100,8 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
         talk -= words.places(_OFFICE)
     names = talk - words.places(w.OFF_TOPIC)          # "Annapoorna hotel", "cricket ground"
     streets, landmark, city, started = [], "", "", False
-    for chunk in _chunks(words, tokens, cut, denied):
+    chunks = _chunks(words, tokens, cut, denied)
+    for number, chunk in enumerate(chunks):
         rest, mark, mark_places = _split_landmark(words, tokens, chunk, names)
         if mark:
             town = CITIES.search(f" {plain(mark)} ")
@@ -117,7 +118,8 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
             continue
         text = _text(tokens, rest)
         has_number = any(re.match(r"\d{1,4}(?!\d)", tokens[place]) for place in rest)
-        is_place = bool(PLACE.search(text)) and (has_number or started or bool(pincode or landmark) or asked)
+        before_unit = number + 1 < len(chunks) and _UNIT.match(_text(tokens, chunks[number + 1]).strip())      # "Rose Apartments, flat 301"
+        is_place = bool(PLACE.search(text)) and (has_number or started or bool(pincode or landmark or before_unit) or asked)
         area = expecting in ("pincode", "confirm") and town and rest     # "Peelamedu Coimbatore" while we talk about the address
         unknown_name = (area or (pincode or landmark) and asked) and not any(place in talk or tokens[place][0].isdigit() for place in rest)
         if started or is_place or unknown_name or (has_number and (asked or re.search(r" [a-z]{1,2} \d| \d+[/-]\d", text))):

@@ -16,6 +16,7 @@
 | A booking made by the desk could be overwritten by the agent | Reading the design again: nothing looked at the parcel before the first booking | The writer reads the parcel before every booking or return |
 | The TMS replays an old answer when a key is used for another parcel | Trying it on the sandbox | Keys are built from parcel and decision, and the answer is checked |
 | Our own background reading used up the 30 requests a minute; a key press on the call took 20 seconds | Trying the running app by hand, after all tests were green | Background work may use 12 of 28 requests; a caller waits 8 seconds at most |
+| We expected the AI to read better than our word rules, and asked it about every message | 80 new chats, played with and without it: 73 right without, 72 with | The AI is asked only when the rules find nothing or the message is long |
 | The contest hooks would have been silent at night and for parcels in the control group | Going through the brief line by line | The hooks always talk, and a test holds that |
 | "Not before 8 AM" and "within 30 minutes" cannot both be true: 45% of failures are logged at night | Counting the hours in the data | The target is now "30 minutes, or by 8:30 AM" |
 | A test of the simulated customers passed or failed by chance | It failed on the second run | Fixed random seed, a looser threshold |

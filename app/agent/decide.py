@@ -188,6 +188,8 @@ def _return(out: Decision, said: Reading, parcel: Parcel) -> bool:
 
 def _yes(out: Decision, said: Reading, parcel: Parcel) -> bool:
     state = out.state
+    if _wants_the_link(state, said):
+        said.reply = "yes"
     if said.reply != "yes" or "discount" in said.asks:
         return False
     if state.asked == "confirm" and state.proposal:
@@ -213,6 +215,13 @@ def _yes(out: Decision, said: Reading, parcel: Parcel) -> bool:
     if state.asked in ("when", ""):
         said.asks.add("deliver")                                    # "When should we come?" "Yes, please"
     return False
+
+
+def _wants_the_link(state: State, said: Reading) -> bool:
+    """"Shall we send a link to pay online?" "Send the link, I will pay": the same wish again is a yes."""
+    only_the_link = state.asked == "confirm" and [change["kind"] for change in state.proposal] == ["prepaid"]
+    nothing_else = not (said.reply or said.doubt or said.question or said.asks - {"prepaid", "send_link", "no_cash", "thanks"})
+    return only_the_link and "send_link" in said.asks and nothing_else and _agrees(state, said)
 
 
 def _way_in(state: State, said: Reading) -> None:

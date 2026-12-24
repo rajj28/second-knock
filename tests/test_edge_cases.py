@@ -12,6 +12,22 @@ AWAY, ADDRESS, LATER, REFUSED, CASH = ("CUSTOMER_NOT_REACHABLE", "ADDRESS_ISSUE"
                                        "CUSTOMER_REFUSED", "COD_NOT_READY")
 DAYS = {"2026-12-21": "Mon", "2026-12-22": "Tue", "2026-12-23": "Wed", "2026-12-24": "Thu"}
 
+SAID_AGAIN = [                                          # "Shall we send a link?" "Send the link": the same wish again is a yes
+    (CASH, ["கையில காசு இல்ல, ஆன்லைன்ல கட்டலாமா", "லிங்க் அனுப்புங்க, கட்டிடுறேன்"], "prepaid"),
+    (CASH, ["no cash, I'll pay online", "send me the link, I will pay"], "prepaid"),
+    (CASH, ["online pay karna hai", "link bhej do"], "prepaid"),
+    (CASH, ["I want to pay online", "is it safe to pay online?"], ""),
+    (CASH, ["I want to pay online", "can I pay online with a credit card?"], ""),
+    (CASH, ["I want to pay online", "dont send the link"], ""),
+    (CASH, ["I want to pay online", "is the link safe?"], ""),
+    (CASH, ["online pay karna hai", "link se koi fraud to nahi hoga?"], ""),
+    (CASH, ["ऑनलाइन पेमेंट करना है", "लिंक भेज दीजिए"], "prepaid"),
+    (CASH, ["I will pay online tomorrow evening", "send the link"], ""),       # the date was shown too, and nobody said yes to it
+    (REFUSED, ["हमने कोई ऑर्डर किया ही नहीं है", "अरे बोल तो रहे हैं, हमारा ऑर्डर नहीं है ये"], "return"),
+    (AWAY, ["mera order nahi aaya abhi tak", "haan"], ""),
+    (AWAY, ["parcel already vandhuduchu, nethe vaangiten", "aama en kitta dhaan irukku"], ""),
+]
+
 STOP = [
     (AWAY, ["Wednesday evening is good, after that no more messages please", "yes"], "book Wed evening, stop"),
     (AWAY, ["tomorrow morning", "Yes, and don't text me again"], "book Tue morning, stop"),
@@ -210,7 +226,7 @@ def told(chat) -> str:
 
 @pytest.mark.parametrize("reason, messages, expected", [
     pytest.param(*case, id=" / ".join(case[1])[:70])
-    for case in STOP + RETURNS + YES_AND_NO + DATES + ADDRESSES + OTHERS + LANGUAGES])
+    for case in SAID_AGAIN + STOP + RETURNS + YES_AND_NO + DATES + ADDRESSES + OTHERS + LANGUAGES])
 def test_what_the_tms_was_told(world, reason, messages, expected):
     chat = Chat(world, reason)
     chat.says(*messages)

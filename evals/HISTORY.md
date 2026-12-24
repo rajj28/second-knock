@@ -28,6 +28,7 @@ Three more rounds, each written by AI agents that did not see our code, each pla
 | Mixed topics | 100 | 83 | 99 |
 | Dialect, slang, typos, mixed languages | 180 | 149 (83%) | 176 |
 | Second round, after the first fixes | 120 | 79 with the labels as written, 113 with corrected labels | 120 |
+| Third round, with short and odd wordings | 80 | 73 (91%) | 77 |
 
 **The label problem in the second round.** 35 chats that should end without any write were labelled `close_politely`. Our judge keeps that
 label for insults and then wants the closing line. The earlier rounds used `none` for such chats, so we changed the 35 labels to `none`.
@@ -42,3 +43,27 @@ because the pincode, which must match exactly, already says which city it is.
 
 **Five chats are still wrong.** In one we follow the client's rule and not the label: who insists that they never ordered gets a return.
 One label can be argued either way. Three are Tamil address chats where the customer corrects a part of the address in their own words.
+
+## Does the AI help? (24 December)
+The third round was played twice before any fix: with the word rules alone, and with Gemini 3.5 Flash-Lite reading every message as well.
+
+| Reader | Right at first sight | Changes nobody asked for | Booked twice |
+|---|---|---|---|
+| Rules alone | 73 of 80 | 3 | 0 |
+| Rules and Gemini on every message | 72 of 80 | 2 | 0 |
+
+Gemini repaired one chat and broke two (customers who said twice that they never ordered). One call took 2.0 to 2.5 seconds in the middle, 6.6 at
+worst, and the free plan refuses more than 15 calls a minute. So we asked when it is worth calling. The same 80 chats after the fixes, with saved answers:
+
+| The AI is asked | Calls for 185 messages | Right |
+|---|---|---|
+| never | 0 | 77 |
+| on every message, except a plain yes | 152 | 76 |
+| when the rules find nothing | 5 | 77 |
+| **when the rules find nothing or the message has more than 12 words** | **20** | **77** |
+
+We took the last one. These chats do not prove that the AI adds anything: none of the 80 needs it. We keep it for wordings that nobody
+here thought of. 80 chats are few, and the 77 are no longer first sight.
+
+**The three that are still wrong.** One pincode sent in two messages ("600", then "020"). Two customers name a day, then choose to pay
+online: we book both after they see both and say yes, the labels want only the payment.
