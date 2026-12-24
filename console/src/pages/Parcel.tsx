@@ -139,7 +139,7 @@ export default function Parcel() {
           <h2>Parcel</h2>
           <dl className="grid">
             {[
-              ['Parcel number', parcel.awb], ['Item', parcel.item], ['Amount', `${rupees(parcel.amount)}, ${parcel.payment_mode === 'COD' ? 'cash on delivery' : plain(parcel.payment_mode)}`],
+              ['Parcel number', parcel.awb], ['Item', parcel.item], ['Amount', `${rupees(parcel.amount)}, ${parcel.payment_mode !== 'COD' ? plain(parcel.payment_mode) : data.writes.some((write) => write.kind === 'prepaid' && write.status === 'confirmed') ? 'online, by payment link' : 'cash on delivery'}`],
               ['Why it failed', reasonName(parcel.reason)], ['Courier note', parcel.remark], ['Delivery attempt', parcel.attempt_no],
               ['Phone', parcel.phone_masked], ['Language', LANGS[parcel.language] ?? parcel.language],
               ['Booked', parcel.booked ? `${day(parcel.booked.date)}, ${parcel.booked.slot}` : 'Not yet'], ['AI and message cost', rupees(data.cost_inr)],

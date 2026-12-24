@@ -237,12 +237,12 @@ TEXTS = {
         "Here is your payment link: {link}\nIf it does not work, reply DESK and a person will help.",
         "Yeh raha aapka payment link: {link}\nAgar link na chale, to DESK likhein, ek person madad karega.",
         "यह रहा आपका पेमेंट लिंक: {link}\nअगर लिंक न चले, तो DESK लिखिए, एक व्यक्ति मदद करेगा।",
-        "இதோ உங்கள் கட்டண லிங்க்: {link}\nலிங்க் வேலை செய்யவில்லை என்றால் DESK என்று பதில் அனுப்புங்கள், ஒருவர் உதவுவார்."),
+        "இதோ உங்கள் கட்டண இணைப்பு: {link}\nஇணைப்பு வேலை செய்யவில்லை என்றால் DESK என்று பதில் அனுப்புங்கள், ஒருவர் உதவுவார்."),
     "amount_online": (
         "₹{amount}, to pay online with the link we sent. No cash is needed at the door.",
         "₹{amount}, jo hamare bheje link se online dena hai. Delivery par cash ki zaroorat nahi hai.",
         "₹{amount}, जो हमारे भेजे लिंक से ऑनलाइन देने हैं। डिलीवरी पर कैश की ज़रूरत नहीं है।",
-        "₹{amount}, நாங்கள் அனுப்பிய லிங்க் மூலம் ஆன்லைனில் செலுத்த வேண்டும். டெலிவரியின்போது பணம் தேவையில்லை."),
+        "₹{amount}, நாங்கள் அனுப்பிய இணைப்பு மூலம் ஆன்லைனில் செலுத்த வேண்டும். டெலிவரியின்போது பணம் தேவையில்லை."),
     "paid_online": (
         "Thank you. Your order is on online payment, so no cash is needed at the door. I cannot see payments here, so please keep your receipt.",
         "Dhanyavaad. Aapka order online payment par hai, delivery par cash nahi dena hai. Yahan payment nahi dikhta, "

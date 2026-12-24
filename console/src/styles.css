@@ -193,13 +193,17 @@ dialog h2 { margin-top: 0; }
 .keep button { margin: 0; }
 
 /* Results and brands */
-.numbers { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 12px; background: var(--surface); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.numbers { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0 0 12px; background: var(--surface); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
 .numbers > div { padding: 12px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .numbers dt { font-weight: 500; }
 .numbers dd { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .numbers dd:nth-of-type(1) { font-size: 1.6rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .numbers dd.ok:nth-of-type(1) { color: var(--ok); }
 .numbers dd.signal:nth-of-type(1) { color: var(--signal); }
+.funnel { list-style: none; margin: 0 0 14px; padding: 6px 14px; background: var(--surface); border: 1px solid var(--line); }
+.funnel li { display: grid; grid-template-columns: 5rem 3.5rem 1fr; gap: 0 12px; align-items: center; padding: 7px 0; }
+.funnel b { text-align: right; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.funnel .muted { grid-column: 3; font-size: 0.85rem; }
 .simulated { padding: 8px 12px; border: 1px solid var(--warn); border-radius: 6px; color: var(--warn); font-weight: 500; }
 .bar-cell { width: 34%; vertical-align: middle; }
 .bar { height: 14px; min-width: 2px; background: var(--line); }
@@ -241,7 +245,7 @@ dialog h2 { margin-top: 0; }
   .examples { grid-template-columns: 1fr 1fr; }
   .row { grid-template-columns: 1fr 1.2fr 1fr 1.2fr 70px; }
   .row > :nth-child(5) { display: none; }
-  .numbers { grid-template-columns: repeat(3, 1fr); }
+  .numbers { grid-template-columns: 1fr 1fr; }
   .brand form { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 760px) {
@@ -270,6 +274,8 @@ dialog h2 { margin-top: 0; }
   .chat-pane { position: static; height: calc(100vh - 290px); min-height: 360px; }
   .grid, .compare { grid-template-columns: 1fr; }
   .numbers { grid-template-columns: 1fr 1fr; }
+  .funnel li { grid-template-columns: 1fr auto; }
+  .funnel .bar, .funnel .muted { grid-column: 1 / -1; }
   .brand form { grid-template-columns: 1fr; }
   /* five number columns only fit a phone without the bar */
   .bar-cell { display: none; }

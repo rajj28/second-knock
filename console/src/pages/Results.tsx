@@ -8,16 +8,12 @@ import Evals, { EvalRun } from './Evals'
 // A share of nothing is unknown, not 0%.
 const percent = (part: number, whole: number) => (whole ? `${Math.round((part / whole) * 100)}%` : '–')
 const width = (part: number, whole: number) => `${whole ? (part / whole) * 100 : 0}%`
-const share = (value: number | null) => (value === null ? '' : ` (${Math.round(value)}%)`)
-const minutes = (value: number | null) => (value === null ? 'No data yet' : age(value))
+const minutes = (value: number | null) => (value === null ? 'No data yet' : value < 1 ? 'Under 1 min' : age(value))
 
 function headline(m: Metrics): [string, string, string][] {
   return [
-    ['Rescued', `${m.rescued}${share(m.rescued_percent)}`, 'Parcels with a new delivery booked, out of those contacted.'],
-    ['Contacted', `${m.contacted} of ${m.received}`, 'Failed deliveries where we sent a first message. Those that were over 14 hours old when they came in stay with the desk.'],
-    ['Reached', `${m.replied}${share(m.reached_percent)}`, 'Customers who replied or pressed a key on a call, out of those contacted.'],
     ['Resolved', `${m.resolved}`, 'Parcels settled: a chat marked resolved, or a confirmed return.'],
-    ['Time to resolve', minutes(m.median_minutes_to_resolve), `Middle value, from the failed delivery to the confirmed outcome. Nine in ten: within ${minutes(m.nine_in_ten_minutes_to_resolve)}. Only failures since the agent was switched on.`],
+    ['Time to resolve', minutes(m.median_minutes_to_resolve), `Middle value, from the failed delivery to the confirmed outcome. Nine in ten took at most: ${minutes(m.nine_in_ten_minutes_to_resolve)}. Only failures since the agent was switched on.`],
     ['Time to first message', minutes(m.median_minutes_to_first_message), `Middle value, from the failed delivery. Failures between 8 AM and 9 PM: ${minutes(m.median_minutes_to_first_message_day_failures)}. Target: 30 min.`],
     ['Cost per rescue', m.cost_per_rescue_inr === null ? 'No data yet' : rupees(m.cost_per_rescue_inr), 'AI, message and call cost divided by rescued parcels.'],
     ['Double bookings', `${m.double_bookings}`, 'Parcels booked more than once by us. This must stay at zero.'],
@@ -29,6 +25,26 @@ function headline(m: Metrics): [string, string, string][] {
   ]
 }
 
+// From the first message to the new booking. A short bar shows where customers get lost.
+function Funnel({ m }: { m: Metrics }) {
+  const steps: [string, number, string][] = [
+    ['Messaged', m.contacted, `Out of ${m.received} failed deliveries received. Those over 14 hours old when they came in stay with the desk.`],
+    ['Replied', m.replied, `${percent(m.replied, m.contacted)} of those messaged, by chat or on a call.`],
+    ['Rescued', m.rescued, `${percent(m.rescued, m.contacted)} of those messaged have a new delivery booked. It still has to be delivered.`],
+  ]
+  return (
+    <ol className="funnel">
+      {steps.map(([label, count, meaning]) => (
+        <li key={label}>
+          <span>{label}</span><b>{count}</b>
+          <div className="bar full" aria-hidden="true"><div style={{ width: width(count, m.contacted) }} /></div>
+          <span className="muted">{meaning}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 export default function Results() {
   const metrics = usePoll<Metrics>('/api/desk/metrics?days=7', 15000)
   const pilot = usePoll<Pilot>('/api/desk/pilot', 15000)
@@ -37,6 +53,9 @@ export default function Results() {
   const [failed, setFailed] = useState<Error>()
 
   const [asking, setAsking] = useState(false)
+  const brands = pilot.data?.brands ?? []
+  const working = brands.filter((b) => b.agent.parcels || b.control.parcels)
+  const idle = brands.filter((b) => !working.includes(b))
 
   async function pause(paused: boolean) {
     setAsking(false)
@@ -53,6 +72,7 @@ export default function Results() {
       {m && m.received === 0 && <p className="empty">No failed deliveries in this period yet. Numbers appear once parcels arrive.</p>}
       {m && (
         <>
+          <Funnel m={m} />
           <dl className="numbers">
             {headline(m).map(([label, value, meaning]) => (
               <div key={label}>
@@ -101,12 +121,12 @@ export default function Results() {
           {failed && <Problem error={failed} />}
           {pilot.data.note && <p className="muted">{pilot.data.note}</p>}
           {!pilot.data.brands.length && <p className="empty">No parcels in the pilot yet.</p>}
-          {pilot.data.brands.length > 0 && (
+          {working.length > 0 && (
             <div className="scroll">
               <table>
                 <thead><tr><th>Brand</th><th className="num">Handled by agent</th><th className="num">Pilot rescued</th><th className="num">Control rescued</th><th className="num">Pilot returned</th><th className="num">Control returned</th></tr></thead>
                 <tbody>
-                  {pilot.data.brands.map((b) => (
+                  {working.map((b) => (
                     <tr key={b.brand}>
                       <td>{b.brand}</td><td className="num">{b.rollout_percent}%</td>
                       {(['rescued', 'returned'] as const).flatMap((key) => [b.agent, b.control].map((g, i) => (
@@ -118,6 +138,7 @@ export default function Results() {
               </table>
             </div>
           )}
+          {idle.length > 0 && <p className="muted">No parcels yet: {idle.map((b) => `${b.brand} (${b.rollout_percent}%)`).join(', ')}.</p>}
           <h2>Stop rules</h2>
           <ul className="rules">
             {pilot.data.stop_rules.map((rule) => (

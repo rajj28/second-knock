@@ -207,7 +207,7 @@ function Live({ id, steps, reason, language, phone }: LiveProps) {
               ) : (
                 <>
                   <div className="suggestions" aria-label="Suggested replies">
-                    {suggestions(data.asking, reason, language).map((s) => <button key={s} disabled={!!pending} onClick={() => send(s)}>{s}</button>)}
+                    {suggestions(data.asking, reason, language, data.pays_online).map((s) => <button key={s} disabled={!!pending} onClick={() => send(s)}>{s}</button>)}
                   </div>
                   <form onSubmit={(e) => { e.preventDefault(); send(text) }}>
                     <input aria-label="Your reply" placeholder="Type any reply" value={text} onChange={(e) => setText(e.target.value)} />

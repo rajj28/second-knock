@@ -37,6 +37,7 @@ const discount: Said = {
   hi: '200 रुपये कम करो, वरना नहीं लूँगा',
   ta: '200 ரூபாய் குறைத்தால் தான் வாங்குவேன்',
 }
+const linkFails: Said = { en: 'The payment link does not open', hinglish: 'Link nahi khul raha', hi: 'लिंक नहीं खुल रहा', ta: 'லிங்க் ஓபன் ஆகல' }
 const online: Said = { en: 'I will pay online', hinglish: 'Main online pay karunga', hi: 'मैं ऑनलाइन पैसे दूँगा', ta: 'ஆன்லைனில் பணம் செலுத்துகிறேன்' }
 const neverOrdered: Said = { en: 'I never ordered this', hinglish: 'Maine order hi nahi kiya', hi: 'मैंने यह ऑर्डर नहीं किया', ta: 'நான் இதை ஆர்டர் செய்யவில்லை' }
 const keep: Said = { en: 'No, I want it', hinglish: 'Nahi, mujhe chahiye', hi: 'नहीं, मुझे चाहिए', ta: 'இல்லை, எனக்கு வேணும்' }
@@ -61,8 +62,8 @@ const AWKWARD: Record<string, Said[]> = {
 }
 
 /** asking: the question the agent is waiting on. Empty when it waits for nothing, for example after a booking. */
-export function suggestions(asking: string, reason: string, language: string): string[] {
+export function suggestions(asking: string, reason: string, language: string, paysOnline: boolean): string[] {
   const answers = ANSWERS[asking] ?? [change, isBot]
   const awkward = asking === 'return' ? [person] : [...(AWKWARD[reason] ?? [nobodyCame]), discount, person]
-  return [...answers, ...awkward, stop].map((said) => withDays(said[language as keyof Said] ?? said.en, language))
+  return [...answers, ...awkward, stop].map((said) => (paysOnline && said === online ? linkFails : said)).map((said) => withDays(said[language as keyof Said] ?? said.en, language))
 }
