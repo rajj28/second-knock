@@ -145,6 +145,7 @@ class TmsWrite(Base):
     created_at: Mapped[datetime] = mapped_column(default=lambda: clock.now())
     settled_at: Mapped[Optional[datetime]]
     told: Mapped[bool] = mapped_column(default=False)    # the customer knows how it ended
+    compared: Mapped[Optional[str]]                      # same | moved | double, see audit.py. Empty: not compared yet
 
 
 # The rule couriers care about most, enforced by the database itself:

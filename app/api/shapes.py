@@ -17,6 +17,7 @@ TITLES = {
     "NOBODY_CAME": "Customer says nobody came to deliver", "DELIVERY_FAILED": "Courier marked the delivery as failed",
     "REATTEMPT_SCHEDULED": "Courier booked a new delivery attempt", "ADDRESS_UPDATED": "Courier updated the address",
     "PAYMENT_LINK_SENT": "Courier sent a payment link", "RTO_CONFIRMED": "Parcel is going back to the seller",
+    "BOOKING_COMPARED": "Compared our booking with the TMS",
     "CUSTOMER_OPTED_OUT": "Courier recorded that the customer opted out",
 }
 
@@ -28,6 +29,10 @@ REFUSALS = {
     "BAD_ADDRESS": "The address is too short or incomplete.", "NOT_FOUND": "The courier has no parcel with this number.",
     "UNAUTHORIZED": "The courier did not accept our key.", "OPTED_OUT": "This customer asked us to stop.",
 }
+
+
+COMPARED = {"same": "It is there once, as agreed.", "moved": "Somebody changed the booking in the TMS.",
+            "double": "The TMS shows more bookings than we made."}
 
 
 def clean(value):
@@ -68,6 +73,8 @@ def _in_words(kind: str, detail) -> str:
         return REASONS.get(detail) or _plain(detail)
     if kind.startswith("WRITE_"):
         return _write_in_words(kind, detail)
+    if kind == "BOOKING_COMPARED":
+        return COMPARED.get(detail.get("result"), "")
     if kind == "NDR_RECEIVED":
         return SOURCES.get(detail.get("source"), "")
     if kind == "CONVERSATION_STARTED":

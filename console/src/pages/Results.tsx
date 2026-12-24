@@ -63,6 +63,7 @@ export default function Results() {
             ))}
           </dl>
           <p className="muted">
+            Bookings read back from the courier's system: {m.compared.same} as agreed, {m.compared.moved} changed there, {m.compared.double} booked twice.
             Courier system writes: {m.writes.confirmed} confirmed, {m.writes.unclear} still being checked, {m.writes.rejected} refused. Lost answers recovered: {m.writes.answers_lost}.
             Cost: AI {rupees(m.model_cost_inr)}, messages {rupees(m.message_cost_inr)}, calls {rupees(m.call_cost_inr)}.
           </p>
@@ -81,6 +82,21 @@ export default function Results() {
               </tbody>
             </table>
           </div>
+        </>
+      )}
+      {pilot.data && (
+        <>
+          <h2>What the client asked for</h2>
+          {!!m?.simulated && <p className="muted">Counted with the simulated customers. Real ones will give other numbers.</p>}
+          <ul className="rules">
+            {pilot.data.targets.map((t) => (
+              <li key={t.name}>
+                <b className={t.met === null ? 'muted' : t.met ? 'ok' : 'signal'}>{t.met === null ? 'Open' : t.met ? 'Met' : 'Missed'}</b>
+                <span>{t.name}: {t.target}</span>
+                <span className="muted">{t.value !== null && `now ${t.value}. `}{t.note}</span>
+              </li>
+            ))}
+          </ul>
         </>
       )}
       <h2>Pilot group against control group</h2>

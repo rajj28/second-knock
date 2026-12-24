@@ -3,6 +3,7 @@
 Every failure is one of three things, because a write is handled differently after each:
 rejected (the TMS said no), not sent (certainly nothing happened) or unclear (it may have happened).
 """
+import logging
 import random
 import threading
 from collections import deque
@@ -13,6 +14,8 @@ import httpx
 from app import clock, store
 from app.config import settings
 from app.tms.faults import FaultTransport
+
+log = logging.getLogger(__name__)
 
 # The TMS allows 30 a minute. We stop at 28, and keep 8 of those for customers who are chatting now.
 LIMIT, BACKGROUND_LIMIT, WINDOW = 28, 12, 60.0
@@ -117,11 +120,11 @@ class TmsClient:
         for page in range(last_page, 0, -1):
             yield (first if last_page == 1 else fetch(page))["data"]
 
-    def get_shipment(self, awb: str, budget: float = 15, max_age: float = 0) -> dict:
+    def get_shipment(self, awb: str, budget: float = 15, max_age: float = 0, background: bool = False) -> dict:
         """max_age: a copy read or written up to that many seconds ago is good enough."""
         at, shipment = self._seen.get(awb, (0, None))
         if shipment is None or clock.monotonic() - at >= max_age:
-            shipment = self._retrying("GET", f"/v1/shipments/{awb}", budget)
+            shipment = self._retrying("GET", f"/v1/shipments/{awb}", budget, background=background)
             self._seen[awb] = (clock.monotonic(), shipment)
         return shipment
 
@@ -176,6 +179,7 @@ class TmsClient:
         except httpx.HTTPError as error:
             raise TmsUnclear(type(error).__name__) from error
         if response.status_code == 429:
+            log.warning("the TMS says too many requests, pausing for %.0f seconds", _retry_after(response))
             self.limiter.pause(_retry_after(response))
             raise TmsNotSent("429")
         try:

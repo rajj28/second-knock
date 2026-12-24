@@ -29,6 +29,7 @@ export type Metrics = Record<
 > & {
   rescued_percent: number | null; reached_percent: number | null
   median_minutes_to_resolve: number | null; median_minutes_to_first_message: number | null; cost_per_rescue_inr: number | null
+  compared: { same: number; moved: number; double: number }
   writes: { confirmed: number; unclear: number; rejected: number; answers_lost: number }
   by_reason: { reason: string; contacted: number; rescued: number; returned: number }[]
 }
@@ -36,6 +37,7 @@ type Group = { parcels: number; rescued: number; returned: number }
 export type Pilot = {
   brands: { brand: string; rollout_percent: number; agent: Group; control: Group }[]
   stop_rules: { name: string; limit: number | string; value: number | string | null; ok: boolean }[]
+  targets: { name: string; target: string; value: number | null; met: boolean | null; note: string }[]
   paused: boolean; note?: string
 }
 export type Brand = {

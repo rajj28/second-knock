@@ -12,7 +12,9 @@ A parcel is one failed delivery. Parcels received in the last `days` days are co
                   from attempted_at, or first_seen_at if the courier gave none (median, minutes)
   day failures    first message time without parcels that failed 21:00 to 08:00 IST, when we do not message
   test_conversations  eval conversations, which are in no other number
-  double_bookings parcels with more than one confirmed re-attempt that was not superseded (must be 0)
+  double_bookings parcels with more than one confirmed re-attempt that was not superseded, or with more
+                  bookings in the TMS than we made (must be 0)
+  compared        our bookings read back from the TMS: the same, moved by somebody there, or booked twice
   answers_lost    WRITE_UNCLEAR events
   cost per rescue (model cost + messages sent x 0.115 + call minutes x 4.6) / rescued, in rupees
 simulated       parcels from simulated customers, so demo data is labelled
@@ -62,6 +64,11 @@ class Parcel:
     @property
     def returned(self) -> bool:
         return bool(self.confirmed("rto"))
+
+    @property
+    def booked_twice(self) -> bool:
+        return len(self.confirmed("reattempt")) > 1 or any(w.compared == "double" for w in self.writes)
+
     @property
     def rescued(self) -> bool:
         return self.contacted and bool(self.confirmed("reattempt")) and not self.returned
@@ -139,8 +146,14 @@ def _minutes_from_failure(parcel: Parcel, end) -> float:
     return max(0.0, (end - _failed_at(parcel)).total_seconds() / 60)
 
 
-def _first_message_minutes(parcels: list[Parcel]) -> float | None:
-    return _median([_minutes_from_failure(p, next(m.at for m in p.messages if m.sender == "agent")) for p in parcels])
+def first_message_minutes(parcels: list[Parcel], day_only=True) -> float | None:
+    return _median([_minutes_from_failure(p, next(m.at for m in p.messages if m.sender == "agent"))
+                    for p in parcels if p.contacted and (_failed_in_day(p) or not day_only)])
+
+
+def resolve_minutes(parcels: list[Parcel]) -> float | None:
+    return _median([_minutes_from_failure(p, p.conversation.resolved_at)
+                    for p in parcels if p.resolved and p.conversation.resolved_at])
 
 
 def _test_conversations(db, since) -> int:
@@ -163,6 +176,7 @@ def metrics(db, days: int = 7) -> dict:
     model, messages, calls = costs(db, parcels)
     total = model + messages + calls
     statuses = Counter(w.status for p in parcels for w in p.writes)
+    found = Counter(w.compared for p in parcels for w in p.writes)
     by_reason, by_day = defaultdict(Counter), defaultdict(Counter)
     for p in parcels:
         day = p.ndr.first_seen_at.astimezone(clock.IST).date().isoformat()
@@ -173,17 +187,17 @@ def metrics(db, days: int = 7) -> dict:
         "replied": sum(p.replied for p in parcels), "resolved": sum(p.resolved for p in parcels),
         "rescued": rescued, "rescued_percent": _percent(rescued, len(contacted)),
         "reached_percent": _percent(sum(p.replied for p in parcels), len(contacted)),
-        "median_minutes_to_resolve": _median([_minutes_from_failure(p, p.conversation.resolved_at)
-                                              for p in parcels if p.resolved and p.conversation.resolved_at]),
-        "median_minutes_to_first_message": _first_message_minutes(contacted),
-        "median_minutes_to_first_message_day_failures": _first_message_minutes(list(filter(_failed_in_day, contacted))),
+        "median_minutes_to_resolve": resolve_minutes(parcels),
+        "median_minutes_to_first_message": first_message_minutes(parcels, day_only=False),
+        "median_minutes_to_first_message_day_failures": first_message_minutes(parcels),
         "test_conversations": _test_conversations(db, since),
         "needs_person": sum(view_of(p.conversation) == "needs_person" for p in parcels),
         "opted_out": sum(p.opted_out for p in parcels), "returned": sum(p.returned for p in parcels),
         "nobody_came": sum(p.has_event("NOBODY_CAME") for p in parcels),
         "cost_per_rescue_inr": round(total / rescued, 2) if rescued else None,
         "model_cost_inr": round(model, 2), "message_cost_inr": round(messages, 2), "call_cost_inr": round(calls, 2),
-        "double_bookings": sum(len(p.confirmed("reattempt")) > 1 for p in parcels),
+        "double_bookings": sum(p.booked_twice for p in parcels),
+        "compared": {k: found[k] for k in ("same", "moved", "double")},
         "writes": {**{k: statuses[k] for k in ("confirmed", "unclear", "rejected")},
                    "answers_lost": sum(e.kind == "WRITE_UNCLEAR" for p in parcels for e in p.events)},
         "by_reason": [{"reason": reason, **{k: c[k] for k in ("contacted", "rescued", "returned")}}
