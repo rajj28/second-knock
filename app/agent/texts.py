@@ -283,6 +283,11 @@ TEXTS = {
         "Woh samay ab available nahi hai, yeh agla samay hai.",
         "वह समय अब उपलब्ध नहीं है, यह अगला समय है।",
         "அந்த நேரம் இப்போது இல்லை, இது அடுத்த நேரம்."),
+    "no_such_hour": (
+        "I can't promise that hour. The courier comes in the morning, afternoon or evening.",
+        "Us samay ka pakka nahi keh sakte. Courier subah, dopahar ya shaam ko aata hai.",
+        "उस समय का पक्का नहीं कह सकते। कूरियर सुबह, दोपहर या शाम को आता है।",
+        "அந்த நேரத்தை உறுதியாகச் சொல்ல முடியாது. கூரியர் காலை, மதியம் அல்லது மாலையில் வருவார்."),
     "slot_refused": (
         "The courier can't come at that time.", "Courier us samay nahi aa sakta.", "कूरियर उस समय नहीं आ सकता।",
         "அந்த நேரத்தில் கூரியர் வர முடியாது."),
@@ -432,4 +437,33 @@ TEXTS = {
         "व्यक्ति देखेगा और आपको यहीं लिखेगा।",
         "இந்த சாட் {tail} என்று முடியும் பார்சலுக்கு மட்டுமே, அதனால் எதுவும் மாற்றப்படவில்லை. மற்ற பார்சலை எங்கள் குழுவில் ஒருவர் பார்த்து "
         "உங்களுக்கு இங்கேயே எழுதுவார்."),
+}
+
+# --- Ready-made replies for a person on the desk: a label, then the four languages. They can change them before sending ---
+DESK_REPLIES = {
+    "I am looking into it": (
+        "Hello, this is the delivery team. We have read your messages and are looking into it now.",
+        "Namaste, hum delivery team se hain. Aapke messages padh liye hain, abhi dekh rahe hain.",
+        "नमस्ते, हम डिलीवरी टीम से हैं। आपके मैसेज पढ़ लिए हैं, अभी देख रहे हैं।",
+        "வணக்கம், நாங்கள் டெலிவரி குழு. உங்கள் செய்திகளைப் படித்தோம், இப்போது பார்க்கிறோம்."),
+    "Ask for a day": (
+        "Which day suits you, and should we come in the morning, afternoon or evening?",
+        "Kaunsa din theek rahega, aur subah, dopahar ya shaam?",
+        "कौन सा दिन ठीक रहेगा, और सुबह, दोपहर या शाम?",
+        "எந்த நாள் வசதி, காலையா, மதியமா, மாலையா?"),
+    "Ask for a landmark": (
+        "Could you tell us a landmark near your home, so that the rider finds it easily?",
+        "Ghar ke paas ka koi landmark bata dijiye, taaki rider ko aasani ho.",
+        "घर के पास का कोई लैंडमार्क बता दीजिए, ताकि राइडर को आसानी हो।",
+        "வீட்டுக்கு அருகில் உள்ள ஒரு அடையாளத்தைச் சொல்லுங்கள், டெலிவரி செய்பவருக்கு எளிதாக இருக்கும்."),
+    "Say sorry": (
+        "We are sorry for the trouble. We have noted what happened and will check it with the courier.",
+        "Pareshani ke liye maaf kijiye. Humne note kar liya hai aur courier se check karenge.",
+        "परेशानी के लिए माफ़ कीजिए। हमने नोट कर लिया है और कूरियर से पता करेंगे।",
+        "சிரமத்துக்கு மன்னிக்கவும். நடந்ததைக் குறித்துக்கொண்டோம், கூரியரிடம் விசாரிப்போம்."),
+    "Anything else?": (
+        "Is there anything else we can help you with?",
+        "Kya hum aapki aur koi madad kar sakte hain?",
+        "क्या हम आपकी और कोई मदद कर सकते हैं?",
+        "வேறு ஏதாவது உதவி வேண்டுமா?"),
 }

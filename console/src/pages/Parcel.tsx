@@ -15,6 +15,8 @@ export default function Parcel() {
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState<Error>()
+  const [english, setEnglish] = useState(false)
+  const [untranslated, setUntranslated] = useState('')
 
   if (!data) {
     return (
@@ -25,6 +27,7 @@ export default function Parcel() {
     )
   }
   const { parcel } = data
+  const foreign = parcel.language !== 'en' && data.messages.length > 0
   const mine = parcel.human && parcel.taken_by === me
   const colleague = parcel.human && !mine ? parcel.taken_by ?? 'A colleague' : ''
 
@@ -41,6 +44,16 @@ export default function Parcel() {
       return (e as Error).message
     } finally {
       setBusy(false)
+    }
+  }
+
+  /** Our own sentences come with an English version. What the customer wrote is translated when somebody asks for it. */
+  function showEnglish() {
+    setEnglish(!english)
+    setUntranslated('')
+    if (!english && data?.messages.some((m) => m.sender === 'customer' && !m.english)) {
+      setUntranslated('Translating what the customer wrote')
+      api(`${base}/english`, {}).then(reload).then(() => setUntranslated(''), (e: Error) => setUntranslated(e.message))
     }
   }
 
@@ -69,9 +82,20 @@ export default function Parcel() {
       </div>
       <div className="split" data-tab={tab}>
         <section className="chat-pane" aria-label="Chat">
-          <Bubbles messages={data.messages} mine="desk" why />
-          {mine ? (
+          {foreign && (
+            <p className="chat-tools">
+              <button aria-pressed={english} onClick={showEnglish}>{english ? 'Hide the English version' : 'Show in English'}</button>
+              {english && <small className="muted" role="status">{untranslated || 'Customer messages are translated by AI, with private details hidden.'}</small>}
+            </p>
+          )}
+          <Bubbles messages={data.messages} mine="desk" why english={english} />
+          {parcel.opted_out ? (
+            <p className="muted composer">This customer said STOP, so nobody can message them. You can still change the parcel, and call them if they asked for it.</p>
+          ) : mine ? (
             <form className="composer" onSubmit={reply}>
+              <div className="ready" role="group" aria-label="Ready-made replies">
+                {data.ready_replies.map((r) => <button type="button" key={r.label} title={r.text} onClick={() => setText(r.text)}>{r.label}</button>)}
+              </div>
               <input aria-label="Reply to the customer" placeholder={`Reply in ${LANGS[parcel.language] ?? parcel.language}`} value={text} onChange={(e) => setText(e.target.value)} />
               <button className="primary" disabled={busy || !text.trim()}>Send</button>
             </form>

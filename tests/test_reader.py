@@ -55,6 +55,23 @@ def test_stop_and_its_look_alikes():
             assert rules.says_stop(message) is wanted, message
 
 
+@pytest.mark.parametrize("message, odd", [
+    ("kal raat 10 baje bhej do", True), ("tomorrow at 11 pm", True), ("कल रात 10 बजे", True), ("naalaikku rathiri 10 maniku", True),
+    ("tomorrow after 9 pm", True), ("come at 5 am tomorrow", True), ("kal subah 5 baje", True), ("tomorrow midnight", True),
+    ("any time before 10 pm tomorrow", False), ("kal raat 10 baje tak", False), ("tomorrow 8 pm", False), ("kal subah 10 baje", False),
+    ("tomorrow 11 am", False), ("Flat 11, night shift worker", False), ("we are home until 11 pm", False)])
+def test_hours_when_no_courier_comes(message, odd, fake_clock):
+    assert rules.read(message, "when", "en").odd_hour is odd
+
+
+def test_start_after_a_stop():
+    for message in ("START", "start please", "Unstop", "please start messages again", "messages phir se bhejo", "मैसेज फिर से भेजो",
+                    "I wrote stop by mistake", "மீண்டும் மெசேஜ் அனுப்புங்க"):
+        assert rules.says_start(message) and not rules.says_stop(message), message
+    for message in ("start from the main road", "ok", "thanks", "stop", "resume the delivery after 2 days"):
+        assert not rules.says_start(message), message
+
+
 YES = ["yes", "Yes, correct", "haan sahi hai", "ji haan", "हाँ, सही है", "ஆம், சரி", "aama", "ok", "👍", "yes please do it"]
 SPOILERS = ["but ask my wife first", "if my husband agrees", "lekin abhi nahi", "soch ke bataunga", "लेकिन पहले पूछ कर बताऊँगा",
             "ஆனா வீட்ல இல்ல", "but only if you open the box", "but in the evening", "but bring it on Friday", "par paise kam karo"]

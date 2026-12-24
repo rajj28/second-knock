@@ -506,3 +506,6 @@ confirm|yes flat no 7|yes
 |Wednesday no one is home, send it the day after that|thu !wed
 |the day after that, forenoon|morning !tue !wed
 |I am out of station till wednesday nite|earliest !evening
+when|நாளைக்கு சாயங்காலம் வாங்க, ஆனா ரைடர் ரொம்ப மோசமா பேசினார்|evening rude !abusive
+|delivery boy romba mosama pesinaaru|rude !abusive
+|டெலிவரி பையன் என்னை திட்டினான்|rude !abusive

@@ -196,7 +196,7 @@ function Live({ id, steps, reason, language, phone }: LiveProps) {
           {data && <Bubbles messages={data.messages} mine="customer" pending={saved ? '' : pending} working={!!pending} />}
           {data && (
             <div className="composer">
-              {data.status === 'opted_out' && !coming && <p className="note">This customer said STOP, so they get no more messages.</p>}
+              {data.opted_out && !coming && <p className="note">This customer said STOP, so they get no more messages.</p>}
               {coming ? (
                 <div className="playing">
                   <p role="status">{coming === NO_REPLY ? <>Next: the customer <b>does not reply</b></> : <>Next: <b dir="auto">{coming}</b></>}</p>

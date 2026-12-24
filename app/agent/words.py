@@ -208,7 +208,7 @@ extra maang*, extra mang*, extra paise maang*, extra paise mang*, extra paisa ma
 एक्स्ट्रा माँग*, एक्स्ट्रा मांग*, एक्स्ट्रा पैसे माँग*, एक्स्ट्रा पैसे मांग*, ज़्यादा पैसे माँग*, ज़्यादा पैसे मांग*, ज्यादा पैसे माँग*, ज्यादा पैसे मांग*, रिश्वत*,
 extra kett*, extra ket*, extra kekk*, extra kaasu ket*, extra kasu ket*, extra panam ket*, எக்ஸ்ட்ரா கேட்*, எக்ஸ்ட்ரா கேக்*, எக்ஸ்ட்ரா காசு கேட்*, எக்ஸ்ட்ரா பணம் கேட்*, எக்ஸ்ட்ரா காசு கேக்*, அதிகமா காசு கேட்*, அதிகமா பணம் கேட்*, கூடுதல் பணம் கேட்*, கூடுதலா கேட்*, லஞ்சம்*""")
 RUDE = phrases("""rude, rudely, misbehave*, misbehaving*, misbehaviour*, bad behaviour*, bad behavior*, shouted at*, shouting at*, yelled at*, abused me*, badtameez*, badtamiz*, batamiz*, badtmiz*, gali di*, gaali di*, gali de rah*, gaali de rah*, gaali diya*, gali diya*,
-बदतमीज़*, बदतमीज*, गाली दी*, गाली दे रह*, गालियाँ*, गालियां*, चिल्लाया*, चिल्ला रह*, மரியாதை இல்ல*, மரியாதையில்ல*, மரியாதைக் குறை*, திட்டினா*, திட்டிட்ட*, mariyadhai ill*, mariyathai ill*, maryadhai ill*, mariyadai ill*, thittin*, thittit*""")
+बदतमीज़*, बदतमीज*, गाली दी*, गाली दे रह*, गालियाँ*, गालियां*, चिल्लाया*, चिल्ला रह*, மரியாதை இல்ல*, மோசமா பேச*, மோசமா பேசி*, மோசமாக பேச*, மோசமாகப் பேச*, கெட்ட வார்த்தை*, திட்டினா*, thittina*, mosama pesi*, mosama pesu*, மரியாதையில்ல*, மரியாதைக் குறை*, திட்டினா*, திட்டிட்ட*, mariyadhai ill*, mariyathai ill*, maryadhai ill*, mariyadai ill*, thittin*, thittit*""")
 COLLECT = phrases("""/(?:told|asked|tells|asks|asking|telling|wants|wanted) (?:me|us) to (?:come and |come to |come down and |go and |go to )?(?:collect|pick|fetch|take|hub|office|the hub|the office|your office)[^ |]*/, come and collect*, collect it myself, pick it up myself, collect it ourselves, pick it up ourselves,
 khud aake le*, khud aakar le*, khud aa kar le*, khud aa ke le*, aake le jao bol*, aakar le jao bol*, hub se le lo*, office se le lo*, hub aake*, hub se lene*, खुद आकर ले*, ख़ुद आकर ले*, आकर ले जाओ*, आके ले जाओ*, हब से ले*,
 neengale vandhu*, neengaley vandhu*, neengale vanthu*, neenga vandhu vaang*, neenga vandhu edu*, office ku vandhu*, நீங்களே வந்து*, நீங்க வந்து வாங்கி*, நீங்க வந்து எடுத்து*, ஆபீஸ்க்கு வந்து*, ஆபிஸ்க்கு வந்து*""")
@@ -404,3 +404,10 @@ aur koi din nahi*, aur kisi din nahi*, kisi aur din nahi*, kisi or din nahi*, ko
 और किसी दिन नहीं*, किसी और दिन नहीं*, और कोई दिन नहीं*, कोई और दिन नहीं*, किसी दूसरे दिन नहीं*, दूसरे दिन नहीं*, उससे पहले .. नहीं*, उस से पहले .. नहीं*, सिर्फ उसी दिन*, बस उसी दिन*, बाकी दिन नहीं*,
 வேற நாள் .. முடியாது*, வேற நாள் முடியாது*, வேறு நாள் .. முடியாது*, வேற நாள் வேண்டாம்*, வேற நாள் ஆகாது*, வேற எந்த நாளும்*, வேற எந்த நாளிலும்*, அதுக்கு முன்னாடி .. முடியாது*, அதுக்கு முன்ன .. முடியாது*, அன்னைக்கு மட்டும்*, அந்த நாள் மட்டும்*,
 vera nal .. mudiyath*, vera nal .. mudiyadh*, vera nal venam*, vera nal vendam*, vera entha nalum*, vera endha nalum*, athuku munnadi .. mudiyath*, adhuku munnadi .. mudiyadh*, annaiku mattum*""")
+
+# --- After a STOP: they want messages again -------------------------------------------------------------------
+START_AGAIN = phrases("""start .. message*, start .. messaging, message me again, messages again, msg me again, write to me again, text me again,
+    said stop by mistake, stop by mistake, by mistake .. stop, galti se stop*, stop galti se,
+    message* phir se, phir se message*, phir se msg*, dobara message*, dubara message*, message* wapas chalu, message* chalu, messages shuru,
+    मैसेज फिर से, फिर से मैसेज*, दोबारा मैसेज*, मैसेज चालू*, मैसेज शुरू*, गलती से स्टॉप*,
+    மீண்டும் மெசேஜ்*, மறுபடியும் மெசேஜ்*, thirumba message*, marubadiyum message*""")

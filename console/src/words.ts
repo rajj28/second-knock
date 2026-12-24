@@ -23,7 +23,7 @@ export const TEST_ACTIONS: Record<string, string> = {
 
 export const plain = (code: string | null | undefined) => {
   if (!code) return ''
-  const words = code.replace(/_/g, ' ').toLowerCase()
+  const words = code.includes(' ') ? code : code.replace(/_/g, ' ').toLowerCase()        // a sentence stays as it is
   return words[0].toUpperCase() + words.slice(1)
 }
 export const reasonName = (code: string) => REASONS[code] ?? plain(code)

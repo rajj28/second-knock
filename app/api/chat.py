@@ -84,7 +84,7 @@ def chat_view(conversation_id: str) -> dict:
         chat, ndr = _find(db, conversation_id)
         call = db.scalar(select(Call).where(Call.conversation_id == chat.id).order_by(Call.created_at.desc()).limit(1))
         return {"brand": ndr.brand, "item": ndr.items[0]["name"] if ndr.items else "", "amount": ndr.cod_amount, "awb": ndr.awb,
-                "status": chat.status, "human": chat.human, "asking": chat.state.get("asked", ""), "messages": [_message_json(m) for m in messages_after(db, chat.id)],
+                "status": chat.status, "opted_out": store.opted_out(db, ndr.tenant_id, ndr.phone, ndr.awb), "human": chat.human, "asking": chat.state.get("asked", ""), "messages": [_message_json(m) for m in messages_after(db, chat.id)],
                 "call": {"id": call.id, "status": call.status, "carrier": call.carrier} if call else None}
 
 
@@ -116,7 +116,7 @@ def trace(conversation_id: str) -> dict:
         about_us = or_(Event.conversation_id == chat.id, Event.conversation_id.is_(None))
         events = db.scalars(select(Event).where(Event.tenant_id == ndr.tenant_id, Event.awb == ndr.awb, about_us).order_by(Event.id))
         writes = db.scalars(select(TmsWrite).where(TmsWrite.conversation_id == chat.id).order_by(TmsWrite.id))
-        heard = [m for m in messages_after(db, chat.id) if m.sender == "customer" and m.why]
+        heard = [m for m in messages_after(db, chat.id) if m.sender == "customer" and "read" in m.why]
         return clean({"timeline": [entry(iso(e.at), e.kind, e.detail, "ours") for e in events],
                       "writes": [write_json(w) for w in writes],
                       "reading": [{"text": m.text, "read": m.why["read"], "decided": m.why["decided"], "reader": m.why["reader"]} for m in heard]})

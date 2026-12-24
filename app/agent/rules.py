@@ -10,7 +10,7 @@ from app.agent import words as w
 from app.agent.address import BID, MONEY, read_address
 from app.agent.text import Words, phrases
 from app.agent.types import Reading
-from app.agent.when import read_when
+from app.agent.when import odd_hour, read_when
 
 HINGLISH = phrases("""hai, hain, nahi, nahin, nhi, kal, parso, subah, subha, sham, shaam, dopahar, raat, bhejo, bhej, bhejna, karo, kar, kardo, krdo, karna, ka, ki, ke, ko, mein, mujhe, mera, meri, chahiye, chaiye, ghar, pe, haan, han, ji, bhai, bhaiya, yaar, aap,
     kya, kab, kyun, kyu, kaise, kaun, kahan, kitna, kitne, paisa, paise, wapas, mat, aana, aao, aa, ana, dena, dijiye, lena, tha, thi, hu, hoon, raha, rahi, rahunga, gaya, theek, thik, sahi, abhi, baad, pehle, tum, tumhara, maine, bekaar, bekar, pagal, bilkul, achha, accha, acha, aaj, aj, baje, tarikh, galat,
@@ -44,6 +44,14 @@ _STOP_MISTYPED = re.compile(r"\W*(?:stpo|sotp|stopp+|sto+op|sttop|tsop|st0p|stp|
 
 
 _COMPLAINTS = (("missing", w.MISSING), ("extra_money", w.EXTRA_MONEY), ("rude", w.RUDE), ("collect", w.COLLECT), ("bereaved", w.BEREAVED))
+
+
+_START = re.compile(r"\W*(?:please |pls |plz )?(?:start|unstop|resume|restart|subscribe|शुरू|chalu)(?: (?:again|messages?|messaging|chat|karo|please|pls|plz))*\W*", re.IGNORECASE)
+
+
+def says_start(message: str) -> bool:
+    """START after an earlier STOP. Only asked about people who opted out."""
+    return bool(_START.fullmatch(message)) or Words(message).has(w.START_AGAIN)
 
 
 def says_stop(message: str) -> bool:
@@ -82,7 +90,7 @@ def says_stop(message: str) -> bool:
 def read(message: str, expecting: str = "", language: str = "en", cod_amount: int = 0) -> Reading:
     """expecting is what we just asked for: confirm, return, when, address, house, landmark, pincode or nothing."""
     words, words_said = Words(message), Words(message)
-    out = Reading(language=language_of(words, language), stop=says_stop(message))
+    out = Reading(language=language_of(words, language), stop=says_stop(message), odd_hour=odd_hour(words.text))
     asks = out.asks
     if out.stop:
         _hide_stop(words)

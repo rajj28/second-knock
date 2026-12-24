@@ -40,6 +40,7 @@ class Reading:
     asks: set = field(default_factory=set)
     day: date | None = None
     slot: str = ""
+    odd_hour: bool = False                 # "10 pm" or "5 in the morning": the TMS has no slot for that
     earliest: bool = False                 # they cannot take it before this day ("I am out till Monday")
     not_days: set = field(default_factory=set)
     not_slots: set = field(default_factory=set)

@@ -509,6 +509,19 @@ def _slot_of_hour(match, text: str) -> str:
     return SLOTS[0] if hour < 12 else SLOTS[1] if hour < 16 else SLOTS[2]
 
 
+_NIGHT = r"(?:raat|rat|night|nite|रात|இரவு|rathiri|raathiri|iravu)"
+_LATE = re.compile(rf"(?<= )(?:(?:(?:1[01]|10[: ]30) ?pm|after 9(?: ?pm| in the night| at night)|{_NIGHT} (?:9|nau|नौ|ஒன்பது) (?:baje|बजे) ke? ?(?:bad|baad|बाद))|(?:{_NIGHT}(?: (?:ko|ke|ku|at))? (?:1[0-2]|das|gyarah|barah|दस|ग्यारह|बारह|பத்து)|(?:1[0-2]|ten|eleven|twelve) (?:baje |o ?clock )?(?:(?:at|in the|ko|ke) )?{_NIGHT})|midnight|aadhi raat)(?= )")
+_EARLY = re.compile(r"(?<= )(?:[3-6] ?am|(?:subah|subh|subah subah|सुबह|காலை|kaalai|kalai) (?:[3-5]|char|paanch|panch|चार|पाँच|पांच) (?:baje|बजे|மணி[^ ]*|mani[^ ]*)|[3-6] (?:o ?clock )?in the morning)(?= )")
+_BEFORE_IT = re.compile(r" (?:before|by|till|til|until|upto|up to|not at|not after) $")       # "any time before 10 pm" is fine
+_UP_TO_IT = re.compile(r"(?: (?:baje|बजे|mani|மணி))? (?:tak|tk|तक|varai|வரை|se pehle|se phle|से पहले|ke pehle)(?= )")
+
+
+def odd_hour(text: str) -> bool:
+    """True for "10 pm" or "subah 5 baje". The slot is still read as evening or morning, and the reply says why."""
+    found = _LATE.search(text) or _EARLY.search(text)
+    return bool(found) and not _BEFORE_IT.search(text[:found.start()]) and not _UP_TO_IT.match(text[found.end():])
+
+
 def _next_open_day(day: date) -> date:
     day += timedelta(days=1)
     return day + timedelta(days=1) if day.weekday() == 6 else day

@@ -12,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app import casefile, clock, followup, pilot, safety, store
 from app.agent import turn
+from app.agent.texts import DESK_REPLIES
 from app.agent.types import LANGUAGES
 from app.api.shapes import clean, entry, iso, write_json
 from app.auth import require_desk
@@ -72,7 +73,7 @@ def _row(p: Parcel) -> dict:
         "ndr_id": ndr.id, "conversation_id": c.id if c else None, "awb": ndr.awb, "brand": ndr.brand, "item": item,
         "amount": ndr.cod_amount, "customer": ndr.customer_name, "city": ndr.city, "reason": ndr.reason,
         "language": c.language if c else ndr.preferred_language, "status": c.status if c else "not_started",
-        "human": c.human if c else False, "taken_by": c.taken_by if c else None, "outcome": c.outcome if c else None, "desk_reason": c.desk_reason if c else None,
+        "human": c.human if c else False, "taken_by": c.taken_by if c else None, "outcome": c.outcome if c else None, "desk_reason": c.desk_reason if c else None, "opted_out": p.opted_out,
         "booked": {k: booked[-1].payload.get(k) for k in ("date", "slot")} if booked and not p.returned else None,
         "last_message": {"text": last.text, "sender": last.sender, "at": iso(last.at)} if last else None,
         "first_seen_at": iso(ndr.first_seen_at), "minutes_open": int((end - failed_at(p)).total_seconds() // 60),
@@ -155,8 +156,9 @@ def conversation_view(conversation_id: str):
     return clean({
         "parcel": {**_row(parcel), "phone_masked": "******" + ndr.phone[-4:] if ndr.phone else "", "address": address,
                    "remark": ndr.remark, "attempt_no": ndr.attempt_no, "payment_mode": ndr.payment_mode},
-        "messages": [{"id": m.id, "sender": m.sender, "text": m.text, "at": iso(m.at), "why": m.why}
-                     for m in parcel.messages],
+        "messages": [{"id": m.id, "sender": m.sender, "text": m.text, "at": iso(m.at), "english": m.why.get("english", ""),
+                      "why": {key: value for key, value in m.why.items() if key != "english"}} for m in parcel.messages],
+        "ready_replies": [{"label": label, "text": texts[LANGUAGES.index(conversation.language)]} for label, texts in DESK_REPLIES.items()],
         "timeline": sorted(ours + _tms_timeline(ndr.tenant_id, ndr.awb), key=_when),
         "writes": [write_json(w) for w in parcel.writes],
         "proposal": conversation.state.get("proposal", []),
@@ -218,12 +220,24 @@ def _mine(db, conversation_id: str, name: str) -> Conversation:
 @router.post("/conversations/{conversation_id}/reply")
 def reply(conversation_id: str, body: Reply, name: str = Depends(require_desk)):
     with store.session() as db:
-        if _mine(db, conversation_id, name).status == "opted_out":
+        c = _mine(db, conversation_id, name)
+        ndr = db.get(Ndr, c.ndr_id)
+        if c.status == "opted_out" or store.opted_out(db, ndr.tenant_id, ndr.phone, ndr.awb):
             raise HTTPException(409, "This customer asked us to stop, so no message can be sent.")
     try:
         turn.desk_reply(conversation_id, body.text)
     except safety.MoneyPromise as error:
         raise HTTPException(422, str(error))
+    return {"ok": True}
+
+
+@router.post("/conversations/{conversation_id}/english")
+def english(conversation_id: str):
+    """For a person who does not read the customer's language."""
+    with store.session() as db:
+        _find(db, conversation_id)
+    if not turn.in_english(conversation_id):
+        raise HTTPException(503, "The AI cannot translate just now. Our own messages are shown in English, try the rest again in a minute.")
     return {"ok": True}
 
 

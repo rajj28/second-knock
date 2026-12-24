@@ -1,9 +1,9 @@
 // Talking to the server, and the shapes it sends back.
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export type Message = { id: number; sender: 'customer' | 'agent' | 'desk'; text: string; at: string; why?: Record<string, unknown> }
+export type Message = { id: number; sender: 'customer' | 'agent' | 'desk'; text: string; at: string; english?: string; why?: Record<string, unknown> }
 export type Chat = {
-  brand: string; item: string; amount: number; awb: string; status: string; human: boolean; asking: string
+  brand: string; item: string; amount: number; awb: string; status: string; opted_out: boolean; human: boolean; asking: string
   messages: Message[]; call: { id: string; status: string; carrier: string } | null
 }
 export type Entry = { at: string; kind: string; title: string; detail: unknown; source?: 'ours' | 'tms' }
@@ -12,14 +12,14 @@ export type Write = { id?: number; kind: string; payload?: Payload; status: stri
 export type Trace = { timeline: Entry[]; writes: Write[]; reading: Record<string, unknown>[] }
 export type Row = {
   ndr_id: string; conversation_id: string | null; awb: string; brand: string; item: string; amount: number; customer: string; city: string
-  reason: string; language: string; status: string; human: boolean; taken_by: string | null; outcome: string | null; desk_reason: string | null
+  reason: string; language: string; status: string; human: boolean; taken_by: string | null; outcome: string | null; desk_reason: string | null; opted_out: boolean
   booked: { date: string; slot: string } | null; last_message: { text: string; sender: string; at: string } | null
   first_seen_at: string; minutes_open: number; arm: string; source: string
 }
 export type Parcels = { rows: Row[]; total: number; page: number; pages: number; counts: Record<string, number>; brands: string[] }
 export type Detail = {
   parcel: Row & { phone_masked: string; address: unknown; remark: string; attempt_no: number; payment_mode: string }
-  messages: Message[]; timeline: Entry[]; writes: Write[]; proposal: { kind: string; payload: Payload }[]; cost_inr: number
+  messages: Message[]; ready_replies: { label: string; text: string }[]; timeline: Entry[]; writes: Write[]; proposal: { kind: string; payload: Payload }[]; cost_inr: number
 }
 export type Replayed = { turns: { text: string; then: Turn; now: Turn; same: boolean }[] }
 type Turn = { replies: unknown[]; writes: unknown[] }

@@ -12,7 +12,7 @@ export function Problem({ error, retry }: { error: Error; retry?: () => void }) 
 }
 
 /** Chat bubbles. `mine` is whoever is looking: their messages sit on the right. */
-export function Bubbles({ messages, mine, pending, working, why }: { messages: Message[]; mine: 'customer' | 'desk'; pending?: string; working?: boolean; why?: boolean }) {
+export function Bubbles({ messages, mine, pending, working, why, english }: { messages: Message[]; mine: 'customer' | 'desk'; pending?: string; working?: boolean; why?: boolean; english?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (box.current) box.current.scrollTop = box.current.scrollHeight
@@ -23,6 +23,7 @@ export function Bubbles({ messages, mine, pending, working, why }: { messages: M
         <div key={m.id} className={`bubble from-${m.sender} ${(mine === 'customer') === (m.sender === 'customer') ? 'right' : ''}`}>
           {m.sender === 'desk' && <strong>Delivery desk</strong>}
           <p dir="auto">{m.text}</p>
+          {english && m.english && m.english !== m.text && <p className="english" lang="en">{m.english}</p>}
           <time dateTime={m.at}>{time(m.at)}</time>
           {why && m.sender === 'customer' && m.why && Object.keys(m.why).length > 0 && (
             <details>

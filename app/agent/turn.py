@@ -15,18 +15,20 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app import clock, safety, store
-from app.agent import decide, reader, rules, say
+from app.agent import decide, model, reader, rules, say
 from app.agent.types import LANGUAGES, REASONS, Address, Decision, Parcel, State
 from app.store import Conversation, Message, Ndr, OptOut, TmsWrite
 from app.tms import client as tms
 from app.tms import writer
 
 MAX_LETTERS = 1000
+MAX_TRANSLATED = 30         # messages in one go
 # How long an answer may wait for the TMS. The contest tests look at the TMS right after our answer, so there we wait longer.
 SECONDS, SECONDS_IN_TESTS = 20, 50
 SECONDS_ON_CALL = 8         # nobody waits longer on the phone; a later confirmation comes as a message
 LATE_SECONDS = 8            # for a change that was left over from an earlier message
 NO_REPLY = "No reply"       # start of the desk reasons for customers who went quiet
+AFTER_STOP = "The customer wrote again after STOP"
 TMS_ERRORS = (tms.TmsNotSent, tms.TmsUnclear, tms.TmsRejected)
 
 # One turn at a time per conversation. A fixed number of locks, so the list never grows.
@@ -96,12 +98,21 @@ def receive(conversation_id: str, text: str) -> list[str]:
             db.add(message)
             chat.last_customer_at = clock.now()
             if store.opted_out(db, ndr.tenant_id, ndr.phone, ndr.awb) and not first_stop:
+                if chat.status == "opted_out" and not stop and _wants_something(text, chat.language):
+                    chat.status, chat.desk_reason = "desk", AFTER_STOP      # we stay silent, a person decides
+                    store.log_event(db, chat.tenant_id, chat.awb, "SENT_TO_DESK", chat.id, reason=AFTER_STOP)
                 return []
             if chat.human and not stop:         # the person on the desk answers
                 return []
             if chat.status == "desk" and (chat.desk_reason or "").startswith(NO_REPLY):
                 chat.status, chat.desk_reason = "waiting", None     # nobody was promised a person, and here is the reply
         return _answer(chat.id, message.id, text, first_stop, secret)
+
+
+def _wants_something(text: str, language: str) -> bool:
+    """A customer who said STOP writes "START" or "send it tomorrow". Not "ok" or "thanks"."""
+    said = rules.read(text, "", language)
+    return rules.says_start(text) or bool(said.day or said.slot or said.question or said.asks - {"thanks"})
 
 
 def _answer(conversation_id: str, message_id: int, text: str, first_stop: bool = False, secret: bool = False) -> list[str]:
@@ -225,6 +236,30 @@ def desk_reply(conversation_id: str, text: str) -> None:
         db.get(Conversation, conversation_id).last_agent_at = clock.now()
 
 
+def in_english(conversation_id: str) -> bool:
+    """Adds an English version to what the customer wrote. Each message is translated once. False if the AI cannot do it now."""
+    with store.session() as db:
+        chat = db.get(Conversation, conversation_id)
+        ndr, _, parcel = _about(db, chat)
+        new, asked = [], ""
+        for m in db.scalars(select(Message).where(Message.conversation_id == chat.id).order_by(Message.id)):
+            if m.sender != "customer":          # after a question about the address, or one from a person, hide more
+                asked = "address" if m.sender == "desk" or re.search("address|house|pincode|landmark", str(m.why.get("text"))) else ""
+            elif "english" not in m.why:
+                new.append((m.id, safety.for_model(m.text, asked, _private(ndr, parcel))))
+        new = new[-MAX_TRANSLATED:]
+    if not new:
+        return True
+    english = model.translate([shown for _, shown in new], conversation_id) if model.available() else None
+    if english is None:
+        return False
+    with store.session() as db:
+        for (message_id, _), text in zip(new, english):
+            message = db.get(Message, message_id)
+            message.why = {**message.why, "english": text}
+    return True
+
+
 def desk_write(conversation_id: str, kind: str, payload: dict) -> TmsWrite:
     """A person changes the parcel. Same writer, same checks: replacing a booking has to be asked for."""
     payload = dict(payload)
@@ -266,7 +301,10 @@ def _let_go(conversation_id: str) -> None:
         state = State.from_json(chat.state)
         state.asked, state.proposal, state.misses, state.stranger = "", [], 0, False
         chat.human, chat.taken_by, chat.state = False, None, state.to_json()
-        if chat.status != "opted_out":
+        ndr = db.get(Ndr, chat.ndr_id)
+        if store.opted_out(db, ndr.tenant_id, ndr.phone, ndr.awb):
+            chat.status, chat.desk_reason = "opted_out", None
+        else:
             chat.status, chat.desk_reason = "closed" if state.returned else "resolved" if state.booked else "waiting", None
         for row in _untold(db, chat.id):
             row.told = row.status not in writer.OPEN
@@ -456,7 +494,10 @@ def _finish(conversation_id: str, out: Decision, rows=(), language: str = "", he
         text = say.render(out.say, _spoken(chat.language, brand), parcel, brand.tone)
         if also and also[0] in brand.languages:
             text += "\n\n" + say.render(also[1], also[0], parcel, brand.tone)
-        db.add(Message(conversation_id=chat.id, sender="agent", text=text, why={"text": [key for key, _ in out.say]}))
+        why = {"text": [key for key, _ in out.say]}
+        if _spoken(chat.language, brand) != "en":   # our own sentences, so the desk reads them in English for free
+            why["english"] = say.render(out.say, "en", parcel, brand.tone)
+        db.add(Message(conversation_id=chat.id, sender="agent", text=text, why=why))
         chat.last_agent_at = clock.now()
         return [text]
 

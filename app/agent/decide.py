@@ -139,6 +139,8 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
             out.say.append((complaint, {}))
             out.events.append((event, {}))
             out.because = "A complaint about the rider, which is noted for the team"
+    if said.odd_hour and (said.day or said.slot) and not out.state.booked:
+        out.say.append(("no_such_hour", {}))
     if "no_landmark" in said.asks:
         out.state.no_landmark = True
     if said.asks & {"later", "return"}:                     # "my wife may have ordered it, I will ask her"

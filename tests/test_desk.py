@@ -244,6 +244,11 @@ def test_no_message_after_stop(client, monkeypatch):
     with store.session() as db:
         db.get(Conversation, "c5").status = "opted_out"
     assert client.post("/api/desk/conversations/c5/reply", json={"text": "Hi"}).status_code == 409
+    with store.session() as db:                         # they wrote again, so the chat is on the desk
+        db.get(Conversation, "c5").status = "desk"
+        ndr = db.get(store.Ndr, "t1:5")
+        db.add(store.OptOut(tenant_id="t1", who=store.identity(ndr.phone, ndr.awb)))
+    assert client.post("/api/desk/conversations/c5/reply", json={"text": "Hi"}).status_code == 409
 
 
 def test_metrics_by_hand(seeded):

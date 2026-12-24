@@ -149,6 +149,26 @@ def test_stop_is_confirmed_once_and_then_silence(world):
     assert Chat(world, ndr_id=chat.ndr_id).opening == []
 
 
+@pytest.mark.parametrize("message, reaches_a_person", [
+    ("START", True), ("send it tomorrow evening", True), ("messages phir se bhejo", True), ("ok", False), ("thanks", False), ("👍", False)])
+def test_a_wish_after_stop_reaches_a_person_and_nobody_else(world, message, reaches_a_person):
+    """The TMS has no way back from an opt-out, so the agent stays silent and changes nothing."""
+    chat = Chat(world)
+    chat.says("STOP")
+    assert chat.says(message) == "" and chat.says("hello") == ""
+    assert chat.writes == ["stop"] and chat.row.status == ("desk" if reaches_a_person else "opted_out")
+    assert chat.row.desk_reason == (turn.AFTER_STOP if reaches_a_person else None)
+    assert turn.hand_back(chat.id) == [] and chat.row.status == "opted_out"
+
+
+def test_an_hour_without_a_courier_is_not_promised(world):
+    chat = Chat(world)
+    reply = chat.says("kal raat 10 baje bhej do")
+    assert "pakka nahi" in reply and chat.writes == []
+    chat.says("haan")
+    assert chat.booked == [(TUESDAY, "evening")]
+
+
 def test_a_wish_in_the_same_message_as_stop_is_done_first(world):
     chat = Chat(world)
     chat.says("Send it tomorrow evening and then stop messaging me")

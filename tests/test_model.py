@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 
 from app import store
-from app.agent import model, rules
+from app.agent import model, rules, turn
 from app.agent.types import Parcel, State
 from app.config import settings
 from tests.customer import Chat
@@ -37,7 +37,7 @@ def ai(monkeypatch):
     fake = Fake()
     fake.answers, fake.questions = [], []
 
-    def ask(question):
+    def ask(question, *_):
         fake.questions.append(question)
         answer = fake.answers.pop(0) if fake.answers else form()
         if isinstance(answer, Exception):
@@ -197,3 +197,29 @@ def test_no_key_no_call(world, monkeypatch):
 def test_never_ordered_means_a_return_for_both_readers(world):
     """Said twice, it confirms the return. The AI only fills in "not ordered", so the wish is added for it."""
     assert "return" in both("I never placed this order", "return", asks=["not_ordered"], reply="no").asks
+
+
+# --- English for the desk --------------------------------------------------------------------------------------
+
+def test_the_desk_reads_a_chat_in_english(world, ai):
+    """Our own sentences cost nothing. What the customer wrote is translated once, without private details."""
+    chat = Chat(world, "ADDRESS_ISSUE", "ta")
+    chat.says("என் பெயர் பிரியா, பிளாட் 402, லோட்டஸ் ஹைட்ஸ், 411021, 9876543210", "நன்றி")
+    ai.questions.clear()
+    ai.answers = [{"english": ["My name is [hidden], [hidden]", "Thank you"]}]
+    assert turn.in_english(chat.id) and turn.in_english(chat.id)
+    [question] = ai.questions
+    assert "9876543210" not in question and "402" not in question and "411021" not in question
+    with store.session() as db:
+        messages = db.query(store.Message).filter_by(conversation_id=chat.id).order_by(store.Message.id).all()
+        assert [m.why["english"] for m in messages if m.sender == "customer"] == ["My name is [hidden], [hidden]", "Thank you"]
+        ours = [m.why["english"] for m in messages if m.sender == "agent"]
+        assert ours[0].replace("₹", "").isascii() and all(ours)
+
+
+def test_no_english_when_the_ai_is_away_or_answers_badly(world, ai):
+    chat = Chat(world, "CUSTOMER_NOT_REACHABLE", "hi")
+    chat.says("कल शाम को भेज दो")
+    ai.answers = [{"english": []}, TimeoutError()]
+    assert not turn.in_english(chat.id) and not turn.in_english(chat.id)
+    assert len(calls()) >= 2
