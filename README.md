@@ -74,6 +74,7 @@ A chat counts only if the TMS holds the right thing at the end, and nothing else
 | 96 customers played live, answering what we say, **at first sight** | 72 (75%) | 12 | 0 |
 | 80 more, played live after fixing what the 96 showed, **at first sight** | 68 (85%) | 2 | 0 |
 | 60 more, played live after fixing what the 80 showed, **at first sight** | 55 (92%) | 2 | 0 |
+| 60 more, played live after fixing what the 60 showed, **at first sight** | 53 (88%) | 4 | 0 |
 | The 1,880 written chats after we fixed what they showed | 1,870 | 1 | 0 |
 
 These are the word rules alone, unless the row says otherwise. The live link asks Gemini 3.5 Flash-Lite only when the rules find nothing or the message is long: about one message in nine. The samples were used to write the rules, so 300 of 300 says little; the first-sight rows say more. About the 35 labels: the writer had marked chats where nothing should be written as "close politely", which our judge keeps for insults. We saw that only after the run, so both numbers stand here. Another 140 chats stay unopened until the last day. All results, also the bad ones: [evals/HISTORY.md](evals/HISTORY.md).
@@ -104,7 +105,7 @@ set -a && . ./.env && set +a
 python -m app.main                                # http://localhost:8000
 ```
 ```bash
-python -m pytest                                  # about 3,600 tests, no network needed
+python -m pytest                                  # about 3,900 tests, no network needed
 (cd console && npm test)                          # the public page: its examples and suggested replies
 python -m evals.run --show 10                     # the scores above, and ten misses
 python -m evals.live https://second-knock.fly.dev  # ten customers over the live test hooks, then a look into the TMS (needs TMS_API_KEY)

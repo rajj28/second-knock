@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-25T16:41:48+05:30",
+ "run_at": "2026-12-25T18:11:48+05:30",
  "reader": "word rules, no AI",
  "sets": [
   {
@@ -281,17 +281,17 @@
    "name": "Later chats",
    "about": "1,740 more, written by AI agents in ten rounds to find edge cases in each language. At first sight 232 of the first 280 were right, 79 of the next 120 (113 after we corrected 35 labels, see evals/HISTORY.md), 73 of the next 80, 115 of the next 120, 111 of the next 120, 120 of the next 140, 187 of the next 200, 213 of the next 240, whose writers tried to catch us out, 217 of the next 240, and 191 of the last 200. We read the misses, so these are no longer unseen either.",
    "total": 1740,
-   "correct": 1733,
+   "correct": 1735,
    "unasked": 1,
    "booked_twice": 0,
    "by_language": {
     "ta": {
      "n": 450,
-     "correct": 446
+     "correct": 447
     },
     "hinglish": {
      "n": 440,
-     "correct": 439
+     "correct": 440
     },
     "en": {
      "n": 430,
@@ -305,7 +305,7 @@
    "by_action": {
     "reattempt": {
      "n": 648,
-     "correct": 646
+     "correct": 647
     },
     "none": {
      "n": 323,
@@ -317,7 +317,7 @@
     },
     "rto": {
      "n": 150,
-     "correct": 149
+     "correct": 150
     },
     "prepaid": {
      "n": 131,
@@ -359,18 +359,6 @@
      "id": "q-048",
      "said": "address maathanum. No 8, 2nd Main Road, Adyar. landmark Ananda Bhavan hotel / pincode 600 / 020 / aama seri",
      "wanted": "address_update No 8, 2nd Main Road, Adyar Ananda Bhavan hotel 600020",
-     "got": "no change"
-    },
-    {
-     "id": "s-147",
-     "said": "நான் எதுவுமே ஆர்டர் போடலையே யாரு போட்டா / எங்க வீட்ல யாரும் போடல, நாங்க ஆர்டர் பண்ணவே இல்ல",
-     "wanted": "rto",
-     "got": "no change"
-    },
-    {
-     "id": "y-111",
-     "said": "address dost ke ghar ka kar sakte ho? / rehne do, address wahi rakho. bas budhwar dopahar aana / haan",
-     "wanted": "reattempt 2026-12-23 afternoon",
      "got": "no change"
     },
     {
@@ -459,6 +447,11 @@
    "name": "Third round, after fixing what the second showed",
    "total": 60,
    "correct": 55
+  },
+  {
+   "name": "Fourth round, after fixing what the third showed",
+   "total": 60,
+   "correct": 53
   }
  ],
  "cost": {

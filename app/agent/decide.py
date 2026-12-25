@@ -116,6 +116,16 @@ def _decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[
     if "address_ok" in said.asks and state.asked in ADDRESS_QUESTIONS:   # "the address is correct": then a new day is enough
         said.asks.add("deliver")
         said.reply = ""
+    same = "same_address" in said.asks
+    said.asks.discard("same_address")
+    other = "not_that" in said.asks                         # "no refund", "I need no help"
+    said.asks.discard("not_that")
+    if other and state.asked in ("confirm", "when", "return") and not (said.day or said.slot or said.reply or said.question or said.asks - {"thanks"}):
+        out.say, out.because = [("nothing_changed", {})], "Turned something down that is not the parcel"
+        return _ask_again(out, parcel)
+    if same and state.asked == "confirm" and not (said.day or said.slot or said.question or said.asks - {"address_ok", "thanks", "keep"}):
+        out.say, out.because = [("nothing_changed", {})], "Does not want the address changed, and it was not"
+        return _ask_again(out, parcel)
     if _only_an_impossible_day(state, said):
         return _to_desk(out, "desk", "The customer can only take a day that we cannot book")
     if "bereaved" in said.asks:
@@ -171,15 +181,19 @@ def _decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[
 def _stop(out: Decision, said: Reading, parcel: Parcel, serviceable) -> Decision:
     """Opt out. First comes what this same message clearly asks for: "send it Friday evening and stop messaging me"."""
     state, wishes = out.state, _agreed_to(out.state, said)
-    if not wishes and "return" in said.asks and "rto" in parcel.allowed and not state.returned:
+    refused = not wishes and "return" in said.asks and not state.returned
+    if refused and said.names_return and "rto" in parcel.allowed:
         wishes = [_return_change(said)]
-    elif not wishes and (said.day and said.slot or "deliver" in said.asks and (said.day or said.slot) or said.asks & {"address", "prepaid"}):
+    elif not wishes and not refused and (said.day and said.slot or "deliver" in said.asks and (said.day or said.slot) or said.asks & {"address", "prepaid"}):
         trial = Decision(copy.deepcopy(state))
         _details(trial, said, parcel, serviceable)
         wishes = trial.state.proposal
     state.proposal, state.asked = [], ""
     out.writes = wishes + [_change("opt_out")]
     out.status, out.because = "opted_out", "The customer asked us to stop"
+    if refused and not wishes:                              # "I want nothing, stop messaging": a return cannot be undone, and we can no longer ask
+        out.because += " and does not want the parcel. They never agreed to a return, so none is booked"
+        out.events.append(("REFUSED_AT_STOP", {}))
     return out
 
 
@@ -609,11 +623,18 @@ def _another_number(state: State, said: Reading) -> None:
 
 def _keep_old_address(state: State, said: Reading, parcel: Parcel) -> None:
     """"Use my old address" to a card with a new one: the new one is dropped, and the rest is shown again."""
-    if "old_address" not in said.asks:
+    half = state.asked in ("address", "house", "landmark", "pincode")       # we were still asking for the rest of the new one
+    if not said.asks & ({"old_address", "forget_it"} if half else {"old_address"}):
         return
     said.asks.discard("old_address")
-    if state.booked or not _has_address(state) or said.address != Address() or said.swap:
+    if state.booked or said.address != Address() or said.swap:
         return
+    if not half and not _has_address(state):
+        said.asks.add("same_address")                       # the card shows the saved one already
+        return
+    if half:
+        said.asks.discard("forget_it")
+        state.bad_pincodes = 0                              # it was the new one's
     state.line1 = state.landmark = state.city = state.pincode = ""
     said.asks -= {"address", "pincode", "keep", "deliver", "change", "not_quite"}
     said.asks |= {"address_ok", "deliver"}
@@ -980,6 +1001,12 @@ def _full_address(state: State, parcel: Parcel) -> Address:
     return merge(saved, Address(state.line1, state.landmark, state.city, state.pincode))
 
 
+def _is_saved(address: Address, saved: Address) -> bool:
+    """They typed the address we already have. There is nothing to change in it."""
+    plain = lambda value: re.sub(r"[^\w]+", " ", value).strip().lower()
+    return plain(address.line1) == plain(saved.line1) and address.pincode == saved.pincode and plain(address.landmark) in ("", plain(saved.landmark))
+
+
 def _address_question(out: Decision, said: Reading, parcel: Parcel, serviceable) -> bool:
     """Asks for the first thing that is wrong or missing in the address. False if the address is complete."""
     state, pincode = out.state, said.address.pincode
@@ -1013,7 +1040,7 @@ def _address_question(out: Decision, said: Reading, parcel: Parcel, serviceable)
 def _proposal(state: State, parcel: Parcel) -> list[dict]:
     """What we know, as changes for the TMS. The address goes first, so the booking uses the right one."""
     changes = []
-    if _has_address(state):
+    if _has_address(state) and not _is_saved(_full_address(state, parcel), parcel.address):
         changes.append(_change("address", **asdict(_full_address(state, parcel))))
     if state.prepaid:
         changes.append(_change("prepaid", mode="prepaid"))

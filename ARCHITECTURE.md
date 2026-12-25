@@ -90,7 +90,7 @@ Kept-open connections; reads are retried with growing, random waits and obey `Re
 - What the agent says is fixed templates in four languages. The AI never answers a customer, so it cannot promise anything. A person's reply on the console passes a word filter for money promises before it goes out. The filter can miss unusual wording.
 - The desk can use the AI to translate: the customer's messages into English, and its own reply into the customer's language. Customer messages are masked first. A reply that holds a name, a phone number or an address is refused, not masked. A translation in which a number changed is thrown away, and a person reads every translated reply before sending it.
 - The CSV download holds no names, phones or addresses.
-- STOP is found by rules alone, never left to the AI. After it: one confirmation, then silence, for that phone number on all its parcels. If they write again, even START, a person sees it; the TMS has no way to undo an opt-out.
+- STOP is found by rules alone, never left to the AI. It stops the messages and nothing else: "I want nothing, stop" sends no parcel back, "send it back and stop" does both. After it: one confirmation, then silence, for that phone number on all its parcels. If they write again, even START, a person sees it; the TMS has no way to undo an opt-out.
 
 ## Why it is built this way
 | Choice | Instead of | Because |

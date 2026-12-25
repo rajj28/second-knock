@@ -71,11 +71,11 @@ SEND = phrases("""/(?:வைங்க|வைங்களேன்|வையு�
     भेज*, आओ, आना, आइए*, आइये*, आ जाओ, आ जाइए*, आ जाना, आएं, आएगा, लाओ, लाना, लाइए*, ले आओ, ला दो, दे दो, देना, दीजिए*, चाहिए*, रख*, ठीक*, सही, चलेगा*, कर दो, कीजिए*, कर देना, करना, करो, मिलूंगा*, मिलूंगी*, रहूंगा*, रहूंगी*, रहेंगे*, हूं, हां, ले लूंगा*, ले लूंगी*, सकते*, होगा,
     வா, வாங்க*, வாருங்*, வரவும்*, வரலாம்*, வர*, வந்து*, அனுப்பு*, அனுப்பி*, கொண்டு*, எடுத்து*, கொடு*, குடு*, தாருங்*, இருப்பேன்*, இருப்போம்*, இருக்கேன்*, சரி*, ஓகே*, பண்ணு*, பண்ணி*, செய்*, முடியும்*, வேண்டும்*, வேணும்*, பரவாயில்ல*, நல்ல*, டெலிவரி*, டெலிவர்*,
     va, vanga*, varunga*, varavum*, varalam*, vandhu*, vanthu*, anup*, kondu*, eduthu*, kudu*, kodu*, iruppen*, irupen*, irukken*, iruken*, sari*, seri*, pannu*, panidu*, pannidu*, mudiyum*, venum*, vendum*, nalla*, paravalla*""")
-RULED_OUT = phrases("""anupad*, anupath*, varadhing*, varathing*, varading*, cancel*, रद्द*, कैंसिल*, ரத்து*, கேன்சல்*, doesnt, dont, isnt, not possible, not good, not convenient, not fine, not ok, not okay, not suit*, doesnt work, does not work, wont work, will not work, dont come, do not come, dont send, do not send, dont deliver, do not deliver, dont bring, do not bring, dont want*, do not want*, not, cant*, cannot*, can not*, wont*, will not*, no, never, avoid, except, excluding, other than, instead of, rather than, apart from, skip, difficult*, mushkil*,
+RULED_OUT = phrases("""தேவையில்ல*, தேவை இல்ல*, theva illa*, thevai illa*, thevaillai, anupad*, anupath*, varadhing*, varathing*, varading*, cancel*, रद्द*, कैंसिल*, ரத்து*, கேன்சல்*, doesnt, dont, isnt, not possible, not good, not convenient, not fine, not ok, not okay, not suit*, doesnt work, does not work, wont work, will not work, dont come, do not come, dont send, do not send, dont deliver, do not deliver, dont bring, do not bring, dont want*, do not want*, not, cant*, cannot*, can not*, wont*, will not*, no, never, avoid, except, excluding, other than, instead of, rather than, apart from, skip, difficult*, mushkil*,
     nahi*, nahin*, nhi*, nai, mat, mt, na ana, ke alawa, ke siva, ke bajay*, ki jagah*, नहीं*, नही*, मत, न, के अलावा, के सिवा*, के बजाय*, की जगह*, मुश्किल*,
     வேண்டாம்*, வேணாம்*, முடியாது*, முடியல*, இல்லை, இல்ல, இல்லாம*, கூடாது*, வராதீ*, அனுப்பாதீ*, தவிர*, பதில்*, பதிலா*, கஷ்டம்*, vendam*, venam*, mudiyath*, mudiyadh*, illa, illai, ila, varath*, varadh*, thavira*, bathil*, badhil*, kashtam*""")
 _LEFT_WITH = re.compile(r" (?:pas|paas|pe|par|me|mein|yaha|yahan|waha|wahan|gate|guard|पास|पे|पर|में|यहां|वहां|गेट|गार्ड)(?: (?:ko|को|hi|ही))? (?:chhod|chod|छोड)[^ ]*")   # "guard ke paas chhod dena"
-_SKIP_IT = re.compile(r" (?:chhod|chod|छोड)[^ ]* ")
+_SKIP_IT = re.compile(r" (?:chhod|chod|छोड)[^ ]* (?!(?:[|] )?(?:(?:wo|vo|ye|yeh|woh|ise|usko|isko|mera|mere|ab|वो|ये|मेरे|मेरा|अब) )*(?:purana|purane|address|adress|pata|online|upi|cash|return|wapas|पुराना|पुराने|पता|पते|एड्रेस|ऑनलाइन|कैश|वापस) )")
 AWAY = phrases("""
 /(?<!guard )(?<!watchman )(?<!security )on duty/, duty hai*, duty h, duty lagi*, duty par*, duty pe, duty rahegi*, ड्यूटी है*, ड्यूटी लगी*, ड्यूटी पर*, ड्यूटी रहेगी*, டூட்டி, ட்யூட்டி, டியூட்டி, டூட்டில*, ட்யூட்டில*, duty iruk*,
 no one is home*, no one is at home*, nobody is home*, nobody is at home*, noone is home*, no one will be*, puja me*, pooja me*, पूजा में*,
@@ -320,10 +320,71 @@ def _number_said_plainly(text: str, original: str) -> tuple[str, str]:
     return " ".join(tokens), plain
 
 
+# "Friday evening, and don't call me": that "don't" says nothing about Friday evening.
+_SOMETHING_ELSE = re.compile(
+    r" (?:(?:pay|paying|(?:pata|पता)(?! (?:nahi|nahin|nhi|nai|na|नहीं|नही|ना) ))(?= )|(?:(?:wapas|wapis|vapas|vapis|waapas|waapis|vaapas|वापस|वापिस)(?! (?:nahi|nahin|nhi|nai|नहीं|नही) (?:a|आ))|return|cancel|refund|exchange|replace|call|phone|fone|kall|ring|bell|ghanti|doorbell|online|upi|gpay|paytm|phonepe|prepaid|cash|kaash|cod|payment|paisa|paise|"
+    r"money|change|chutta|address|adress|pincode|otp|parking|lift|elevator|link|message|msg|sms|whatsapp|jaldi|hurry|late|thiruppi|thirupi|thirumba|panam|kasu|mugavari|"
+    r"रिटर्न|कैंसिल|रद्द|रिफंड|कॉल|फोन|घंटी|बेल|ऑनलाइन|यूपीआई|कैश|नकद|पेमेंट|पैसे|पैसा|छुट्टे|पते|एड्रेस|पिनकोड|ओटीपी|पार्किंग|लिफ्ट|लिंक|मैसेज|जल्दी|"
+    r"ரிட்டர்ன்|திருப்பி|திரும்ப|கேன்சல்|ரத்து|கால்|போன்|ஃபோன்|பெல்|ஆன்லைன்|கேஷ்|பணம்|பணத்த|சில்லறை|அட்ரஸ்|முகவரி|ஓடிபி|பார்க்கிங்|லிஃப்ட்|லிங்க்|மெசேஜ்|லேட்|அவசர)[^ |]*"
+    r"|(?:that|this|same|us|uss|usi|wahi|wohi|उस|उसी|वही|andha|antha|anda|அந்த|அதே) (?:[^ |]+ )?(?:guy|boy|man|person|rider|driver|agent|fellow|ladk[^ |]*|aadmi|admi|band[ae]|लड़क[^ |]*|लडक[^ |]*|आदमी|पैय[^ |]*|payyan[^ |]*|paiyan[^ |]*|aal[^ |]*|ஆள[^ |]*|பையன[^ |]*)) ")
+_A_NO = re.compile(r" (?:no|not|dont|didnt|doesnt|cant|cannot|wont|never|without|nahi|nahin|nhi|nai|nahee|mat|mt|na|vend[^ |]*|vena[^ |]*|illa[^ |]*|kidayadhu|kidaiyadhu|matt?en|maat?ten|[^ |]*a[dt]h?(?:ing[ae]|eeng[ae]|e|a)|"
+                   r"नहीं|नही|मत|ना|न|बिना|வேண்ட[^ |]*|வேணா[^ |]*|இல்ல[^ |]*|மாட்ட[^ |]*|[^ |]*ாதீ[^ |]*|[^ |]*ாதே) ")
+_NEXT_PART = re.compile(r"(?<= )(?:[|]|and|aur|or|but|also|plus|lekin|magar|और|लेकिन|मगर|पर|aana|aanal|ஆனா|ஆனால்|மற்றும்)(?= )")
+
+
+# The same without a comma: "Friday evening don't call me", "kal shaam return mat karna". Not for cash, which may be missing just then.
+_RETURN = r"(?:(?:wapas|wapis|vapas|vapis|waapas|waapis|vaapas|वापस|वापिस)(?! (?:nahi|nahin|nhi|nai|नहीं|नही) (?:a|आ))|return|cancel|रिटर्न|कैंसिल|रद्द|ரிட்டர்ன்|திருப்பி|திரும்ப|கேன்சல்|ரத்து|thiruppi|thirupi|thirumba)"
+_OTHER = (r"(?:call|phone|fone|ring|bell|ghanti|doorbell|online|upi|gpay|prepaid|address|adress|otp|parking|lift|elevator|link|message|msg|jaldi|late|"
+          r"कॉल|फोन|घंटी|बेल|ऑनलाइन|एड्रेस|ओटीपी|पार्किंग|लिफ्ट|लिंक|मैसेज|जल्दी|கால்|போன்|ஃபோன்|பெல்|ஆன்லைன்|அட்ரஸ்|முகவரி|ஓடிபி|பார்க்கிங்|லிஃப்ட்|லிங்க்|மெசேஜ்|லேட்)")
+_NO_AFTER = (r"(?:nahi|nahin|nhi|nai|mat|mt|na|vend[^ |]*|vena[^ |]*|pan+a[dt]h[^ |]*|anup+a[dt]h[^ |]*|adik+a[dt]h[^ |]*|नहीं|नही|मत|ना|न|வேண்ட[^ |]*|வேணா[^ |]*|பண்ணாதீ[^ |]*|அனுப்பாதீ[^ |]*|அடிக்காதீ[^ |]*)")
+_NO_BEFORE = r"(?:no|dont|do not|cant|cannot|can not|wont|will not|never|no need to|not)(?: (?:to|the|my|me|a|any|give|make|pay|have|want|need|send|do|be|use|share|please|it|for|change))*"
+
+
+def _pair(topic: str) -> str:
+    return rf"(?:{topic}[^ |]*(?: [^ |~]+){{0,2}}? {_NO_AFTER}|{_NO_BEFORE} {topic}[^ |]*)(?= )"
+
+
+_NO_PAIR = re.compile(rf"(?<= )(?:{_pair(f'(?:{_RETURN}|{_OTHER})')}|(?:dont|do not|never) send (?:that|this|the same|same) [^ |]+(?: [^ |]+)?|(?:us|uss|usi|उस|उसी|andha|antha|அந்த) [^ |]+ (?:ko |को )?(?:mat|nahi|मत|नहीं)(?= ))")
+_NO_RETURN_FIRST = re.compile(rf"(?<= ){_pair(_RETURN)}")
+
+
+def _without_other_noes(text: str) -> str:
+    """Hides each part with a "no" about something else, if it names no day and no time itself."""
+    ends = [match.start() for match in _NEXT_PART.finditer(text)] + [len(text)]
+    start = 0
+    for end in ends:
+        part = f" {text[start:end].strip()} "
+        if _A_NO.search(part) and _SOMETHING_ELSE.search(part) and not AWAY.search(part):
+            named = _find(part)
+            if not named:
+                part = re.sub(r"[^ |]", "~", part)
+            else:
+                for pattern in (_NO_PAIR, _NO_RETURN_FIRST):
+                    pair = pattern.search(part, max(mention.end for mention in named) - 1 if pattern is _NO_PAIR else 0)
+                    if pair:
+                        part = part[:pair.start()] + re.sub(r"[^ ]", "~", pair.group()) + part[pair.end():]
+            left = len(text[start:end]) - len(text[start:end].lstrip())
+            body = part.strip()
+            text = text[:start + left] + body + text[start + left + len(body):]
+        start = end
+    return text
+
+
+# "5 ku mela" is "5 ke bad", and "8 ku maathunga" is "8 ko kar do".
+_KU_MELA = re.compile(r"(?<= )((?:1[0-2]|[1-9])(?: [03]0)?) (?:ku|kku|க்கு) (?:mela|mele|melae|mel|apram|appuram|aprom|apparam|மேல|மேலே|மேல்|அப்புறம்|அப்பறம்|பிறகு)(?= )")
+_KU_CHANGE = re.compile(r"(?<= )(?<!flat )(?<!door )(?<!house )(?<!no )(?<!number )(?<!block )(?<!floor )(?<!plot )(?<!நம்பர் )(?<!எண் )(\d{1,2}) (?:ku|kku|க்கு) (?:ma+t+h?[aiu][^ |]*|மாத்து[^ |]*|மாத்த[^ |]*|மாற்று[^ |]*|மாத்தி[^ |]*)(?= )")
+
+
+def _tamil_ku(text: str) -> str:
+    return _KU_CHANGE.sub(r"\1 ko kardo", _KU_MELA.sub(r"\1 ke bad", text))
+
+
 def read_when(words: Words, expecting: str = "") -> When:
-    text, plain = _number_said_plainly(words.text, Words(words.raw).text) if expecting in ("when", "confirm") else (words.text, "")
+    text, plain = _tamil_ku(words.text), ""
+    if expecting in ("when", "confirm"):
+        text, plain = _number_said_plainly(text, _tamil_ku(Words(words.raw).text))
     text = TYPING.sub(lambda m: " ".join("|" for _ in m.group().split()), _without_polite_no(text))
-    text = _NOT_SO.sub(r"\1 |", text)
+    text = _without_other_noes(_NOT_SO.sub(r"\1 |", text))
     text = _TIME_IN_NAME.sub("~ ~", text)
     for match in OTHERWISE.finditer(text):           # "Friday, if not then Saturday": two choices, the first one counts
         if _find(text[:match.start()]) and _find(" " + text[match.end():].lstrip()):

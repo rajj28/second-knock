@@ -16,8 +16,8 @@ FALSE_REFUSAL = phrases(rf"""
 /(?:rider|driver|delivery wale|courier wale|usne|unhone|boy) (?:ne )?(?:bola|kaha|likha|bataya|likh diya|bol diya)(?: ki)?(?: (?:maine|mene|main|customer|ne|parcel|delivery))* (?:mana|refuse|cancel|reject|inkar)(?: (?:kar|kr))? (?:kiya|kia|diya|dia)(?: (?:hai|tha|h))?(?: [|])? (?:par|pr|lekin|magar|but|jabki) (?:(?:maine|mene|main|aisa|to) )*(?:nahi|nahin|nhi|kab)(?: (?:kiya|kia|hua|bola|kaha|hai))*/,
 /(?:maine|mene|main|mai|hamne|humne) (?:(?:to|toh|kabhi|use|usko|isko|parcel|delivery|order) )*(?:mana|refuse|reject|inkar) (?:(?:hi|bhi|to) )?(?:nahi|nahin|nhi|kab) (?:kiya|kia)(?: (?:tha|hai|h))?/,
 /(?:मैंने|हमने|मैने) (?:(?:तो|कभी|पार्सल|डिलीवरी|ऑर्डर|उसे) )*(?:मना|रिफ्यूज|इनकार|इंकार|रिजेक्ट) (?:(?:ही|भी|तो) )?(?:नहीं|कब) (?:किया|की)(?: (?:था|थी|है))?/,
-/(?:naan|nan|nanga) (?:(?:parcel|delivery|order|venam|vendam|refuse|reject) )+(?:(?:nu|ah|a) )?(?:sollala|sollave illa|sollavey illa|pannala|pannave illa|pannavey illa)/,
-/(?:நான்|நாங்க|நாங்கள்) (?:(?:பார்சல்|டெலிவரி|ஆர்டர்|வேண்டாம்னு|வேணாம்னு|ரெஃப்யூஸ்|ரிஜெக்ட்) )+(?:சொல்லல|சொல்லவே இல்ல|சொல்லவேயில்ல|பண்ணல|பண்ணவே இல்ல|பண்ணவேயில்ல)/
+/(?:naan|nan|nanga|naanga) (?:(?:parcel|delivery|order) )*(?:venam|vendam|venanu|vendamnu|refuse|reject|return|cancel) (?:(?:nu|ah|a) )?(?:sollala|sollave illa|sollavey illa|pannala|pannave illa|pannavey illa)/,
+/(?:நான்|நாங்க|நாங்கள்) (?:(?:பார்சல்|டெலிவரி|ஆர்டர்) )*(?:வேண்டாம்னு|வேணாம்னு|ரெஃப்யூஸ்|ரிஜெக்ட்|ரிட்டர்ன்|கேன்சல்) (?:சொல்லல|சொல்லவே இல்ல|சொல்லவேயில்ல|பண்ணல|பண்ணவே இல்ல|பண்ணவேயில்ல)/
 """)
 
 # What happens if nobody is there to take it
@@ -88,7 +88,8 @@ RETURNED = phrases("""
 /(?:ரிட்டர்ன்|கேன்சல்|திருப்பி|ரத்து) (?:[^ |]+ )?(?:பண்ணிட்டீங்களா|பண்ணிட்டிங்களா|அனுப்பிட்டீங்களா|அனுப்பிட்டிங்களா|ஆயிடுச்சா|ஆகிடுச்சா|ஆச்சா)/,
 """)
 
-FIXED = phrases("""
+FIXED = phrases("""/(?:is )?(?:anything|something|nothing)(?: (?:is|has been|was|got))? (?:booked|fixed|scheduled|confirmed)(?: (?:yet|now|already|right|no|na|till now))*(?= (?:[|]|$))/, /(?:kuch|kuchh|kuch bhi|कुछ|कुछ भी) (?:(?:abhi|अभी|to|तो) )*(?:book|fix|confirm|बुक|फिक्स|कन्फर्म) (?:(?:to|तो|abhi|अभी) )*(?:nahi|nhi|नहीं|नही) (?:hua|huwa|hui|kiya|हुआ|हुई|किया)(?: (?:hai|h|na|abhi|है|ना|न|अभी))*(?= (?:[|]|$))/, /(?:ethuvum|edhuvum|எதுவும்) (?:book|fix|புக்) (?:aagala|aagalaya|agala|agalaiya|pannala|ஆகல|ஆகலையே|பண்ணல|பண்ணலையே)(?: (?:la|ல|தானே|dhane|thane))*(?= (?:[|]|$))/,
+
 /(?:did|have|has) (?:you|u|they) (?:already )?(?:book|booked|confirm|confirmed|schedule|scheduled|fix|fixed|arrange|arranged)(?: (?:it|the|my|a|this|delivery|visit|slot|already|yet|or not))*/,
 /(?:book|confirm|fix|schedule|arrange) (?:panniteengala|panitingala|panniteengla|pannitingala|ayiducha|aagiducha|ayducha|aayiducha|achha|acha)/, /(?:புக்|கன்ஃபார்ம்|கன்பார்ம்|ஃபிக்ஸ்) (?:பண்ணிட்டீங்களா|பண்ணிட்டிங்களா|ஆயிடுச்சா|ஆகிடுச்சா|ஆச்சா)/,
 /(?:book|booking|confirm|schedule)(?: (?:ho|kar|kr))* (?:gaya|gya|gayi|diya|dia)(?: (?:hai|h))? (?:kya|ya nahi)/, /kya (?:book|booking|confirm|schedule)(?: (?:ho|kar|kr))* (?:gaya|gya|gayi|diya|dia)(?: (?:hai|h))?/,

@@ -171,6 +171,27 @@ After this round we tried nearly 500 short sentences at the two moments where a 
 booked a visit, and "did you send it back" had confirmed a return. Both lists are tests now: `tests/phrases/not_a_yes.txt` and `tests/phrases/a_yes.txt`. We also asked it 93
 everyday questions ("which courier?", "what if I am not home?", "can I collect it?"); more than a third got no answer, a wrong one or the wrong language. They are in `tests/test_everyday.py`.
 
+**Fourth round (25 December, 60 new customers, four new players, dated 5 January).**
+
+| | Chats | The TMS says exactly what the card says | Players' own verdict: got what they wanted |
+|---|---|---|---|
+| English | 15 | 14 | 14 |
+| Hinglish | 15 | 14 | 13, 1 unsure |
+| Hindi | 15 | 13 | 13 |
+| Tamil | 15 | 12 | 13 |
+| **All, at first sight** | **60** | **53 (88%)** | **53** |
+
+None was booked twice. Three of the seven wanted another day after the booking, which a person does. The other four were changes nobody asked for:
+
+- "I don't want anything, stop messaging me" opted the customer out and also sent the parcel back. STOP now only stops the messages. The parcel goes back only when the customer says so in words, and the desk sees that the customer refused it.
+- "Use my old address", after a new one was refused, wrote the old address again as if it were new.
+- "Ok, I understand", answered to "Shall we send it back?", counted as a yes.
+
+After the fixes 57 of the 60 are right, and the other three are the day changes. Then we stopped collecting sentences and generated them: a day and an evening, plus a "no" about something else ("Friday evening, don't call me"),
+1,980 of them, and nearly 5,000 ways to turn down online payment. Of those 5,000, 3,190 got a wrong answer: "link venam" (no link needed) was often taken for "I don't want the parcel", and we asked whether to send it back; others showed the online payment again. Nothing would have been written
+without a yes, but it was the wrong question. One shared pattern now reads "no X" for a call, a refund, a time slot, an address or a way of paying (`_refused` in `app/agent/words.py`), and 12 of the 5,000 are left.
+The short version is in `tests/test_what_no_means.py`.
+
 ## Does the AI help? (24 and 25 December)
 The third round was played twice before any fix: with the word rules alone, and with Gemini 3.5 Flash-Lite reading every message as well.
 

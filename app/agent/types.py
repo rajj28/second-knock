@@ -70,6 +70,7 @@ class Reading:
     off_topic: bool = False
     language: str = "en"
     source: str = "rules"                  # rules | model
+    names_return: bool = False             # "send it back", "cancel it": more than "I don't want anything"
     plain_number: str = ""                 # "24" in "yes 24": a day, unless the address we showed has a 24
 
 
