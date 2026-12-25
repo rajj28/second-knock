@@ -92,6 +92,9 @@ def _decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[
         return _stop(out, said, parcel, serviceable)
     if state.stranger or "wrong_number" in said.asks:
         return _stranger(out)
+    if _cancels_booking(state, said):
+        out.events.append(("CANCEL_BOOKING", {}))
+        return _to_desk(out, "cancel_booked", "The customer wants to cancel a delivery that is already booked", state.booked)
     if "other_parcel" in said.asks:
         return _to_desk(out, "other_parcel", "The customer wrote about another parcel")
     if "damaged" in said.asks:
@@ -195,7 +198,10 @@ def _stop(out: Decision, said: Reading, parcel: Parcel, serviceable) -> Decision
     """Opt out. First comes what this same message clearly asks for: "send it Friday evening and stop messaging me"."""
     state, wishes = out.state, _agreed_to(out.state, said)
     refused = not wishes and "return" in said.asks and not state.returned
-    if refused and said.names_return and "rto" in parcel.allowed:
+    not_theirs = state.stranger or "wrong_number" in said.asks   # the parcel is for somebody else to decide about
+    if not_theirs:
+        wishes = []
+    elif refused and said.names_return and "rto" in parcel.allowed:
         wishes = [_return_change(said)]
     elif not wishes and not refused and (said.day and said.slot or "deliver" in said.asks and (said.day or said.slot) or said.asks & {"address", "prepaid"}):
         trial = Decision(copy.deepcopy(state))
@@ -205,7 +211,8 @@ def _stop(out: Decision, said: Reading, parcel: Parcel, serviceable) -> Decision
     out.writes = wishes + [_change("opt_out")]
     out.status, out.because = "opted_out", "The customer asked us to stop"
     if refused and not wishes:                              # "I want nothing, stop messaging": a return cannot be undone, and we can no longer ask
-        out.because += " and does not want the parcel. They never agreed to a return, so none is booked"
+        out.because += ". The number may belong to someone else, so the parcel is not touched" if not_theirs else \
+            " and does not want the parcel. They never agreed to a return, so none is booked"
         out.events.append(("REFUSED_AT_STOP", {}))
     return out
 
@@ -505,6 +512,17 @@ def _way_in(state: State, said: Reading) -> None:
         state.note = "; ".join(part for part in (state.note, f"Customer adds: {way_in}") if part)
         said.asks.discard("address")
         said.address = Address()
+
+
+def _cancels_booking(state: State, said: Reading) -> bool:
+    """"Cancel that booking" is about the day and not about the parcel. No tool of the TMS takes a booking back, so a person has to."""
+    cancels = "cancel_booking" in said.asks or "no_visit" in said.asks
+    said.asks.discard("cancel_booking")
+    if not cancels or not state.booked:
+        return False
+    said.asks -= {"return", "not_yet", "no_visit", "later"}
+    another = said.day and said.day.isoformat() != state.booked.get("date") or said.slot and said.slot != state.booked.get("slot")
+    return not another                                      # "cancel the 9th, come on the 11th" is a change
 
 
 def _change_of_booking(out: Decision, said: Reading) -> bool:

@@ -197,7 +197,7 @@ def run(final: bool = False) -> tuple[dict, dict]:
         for name, answers in waiting.items():
             results[name] = list(answers)
     report = {"run_at": datetime.now(clock.IST).isoformat(timespec="seconds"),
-              "reader": settings.model if settings.model_enabled else "word rules, no AI",
+              "reader": " + ".join(settings.models) or "word rules, no AI",
               "sets": [summary(test_set, results[test_set["name"]]) for test_set in sets],
               "first_sight": [{"name": name, "total": total, "correct": correct} for name, total, correct in FIRST_SIGHT],
               "played_live": [{"name": name, "total": total, "correct": correct} for name, total, correct in PLAYED_LIVE], "cost": cost(results[sets[0]["name"]])}

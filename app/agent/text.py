@@ -32,7 +32,7 @@ def clean(raw: str) -> str:
     return re.sub(r"\b([ap])\. ?m\b\.?", r"\1m", text, flags=re.IGNORECASE)
 
 
-_SHORT_FORMS = {"nhi": "nahi", "nahin": "nahi", "नही": "नहीं", "हु": "हूं"}
+_SHORT_FORMS = {"wat": "what", "wats": "whats", "wer": "where", "wen": "when", "nhi": "nahi", "nahin": "nahi", "नही": "नहीं", "हु": "हूं"}
 
 
 def plain(word: str) -> str:
@@ -50,6 +50,10 @@ def _fix_typo(word: str) -> str:
     return close[0] if close else word
 
 
+# "y it was not delivered": a question. "y" alone, or before a comma, is a yes.
+_Y_FOR_WHY = re.compile(r"(?<= )y(?= (?:it|is|was|were|did|didnt|not|no|u|you|are|arent|my|the|this|so|always|again|he|they|nobody|dont|havent|hasnt|late|delay)(?: ))")
+
+
 @lru_cache(maxsize=64)      # one message is looked at about twenty times while we answer it
 def _split(raw: str) -> tuple[str, str, tuple]:
     """The cleaned message, its words as one text, and where each word sits in the cleaned message."""
@@ -61,7 +65,8 @@ def _split(raw: str) -> tuple[str, str, tuple]:
         if word:
             words.append(word)
             spans.append(match.span())
-    return text, " " + " ".join(words) + " ", tuple(spans)
+    joined = _Y_FOR_WHY.sub("why", " " + " ".join(words) + " ")
+    return text, joined, tuple(spans)
 
 
 class Words:

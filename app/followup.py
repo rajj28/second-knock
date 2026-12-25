@@ -7,6 +7,7 @@ from sqlalchemy import select
 from app import clock, store
 from app.agent import turn
 from app.agent.types import COURIER_NOTES
+from app.voice import flow
 
 log = logging.getLogger(__name__)
 
@@ -65,6 +66,9 @@ def _ring(conversation_id: str) -> None:
         chat.called_at = clock.now()
         db.add(store.Call(conversation_id=chat.id, carrier="browser", created_at=clock.now()))
         store.log_event(db, chat.tenant_id, chat.awb, "CALL_STARTED", chat.id, carrier="browser")
+        brand, language, listens = db.get(store.Ndr, chat.ndr_id).brand, chat.language, chat.channel == "web"
+    if listens:                                      # nobody hears the calls to simulated customers
+        flow.record_ahead(brand, language)
 
 
 def _hand_to_desk(conversation_id: str) -> None:

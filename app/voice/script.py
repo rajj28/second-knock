@@ -37,8 +37,8 @@ LINES = {
     "ta": {
         "intro": "வணக்கம். இது {brand} டெலிவரி பிரிவில் இருந்து வரும் தானியங்கி அழைப்பு.",
         "failed": "உங்கள் பார்சலை டெலிவரி செய்ய முடியவில்லை.",
-        "offer": "{when} டெலிவரிக்கு {digit} ஐ அழுத்தவும்.",
-        "rest": "ஒருவரிடம் பேச 3 ஐ அழுத்தவும். எல்லா செய்திகளையும் அழைப்புகளையும் நிறுத்த 9 ஐ அழுத்தவும்.",
+        "offer": "{when} டெலிவரிக்கு {digit} அழுத்தவும்.",
+        "rest": "ஒருவரிடம் பேச மூன்றை அழுத்தவும். எல்லா செய்திகளையும் அழைப்புகளையும் நிறுத்த ஒன்பதை அழுத்தவும்.",
         "again": "மன்னிக்கவும், உங்கள் பதில் கிடைக்கவில்லை.",
         "goodbye": "எந்தத் தேர்வும் கிடைக்கவில்லை. நீங்கள் எப்போது வேண்டுமானாலும் சாட்டில் பதில் அளிக்கலாம். வணக்கம்.",
         "booked": "உங்கள் டெலிவரி {when} அன்று பதிவு செய்யப்பட்டது. வணக்கம்.",
@@ -63,8 +63,11 @@ def say(key: str, language: str, **words) -> dict:
     return {"text": LINES[language][key].format(**words), "lang": LOCALE[language], "audio": None}
 
 
+TAMIL_KEYS = {1: "ஒன்றை", 2: "இரண்டை"}        # "1 ஐ" is read as two words
+
+
 def menu(offers: list[dict], language: str) -> list[dict]:
-    lines = [say("offer", language, digit=n, when=when(offer, language)) for n, offer in enumerate(offers, 1)]
+    lines = [say("offer", language, digit=TAMIL_KEYS[n] if language == "ta" else n, when=when(offer, language)) for n, offer in enumerate(offers, 1)]
     return lines + [say("rest", language)]
 
 

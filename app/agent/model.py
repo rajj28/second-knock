@@ -1,7 +1,8 @@
 """The AI reads each customer message after our rules did. It only reads: it never writes to the customer or to the TMS.
 
 It sees the message with names, numbers and addresses hidden (safety.for_model) and answers in a fixed form.
-combine() decides what of that counts. No answer within six seconds, no key or no budget left: the rules do it alone.
+combine() decides what of that counts. If one provider fails or has no calls
+left, the next one is asked. No answer from any of them: the rules do it alone.
 """
 import json
 import logging
@@ -11,21 +12,26 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import date, datetime, timedelta
 
+import httpx
 from sqlalchemy import func, select
 
 from app import clock, store
 from app.agent import everyday
-from app.agent.types import SLOTS, Parcel, Reading, State
-from app.config import settings
+from app.agent.types import COURIER_NOTES, SLOTS, Parcel, Reading, State
+from app.config import provider, settings
 from app.safety import HIDDEN
 
 log = logging.getLogger("second-knock")
 
-SECONDS = 6
+SECONDS = 6                 # for one provider
 DAYS_SHOWN = 14
 USD_INR = 92.82
+SARVAM = "https://api.sarvam.ai/v2/chat/completions"
+NO_THINKING = {"sarvam": {"reasoning_effort": None}, "deepseekv4.1": {"reasoning_effort": "none"}}       # gemma4 does not think unless asked
 PRICES = {  # US dollars per million tokens, in and out. December 2026
-    "claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-6": (2, 10), "claude-opus-5-6": (4, 20), "gemini-3.5-flash-lite": (0.30, 2.50)}
+    "claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-6": (2, 10), "claude-opus-5-6": (4, 20), "gemini-3.5-flash-lite": (0.30, 2.50),
+    "gemma4": (35 / USD_INR, 90 / USD_INR), "sarvam-105b": (10 / USD_INR, 25 / USD_INR),        # Sarvam has its prices in rupees
+    "deepseekv4.1-flash-1017-interactive": (25 / USD_INR, 105 / USD_INR)}
 
 ASKS = {
     "deliver": "bring the parcel, in general or at a time",
@@ -61,7 +67,11 @@ ASKS = {
 # What the rules saw stays, even if the AI does not mention it: a complaint must not get lost, and some have no word above.
 KEPT = {"address", "old_address", "not_quite", "pincode", "address_ok", "no_landmark", "other_parcel", "discount", "wrong_number", "received", "exchange", "only_day", "none_works",
         "send_link", "missing", "extra_money", "rude", "collect", "bereaved", "upset", "not_then", "all_day", "no_bell", "in_person", "language", "other_language", "earlier", "day_later", "last_day", "soonest", "change", "forget_it",
-        "not_yet", "not_that", "else_return", "that_address", "no_visit", "cancel_visit", "drop_notes", "ring", "nobody_else", "repeat", "unfinished", "date_first", "complaint", "keep", "go_ahead", "weekday_today", "home_no", "bare_no", "refund"}
+        "not_yet", "not_that", "cancel_booking", "day_earlier", "else_return", "that_address", "no_visit", "cancel_visit", "drop_notes", "ring", "nobody_else", "repeat", "unfinished", "date_first", "complaint", "keep", "go_ahead", "weekday_today", "home_no", "bare_no", "refund"}
+# On a short message the AI may add these wishes, unless the rules found one of FINAL. It may add a question next to LEAVES_ROOM.
+ADDS = {"call_first", "missed_it", "someone_else", "address", "discount", "damaged", "nobody_came", "later", "desk"}
+FINAL = {"return", "not_ordered", "wrong_number", "received", "desk", "no_visit", "cancel_visit", "cancel_booking"}
+LEAVES_ROOM = {"deliver", "thanks", "anytime", "soonest", "later", "go_ahead", "missed_it"}
 QUESTIONS = {
     "item": "what is in the parcel", "amount": "how much they have to pay", "when": "when it will come", "hour": "at what exact time the courier comes", "why": "why it was not delivered",
     "who": "who we are, or whether this is a fraud", "open_box": "may they open it before paying", "where": "where the parcel is now",
@@ -115,9 +125,9 @@ abusive: true if they insult or threaten us.
 off_topic: true if the message has nothing to do with the parcel."""
 
 _pool = ThreadPoolExecutor(16, "model")
-_client = None
-_failures = 0               # in a row
-_rest_until = 0.0           # after two failures in a row we leave the provider alone for a while
+_clients = {}               # one for each provider
+_failures = {}              # in a row, for each model
+_rest_until = {}            # after two failures in a row we leave a model alone for a while
 
 
 TRANSLATE = f"""You translate chat messages from customers in India about a parcel into plain English, for a support person. \
@@ -134,23 +144,27 @@ SPOKEN = {"hi": "Hindi in Devanagari letters, with the polite aap.", "hinglish":
 REPLY = {"type": "object", "additionalProperties": False, "required": ["translation"], "properties": {"translation": {"type": "string"}}}
 
 
-def available(channel: str = "") -> bool:
+def available(channel: str = "") -> list[str]:
+    """The models we may ask now, the first choice first."""
     # Simulated customers say what our samples say: they would only use up the day's limit.
-    if channel == "simulated" or not settings.model_enabled or time.monotonic() < _rest_until:
-        return False
+    if channel == "simulated" or not settings.models:
+        return []
     share = 1 if channel == "eval" else 0.6         # visitors cannot use up what the test hooks need
     now = clock.now().astimezone(clock.IST)
     midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
-    mine = store.ModelCall.model.not_like("bulbul%")         # the voice of the call has a limit of its own
+    call = store.ModelCall
     with store.session() as db:
-        spent = db.scalar(select(func.sum(store.ModelCall.cost_inr)).where(store.ModelCall.at >= midnight, mine)) or 0
-        last_minute = db.scalar(select(func.count()).where(store.ModelCall.at > now - timedelta(seconds=60), mine))
-    return spent < settings.model_daily_limit_inr * share and last_minute < settings.model_calls_per_minute * share
+        spent = db.scalar(select(func.sum(call.cost_inr)).where(call.at >= midnight, call.model.not_like("bulbul%"))) or 0     # the voice has its own limit
+        last_minute = dict(db.execute(select(call.model, func.count()).where(call.at > now - timedelta(seconds=60)).group_by(call.model)).all())
+    if spent >= settings.model_daily_limit_inr * share:
+        return []
+    return [name for name, limit in settings.models.items()
+            if last_minute.get(name, 0) < limit * share and time.monotonic() >= _rest_until.get(name, 0)]
 
 
-def read(shown: str, state: State, parcel: Parcel, conversation_id: str | None = None) -> dict | None:
+def read(shown: str, state: State, parcel: Parcel, conversation_id: str | None = None, channel: str = "") -> dict | None:
     """The filled-in form, or None. shown is the message with everything private hidden."""
-    return _call(_checked, conversation_id, SECONDS, _situation(shown, state, parcel))
+    return _call(_checked, conversation_id, SECONDS, channel, _situation(shown, state, parcel))
 
 
 def translate(shown: list[str], conversation_id: str | None = None) -> list[str] | None:
@@ -161,7 +175,7 @@ def translate(shown: list[str], conversation_id: str | None = None) -> list[str]
             raise ValueError("not one translation for each message")
         return english
 
-    return _call(checked, conversation_id, 2 * SECONDS, json.dumps(shown, ensure_ascii=False), TRANSLATE, ENGLISH)
+    return _call(checked, conversation_id, 2 * SECONDS, "", json.dumps(shown, ensure_ascii=False), TRANSLATE, ENGLISH)
 
 
 def translate_reply(text: str, language: str, conversation_id: str | None = None) -> str | None:
@@ -172,25 +186,33 @@ def translate_reply(text: str, language: str, conversation_id: str | None = None
             raise ValueError("not the same message")
         return said
 
-    return _call(checked, conversation_id, 2 * SECONDS, text, TRANSLATE_REPLY + SPOKEN[language], REPLY)
+    return _call(checked, conversation_id, 2 * SECONDS, "", text, TRANSLATE_REPLY + SPOKEN[language], REPLY)
 
 
-def _call(check, conversation_id: str | None, seconds: float, *question):
-    """One call with a time limit, and its cost in the books. None if the provider did not give a usable answer."""
-    global _failures, _rest_until
+def _call(check, conversation_id: str | None, seconds: float, channel: str, *question):
+    """The first usable answer, or None: a slow, full or broken provider must never stop a chat."""
+    for name in available(channel):
+        answer = _try(name, check, conversation_id, seconds, *question)
+        if answer is not None:
+            return answer
+    return None
+
+
+def _try(name: str, check, conversation_id: str | None, seconds: float, *question):
+    """One call with a time limit, and its cost in the books."""
     started, answer, tokens = time.monotonic(), None, (0, 0)
     try:
-        text, *tokens = _pool.submit(_ask, *question).result(timeout=seconds)
+        text, *tokens = _pool.submit(_ask, name, *question).result(timeout=seconds)
         answer = check(json.loads(text))
-        _failures = 0
-    except Exception as error:          # a slow, full or broken provider must never stop a chat
-        _failures += 1
-        if _failures > 1:
-            _failures, _rest_until = 0, time.monotonic() + 20
-        log.warning("AI: %s, so we go on without it", type(error).__name__)
-    price_in, price_out = PRICES.get(settings.model, PRICES["claude-opus-5-6"])
+        _failures[name] = 0
+    except Exception as error:
+        _failures[name] = _failures.get(name, 0) + 1
+        if _failures[name] > 1:
+            _failures[name], _rest_until[name] = 0, time.monotonic() + 20
+        log.warning("AI: %s from %s, so we go on without it", type(error).__name__, name)
+    price_in, price_out = PRICES.get(name, PRICES["claude-opus-5-6"])
     with store.session() as db:
-        db.add(store.ModelCall(conversation_id=conversation_id, model=settings.model, ok=answer is not None, input_tokens=tokens[0],
+        db.add(store.ModelCall(conversation_id=conversation_id, model=name, ok=answer is not None, input_tokens=tokens[0],
                                output_tokens=tokens[1], ms=round(1000 * (time.monotonic() - started)),
                                cost_inr=(tokens[0] * price_in + tokens[1] * price_out) / 1e6 * USD_INR))
     return answer
@@ -217,16 +239,42 @@ def combine(rules: Reading, form: dict) -> Reading:
     if said.reply == "yes" and rules.reply != "yes":
         against = rules.doubt or rules.reply == "no" or rules.question or rules.asks & {"return", "not_ordered", "desk", "wrong_number"}
         said.reply = "" if against else "yes"
-    elif not said.reply and rules.reply == "yes" and not (wishes or said.question or said.abusive or said.off_topic):
-        said.reply = "yes"
-    said.stop = rules.stop or (form["stop"] and not (wishes or said.asks))
+    elif not said.reply and rules.reply == "yes" and not (against_a_yes(said) or said.question not in ("", rules.question) or said.abusive or said.off_topic):
+        said.reply = "yes"                             # "yes, send it, my flatmate takes it": another day or time is seen by decide.py
+    said.stop = rules.stop or (form["stop"] and not (wishes or said.asks or form["abusive"]))       # "chup raho yaar" is no opt-out
     return said
+
+
+def fill_gaps(rules: Reading, form: dict, state: State) -> Reading:
+    """A short message that the rules understood: what they found stands, and the AI only adds what they left empty."""
+    ai = combine(rules, form)
+    said = replace(rules, source="both", asks=set(rules.asks))
+    if "return" in said.asks and "discount" in ai.asks and "return" not in form["asks"]:
+        said.asks = said.asks - {"return"} | {"discount"}                      # "give some money back for the delay"
+    if state.asked in ("when", "confirm") and not (said.reply == "yes" or said.asks & FINAL):
+        said.asks |= ai.asks & ADDS - ({"missed_it"} if "not_then" in said.asks else set())
+        if not (said.earliest or said.not_days or said.not_slots):
+            card = (state.day, state.slot) if state.asked == "confirm" else ("", "")     # the AI likes to repeat our card
+            if ai.day and not said.day and ai.day.isoformat() != card[0]:
+                said.day = ai.day
+            if ai.slot and not said.slot and ai.slot != card[1]:
+                said.slot = ai.slot
+    if ai.question not in ("", "other", "nothing_more") and not said.question and said.reply != "yes" and not rules.asks - LEAVES_ROOM:
+        said.question, said.asks = ai.question, said.asks - {"later", "go_ahead"}
+    if state.asked == "confirm" and ai.reply == "yes" and not said.reply:
+        said.reply = "yes"
+    return said
+
+
+def against_a_yes(said: Reading) -> bool:
+    """They want something other than the visit on the card, or a note for the courier."""
+    return bool(said.not_days or said.not_slots or said.asks - {"thanks", "deliver", "address_ok", "go_ahead"} - set(COURIER_NOTES))
 
 
 def warm_up() -> None:
     """Loading the provider's library takes seconds, so it happens at the start of the server and not in the first chat."""
-    if settings.model_enabled:
-        _connect()
+    for name in settings.models:
+        _connect(provider(name))
 
 
 # --- The question ------------------------------------------------------------------------------------------------
@@ -253,39 +301,58 @@ def _question(state: State) -> str:
             }.get(state.asked, "None.")
 
 
-# --- The provider: Claude or Gemini, whichever key is set ------------------------------------------------------------
+# --- The provider: Gemini, Sarvam or Claude, see MODEL ------------------------------------------------------------
 
-def _connect():
-    global _client
-    if _client is None and settings.model.startswith("gemini"):
-        from google import genai
-        _client = genai.Client(api_key=settings.gemini_api_key)
-    elif _client is None:
-        import anthropic
-        _client = anthropic.Anthropic(api_key=settings.anthropic_api_key, timeout=SECONDS, max_retries=0)
-    return _client
+def _connect(who: str):
+    if who not in _clients:
+        if who == "google":
+            from google import genai
+            _clients[who] = genai.Client(api_key=settings.gemini_api_key)
+        elif who == "sarvam":
+            _clients[who] = httpx.Client(timeout=2 * SECONDS, headers={"api-subscription-key": settings.sarvam_api_key})
+        else:
+            import anthropic
+            _clients[who] = anthropic.Anthropic(api_key=settings.anthropic_api_key, timeout=2 * SECONDS, max_retries=0)
+    return _clients[who]
 
 
-def _ask(question: str, system: str = SYSTEM, form: dict = FORM) -> tuple[str, int, int]:
+def _ask(name: str, question: str, system: str = SYSTEM, form: dict = FORM) -> tuple[str, int, int]:
     """Returns the form as JSON text and the tokens we pay for, in and out."""
-    client = _connect()
-    if settings.model.startswith("gemini"):
-        from google.genai import types
-        answer = client.models.generate_content(model=settings.model, contents=question, config=types.GenerateContentConfig(
-            system_instruction=system, response_mime_type="application/json", response_json_schema=form, max_output_tokens=2000,
-            thinking_config=types.ThinkingConfig(thinking_level="minimal"),
-            http_options=types.HttpOptions(timeout=10_000, retry_options=types.HttpRetryOptions(attempts=1))))
-        used = answer.usage_metadata
-        return answer.text or "", used.prompt_token_count or 0, (used.candidates_token_count or 0) + (used.thoughts_token_count or 0)
-    answer = client.messages.create(model=settings.model, max_tokens=2000, system=system, messages=[{"role": "user", "content": question}],
-                                    output_config={"effort": "low", "format": {"type": "json_schema", "schema": form}})
+    return {"google": _ask_google, "sarvam": _ask_sarvam, "anthropic": _ask_anthropic}[provider(name)](name, question, system, form)
+
+
+def _ask_google(name: str, question: str, system: str, form: dict) -> tuple[str, int, int]:
+    client = _connect("google")
+    from google.genai import types
+    answer = client.models.generate_content(model=name, contents=question, config=types.GenerateContentConfig(
+        system_instruction=system, response_mime_type="application/json", response_json_schema=form, max_output_tokens=2000,
+        thinking_config=types.ThinkingConfig(thinking_level="minimal"),
+        http_options=types.HttpOptions(timeout=10_000, retry_options=types.HttpRetryOptions(attempts=1))))
+    used = answer.usage_metadata
+    return answer.text or "", used.prompt_token_count or 0, (used.candidates_token_count or 0) + (used.thoughts_token_count or 0)
+
+
+def _ask_anthropic(name: str, question: str, system: str, form: dict) -> tuple[str, int, int]:
+    answer = _connect("anthropic").messages.create(model=name, max_tokens=2000, system=system, messages=[{"role": "user", "content": question}],
+                                                   output_config={"effort": "low", "format": {"type": "json_schema", "schema": form}})
     if answer.stop_reason != "end_turn":
         raise ValueError(f"no usable answer: {answer.stop_reason}")
     text = next(block.text for block in reversed(answer.content) if block.type == "text")
     return text, answer.usage.input_tokens, answer.usage.output_tokens
 
 
-# --- The answer --------------------------------------------------------------------------------------------------
+def _ask_sarvam(name: str, question: str, system: str, form: dict) -> tuple[str, int, int]:
+    answer = _connect("sarvam").post(SARVAM, json={
+        "model": name, "messages": [{"role": "system", "content": system}, {"role": "user", "content": question}],
+        "temperature": 0, "max_tokens": 2000, **NO_THINKING.get(name.split("-")[0], {}),
+        "response_format": {"type": "json_schema", "json_schema": {"name": "reading", "strict": True, "schema": form}}})
+    answer.raise_for_status()
+    said = answer.json()
+    choice, used = said["choices"][0], said["usage"]
+    if choice["finish_reason"] != "stop":
+        raise ValueError(f"no usable answer: {choice['finish_reason']}")
+    return choice["message"]["content"] or "", used["prompt_tokens"], used["completion_tokens"]
+
 
 def _checked(form: dict) -> dict:
     """The provider promises the right form. We look anyway: a wrong value would end up in a booking."""

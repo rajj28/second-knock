@@ -14,7 +14,7 @@ TITLES = {
     "WRITE_REJECTED": "TMS refused the change", "PINCODE_REJECTED": "Pincode could not be used",
     "SENT_TO_DESK": "Sent to the desk", "TAKEN_OVER": "A person took over", "HANDED_BACK": "Handed back to the agent",
     "OPTED_OUT": "Customer asked us to stop", "REFUSED_AT_STOP": "Refused the parcel while stopping: no return was booked", "RESOLVED": "Resolved", "CLOSED": "Closed",
-    "NOBODY_CAME": "Customer says nobody came to deliver", "UPSET": "Customer is upset about the service", "MISSING_PARCEL": "Marked as delivered, but the customer does not have it",
+    "NOBODY_CAME": "Customer says nobody came to deliver", "UPSET": "Customer is upset about the service", "CANCEL_BOOKING": "Customer wants to cancel the booked delivery", "MISSING_PARCEL": "Marked as delivered, but the customer does not have it",
     "EXTRA_MONEY": "Customer says the rider asked for extra money", "RUDE_RIDER": "Customer says the rider was rude",
     "COMPLAINT": "Customer wants a complaint noted", "TOLD_TO_COLLECT": "Customer says the rider told them to fetch the parcel", "DELIVERY_FAILED": "Courier marked the delivery as failed",
     "REATTEMPT_SCHEDULED": "Courier booked a new delivery attempt", "ADDRESS_UPDATED": "Courier updated the address",

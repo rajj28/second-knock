@@ -7,7 +7,7 @@ from sqlalchemy import select
 from app import clock, store
 from app.agent import turn
 from app.agent.calendar import next_slots
-from app.voice import script
+from app.voice import sarvam, script
 
 log = logging.getLogger(__name__)
 _lock = threading.Lock()  # a key pressed twice at once must reach turn.press only once
@@ -29,6 +29,16 @@ def _load(db, call_id: str):
     return call, db.get(store.Conversation, call.conversation_id)
 
 
+def _opening(brand: str, offers: list[dict], language: str) -> list[dict]:
+    return [script.say("intro", language, brand=brand), script.say("failed", language)] + script.menu(offers, language)
+
+
+def record_ahead(brand: str, language: str) -> None:
+    """Starts the recordings while the phone rings, so that nobody waits for the voice after picking up."""
+    offers, language = next_slots(2), script.voice_language(language)
+    sarvam.voiced(_opening(brand, offers, language) + script.may_follow(offers, language))
+
+
 def answer(call_id: str) -> dict:
     """Pick up. The offers are saved, so key 1 means the same day even after midnight."""
     with store.session() as db:
@@ -47,8 +57,7 @@ def answer(call_id: str) -> dict:
                           "language": script.voice_language(chat.language), "misses": 0}
         call.status = "answered"
         offers, language = call.offer["offers"], call.offer["language"]
-    lines = [script.say("intro", language, brand=brand), script.say("failed", language)]
-    return {"lines": lines + script.menu(offers, language), "keys": script.keys(offers, language),
+    return {"lines": _opening(brand, offers, language), "keys": script.keys(offers, language),
             "may_follow": script.may_follow(offers, language)}
 
 

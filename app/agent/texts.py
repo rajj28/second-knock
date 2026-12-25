@@ -255,6 +255,15 @@ TEXTS = {
         "इसलिए हमने यह आगे दे दिया है। वे आपको यहीं लिखेंगे।",
         "உங்கள் டெலிவரி இன்னும் பதிவில் உள்ளது: {when}. நீங்கள் கேட்டது: {wish}. பதிவான டெலிவரியை ஒருவரால் மட்டுமே மாற்ற "
         "முடியும், அதனால் இதை எங்கள் குழுவிடம் ஒப்படைத்துள்ளோம். அவர்கள் உங்களுக்கு இங்கேயே எழுதுவார்கள்."),
+    "cancel_booked": (
+        "Your delivery is still booked: {when}. Only a person can cancel a booked delivery, so we have passed this on. "
+        "They will write to you here.",
+        "Aapki delivery abhi bhi book hai: {when}. Booked delivery ko sirf ek person cancel kar sakta hai, isliye humne yeh "
+        "aage de diya hai. Woh aapko yahin likhenge.",
+        "आपकी डिलीवरी अभी भी बुक है: {when}। बुक हो चुकी डिलीवरी को सिर्फ़ एक व्यक्ति रद्द कर सकता है, इसलिए हमने यह आगे दे "
+        "दिया है। वे आपको यहीं लिखेंगे।",
+        "உங்கள் டெலிவரி இன்னும் பதிவில் உள்ளது: {when}. பதிவான டெலிவரியை ஒருவரால் மட்டுமே ரத்து செய்ய முடியும், அதனால் இதை "
+        "எங்கள் குழுவிடம் ஒப்படைத்துள்ளோம். அவர்கள் உங்களுக்கு இங்கேயே எழுதுவார்கள்."),
     "change_booked": (
         "Your delivery is booked: {when}. Only a person can move a booked delivery, so we have passed this on. "
         "They will write to you here.",

@@ -4,6 +4,7 @@ import json
 import time
 from datetime import date, datetime, timezone
 
+import httpx
 import pytest
 
 from app import clock, safety, store
@@ -35,10 +36,11 @@ def ai(monkeypatch):
     class Fake:
         answers, questions = [], []
     fake = Fake()
-    fake.answers, fake.questions = [], []
+    fake.answers, fake.questions, fake.asked = [], [], []
 
-    def ask(question, *_):
+    def ask(name, question, *_):
         fake.questions.append(question)
+        fake.asked.append(name)
         answer = fake.answers.pop(0) if fake.answers else form()
         if isinstance(answer, Exception):
             raise answer
@@ -48,8 +50,8 @@ def ai(monkeypatch):
 
     use(monkeypatch, anthropic_api_key="test", gemini_api_key="", model="claude-haiku-5-5")
     monkeypatch.setattr(model, "_ask", ask)
-    monkeypatch.setattr(model, "_failures", 0)
-    monkeypatch.setattr(model, "_rest_until", 0.0)
+    monkeypatch.setattr(model, "_failures", {})
+    monkeypatch.setattr(model, "_rest_until", {})
     return fake
 
 
@@ -76,8 +78,8 @@ def test_it_sees_no_name_number_or_address(world, ai):
 
 
 @pytest.mark.parametrize("message, asked", [
-    ("Tomorrow evening please", 0), ("haan ji", 0), ("STOP", 0), ("thanks", 1), ("woh toh bada mushkil hai bhai", 1), (LONG, 1)])
-def test_it_is_asked_only_when_the_rules_found_nothing_or_the_message_is_long(world, ai, message, asked):
+    ("haan ji", 0), ("STOP", 0), ("Yes, correct", 0), ("Tomorrow evening please", 1), ("thanks", 1), ("woh toh bada mushkil hai bhai", 1), (LONG, 1)])
+def test_a_plain_yes_or_stop_does_not_wait_for_the_ai(world, ai, message, asked):
     Chat(world, "CUSTOMER_NOT_REACHABLE", "en").says(message)
     assert len(ai.questions) == asked
 
@@ -108,6 +110,78 @@ def test_after_two_failures_it_is_left_alone(world, ai):
     for _ in range(3):
         model.available() and model.read("hello", State(), PARCEL)
     assert len(ai.questions) == 2
+
+
+def two_models(monkeypatch, **values) -> None:
+    use(monkeypatch, sarvam_api_key="test", gemini_api_key="test", model="gemma4", model_backup="gemini-3.5-flash-lite", **values)
+
+
+def test_the_second_model_answers_when_the_first_one_fails(world, ai, monkeypatch):
+    two_models(monkeypatch)
+    ai.answers = [ValueError(), form(slot="evening")]
+    assert model.read("hello", State(), PARCEL)["slot"] == "evening"
+    assert ai.asked == ["gemma4", "gemini-3.5-flash-lite"]
+    assert [(call.model, call.ok) for call in calls()] == [("gemma4", False), ("gemini-3.5-flash-lite", True)]
+
+
+def test_a_model_that_keeps_failing_rests_and_the_other_goes_on(world, ai, monkeypatch):
+    two_models(monkeypatch)
+    ai.answers = [ValueError(), form(), ValueError(), form()]
+    for _ in range(3):
+        assert model.read("hello", State(), PARCEL)
+    assert ai.asked[4:] == ["gemini-3.5-flash-lite"]
+
+
+def test_no_calls_left_for_the_first_model(world, ai, monkeypatch):
+    two_models(monkeypatch, model_calls_per_minute=2)
+    for _ in range(3):
+        model.read("hello", State(), PARCEL, channel="eval")
+    assert ai.asked == ["gemma4", "gemma4", "gemini-3.5-flash-lite"]
+
+
+def test_both_fail_and_the_rules_go_on_alone(world, ai, monkeypatch):
+    two_models(monkeypatch)
+    ai.answers = [ValueError(), ValueError()]
+    assert model.read("hello", State(), PARCEL) is None
+
+
+def test_a_model_without_a_key_is_never_asked(world, monkeypatch):
+    use(monkeypatch, sarvam_api_key="", gemini_api_key="test", model="gemma4", model_backup="gemini-3.5-flash-lite")
+    assert model.available("eval") == ["gemini-3.5-flash-lite"]
+
+
+def sarvam_says(monkeypatch, finish_reason: str = "stop") -> list[httpx.Request]:
+    """Sarvam answers with a form. Returns the requests it got."""
+    asked = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        asked.append(request)
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(form(slot="morning"))}, "finish_reason": finish_reason}],
+                                         "usage": {"prompt_tokens": 1000, "completion_tokens": 100}})
+
+    use(monkeypatch, sarvam_api_key="test", gemini_api_key="", anthropic_api_key="", model="gemma4", model_backup="")
+    monkeypatch.setattr(model, "_clients", {"sarvam": httpx.Client(transport=httpx.MockTransport(answer))})
+    monkeypatch.setattr(model, "_failures", {})
+    monkeypatch.setattr(model, "_rest_until", {})
+    return asked
+
+
+def test_a_model_at_sarvam(world, monkeypatch):
+    asked = sarvam_says(monkeypatch)
+    assert model.read("early please", State(), PARCEL)["slot"] == "morning"
+    body = json.loads(asked[0].content)
+    assert body["model"] == "gemma4" and "early please" in body["messages"][1]["content"]
+    assert body["response_format"]["json_schema"]["schema"] == model.FORM
+    assert calls()[0].cost_inr == pytest.approx((1000 * 35 + 100 * 90) / 1e6)
+
+
+def test_half_an_answer_is_no_answer(world, monkeypatch):
+    sarvam_says(monkeypatch, finish_reason="length")
+    assert model.read("early please", State(), PARCEL) is None
+
+
+def test_an_insult_is_no_opt_out(world):
+    assert not both("chup raho yaar", stop=True, abusive=True).stop
 
 
 def test_the_daily_limit(world, ai, monkeypatch):
@@ -168,8 +242,47 @@ def test_a_yes_in_words_the_rules_do_not_know(world):
 
 
 def test_a_yes_of_the_rules_falls_if_the_ai_sees_another_wish(world):
-    assert both("Yes, correct", reply="none", day="2026-12-24").reply == ""
+    assert both("Yes, correct", reply="none", asks=["discount"]).reply == ""
+    assert both("Yes, correct", reply="none", not_slots=["evening"]).reply == ""
     assert both("Yes, correct", reply="none").reply == "yes"
+    assert both("Yes, send it, my flatmate will take it", reply="none", asks=["deliver", "someone_else"]).reply == "yes"
+
+
+def test_a_yes_with_another_day_books_nothing(world, ai):
+    chat = Chat(world, "CUSTOMER_NOT_REACHABLE", "en")
+    chat.says("Tomorrow evening please")
+    ai.answers = [form(day="2026-12-24", asks=["deliver"])]
+    answer = chat.says("Yes, correct, that is what I would like, and thank you very much for asking me again so kindly")
+    assert not chat.booked and "24 Dec" in answer
+
+
+def fills(message: str, asked: str = "when", **answer):
+    """What a short message says once the AI has read it too. The card shows 22 December, evening."""
+    return model.fill_gaps(rules.read(message, asked), form(**answer), State(asked=asked, day="2026-12-22", slot="evening"))
+
+
+def test_on_a_short_message_the_ai_fills_gaps(world):
+    said = fills("Wednesday, once college is over", slot="evening", asks=["call_first"], question="open_box")
+    assert (said.day, said.slot, said.question) == (date(2026, 12, 23), "evening", "open_box") and "call_first" in said.asks
+    assert fills("k cool send him", "confirm", reply="yes", day="2026-12-22", slot="evening").reply == "yes"
+
+
+def test_on_a_short_message_the_rules_keep_what_they_found(world):
+    said = fills("Wednesday morning", day="2026-12-24", slot="evening")
+    assert (said.day, said.slot) == (date(2026, 12, 23), "morning")
+    assert fills("send it back", day="2026-12-24", asks=["deliver"]).day is None
+    assert fills("ok but who is this?", "confirm", reply="yes").reply == ""
+    assert fills("give it to my neighbour", "confirm", day="2026-12-22", slot="evening").day is None          # it only repeats our card
+
+
+def test_after_a_booking_the_ai_adds_no_wish(world):
+    said = fills("see you then", "", reply="yes", day="2026-12-24", asks=["later", "desk"])
+    assert not said.day and not said.reply and not said.asks & {"later", "desk"}
+
+
+def test_money_back_for_the_delay_is_no_return(world):
+    said = fills("give back some money for the delay", asks=["discount"])
+    assert "discount" in said.asks and "return" not in said.asks
 
 
 def test_stop(world):

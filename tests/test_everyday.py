@@ -311,7 +311,7 @@ def test_do_not_come_asks_about_a_return(message):
 @pytest.mark.parametrize("message", ["dont come now", "dont send it now", "no need to come now", "abhi mat aana", "अभी मत आना", "abhi mat bhejo", "ippo varadheenga", "இப்போ வராதீங்க"])
 def test_do_not_come_now_means_later(message):
     said = rules.read(message, "when", "", 799)
-    assert "later" in said.asks and not said.asks & {"return", "deliver", "soonest"}
+    assert said.asks & {"later", "no_visit"} and not said.asks & {"return", "deliver", "soonest"}
 
 
 @pytest.mark.parametrize("message", [

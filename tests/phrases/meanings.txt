@@ -472,7 +472,7 @@ confirm|yes, but please ring me before coming|yes call_first !desk
 confirm|Yes, but after 6 only|yes evening
 |nobody came and the rider never even called me|nobody_came
 |no idea what this parcel is, I didn't buy anything from you|not_ordered !later
-|card chalega kya delivery pe?|prepaid
+|card chalega kya delivery pe?|how_pay
 pincode|Canara Bank ATM|address
 pincode|I am at the bank right now|!address
 address|I live on the 2nd floor|address
@@ -1250,3 +1250,34 @@ when|illa vendam|bare_no
 when|வேண்டாம்|bare_no
 when|parcel vendam|return !bare_no
 when|நாளைக்கு வேண்டாம்|!bare_no !return
+when|band kijiye ye messages|STOP
+when|बंद कर दीजिए ये मैसेज|STOP
+confirm|niruthunga indha messages|STOP
+confirm|நிறுத்துங்க இந்த மெசேஜ்|STOP
+when|band karo ye natak, kal bhej do|tue !STOP
+when|the shoes are already with us|received !deliver
+when|I already received it on Friday, no?|received
+when|order to parso hi mil gaya tha|received
+when|ऑर्डर तो मुझे परसों ही मिल गया था|received
+when|புடவை என் கைல இருக்கு|received
+when|kal hi mil jayega kya|tue !received
+when|i am not the person you want|wrong_number
+when|bought this sim last week|wrong_number
+when|ye sim mujhe pichle hafte mila hai|wrong_number
+when|यह नंबर मुझे अभी मिला है|wrong_number
+when|indha number ippo dhan enakku vandhudhu|wrong_number
+when|ye number mere bhai ka hai|!wrong_number
+when|the flat number is missing|address
+when|i forgot to mention the door number|address
+when|flat ka number likhna bhool gaya|address
+when|door number poda marandhutten|address
+when|go for it|go_ahead
+confirm|adhaye pannunga|yes
+confirm|அதையே பண்ணுங்க|yes
+when|i will not be accepting this order|return !go_ahead
+confirm|i wont take the parcel|return !yes
+when|main ye parcel nahi lungi|return
+when|मैं यह ऑर्डर नहीं लूँगा|return
+when|naan indha parcel ah vaanga maaten|return
+when|இந்த ஆர்டர் நான் வாங்க மாட்டேன்|return
+when|i will not take it from the neighbour|!return

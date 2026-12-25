@@ -10,8 +10,9 @@ import httpx
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
-from app import clock, store
+from app import clock, followup, store
 from app.agent import turn
 from app.api import voice
 from app.config import settings
@@ -336,3 +337,21 @@ def test_what_sarvam_gets_is_our_own_line(monkeypatch):
     line = script.say("failed", "ta")
     assert sarvam._ask(line, transport=httpx.MockTransport(handler)) == b"sound"
     assert (seen["text"], seen["language_code"], seen["key"]) == (line["text"], "ta-IN", "sk-test")
+
+
+@pytest.mark.parametrize("channel, recorded", [("web", True), ("simulated", False)])
+def test_the_opening_is_recorded_while_the_phone_rings(fake_clock, sarvam_on, channel, recorded):
+    chat = make_chat(channel)
+    followup._ring(chat)
+    sarvam._pool.submit(int).result()
+    assert bool(sarvam_on.asked) is recorded
+    if recorded:
+        with store.session() as db:
+            call_id = db.scalar(select(store.Call.id).where(store.Call.conversation_id == chat))
+        before = set(sarvam_on.asked)
+        assert {line["text"] for line in client.post(f"/api/voice/{call_id}/answer").json()["lines"]} <= before
+
+
+def test_tamil_keys_are_words_that_sound_right():
+    lines = " ".join(line["text"] for line in script.menu([{"date": "2026-12-22", "slot": "morning"}, {"date": "2026-12-22", "slot": "evening"}], "ta"))
+    assert "ஒன்றை" in lines and "இரண்டை" in lines and "மூன்றை" in lines and "ஒன்பதை" in lines and " ஐ " not in lines

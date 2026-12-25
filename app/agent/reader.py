@@ -1,9 +1,9 @@
-"""Reads one customer message. Our rules (rules.py) read every message. The AI (model.py) reads it again if the rules found nothing
-in it or if it is long. On 80 chats: AI on every message 152 calls and 76 right, this way 20 calls and 77, the rules alone 77 (evals/HISTORY.md)."""
+"""Reads one customer message. Our rules (rules.py) read every message, then the AI (model.py) does. If the message is long or the rules
+found nothing in it, the AI's reading leads. In a short message that the rules understood, the AI only fills gaps. (Numbers: evals/HISTORY.md)"""
 import re
 
 from app import safety
-from app.agent import model, rules
+from app.agent import model, rules, topics
 from app.agent.types import Parcel, Reading, State
 
 LONG = 12                   # words. In a longer message the rules may have found one wish and missed another
@@ -18,18 +18,27 @@ def read(message: str, state: State, language: str, parcel: Parcel, private: str
     said = rules.read(text, state.asked, language, parcel.cod_amount)
     if others:
         said.asks.add("other_parcel")
-    if said.stop or _clear(text, said) or not model.available(channel):
-        return said, ""
+    guessed = topics.add_guess(text, said, state.asked)
+    clear = _clear(text, guessed)
+    if said.stop or clear and _complete(guessed) or not model.available(channel):
+        return guessed, ""
     shown = safety.for_model(text, state.asked, private)
-    form = model.read(shown, state, parcel, conversation_id)
-    return (model.combine(said, form) if form else said), shown
+    form = model.read(shown, state, parcel, conversation_id, channel)
+    if not form:
+        return guessed, shown
+    return model.fill_gaps(guessed, form, state) if clear else topics.add_guess(text, model.combine(said, form), state.asked, sure=True), shown
 
 
 def _clear(message: str, said: Reading) -> bool:
-    """The rules found something and the message is short: the AI has nothing to add, and the customer need not wait for it."""
+    """The rules found something, and the message is too short to hold much else."""
     found = (said.reply or said.asks - {"thanks"} or said.day or said.slot or said.not_days or said.not_slots
              or said.question or said.abusive or said.off_topic or said.take_out)
     return bool(found) and len(message.split()) <= LONG
+
+
+def _complete(said: Reading) -> bool:
+    """A plain yes, an address, or no word left unread: the AI has nothing to add, and the customer need not wait for it."""
+    return said.reply == "yes" or not said.unread or any(vars(said.address).values())
 
 
 def labels(said: Reading) -> dict:

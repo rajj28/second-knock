@@ -151,7 +151,7 @@ ADDRESS_THERE = phrases("""
 /do (?:you|u) have (?:(?:my|the) )?(?:correct|right|full|complete|proper) (?:address|adress)/,
 /kya (?:(?:mera|meri|aapke paas) )*(?:address|pata) (?:sahi|thik|theek|correct|right)(?: (?:hai|h|he))?/, /(?:mera |meri )?(?:address|pata) (?:sahi|thik|theek|correct|right) (?:(?:hai|h|he) )?kya/,
 /क्या (?:मेरा )?(?:पता|एड्रेस|ऐड्रेस) (?:सही|ठीक)(?: है)?/, /(?:मेरा )?(?:पता|एड्रेस|ऐड्रेस) (?:सही|ठीक) (?:है )?क्या/,
-/(?:en |ennoda )?(?:address|adress|mugavari) (?:correct|sari|crct)(?:ah|a|aa)(?: (?:iruka|irukka))?/, /(?:என் |என்னோட )?(?:அட்ரஸ்|முகவரி) (?:சரியா|கரெக்டா)(?: (?:இருக்கா|உள்ளதா))?/
+/(?:en |ennoda )?(?:address|adress|mugavari) (?:correct|sari|crct)(?:ah|a|aa)(?: (?:iruka|irukka))?/, /(?:என் |என்னோட )?(?:அட்ரஸ்|முகவரி) (?:சரியா|கரெக்டா)(?: (?:இருக்கா|உள்ளதா))?(?! (?:தான் )?(?:இருக்கு|இருக்கிறது|இருக்குது|உள்ளது|இல்ல))/
 """)
 
 # Will another visit cost more?
