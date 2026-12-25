@@ -277,6 +277,12 @@ def prices(words: Words) -> set[int]:
     return words.places(MONEY) - words.places(_JUST_A_HOUSE)
 
 
+# These help the courier to find the door, but they are not the street.
+_HOW_TO_FIND_IT = re.compile(r"^ (?:(?:from|by|via|through|use|the|at) )*(?:(?:main|back|side|front|rear|east|west|north|south) )?gate(?: (?:no|number|num))?(?: (?:\d+|[a-d]))? $"
+                             r"|^ ask (?:for|anyone|anybody|the|at|in|any|someone) | (?:ji|jee|sahab|saab|seth) (?:ka|ke|ki) (?:ghar|makan) $| (?:जी|साहब|सेठ) (?:का|के|की) (?:घर|मकान) $")
+_FLAT_LEFT_OUT = re.compile(r" (?:flat|apartment|apt)(?: (?:number|no))? (?:(?:is|was|to|hi) )*(?:missing|not there|not mentioned|not written|not added|left out|nahi (?:hai|likha|dala|tha)|chhut gaya|chut gaya|reh gaya|miss ho gaya) ")
+
+
 def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address, set[int]]:
     """The address in the message and the places of its words. expecting: what we just asked for."""
     tokens = words.text.split()
@@ -359,6 +365,11 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
     if streets or landmark or pincode:
         used = used | aside
     streets = _own_correction(words.text, streets) if len(streets) > 1 or streets and used else streets
+    if streets and not (landmark or pincode or re.search(r"\d", " ".join(streets[1:]))) and _HOW_TO_FIND_IT.search(f" {Words(streets[0]).text.replace('|', ' ').strip()} "):
+        landmark = re.sub(r"^(?:from|by|via|through|use) (?:the )?", "", ", ".join(streets), flags=re.IGNORECASE)      # "gate number 3 se aana"
+        streets = []
+    if len(streets) == 1 and streets[0].isdigit() and _FLAT_LEFT_OUT.search(words.text):       # "flat number is missing, it's 402"
+        streets = [f"Flat {streets[0]}"]
     line1 = ", ".join(street for place, street in enumerate(streets)      # "house number is 12. 12, Park Road" names it once
                       if not any(f"{later} ".lower().startswith(f"{street} ".lower()) for later in streets[place + 1:]))
     return Address(line1, landmark, "" if pincode[:3] in CITY_OF_PINCODE else city, pincode), used

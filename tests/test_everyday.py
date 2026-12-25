@@ -36,7 +36,7 @@ def test_the_question_is_known_and_is_no_answer_to_ours(question, message, expec
 
 
 def test_every_question_has_an_answer_in_four_languages():
-    for name, _ in everyday.QUESTIONS:
+    for name in {name for name, _ in everyday.QUESTIONS} - {"why"}:      # "why" is answered with the reason the courier noted
         assert len(TEXTS[f"answer_{name}"]) == 4, name
 
 
@@ -116,3 +116,197 @@ def test_no_cash_is_met_with_the_two_ways_out():
 def test_a_saved_address_is_shown_and_not_asked_for_again():
     out = answer("address galat hai", address_saved=True)
     assert out.say[0][0] == "address_is_saved" and out.state.asked == "when"
+
+
+@pytest.mark.parametrize("message", ["i ordered it by mistake", "galti se order ho gaya", "गलती से ऑर्डर हो गया", "my son ordered it without telling me"])
+def test_an_order_made_by_mistake_is_offered_a_return(message):
+    out = answer(message)
+    assert out.state.asked == "return" and not out.writes
+
+
+@pytest.mark.parametrize("message, question", [
+    ("rider ne change nahi diya", "change"), ("i only have a 2000 note", "change"), ("paisa to maine online de diya tha", "paid"),
+    ("pehle dikhao phir paisa", "open_box"), ("the amount is different from what i saw on the site", "wrong_amount"),
+    ("what is wrong with my address", "why"), ("address me kya galat hai", "why"), ("पते में क्या गलत है", "why"), ("அட்ரஸ்ல என்ன தப்பு", "why"),
+    ("i gave full address while ordering", "which_address"), ("order karte time pura address diya tha", "which_address"),
+    ("मैंने पूरा पता दिया था", "which_address"), ("ஆர்டர் பண்ணும்போது முழு முகவரி கொடுத்தேன்", "which_address")])
+def test_a_remark_about_money_or_the_address_gets_its_answer(message, question):
+    said = rules.read(message, "when", "", 799)
+    assert said.question == question and said.reply == "" and not said.asks & {"return", "prepaid", "address"}, said
+
+
+@pytest.mark.parametrize("message", ["i gave my old address by mistake", "galat address diya tha", "पुराना पता दे दिया था", "ghar shift kar liya hai",
+                                     "हमने घर बदल लिया है", "veedu maathitom", "வீடு மாத்திட்டோம்"])
+def test_an_old_address_or_a_move_needs_the_new_address(message):
+    out = answer(message, asked="address", reason="ADDRESS_ISSUE")
+    assert out.state.asked == "address" and ("not_understood", {}) not in out.say and not out.writes
+
+
+@pytest.mark.parametrize("message", ["let me ask my wife", "i will talk to my wife and confirm by evening", "kal tak confirm kar dunga", "wife se puch ke bataunga"])
+def test_they_want_to_ask_at_home_first(message):
+    said = rules.read(message, "when", "", 799)
+    assert "later" in said.asks and not (said.day or said.slot) and "someone_else" not in said.asks
+
+
+def test_the_courier_may_ask_for_the_house():
+    assert "later" not in rules.read("sharma ji ka ghar puchh lena", "address", "", 799).asks
+
+
+@pytest.mark.parametrize("message", ["salary aane ke baad bhejna", "after my salary comes", "सैलरी आने के बाद भेजना"])
+def test_salary_first_means_no_visit_is_proposed_yet(message):
+    parcel = Parcel(reason="COD_NOT_READY", cod_amount=799)
+    out = decide.decide(State(asked="when"), rules.read(message, "when", "", 799), parcel, lambda pincode: True)
+    assert out.state.asked == "when" and not out.writes and out.say[0][0].startswith("answer_no_money")
+
+
+@pytest.mark.parametrize("message", ["haan par salary aane ke baad hi", "yes but only after my salary comes", "ஆமா ஆனா சம்பளம் வந்தா தான்"])
+def test_yes_when_the_salary_comes_is_no_yes(message):
+    assert rules.read(message, "confirm", "", 799).reply != "yes"
+
+
+def day(message: str, asked: str = "when"):
+    said = rules.read(message, asked, "", 799)
+    return said.day and said.day.isoformat(), said
+
+
+@pytest.mark.parametrize("message", ["thursday se pehle nahi", "not before thursday", "thursday se pehle mat aana", "गुरुवार से पहले नहीं", "viyalan ku munnadi vendam",
+                                     "வியாழனுக்கு முன்னாடி வேண்டாம்", "24 se pehle nahi", "not before 24", "23 ke baad", "after 23", "23 kku apram"])
+def test_the_first_day_that_suits_them(message, fake_clock):
+    found, said = day(message)
+    assert found == "2026-12-24" and not said.not_days and "return" not in said.asks
+
+
+@pytest.mark.parametrize("message, wanted", [
+    ("தர்ஸ்டே வாங்க", "2026-12-24"), ("வெட்னஸ்டே வாங்க", "2026-12-23"), ("டியூஸ்டே", "2026-12-22"), ("புதனுக்கு வாங்க", "2026-12-23"), ("வியாழனே வாங்க", "2026-12-24"),
+    ("24ம் தேதிக்கு", "2026-12-24"), ("24ஆம் தேதி வாங்க", "2026-12-24"), ("இருபத்தி நாலு தேதி", "2026-12-24"), ("गुरु को आइए", "2026-12-24"), ("बीरवार को", "2026-12-24"),
+    ("बृहस्पत को", "2026-12-24"), ("बुद्धवार", "2026-12-23"), ("मंगल", "2026-12-22"), ("jumerat ko", "2026-12-24"), ("chevvai kizhamai", "2026-12-22")])
+def test_more_ways_to_name_a_day(message, wanted, fake_clock):
+    found, said = day(message)
+    assert found == wanted and said.reply == ""
+
+
+def test_the_tamil_24th_holds_no_yes(fake_clock):
+    assert day("24ஆம் தேதி", "confirm")[1].reply == "" and day("ஆம்", "confirm")[1].reply == "yes"
+
+
+@pytest.mark.parametrize("message", ["मंगल पांडे रोड, 14, पुणे 411021", "சனி பகவான் கோயில் பக்கத்துல"])
+def test_a_day_inside_the_name_of_a_place_is_no_day(message, fake_clock):
+    assert day(message, "address")[0] is None
+
+
+@pytest.mark.parametrize("message", ["gate number 3 se aana", "come from gate no 2", "ask for sharma ji's house, everyone knows", "sharma ji ka ghar"])
+def test_directions_do_not_replace_the_street(message):
+    said = rules.read(message, "address", "", 799)
+    assert said.address.landmark and not said.address.line1
+
+
+def test_a_missing_flat_number_goes_in_front_of_the_street():
+    assert rules.read("flat number is missing, its 402", "address", "", 799).address.line1 == "Flat 402"
+    assert rules.read("402, gate number 2, green park society, pune 411021", "address", "", 799).address.line1.startswith("402")
+
+
+@pytest.mark.parametrize("message", ["subah 9 baje ya 11 baje", "9 ya 11", "subah ya shaam", "cash ya online", "kal ya parso", "10 baje ya phir 11 baje"])
+def test_ya_between_two_things_means_or(message, fake_clock):
+    assert rules.read(message, "confirm", "", 799).reply != "yes"
+
+
+@pytest.mark.parametrize("message", ["ya", "ya ok", "ya sure", "ya tomorrow", "ya morning is fine"])
+def test_ya_at_the_start_means_yes(message, fake_clock):
+    assert rules.read(message, "confirm", "", 799).reply == "yes"
+
+
+@pytest.mark.parametrize("message", ["i never got any call", "i have no missed calls", "there was no missed call", "kisi ne call nahi kiya", "किसी ने कॉल नहीं किया",
+                                     "எந்த போனும் வரல", "my phone was on all day", "mera phone to on tha", "he called once and cut", "ek ring karke kaat diya"])
+def test_nobody_rang_them(message):
+    said = rules.read(message, "when", "", 799)
+    assert "nobody_came" in said.asks and said.reply == "" and not said.asks & {"no_call", "missed_it", "return"}, said
+
+
+@pytest.mark.parametrize("message", ["no call needed, just come tomorrow", "no calls please", "no call before coming please", "my phone is on, come tomorrow"])
+def test_a_wish_about_calls_is_no_complaint(message, fake_clock):
+    assert "nobody_came" not in rules.read(message, "when", "", 799).asks
+
+
+@pytest.mark.parametrize("message, question", [
+    ("when did he call", "why"), ("rider kab aaya tha", "why"), ("राइडर कब आया था", "why"), ("which number did he call from", "rider"), ("kis number se call kiya tha", "rider"),
+    ("when will he come", "when"), ("same address?", "which_address"), ("address same na?", "which_address"), ("is the address the same", "which_address")])
+def test_questions_about_the_last_and_the_next_visit(message, question):
+    assert rules.read(message, "when", "", 799).question == question
+
+
+@pytest.mark.parametrize("message", ["tell him to call", "fine but tell him to call", "usko bolo call kare", "उनको बोलो कॉल करें", "avara call panna sollunga"])
+def test_the_rider_is_to_call(message):
+    assert "call_first" in rules.read(message, "confirm", "", 799).asks
+
+
+@pytest.mark.parametrize("message", ["799 is too much", "amount bahut zyada hai", "799 ரொம்ப அதிகம்"])
+def test_the_price_is_too_high_for_them(message):
+    assert "discount" in rules.read(message, "confirm", "", 799).asks
+
+
+@pytest.mark.parametrize("message", ["everything ok but my flat is 14 not 12", "all correct but my flat is 14 not 12", "rest is ok but flat is 14 not 12", "all good but flat number is 14"])
+def test_everything_is_fine_but_the_flat(message):
+    assert rules.read(message, "confirm", "", 799).address.line1 == "Flat 14"
+
+
+def test_everything_is_fine_but_a_part_without_its_new_value():
+    assert "pincode" in rules.read("everything is ok except the pincode", "confirm", "", 799).asks
+    assert "address" in rules.read("everything is right except the flat number", "confirm", "", 799).asks
+
+
+def _after_a_no(message):
+    """The answer to "Shall we send it back to the seller?"."""
+    parcel = Parcel(reason="CUSTOMER_REFUSED", cod_amount=799)
+    asked = decide.decide(State(), rules.read("i dont want it", "", "", 799), parcel, lambda pincode: True).state
+    return decide.decide(asked, rules.read(message, "return", "", 799), parcel, lambda pincode: True)
+
+
+@pytest.mark.parametrize("message", [
+    "no need to return", "no need to cancel it", "please dont send it back", "i dont want to rto", "stop, dont send the parcel back", "stop, dont rto",
+    "mat bhejo wapas", "haan bhai wapas mat bhejo", "wapas bhejne ki koi zarurat nahi", "return karne ki jarurat nahi hai", "cancel nahi karna",
+    "कैंसल नहीं करना", "मत भेजो वापस", "वापस भेजने की कोई ज़रूरत नहीं", "anuppadheenga thiruppi", "anupa vendam parcel thiruppi", "அனுப்பாதீங்க திருப்பி"])
+def test_nothing_goes_back_when_they_say_not_to(message):
+    decision = _after_a_no(message)
+    assert not decision.writes and decision.status != "stopped"
+
+
+@pytest.mark.parametrize("message", [
+    "yes", "return it i dont want it", "i dont want it return it", "please cancel i dont want it", "do rto", "no need, return it", "yes cancel it dont call again",
+    "cancel karo zarurat nahi hai", "haan return karo dobara mat aana", "wapas le jao nahi chahiye", "वापस ले जाओ नहीं चाहिए",
+    "thiruppi anuppidunga enaku vendam", "return pannidunga marupadi varadheenga", "ரிட்டர்ன் பண்ணிடுங்க எனக்கு வேண்டாம்"])
+def test_a_return_asked_for_twice_is_carried_out(message):
+    assert [write["kind"] if isinstance(write, dict) else write.kind for write in _after_a_no(message).writes] == ["rto"]
+
+
+@pytest.mark.parametrize("message", [
+    "ok don't come", "yes don't send it now", "ok please dont come", "yes i am out so dont bring it now", "haan mat aao", "ok bhejna mat", "haan abhi mat aana",
+    "हाँ मत आना", "ठीक है अभी मत आओ", "sari varadheenga", "சரி வராதீங்க", "ok but please change it", "haan par badlo", "சரி மாத்துங்க"])
+def test_yes_but_do_not_come_books_nothing(message):
+    shown = [{"kind": "reattempt", "payload": {"date": "2026-12-28", "slot": "morning", "note": ""}}]
+    state = State(asked="confirm", day="2026-12-28", slot="morning", proposal=shown)
+    parcel = Parcel(reason="CUSTOMER_NOT_REACHABLE", cod_amount=799)
+    assert decide.decide(state, rules.read("yes", "confirm", "", 799), parcel, lambda pincode: True).writes
+    assert not decide.decide(state, rules.read(message, "confirm", "", 799), parcel, lambda pincode: True).writes
+
+
+@pytest.mark.parametrize("message", ["dont come late", "yes no need to call", "haan call mat karna", "yes dont ring the bell", "yes dont worry"])
+def test_yes_with_a_wish_is_still_a_yes(message):
+    assert rules.read(message, "confirm", "", 799).reply != "no"
+
+
+@pytest.mark.parametrize("message", ["dont come in the morning please", "please dont send it in the morning", "dont come in the morning ok", "no need to come in the morning please"])
+def test_please_belongs_to_the_dont(message, fake_clock):
+    said = rules.read(message, "when", "", 799)
+    assert not said.slot and "morning" in said.not_slots
+
+
+@pytest.mark.parametrize("message", ["dont come", "no need to come", "no need to send it", "please dont come again", "vara vendam", "வர வேண்டாம்"])
+def test_do_not_come_asks_about_a_return(message):
+    said = rules.read(message, "when", "", 799)
+    assert "return" in said.asks and "deliver" not in said.asks
+
+
+@pytest.mark.parametrize("message", ["dont come now", "dont send it now", "no need to come now", "abhi mat aana", "अभी मत आना", "abhi mat bhejo", "ippo varadheenga", "இப்போ வராதீங்க"])
+def test_do_not_come_now_means_later(message):
+    said = rules.read(message, "when", "", 799)
+    assert "later" in said.asks and not said.asks & {"return", "deliver", "soonest"}

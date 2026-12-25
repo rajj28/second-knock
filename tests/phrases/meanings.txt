@@ -909,7 +909,7 @@ confirm|will the rider call me before coming|call_first
 confirm|yes and will he call me?|call_first !yes
 when|will the rider call me|call_first !desk
 when|call me|desk
-when|tell him to call me|desk
+when|tell him to call me|call_first
 confirm|yes change|change
 confirm|change|change
 confirm|edit|change

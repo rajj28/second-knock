@@ -128,7 +128,24 @@ REMINDER = phrases("""
 """)
 
 # "Is my address correct in your system?" says nothing about whether it is
+WHAT_IS_WRONG = phrases("""
+/(?:when|what time|at what time|which day) (?:did|had|was|has) (?:(?:he|she|they|you|u|the|your|rider|driver|courier|delivery|guy|boy|man|person) )+(?:call|called|come|came|try|tried|attempt|visit|here|ring|calling|coming)(?: (?:me|us|here|last|yesterday|before|to deliver|delivery))*/, /(?:kab|kitne baje) (?:(?:rider|driver|wo|woh|vo|delivery wala|delivery boy|aap|call|phone) )*(?:aya|aaya|aye|aaye|kiya|kia) (?:tha|the)/, /(?:कब|कितने बजे) (?:(?:राइडर|वो|डिलीवरी वाला|डिलीवरी बॉय|आप|कॉल|फोन) )*(?:आया|आए|किया) (?:था|थे)/, /(?:eppo|yeppo|eppa|ethana manikku) (?:(?:rider|avar|call|phone) )*(?:vandhaar|vandharu|vandhanga|vanthanga|vandhar|pannar|panneenga|pannanga|panninga)/, /(?:எப்போ|எப்ப|எத்தனை மணிக்கு) (?:(?:ரைடர்|அவர்|கால்|போன்) )*(?:வந்தாரு|வந்தார்|வந்தாங்க|வந்தீங்க|பண்ணீங்க|பண்ணாரு|பண்ணாங்க)/,
+/(?:what|whats|wats|wat) (?:(?:is|was|exactly|actually|the|so|even) )*(?:wrong|incorrect|missing) (?:with|in|about|from) (?:(?:my|the|this|your|our|that) )*(?:address|adress|addres|parcel|order|delivery|pincode|pin code|pin|landmark)/,
+/(?:(?:kya|kaisa) (?:galat|galti|kami|missing|wrong|gadbad|dikkat|problem|issue) (?:(?:hai|h|he|thi|tha) )?(?:(?:mere|is|us|iss) )?(?:address|adress|pata|pate|order|parcel) (?:me|mein|mai))/,
+/(?:(?:mere|is|us) )?(?:address|adress|pate|order|parcel) (?:me|mein|mai) (?:(?:aisa|to|aakhir|akhir) )*(?:kya|kaunsi|konsi) (?:galat|galti|kami|missing|wrong|gadbad)(?: (?:hai|h|he|thi|tha))?/,
+/(?:(?:मेरे|इस) )?(?:पते|एड्रेस|ऑर्डर|पार्सल) में (?:(?:ऐसा|तो|आखिर) )*(?:क्या|कौन सी|कौनसी) (?:गलत|ग़लत|गलती|ग़लती|कमी|गड़बड़)(?: (?:है|थी|था))?/, /क्या (?:गलत|ग़लत|गलती|ग़लती|कमी|गड़बड़) (?:है|थी) (?:(?:मेरे|इस) )?(?:पते|एड्रेस) में/,
+/(?:(?:en|enoda|ennoda) )?(?:address|adress|mugavari)(?: ?(?:la|le|il))? (?:enna|ena) (?:thappu|tappu|thavaru|wrong|problem|prachana|prachanai|pirachanai|issue)(?: (?:irukku|iruku))?/,
+/(?:(?:என்|என்னோட) )?(?:அட்ரஸ்ல|அட்ரஸில்|முகவரில|முகவரியில்|முகவரியில|அட்ரஸ்) என்ன (?:தப்பு|தவறு|பிரச்சனை|பிரச்சினை|பிராப்ளம்|குறை)(?: (?:இருக்கு|இருக்கிறது))?/
+""")
 ADDRESS_THERE = phrases("""
+/(?:to |at |on )?(?:the )?same (?:address|adress|addres) [?]/,
+/(?:is|will) (?:(?:my|the|it|this|be|to|at|same) )*(?:address|adress|addres|place|location) (?:(?:be|still|the) )*same/, /(?:is it|will it be|is this|will it come|will he come|coming) (?:(?:to|at|for|on|the) )*same (?:address|adress|addres|place|location)/, /(?:same (?:address|adress|addres)|(?:address|adress|addres) (?:(?:to|bhi|is) )?(?:same|wahi|vahi)(?: (?:hai|h|he))?) (?:na|naa|right|no|kya|dhaane|thane|thaane|correct)(?= (?:[|]|$))/, /(?:पता|एड्रेस) (?:वही|सेम) (?:है )?(?:ना|न|क्या)(?= (?:[|]|$))/, /(?:அதே|சேம்) (?:அட்ரஸ்|முகவரி) (?:தானே|தானா)/, /(?:adhe|athe|same) (?:address|adress) (?:dhaana|thaana|dhaan|than|dhane|thane)(?= (?:[|]|$))/,
+/(?:is|was) (?:(?:my|the|this) )?(?:address|adress) (?:wrong|incorrect|not correct|not right|incomplete)/, /kya (?:mera |meri )?(?:address|pata) (?:galat|adhura|incomplete|wrong) (?:hai|h|he|tha)/, /क्या (?:मेरा )?(?:पता|एड्रेस) (?:गलत|ग़लत|अधूरा) (?:है|था)/,
+/(?:(?:but|i|we|have|had|already|did) )*(?:gave|given|give|provided|filled|filled in|wrote|entered|put|mentioned) (?:(?:you|u|my|the|a|full|complete|correct|proper|right|whole|entire|already|in) )*(?:address|adress|addres)(?: (?:while|when|during|at|in|on|before|already|also|only|itself|the time|time of|of|i|we|the|my|placing|ordering|ordered|placed|order|booking|website|site|app|checkout))*/,
+/(?:(?:maine|humne|main|hamne|order|karte|karne|time|samay|waqt|pe|par|me|mein|ke|to|website|app|already|pehle|pehle hi) )*(?:pura |poora |sahi |full |complete |correct )?(?<!galat )(?<!purana )(?<!purani )(?<!adhura )(?<!dusra )(?<!doosra )(?<!wrong )(?<!old )(?:address|adress|pata) (?:(?:to|already|pehle|pehle hi|hi|sahi|pura|poora|order|me|mein) )*(?:diya|dia|dala|daala|bhara|likha|likhwaya|dal diya|de diya|bhar diya)(?: (?:tha|the|hai|h|he|hua|to|na|hi))*(?: order (?:karte|me|mein|ke)(?: (?:time|samay|waqt|time pe))?)?/,
+/(?:(?:मैंने|हमने|ऑर्डर|करते|समय|वक्त|टाइम|में|पर|तो|पहले|ही) )*(?:पूरा |सही )?(?<!गलत )(?<!ग़लत )(?<!पुराना )(?<!अधूरा )(?<!दूसरा )(?:पता|एड्रेस) (?:(?:तो|पहले|ही|सही|पूरा) )*(?:दिया|डाला|भरा|लिखा|दे दिया|डाल दिया)(?: (?:था|है|हुआ|तो|ना))+/,
+/(?:(?:order|pannum|podhu|pothu|podum|naan|nan|already|website|la) )*(?:full |correct |correcta )?(?<!palaya )(?<!pazhaya )(?<!thappana )(?<!thappu )(?<!wrong )(?<!old )(?:address|adress|mugavari) (?:(?:correcta|already|full|fulla|dhaan|than) )*(?:kuduthen|koduthen|kuduthuten|koduthuten|potten|kuduthachu|koduthachu)[^ |]*(?: (?:la|order|pannum|podhu))*/,
+/(?:(?:ஆர்டர்|பண்ணும்|போது|பண்ணும்போது|நான்|ஏற்கனவே) )*(?:முழு |சரியான )?(?<!பழைய )(?<!தப்பான )(?<!தவறான )(?:அட்ரஸ்|முகவரி|முகவரியை) (?:(?:சரியா|ஏற்கனவே|முழுசா|தான்) )*(?:குடுத்தேன்|கொடுத்தேன்|குடுத்துட்டேன்|கொடுத்துட்டேன்|குடுத்தாச்சு|கொடுத்தாச்சு|போட்டேன்)[^ |]*/,
 /(?:is|was|are) (?:(?:my|the|this|our) )?(?:address|adress|addres|adres) (?:(?:you have|u have|with you|there|in the system) )?(?:correct|right|ok|fine|proper|complete|updated)(?: (?:in|on|with|at|there)(?: (?:your|the|ur|you))?(?: [^ |]+)?)?/,
 /do (?:you|u) have (?:(?:my|the) )?(?:correct|right|full|complete|proper) (?:address|adress)/,
 /kya (?:(?:mera|meri|aapke paas) )*(?:address|pata) (?:sahi|thik|theek|correct|right)(?: (?:hai|h|he))?/, /(?:mera |meri )?(?:address|pata) (?:sahi|thik|theek|correct|right) (?:(?:hai|h|he) )?kya/,
@@ -170,6 +187,8 @@ OTHER = phrases("""
 
 # No question, but it wants an answer: the cash is not there yet
 NO_MONEY = phrases(r"""
+/(?:(?:when|once|after|till|until|wait|for|my|the|i|get|got|only|comes) )*(?:salary|pay day|payday|paycheck|pension)(?: (?:is|gets|will|be|not|hasnt|has|didnt|yet|come|comes|came|credited|credit|received|arrives|arrive|day|hits|in))*/, /(?:(?:meri|mera|jab|abhi|pehle) )*(?:salary|pagar|tankhwah|tankha|pension) (?:(?:abhi|tak|nahi|nahin|nhi) )*(?:ane|aane|aye|ayegi|ayi|ayegaa|milne|mile|milegi|mili|credit)(?: (?:ke|bad|baad|do|hone|hogi|tak|pe|par|hai|h|nahi|tab|to))*/,
+/(?:(?:मेरी|जब|अभी|पहले) )*(?:सैलरी|तनख्वाह|तनख़्वाह|पगार|वेतन|पेंशन) (?:(?:अभी|तक|नहीं) )*(?:आने|आए|आएगी|आयेगी|आई|मिलने|मिले|मिलेगी|मिली)(?: (?:के|बाद|दो|तक|पर|है|तब|तो))*/, /(?:salary|sambalam) (?:(?:innum|inum) )?(?:vandha|vantha|vandhadhum|vanthathum|varum|varala|varatum|varattum|credit)(?: ?(?:piragu|apram|appuram|apuram|pinnadi|dhan|than|la))*/, /(?:சம்பளம்|சாலரி) (?:(?:இன்னும்) )?(?:வந்த|வந்ததும்|வரும்|வரல|வரட்டும்)[^ |]*(?: (?:பிறகு|அப்புறம்|பின்னாடி|தான்))*/,
 /(?:(?:i|im|we|sorry|but|am|are|a|bit|little|very|quite|running) )*(?:short|low|tight) (?:of|on|with) (?:the )?(?:money|cash|funds)(?: (?:now|right now|today|currently|at the moment|this week|these days))?/,
 /(?:(?:i|we|sorry|but) )*(?:dont|do not|didnt|did not|havent|have not|havent got|wont) (?:(?:currently|even|have|got|get|had|carry) )+(?:enough|sufficient|that much|so much|the full|full) (?:money|cash|amount|funds)(?: (?:with me|on me|in hand|now|right now|today|at home|at the moment|yet|ready|for this|for it))*/,
 /(?:(?:i|im|we|have|got) )*(?:not|no) (?:enough|sufficient) (?:money|cash|funds)(?: (?:with me|on me|in hand|now|right now|today|at home|at the moment|yet|ready))*/,
@@ -183,6 +202,6 @@ NO_MONEY = phrases(r"""
 """)
 
 # (name of the question, the ways to ask it), in the order they are tried
-QUESTIONS = (("no_money", NO_MONEY), ("next_time", NOT_HOME), ("no_reply", DO_NOTHING), ("pickup", PICKUP), ("new_phone", NEW_PHONE), ("slots", SLOTS), ("returned", RETURNED), ("fixed", FIXED),
+QUESTIONS = (("why", WHAT_IS_WRONG), ("no_money", NO_MONEY), ("next_time", NOT_HOME), ("no_reply", DO_NOTHING), ("pickup", PICKUP), ("new_phone", NEW_PHONE), ("slots", SLOTS), ("returned", RETURNED), ("fixed", FIXED),
              ("change_later", CHANGE_LATER), ("courier", COURIER), ("reminder", REMINDER), ("which_address", ADDRESS_THERE), ("amount", MORE_TO_PAY),
              ("tracking", TRACKING), ("other", OTHER))

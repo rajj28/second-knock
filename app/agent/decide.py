@@ -304,6 +304,7 @@ def _no_money(out: Decision, said: Reading, parcel: Parcel) -> None:
     if said.day or said.slot or out.state.booked or out.state.prepaid or said.asks & {"prepaid", "no_cash", "desk", "return", "later"}:
         return
     said.reply = ""                                         # "no, the money is not ready" is about the money
+    said.asks -= {"deliver", "go_ahead", "anytime", "soonest"}      # "send it after payday": we cannot guess that day
     if not parcel.cod_amount:
         out.say.append(("answer_paid", {}))
         return

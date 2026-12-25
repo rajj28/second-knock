@@ -22,15 +22,15 @@ DAYS = {
     7: phrases("""next week*, agle hafte*, agle week*, अगले हफ्ते*, अगले सप्ताह*, அடுத்த வாரம்*, adutha varam*, coming week"""),
 }
 WEEKDAYS = [phrases(names) for names in (
-    "monday*, mon, somwar*, somvar*, सोमवार*, मंडे*, திங்கள்*, திங்கக்*, திங்கட்*, மண்டே*, thingal*, thinga*",
-    "tuesday*, tue, tues, mangalwar*, mangalvar*, manglwar*, manglvar*, mngalwar*, mangal ko, mngl ko, mngal ko, mangl ko, mngl, mngal, /mangal(?= (?:aur )?[^ ]+ dono)/, /मंगल(?= (?:और )?[^ ]+ दोनों)/, मंगलवार*, मंगल को, ट्यूजडे*, செவ்வாய்*, sevvai*, sevvay*",
-    "wednesday*, wed, weds, budhwar*, budhvar*, budwar*, budvar*, bhudwar*, budhbar*, budh ko, budh, बुधवार*, बुध को, बुध, वेडनेसडे*, புதன்*, pudhan*, puthan*, budhan*",
-    "thursday*, thu, thur, thurs, guruwar*, guruvar*, gurvar*, gurwar*, gurubar*, brihaspat*, veervar*, virvar*, brihaspativar*, brihaspatiwar*, गुरुवार*, गुरूवार*, बृहस्पतिवार*, वीरवार*, थर्सडे*, /guru(?= (?:(?:aur )?[^ ]+ )?dono din)/, /गुरु(?= (?:(?:और )?[^ ]+ )?दोनों दिन)/, வியாழன்*, வியாழக்*, /v[iy]+a(?:zh|z|l)a[^ ]*/",
-    "friday*, fri, shukrawar*, shukravar*, shukrwar*, shukrvar*, sukravar*, sukrwar*, sukrvar*, shukarvar*, shukrabar*, shukr ko, shukra ko, shukarwar*, sukrawar*, jumma*, शुक्रवार*, फ्राइडे*, जुम्मे*, வெள்ளி*, ஃப்ரைடே*, velli*",
-    "saturday*, sat, weekend*, वीकेंड*, வீக்கெண்ட்*, shaniwar*, shanivar*, sanivar*, saniwar*, shanibar*, shani ko, शनिवार*, शनि को, सैटरडे*, சனி*, sani, /sani ?k[ie](?:zh|z|l)a[^ ]*/",
-    "sunday*, itwar*, itvar*, raviwar*, ravivar*, रविवार*, इतवार*, संडे*, सन्डे*, सनडे*, सण्डे*, sundey*, sundy, sanday*, sundya, sunady, ஞாயிறு*, ஞாயிற்று*, சண்டே*, சன்டே*, ஸண்டே*, சண்டெ*, nayiru*, nyayiru*, gnayiru*",
+    "monday*, mon, மன்டே*, மண்டெ*, soma var*, somwaar*, somvaar*, somwar*, somvar*, सोमवार*, मंडे*, திங்கள்*, திங்களு*, திங்களி*, திங்கக்*, திங்கட்*, மண்டே*, thingal*, thinga*",
+    "tuesday*, tue, tues, டியூஸ்டே*, டியூஸ்டெ*, டூஸ்டே*, ட்யூஸ்டே*, ட்யூஸ்டெ*, /मंगल(?= (?:[|]|$|शाम|सुबह|दोपहर|या |तक |के बाद|से पहले))/, मंगलबार*, टुसडे*, ट्यूसडे*, chevvai kizhamai*, chevvai kilamai*, sevvai kizhamai*, sevvai kilamai*, mangalwar*, mangalvar*, manglwar*, manglvar*, mngalwar*, mangal ko, mngl ko, mngal ko, mangl ko, mngl, mngal, /mangal(?= (?:aur )?[^ ]+ dono)/, /मंगल(?= (?:और )?[^ ]+ दोनों)/, मंगलवार*, मंगल को, ट्यूजडे*, செவ்வாய்*, செவ்வாயு*, செவ்வாயி*, sevvai*, sevvay*",
+    "wednesday*, wed, weds, வெட்னஸ்டே*, வெட்னெஸ்டே*, வெட்னஸ்டெ*, வெட்நெஸ்டே*, வென்ஸ்டே*, வெனஸ்டே*, बुद्धवार*, बुधबार*, बुद्ध को, वेन्सडे*, वेडनसडे*, budhwar*, budhvar*, budwar*, budvar*, bhudwar*, budhbar*, budh ko, budh, बुधवार*, बुध को, बुध, वेडनेसडे*, புதன்*, புதனு*, புதனே*, புதனன்*, புதனோ*, புதனி*, புதனா*, pudhan*, puthan*, budhan*",
+    "thursday*, thu, thur, thurs, தர்ஸ்டே*, தேர்ஸ்டே*, தர்ஸ்டெ*, தேஸ்டே*, தர்ச்டே*, गुरु को, गुरू को, गुरुबार*, बृहस्पत*, बीरवार*, वीर वार*, थर्स्डे*, थरसडे*, jumerat*, jumeraat*, जुमेरात*, beerwar*, birwar*, beervar*, guruwar*, guruvar*, gurvar*, gurwar*, gurubar*, brihaspat*, veervar*, virvar*, brihaspativar*, brihaspatiwar*, गुरुवार*, गुरूवार*, बृहस्पतिवार*, वीरवार*, थर्सडे*, /guru(?= (?:(?:aur )?[^ ]+ )?dono din)/, /गुरु(?= (?:(?:और )?[^ ]+ )?दोनों दिन)/, வியாழன்*, வியாழனு*, வியாழனே*, வியாழனன்*, வியாழனோ*, வியாழனி*, வியாழனா*, வியாழக்*, /v[iy]+a(?:zh|z|l)a[^ ]*/",
+    "friday*, fri, பிரைடே*, ப்ரைடே*, ஃபிரைடே*, ஃப்ரைடெ*, வெள்ளிகிழமை*, शुक्र को, शुक्रबार*, शुकरवार*, shukrawar*, shukravar*, shukrwar*, shukrvar*, sukravar*, sukrwar*, sukrvar*, shukarvar*, shukrabar*, shukr ko, shukra ko, shukarwar*, sukrawar*, jumma*, शुक्रवार*, फ्राइडे*, जुम्मे*, வெள்ளி*, ஃப்ரைடே*, velli*",
+    "saturday*, sat, சாட்டர்டே*, சாட்டர்டெ*, சேட்டர்டே*, சட்டர்டே*, शनिबार*, सैटर्डे*, सटरडे*, weekend*, वीकेंड*, வீக்கெண்ட்*, shaniwar*, shanivar*, sanivar*, saniwar*, shanibar*, shani ko, शनिवार*, शनि को, सैटरडे*, சனி*, sani, /sani ?k[ie](?:zh|z|l)a[^ ]*/",
+    "sunday*, சண்டே*, சன்டே*, சண்டெ*, ஞாயிறு*, ஞாயிற்று*, रविबार*, ऐतवार*, itwar*, itvar*, raviwar*, ravivar*, रविवार*, इतवार*, संडे*, सन्डे*, सनडे*, सण्डे*, sundey*, sundy, sanday*, sundya, sunady, ஞாயிறு*, ஞாயிற்று*, சண்டே*, சன்டே*, ஸண்டே*, சண்டெ*, nayiru*, nyayiru*, gnayiru*",
 )]
-PLACE_AFTER = re.compile(r"(?= (?:peth|peeth|market|bazar|bazaar|road|nagar|colony|lane|vihar|marg|street|salai|theru|veedhi|veethi|chowk|bhairav|पेठ|बाजार|मार्केट|रोड|नगर|विहार|मार्ग|चौक|सड़क|சந்தை|நகர்|வீதி|தெரு|சாலை))")
+PLACE_AFTER = re.compile(r"(?= (?:पांडे|पाण्डे|पांडेय|pandey?|bhawan|bhavan|भवन|महल|मंदिर|பகவான்|மஹால்|மகால்|peth|peeth|market|bazar|bazaar|road|nagar|colony|lane|vihar|marg|street|salai|theru|veedhi|veethi|chowk|bhairav|पेठ|बाजार|मार्केट|रोड|नगर|विहार|मार्ग|चौक|सड़क|சந்தை|நகர்|வீதி|தெரு|சாலை))")
 MONTHS = {name: number for number, names in enumerate(
     ("jan january जनवरी ஜனவரி", "feb february फरवरी பிப்ரவரி", "mar march मार्च மார்ச்", "apr april अप्रैल ஏப்ரல்", "may मई மே", "jun june जून ஜூன்",
      "jul july जुलाई ஜூலை", "aug august अगस्त ஆகஸ்ட்", "sep sept september सितंबर செப்டம்பர்", "oct october अक्टूबर அக்டோபர்",
@@ -80,7 +80,7 @@ AWAY = phrases("""
 /(?<!guard )(?<!watchman )(?<!security )on duty/, duty hai*, duty h, duty lagi*, duty par*, duty pe, duty rahegi*, ड्यूटी है*, ड्यूटी लगी*, ड्यूटी पर*, ड्यूटी रहेगी*, டூட்டி, ட்யூட்டி, டியூட்டி, டூட்டில*, ட்யூட்டில*, duty iruk*,
 no one is home*, no one is at home*, nobody is home*, nobody is at home*, noone is home*, no one will be*, puja me*, pooja me*, पूजा में*,
 guests are*, guests will*, guests coming*, have guests*, mehman a*, mehmaan a*, मेहमान आ*, விருந்தாளி*,
-have to go*, need to go*, got to go*, have work*, have a meeting*, have an exam*, have an appointment*, have a function*, have a wedding*, jana hai*, jana he, jana padega*, jana h, kaam hai*, meeting hai*, exam hai*, i am at college*, im at college*, i am in college*, im in college*, i have college*, i have class*, i have office*, i have work*, i have school*, i have a class*, i work on, i work in the, i work during*, i work till, i work until, i work from, office rehta hu*, office rehta hoon*, office rehti hu*, office rehti hoon*, office rahta hu*, office rahti hu*, office rehta hai*, office rahta hai*, office rehte*, office me rehta*, office mein rehta*, office me rehti*, office mein rehti*, office me hota*, office mein hota*, office me hoti*, office mein hoti*, dukan par rehta*, dukan pe rehta*, college rehta*, college rahta*, school rehta*, school rahta*, class rehti*, class rahti*, class hoti hai*, meeting rehti*, meeting rahti*, kaam rehta*, kam rehta*, kaam rahta*, kam rahta*, ऑफिस रहता*, ऑफिस रहती*, ऑफिस रहते*, ऑफिस में रहता*, ऑफिस में रहती*, ऑफिस में होता*, ऑफिस में होती*, ऑफिस होता*, दुकान पर रहता*, दुकान पर रहती*, कॉलेज रहता*, कॉलेज होता*, स्कूल रहता*, स्कूल होता*, क्लास रहती*, क्लास होती*, मीटिंग रहती*, मीटिंग होती*, काम रहता*, ஆபீஸ் இருக்*, ஆபீஸ்ல இருப்*, ஆஃபீஸ் இருக்*, ஆஃபீஸ்ல இருப்*, ஆபிஸ் இருக்*, ஆபிஸ்ல இருப்*, காலேஜ் இருக்*, ஸ்கூல் இருக்கும்*, கிளாஸ் இருக்*, மீட்டிங் இருக்*, வேலை இருக்கும்*, எக்ஸாம் இருக்*, பரீட்சை இருக்*, office iruku*, office irukk*, office irukum*, officela irup*, office la irup*, college iruku*, college irukk*, college irukum*, class iruku*, class irukum*, meeting iruku*, meeting irukum*, exam iruku*, exam irukk*, velai irukum*, velai irukkum*, shadi hai*, function hai*, hospital me hu*, hospital me rah*, जाना है*, जाना पड़ेगा*, काम है*, मीटिंग है*, परीक्षा है*, शादी है*, अस्पताल में*, போகணும்*, போகனும்*, போக வேண்டும்*, போறேன்*, போகிறேன்*, poganum*, poganam*, poren*, porom*, கல்யாணம்*, kalyanam*,
+/(?:there is|theres|there will be|we have|i have|have|got) (?:a |an |some |one )?(?:small |big |family )?(?:function|wedding|marriage|party|pooja|puja|ceremony|engagement)(?: (?:at|in) (?:home|my home|our home|my place|our place|my house|our house|the house))?/, have to go*, need to go*, got to go*, have work*, have a meeting*, have an exam*, have an appointment*, have a function*, have a wedding*, jana hai*, jana he, jana padega*, jana h, kaam hai*, meeting hai*, exam hai*, i am at college*, im at college*, i am in college*, im in college*, i have college*, i have class*, i have office*, i have work*, i have school*, i have a class*, i work on, i work in the, i work during*, i work till, i work until, i work from, office rehta hu*, office rehta hoon*, office rehti hu*, office rehti hoon*, office rahta hu*, office rahti hu*, office rehta hai*, office rahta hai*, office rehte*, office me rehta*, office mein rehta*, office me rehti*, office mein rehti*, office me hota*, office mein hota*, office me hoti*, office mein hoti*, dukan par rehta*, dukan pe rehta*, college rehta*, college rahta*, school rehta*, school rahta*, class rehti*, class rahti*, class hoti hai*, meeting rehti*, meeting rahti*, kaam rehta*, kam rehta*, kaam rahta*, kam rahta*, ऑफिस रहता*, ऑफिस रहती*, ऑफिस रहते*, ऑफिस में रहता*, ऑफिस में रहती*, ऑफिस में होता*, ऑफिस में होती*, ऑफिस होता*, दुकान पर रहता*, दुकान पर रहती*, कॉलेज रहता*, कॉलेज होता*, स्कूल रहता*, स्कूल होता*, क्लास रहती*, क्लास होती*, मीटिंग रहती*, मीटिंग होती*, काम रहता*, ஆபீஸ் இருக்*, ஆபீஸ்ல இருப்*, ஆஃபீஸ் இருக்*, ஆஃபீஸ்ல இருப்*, ஆபிஸ் இருக்*, ஆபிஸ்ல இருப்*, காலேஜ் இருக்*, ஸ்கூல் இருக்கும்*, கிளாஸ் இருக்*, மீட்டிங் இருக்*, வேலை இருக்கும்*, எக்ஸாம் இருக்*, பரீட்சை இருக்*, office iruku*, office irukk*, office irukum*, officela irup*, office la irup*, college iruku*, college irukk*, college irukum*, class iruku*, class irukum*, meeting iruku*, meeting irukum*, exam iruku*, exam irukk*, velai irukum*, velai irukkum*, shadi hai*, function hai*, hospital me hu*, hospital me rah*, जाना है*, जाना पड़ेगा*, काम है*, मीटिंग है*, परीक्षा है*, शादी है*, अस्पताल में*, போகணும்*, போகனும்*, போக வேண்டும்*, போறேன்*, போகிறேன்*, poganum*, poganam*, poren*, porom*, கல்யாணம்*, kalyanam*,
 not in town, not in city, not in the city, not in station, not in delhi, not in mumbai, not in chennai, not in bangalore, not in pune,
 busy*, out of station, out of town, out of city, outstation*, travelling*, traveling*, not home, not at home, not be home, not be at home, not be there, not be available, not available, not there, nobody home, nobody at home, nobody will*, no one will*, no one home, no one at home, out, away, outside, on leave, in office, at office, at work,
     bahar*, busy hu, nahi hu*, nahi hoon*, nahi hun*, nahi rahunga*, nahi rahungi*, nahi rahenge*, nahi milunga*, nahi milungi*, nahi honga*, nahi hoga*, nahi ho paunga*, nahi le paunga*, koi nahi hai*, koi nahi hoga*, koi nahi rahega*, koi nahi milega*, shehar se bahar*, gaon ja*, ja raha*, ja rahi*, office mein*, office me*,
@@ -119,9 +119,10 @@ DATE_WORDS = {word: number for number, words in {
     26: "chabbis chhabbis छब्बीस", 27: "sattais satais सत्ताईस", 28: "atthais athais अट्ठाईस", 29: "untis unatis उनतीस", 30: "tis tees तीस", 31: "ikattis iktis इकतीस इकत्तीस"}.items() for word in words.split()}
 _DATE_IN_WORDS = re.compile(rf"(?<= )({'|'.join(sorted(DATE_WORDS, key=len, reverse=True))}) (?:tarikh|tareekh|tarik|taarikh|date|ko|तारीख|को)(?= )")
 _TWENTY_NTH = re.compile(r"(?<= )(?:twenty (first|second|third|fourth|forth|fifth|sixth|seventh|eighth|ninth)|"
-                         r"இருபத்தி? ?(ஒண்ணாம்|ஒன்றாம்|ரெண்டாம்|இரண்டாம்|மூணாம்|மூன்றாம்|நாலாம்|நான்காம்|அஞ்சாம்|ஐந்தாம்) தேதி[^ ]*)(?= )(?! (?:floor|cross|street|main|block|road|sector))")
+                         r"இருபத்தி? ?(ஒண்ணாம்|ஒன்றாம்|ரெண்டாம்|இரண்டாம்|மூணாம்|மூன்றாம்|நாலாம்|நான்காம்|அஞ்சாம்|ஐந்தாம்|ஒண்ணு|ஒன்று|ரெண்டு|இரண்டு|மூணு|மூன்று|நாலு|நான்கு|அஞ்சு|ஐந்து) தேதி[^ ]*)(?= )(?! (?:floor|cross|street|main|block|road|sector))")
 _NTH = {"first": 1, "second": 2, "third": 3, "fourth": 4, "forth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9,
-        "ஒண்ணாம்": 1, "ஒன்றாம்": 1, "ரெண்டாம்": 2, "இரண்டாம்": 2, "மூணாம்": 3, "மூன்றாம்": 3, "நாலாம்": 4, "நான்காம்": 4, "அஞ்சாம்": 5, "ஐந்தாம்": 5}
+        "ஒண்ணாம்": 1, "ஒன்றாம்": 1, "ரெண்டாம்": 2, "இரண்டாம்": 2, "மூணாம்": 3, "மூன்றாம்": 3, "நாலாம்": 4, "நான்காம்": 4, "அஞ்சாம்": 5, "ஐந்தாம்": 5,
+        "ஒண்ணு": 1, "ஒன்று": 1, "ரெண்டு": 2, "இரண்டு": 2, "மூணு": 3, "மூன்று": 3, "நாலு": 4, "நான்கு": 4, "அஞ்சு": 5, "ஐந்து": 5}
 # "Call me, nahi to kal shaam ko": the "nahi" is part of "otherwise" and says nothing about tomorrow.
 OTHERWISE = re.compile(r"(?<= )(?:nahi toh?|nahin toh?|nhi toh?|nai toh?|नहीं तो|नही तो|not then|if not)(?= )")
 DATES = [
@@ -129,7 +130,7 @@ DATES = [
     re.compile(rf"(?<= )(?P<month>{_MONTH}) (?P<day>\d{{1,2}})(?: ?(?:st|nd|rd|th))?(?= )"),                            # dec 24
     re.compile(r"(?<= )(\d{1,2})[/.\-](\d{1,2})(?:[/.\-]\d{2,4})?(?= )"),                                                    # 24/12
     re.compile(r"(?<= )(\d{1,2}) ?(?:st|nd|rd|th)(?= )(?! (?:floor|flor|flr|cross|crs|street|st|str|strt|rd|ln|main|block|phase|stage|lane|avenue|road|sector|standard|class|mile|wing|a|b|c)\b)"),  # 24th
-    re.compile(r"(?<= )(\d{1,2}) (?:tarikh|tareekh|tarik|taarikh|date|ko|तारीख|को|ஆம் தேதி|ம் தேதி|தேதி[^ ]*|ந் தேதி|அன்னைக்கு|அன்று|annaiku|annaikku|theethi|thethi|thedhi|am thethi)(?= )"),        # 24 tarikh
+    re.compile(r"(?<= )(\d{1,2}) (?:tarikh|tareekh|tarik|taarikh|date|ko|तारीख|को|ஆம் தேதி[^ ]*|ம் தேதி[^ ]*|ந் தேதி[^ ]*|தேதி[^ ]*|அன்னைக்கு|அன்று|annaiku|annaikku|theethi|thethi|thedhi|am thethi)(?= )"),        # 24 tarikh
     re.compile(r"(?<= )(\d{1,2})-?(?:ஆம்|ம்|ந்) (?:தேதி[^ ]*)(?= )"),
     re.compile(r"(?<= )(1[3-9]|2\d|3[01]) ?(?:ku|kku|க்கு)(?= )"),                                                               # "23 ku", but "6 ku" is a time
 ]
@@ -252,7 +253,7 @@ def _is_echo(mention: Mention, later: list, text: str, words: Words) -> bool:
 
 
 def read_when(words: Words, expecting: str = "") -> When:
-    text = TYPING.sub(lambda m: " ".join("|" for _ in m.group().split()), words.text)
+    text = TYPING.sub(lambda m: " ".join("|" for _ in m.group().split()), _without_polite_no(words.text))
     text = _NOT_SO.sub(r"\1 |", text)
     text = _TIME_IN_NAME.sub("~ ~", text)
     for match in OTHERWISE.finditer(text):           # "Friday, if not then Saturday": two choices, the first one counts
@@ -503,7 +504,7 @@ def _judge(mention: Mention, before: str, after: str, spoken: str = "") -> None:
         else:
             mention.verdict = "ignored"
         return
-    if mention.day and re.search(r" not (?:until|till|before) $", before):
+    if mention.day and (re.search(r" not (?:until|till|before) $", before) or _NOT_BEFORE_IT.match(after)):
         return
     if mention.day and before.endswith(" before ") and AWAY.search(before):      # "no one is home before Tuesday"
         mention.earliest = True
@@ -516,7 +517,8 @@ def _judge(mention: Mention, before: str, after: str, spoken: str = "") -> None:
             return
         mention.day, mention.earliest = mention.day if then else _next_open_day(mention.day), True
         return
-    if mention.day and not mention.slot and (AFTER.match(after, 1) or before.endswith(" after ")):
+    past_it = re.match(r" (?:(?:ku|kku|க்கு) )?", after)
+    if mention.day and not mention.slot and (AFTER.match(after, past_it.end() if past_it else 1) or before.endswith(" after ")):
         mention.day, mention.earliest = _next_open_day(mention.day), True
         return
     before_it = _COMES_BEFORE.match(after)
@@ -563,6 +565,26 @@ def _judge(mention: Mention, before: str, after: str, spoken: str = "") -> None:
         said = _signals(f" {next_clause.partition('|')[0].strip()} ")[:1]
     if any(answer == "no" for _, answer in said):
         mention.verdict = "ruled_out"
+
+
+# A bare number above 12 is a date and no hour in "23 ke baad" and "not before 24".
+_DATE_AS_LIMIT = re.compile(r"(?<= )(?P<n>1[3-9]|2\d|3[01])(?= (?:(?:ke|k|के|ku|kku|க்கு) (?:bad|baad|बाद|apram|appuram|aprom|apparam|அப்புறம்|பிறகு)|(?:se|ke|से|के|ku|kku|க்கு) "
+                            r"(?:pehle|pahle|phle|पहले|munnadi|munna|முன்னாடி) (?:mat|na|nahi|nahin|nhi|मत|ना|नहीं|नही|vendam|venam|வேண்டாம்|வேணாம்))(?: |$))"
+                            r"|(?:(?<= after )|(?<= not before ))(?P<m>1[3-9]|2\d|3[01])(?= (?:[|]|$|only|please|pls|ok|if))")
+
+# "Thursday se pehle nahi": Thursday is the first day that suits them.
+_NOT_BEFORE_IT = re.compile(r" (?:(?:ko|ke|se|ku|kku|से|के|க்கு) )*(?:pehle|pahle|phle|pehele|पहले|munnadi|munnadiye|munnala|munna|முன்னாடி|முன்னாடியே|முன்னால|முன்பு|முன்) (?:(?:to|bilkul|hi|please|pls|तो|please) )*"
+                            r"(?:mat|na|nahi|nahin|nhi|nai|not possible|मत|ना|न|नहीं|नही|vendam|venam|vendaam|venaam|varadh[^ |]*|varath[^ |]*|வேண்டாம்|வேணாம்|வராதீங்க|வர வேண்டாம்|வர வேணாம்) ")
+
+
+# "Don't come in the morning please": the "please" goes with the "don't".
+_POLITE_NO = re.compile(r"(?<= )(?:(?:dont|do not|never|cant|cannot|not|no need to) (?:(?:come|send|deliver|bring|dispatch|visit|ship|schedule|book|possible|ok|good|free|available)[^ ]* )?(?:(?:in|on|at|the|it|by|this|that|for|me|parcel|order) )*"
+                        r"|(?:mat|nahi|mt|मत|नहीं) (?:aana|ana|aao|ao|aiye|aaiye|bhejo|bhejna|lana|lao|आना|आओ|भेजो|भेजना|लाना) |(?:வராதீங்க|அனுப்பாதீங்க|வேண்டாம்|varadheenga|varadhinga|anuppadheenga|vendam) )"
+                        r"(?:[^ |~]+ ){1,2}(?P<polite>please|pls|plz|ok|okay|sir|pa|ப்ளீஸ்|प्लीज|प्लीज़)(?= (?:[|]|$))")
+
+
+def _without_polite_no(text: str) -> str:
+    return _POLITE_NO.sub(lambda m: m.group()[:m.start("polite") - m.start()] + "~" * len(m["polite"]), text)
 
 
 def _signals(text: str) -> list:
@@ -649,6 +671,12 @@ def _find(text: str, asked_when: bool = False) -> list[Mention]:
         if count and IN_DAYS_CUE.search(f" {match.group()} ") and not (match.group().endswith("after") and _NAMED_DAY.match(text, match.end())):
             add(match, today + timedelta(days=count))
             found[-1].earliest = count > 3
+    for match in _DATE_AS_LIMIT.finditer(text) if asked_when else ():      # "23 ke baad", "24 se pehle nahi"
+        part = "n" if match["n"] else "m"
+        day = _nearest(int(match[part]), None)
+        if day and day - today < timedelta(days=12):
+            found.append(Mention(match.start(part), match.end(part), day))
+            text = text[:match.start(part)] + "~" * len(match[part]) + text[match.end(part):]
     for match in DATE_LIST.finditer(text):
         before, after = text[:match.start()], text[match.end():]
         days = [_nearest(int(part.group()), None) for part in re.finditer(r"\d+", match.group())]
