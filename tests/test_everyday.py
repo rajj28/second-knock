@@ -4,7 +4,7 @@ import pytest
 
 from app.agent import decide, everyday, rules
 from app.agent.texts import TEXTS
-from app.agent.types import Parcel, State
+from app.agent.types import Address, Parcel, State
 
 ASKED = {
     "next_time": ["what if I am not home", "ghar pe koi nahi mila to kya hoga", "घर पर नहीं मिला तो क्या होगा", "வீட்டுல யாரும் இல்லன்னா என்ன ஆகும்"],
@@ -380,4 +380,53 @@ def test_a_number_and_then_other_words(fake_clock, message):
 def test_a_number_before_a_street_is_the_house(fake_clock, message):
     said = rules.read(message, "when", "", 799)
     assert said.day is None and said.address.line1.startswith("24") and said.address.pincode == "600020"
+
+
+ON_THE_CARD = {"line1": "Flat 12, Rose Apartments", "landmark": "City Mall", "city": "Pune", "pincode": "411021"}
+
+
+@pytest.mark.parametrize("message", [
+    "ok, there is a mistake", "yes but one correction", "almost correct", "not exactly", "not fully correct", "ok something is missing", "ok you missed my flat number", "i will send the correct address",
+    "ok let me type it again", "ok this is my old address", "ok i dont live there now", "haan bas ek correction", "ok kuch missing hai", "sahi address bhejta hu", "ok yeh purana address hai", "lagbhag sahi",
+    "सही पता भेजता हूँ", "थोड़ी गलती है", "कुछ छूट गया", "ஒரு தப்பு இருக்கு", "மறுபடி எழுதுறேன்", "correct address anupuren", "chinna thappu iruku",
+])
+def test_a_correction_is_not_a_yes(fake_clock, message):
+    decision = _on_the_card(message, "ADDRESS_ISSUE", **ON_THE_CARD)
+    assert not decision.writes and decision.state.asked == "address"
+
+
+@pytest.mark.parametrize("message", [
+    "use my old address", "ok keep the old address", "dont change the address", "ok leave the address as it is", "forget the address change", "ok purana address hi rakho", "address mat badlo",
+    "पुराना पता ही रखो", "पता मत बदलो", "பழைய முகவரியே வைங்க", "முகவரி மாத்தாதீங்க", "pazhaya address eh vainga", "address maathadhinga",
+])
+def test_the_old_address_stays(fake_clock, message):
+    state = State(asked="confirm", day="2026-12-23", slot="morning", **ON_THE_CARD)
+    parcel = Parcel(reason="CUSTOMER_NOT_REACHABLE", cod_amount=799, address=Address("14 Lake Road", "", "Pune", "411045"))
+    state.proposal = decide._proposal(state, parcel)
+    decision = decide.decide(state, rules.read(message, "confirm", "", 799), parcel, lambda pincode: True)
+    assert not decision.writes and [change["kind"] for change in decision.state.proposal] == ["reattempt"]
+
+
+@pytest.mark.parametrize("message", [
+    "yes but cash", "ok keep it cash", "ok i will pay when i get it", "haan lekin cash", "ok payment mat badlo", "ok delivery pe dunga", "ok parcel milne ke baad dunga", "हाँ लेकिन कैश", "डिलीवरी पर दूंगा",
+    "கேஷ் மட்டும்", "பார்சல் வந்ததும் தரேன்", "cash mattum", "ok online la panna maaten", "forget online, i will pay cash", "online rehne do cash dunga", "ऑनलाइन नहीं, कैश दूंगा", "ஆன்லைன் வேண்டாம், கேஷ் தரேன்", "cash hi rehne do",
+])
+def test_the_payment_stays_cash(fake_clock, message):
+    decision = _on_the_card(message, "COD_NOT_READY", prepaid=True)
+    assert not decision.writes and not decision.state.prepaid
+
+
+@pytest.mark.parametrize("message", ["ok i already paid", "ok maine pay kar diya", "ok sochne do"])
+def test_no_yes_to_paying_online(fake_clock, message):
+    assert not _on_the_card(message, "COD_NOT_READY", prepaid=True).writes
+
+
+@pytest.mark.parametrize("message", ["yes online", "haan gpay kar dunga", "online kar do", "हाँ ऑनलाइन", "ஆமா யுபிஐ", "yes, before the delivery i will pay online"])
+def test_a_yes_to_paying_online(fake_clock, message):
+    assert [write["kind"] for write in _on_the_card(message, "COD_NOT_READY", prepaid=True).writes] == ["prepaid", "reattempt"]
+
+
+@pytest.mark.parametrize("message", ["leave cash, i will pay online", "ghar pe cash nahi hai online karunga", "no cash, online", "cash rehne do, paytm se kar deta hu", "कैश रहने दो, ऑनलाइन कर दूंगा", "not cash, upi"])
+def test_no_cash_but_online(fake_clock, message):
+    assert _on_the_card(message, "COD_NOT_READY", prepaid=True).state.prepaid
 

@@ -59,7 +59,7 @@ ASKS = {
     "thanks": "only says thanks or goodbye",
 }
 # What the rules saw stays, even if the AI does not mention it: a complaint must not get lost, and some have no word above.
-KEPT = {"address", "pincode", "address_ok", "no_landmark", "other_parcel", "discount", "wrong_number", "received", "exchange", "only_day", "none_works",
+KEPT = {"address", "old_address", "not_quite", "pincode", "address_ok", "no_landmark", "other_parcel", "discount", "wrong_number", "received", "exchange", "only_day", "none_works",
         "send_link", "missing", "extra_money", "rude", "collect", "bereaved", "upset", "not_then", "all_day", "no_bell", "in_person", "language", "other_language", "earlier", "day_later", "last_day", "soonest", "change", "forget_it",
         "not_yet", "no_visit", "cancel_visit", "drop_notes", "ring", "nobody_else", "repeat", "unfinished", "date_first", "complaint", "keep", "go_ahead", "weekday_today", "home_no", "bare_no", "refund"}
 QUESTIONS = {

@@ -105,7 +105,7 @@ def phrases(*lists: str) -> re.Pattern:
     """A word list as one pattern. Items are separated by commas. A final * allows any ending, " .. " allows up to three
     other words in between, and /.../ is a spelling rule, because romanised Hindi and Tamil have no fixed spelling."""
     items = dict.fromkeys(item.strip() for text in lists for item in text.replace("\n", ",").split(","))      # in the written order
-    rules = [item[1:-1].replace("aa", "a") for item in items if item.startswith("/")]      # as plain() writes it
+    rules = [item[1:-1].replace("aa", "a").replace("ँ", "ं").replace("़", "") for item in items if item.startswith("/")]      # as plain() writes it
     items = {" ".join(plain(w) for w in clean(item).split()) for item in items if not item.startswith("/")} - {""}
     EVERYDAY.update(word for item in items for word in item.split() if word != "..")
     longest_first = sorted(items, key=len, reverse=True)

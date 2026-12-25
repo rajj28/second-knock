@@ -30,7 +30,7 @@ WEEKDAYS = [phrases(names) for names in (
     "saturday*, sat, சாட்டர்டே*, சாட்டர்டெ*, சேட்டர்டே*, சட்டர்டே*, शनिबार*, सैटर्डे*, सटरडे*, weekend*, वीकेंड*, வீக்கெண்ட்*, shaniwar*, shanivar*, sanivar*, saniwar*, shanibar*, shani ko, शनिवार*, शनि को, सैटरडे*, சனி*, sani, /sani ?k[ie](?:zh|z|l)a[^ ]*/",
     "sunday*, சண்டே*, சன்டே*, சண்டெ*, ஞாயிறு*, ஞாயிற்று*, रविबार*, ऐतवार*, itwar*, itvar*, raviwar*, ravivar*, रविवार*, इतवार*, संडे*, सन्डे*, सनडे*, सण्डे*, sundey*, sundy, sanday*, sundya, sunady, ஞாயிறு*, ஞாயிற்று*, சண்டே*, சன்டே*, ஸண்டே*, சண்டெ*, nayiru*, nyayiru*, gnayiru*",
 )]
-PLACE_AFTER = re.compile(r"(?= (?:पांडे|पाण्डे|पांडेय|pandey?|bhawan|bhavan|भवन|महल|मंदिर|பகவான்|மஹால்|மகால்|peth|peeth|market|bazar|bazaar|road|nagar|colony|lane|vihar|marg|street|salai|theru|veedhi|veethi|chowk|bhairav|पेठ|बाजार|मार्केट|रोड|नगर|विहार|मार्ग|चौक|सड़क|சந்தை|நகர்|வீதி|தெரு|சாலை))")
+PLACE_AFTER = re.compile(r"(?= (?:पांडे|पाण्डे|पांडेय|pandey?|bhawan|bhavan|भवन|महल|मंदिर|பகவான்|மஹால்|மகால்|peth|peeth|market|bazar|bazaar|road|nagar|colony|lane|vihar|marg|street|salai|theru|veedhi|veethi|chowk|bhairav|पेठ|बाजार|मार्केट|रोड|नगर|विहार|मार्ग|चौक|सडक|சந்தை|நகர்|வீதி|தெரு|சாலை))")
 MONTHS = {name: number for number, names in enumerate(
     ("jan january जनवरी ஜனவரி", "feb february फरवरी பிப்ரவரி", "mar march मार्च மார்ச்", "apr april अप्रैल ஏப்ரல்", "may मई மே", "jun june जून ஜூன்",
      "jul july जुलाई ஜூலை", "aug august अगस्त ஆகஸ்ட்", "sep sept september सितंबर செப்டம்பர்", "oct october अक्टूबर அக்டோபர்",

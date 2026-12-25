@@ -59,6 +59,8 @@ def _with_new_notes(before: State, out: Decision) -> Decision:
 def _decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[str], bool | None]) -> Decision:
     out, said = Decision(copy.deepcopy(state)), copy.deepcopy(said)
     _speak(out.state, said)
+    _keep_old_address(out.state, said, parcel)
+    _has_paid(out.state, said)
     _wants_a_change(state, said)
     _another_number(state, said)
     _take_out(out.state, said, parcel)
@@ -605,8 +607,31 @@ def _another_number(state: State, said: Reading) -> None:
         said.asks.discard("address")
 
 
+def _keep_old_address(state: State, said: Reading, parcel: Parcel) -> None:
+    """"Use my old address" to a card with a new one: the new one is dropped, and the rest is shown again."""
+    if "old_address" not in said.asks:
+        return
+    said.asks.discard("old_address")
+    if state.booked or not _has_address(state) or said.address != Address() or said.swap:
+        return
+    state.line1 = state.landmark = state.city = state.pincode = ""
+    said.asks -= {"address", "pincode", "keep", "deliver", "change", "not_quite"}
+    said.asks |= {"address_ok", "deliver"}
+    said.reply = ""
+
+
+def _has_paid(state: State, said: Reading) -> None:
+    """The card says they will pay online. "Ok, I already paid" agrees to no payment."""
+    if state.asked == "confirm" and state.prepaid and said.question == "paid":
+        said.reply = ""
+
+
 def _wants_a_change(state: State, said: Reading) -> None:
     """"Reply YES, or tell us what to change." "Yes, change it" agrees to a new address, but not to a visit."""
+    if "not_quite" in said.asks:                            # "Is this right?" "Almost", "there is a mistake"
+        said.asks -= {"not_quite", "change", "deliver"}
+        if state.asked == "confirm" and not state.booked:
+            said.reply = "no"
     if "change" not in said.asks:
         return
     said.asks.discard("change")

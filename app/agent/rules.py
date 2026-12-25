@@ -427,6 +427,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         words.hide(_places_in(words, _clauses_of(words, words.places(w.ONLY_DAY))))    # "no other day works" is no yes
     if words.take(w.FORGOT) and not (out.question or "address" in asks or expecting in ("address", "house", "landmark", "pincode")):
         out.question = "item"                         # "I don't remember what this is" is a question and not a no
+    if expecting == "confirm" and words.take(w.OLD_ADDRESS):
+        asks.add("old_address")
     if words.take(w.ANOTHER_PLACE) | words.take(w.ADDRESS_WRONG):                   # before the wrong phone number: "wrong house number"
         asks.add("address")
     if words.take(w.WRONG_NUMBER):
@@ -625,6 +627,12 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         out.reply = "no"                              # "ok, don't come"
     if expecting == "confirm" and any(_CHANGE_IT.fullmatch(clause) for clause in words_said.text.split("|")):
         asks.add("change")                         # "yes, but change it"
+    if expecting == "confirm" and "?" not in message and not asks >= {"no_cash", "prepaid"} and not words_said.has(w.LEAVES_CASH) and words_said.has(w.STAYS_CASH):       # "yes, but cash"
+        asks -= {"prepaid", "send_link", "no_cash", "keep", "deliver"}
+        asks.add("cod")
+        out.reply = ""
+    elif expecting == "confirm" and not (out.day or out.slot or "address" in asks or out.address and any(vars(out.address).values()) or "?" in message) and words_said.has(w.NOT_QUITE):
+        asks.add("not_quite")
     words.text = _YA_BETWEEN.sub("~", words.text)     # last, as other readings need the "ya": "insaan ho ya bot"
     if out.reply != "no":
         out.reply = _yes_or_no(words, details, bool(out.day or out.slot or no_call or asks & {"call_first", "no_bell", "in_person", "keep"}) and not when.several, surely)
@@ -698,7 +706,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks -= {"not_then", "all_day"}
     if expecting == "confirm" and out.plain_number and not (out.reply or out.question or out.not_days or out.not_slots or "?" in message) and _NUMBER_IS_FINE.search(words_said.text):
         out.reply = "yes"                             # "23 works": a yes if we showed the 23rd, else a new card
-    if out.reply == "yes" and (out.doubt or asks & {"not_then", "earlier", "day_later", "day_earlier"}):
+    if out.reply == "yes" and (out.doubt or asks & {"not_then", "earlier", "day_later", "day_earlier", "not_quite", "old_address"}):
         out.reply = ""
     if not (asks or out.reply or out.day or out.slot or out.question or out.stop or out.abusive or out.off_topic) and _only_hello(message):
         asks.add("hello")
