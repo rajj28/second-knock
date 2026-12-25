@@ -77,6 +77,7 @@ RULED_OUT = phrases("""தேவையில்ல*, தேவை இல்ல*,
 _LEFT_WITH = re.compile(r" (?:pas|paas|pe|par|me|mein|yaha|yahan|waha|wahan|gate|guard|पास|पे|पर|में|यहां|वहां|गेट|गार्ड)(?: (?:ko|को|hi|ही))? (?:chhod|chod|छोड)[^ ]*")   # "guard ke paas chhod dena"
 _SKIP_IT = re.compile(r" (?:chhod|chod|छोड)[^ ]* (?!(?:[|] )?(?:(?:wo|vo|ye|yeh|woh|ise|usko|isko|mera|mere|ab|वो|ये|मेरे|मेरा|अब) )*(?:purana|purane|address|adress|pata|online|upi|cash|return|wapas|पुराना|पुराने|पता|पते|एड्रेस|ऑनलाइन|कैश|वापस) )")
 AWAY = phrases("""
+/(?:hospital|aspathiri|ஆஸ்பத்திரி|மருத்துவமனை|ஹாஸ்பிடல்)[^ |]* (?:la |ல )?(?:iruk+[ei]n|irup+[ei]n|இருக்கேன்|இருப்பேன்)/,
 /(?<!guard )(?<!watchman )(?<!security )on duty/, duty hai*, duty h, duty lagi*, duty par*, duty pe, duty rahegi*, ड्यूटी है*, ड्यूटी लगी*, ड्यूटी पर*, ड्यूटी रहेगी*, டூட்டி, ட்யூட்டி, டியூட்டி, டூட்டில*, ட்யூட்டில*, duty iruk*,
 no one is home*, no one is at home*, nobody is home*, nobody is at home*, noone is home*, no one will be*, puja me*, pooja me*, पूजा में*,
 guests are*, guests will*, guests coming*, have guests*, mehman a*, mehmaan a*, मेहमान आ*, விருந்தாளி*,
@@ -348,6 +349,31 @@ _NO_PAIR = re.compile(rf"(?<= )(?:{_pair(f'(?:{_RETURN}|{_OTHER})')}|(?:dont|do 
 _NO_RETURN_FIRST = re.compile(rf"(?<= ){_pair(_RETURN)}")
 
 
+# Why the last visit failed says nothing about the next one: "tomorrow evening, sorry I was busy", "kal shaam, rider aaya hi nahi".
+_LAST_TIME = re.compile(r"(?<= )(?:(?:sorry|because|coz|bcoz|cause|as|since|actually) )*(?:(?:i|we) (?:was|were|had been|had gone|went)|my (?:phone|mobile) (?:was|had)|(?:your|ur|the|that) (?:rider|guy|driver|boy|man|person|delivery boy|delivery guy|courier|courier guy) (?:was|never|didnt|did not|had|left|went)"
+                        r"|(?:nobody|no one|noone) (?:came|come|rang|called|showed|turned))(?:(?! (?:come|bring|deliver|send|make|please|pls|so|now|then|tomorrow)(?= )) [^ |~]+)*(?= )")
+_NEXT_TIME = re.compile(r" (?:tomorrow|come|bring|deliver|send|make it|change it|book|schedule|next|day after) ")
+_WAS = re.compile(r" (?:tha|thi|the|था|थी|थे|irund?h?t?en|irundhom|irunthom|irundhuch[^ |]*|irunthuch[^ |]*|இருந்தேன்|இருந்தோம்|இருந்துச்சு|இருந்தது|போயிருந்தேன்|poyirundhen|poirundhen) |"
+                  r" (?:rider|driver|koi|राइडर|कोई|ரைடர்|யாரும்|yarum|avar|அவர்) (?:[^ |]+ ){0,2}?(?:(?:aya|ayi|aye|आया|आए) (?:hi |ही )?(?:nahi|nahin|nhi|नहीं|नही)|(?:nahi|nahin|nhi|नहीं|नही) (?:aya|aye|आया|आए)|var+[ao]v?e? ?il+a[^ |]*|varal[ae]|வரவே இல்ல[^ |]*|வரல[^ |]*|வரவில்ல[^ |]*) ")
+
+
+_TAMIL_NEXT = re.compile(r" (?:nal+ai[^ |]*|நாளை[^ |]*|ma+t+h?[ui][^ |]*|மாத்து[^ |]*|மாற்று[^ |]*|vanga|varanga|வாங்க) ")
+_TAMIL_LAST_TIME = re.compile(r"(?<= )(?:nan|naan|நான்|rider|ரைடர்|meeting[^ |]*|office[^ |]*|veliyur[^ |]*|veliyoor|மீட்டிங்[^ |]*|ஆபீஸ்[^ |]*|வெளியூர்[^ |]*|phone|போன்|busy|பிஸியா)(?: (?!nal+ai|நாளை)[^ |~]+){0,5}? (?:irund?h?t?h?en|irundhom|irundhuch[^ |]*|irunthuch[^ |]*|இருந்தேன்|இருந்தோம்|இருந்துச்சு|var+[ao]v?e? ?il+a[^ |]*|varal[ae]?|வரவே இல்ல[^ |]*|வரல[^ |]*|வரவில்ல[^ |]*)(?= )")
+
+
+def _without_last_time(text: str) -> str:
+    parts = text.split("|")
+    for index, part in enumerate(parts):
+        first = _LAST_TIME.search(part)
+        if _TAMIL_NEXT.search(part):                  # "naalaiku evening naan busy ah irundhen"
+            parts[index] = _TAMIL_LAST_TIME.sub(_tildes, part)
+        elif first and (_NEXT_TIME.search(part[:first.start() + 1]) or _NEXT_TIME.match(part[first.end():]) or not _find(part)):
+            parts[index] = _LAST_TIME.sub(_tildes, part)
+        elif len(parts) > 1 and _WAS.search(part) and not _find(part):
+            parts[index] = re.sub(r"[^ ]+", "~", part)
+    return "|".join(parts)
+
+
 def _without_other_noes(text: str) -> str:
     """Hides each part with a "no" about something else, if it names no day and no time itself."""
     ends = [match.start() for match in _NEXT_PART.finditer(text)] + [len(text)]
@@ -384,7 +410,7 @@ def read_when(words: Words, expecting: str = "") -> When:
     if expecting in ("when", "confirm"):
         text, plain = _number_said_plainly(text, _tamil_ku(Words(words.raw).text))
     text = TYPING.sub(lambda m: " ".join("|" for _ in m.group().split()), _without_polite_no(text))
-    text = _without_other_noes(_NOT_SO.sub(r"\1 |", text))
+    text = _without_other_noes(_NOT_SO.sub(r"\1 |", _without_last_time(text)))
     text = _TIME_IN_NAME.sub("~ ~", text)
     for match in OTHERWISE.finditer(text):           # "Friday, if not then Saturday": two choices, the first one counts
         if _find(text[:match.start()]) and _find(" " + text[match.end():].lstrip()):

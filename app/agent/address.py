@@ -113,7 +113,7 @@ galti ho gay*, galti ho gai*, galti hogay*, गलती हो गई*, गल�
     likhta*, likhti*, likh raha*, likh rahi*, likh rha*, likh rhi*, bta rha*, bta rhi*, btata*, bej rha*, bhej rha*, to thk, to thik, to theek, तो ठीक, kara sakte*, karwa sakte*, karva sakte*, kar sakte*, करा सकते*, करवा सकते*, कर सकते*, करा दो, करवा दो, kara do, karwa do, இதுதான், இதான், இது தான், idhan, ithan, wali gali me*, bas itna*, itna hi*, इतना ही*, बस इतना*, सिर्फ इतना*, bhejta hu, bhejti hu, bata raha*, bata rahi*, लिखता*, लिखती*, लिख रहा*, लिख रही*, बता रहा*, बता रही*, எழுதுறேன், அனுப்புறேன், சொல்றேன், eluthuren, solren""")
 # Shops and places whose name holds an everyday word.
 NAMES = phrases("/(?:बस|bus) (?:अड्ड|स्टैंड|स्टैण्ड|स्टॉप|स्टाप|डिपो|स्टेशन|ad+[ae]|stand|depot|station)[^ ]*/, /(?:morning|evening|sunday|monday) (?:star|glory|dew|breeze|view|mist|walk)/, bus stop*, shoppers stop, link road, /good (?:morning|evening) (?:bakery|hotel|stores?|cafe|school|sweets|medicals?)/, /(?:morning|evening|sham|subah|sandhya) (?:bazar|nagar|lane|colony|bakery)/, cafe coffee day, coffee day, easy day, big bazar, reliance fresh, reliance smart, more supermarket, more megastore, sunday market, sunday bazar, monday market, friday market, good luck, morning star, evening star, new market")
-_TALK = [value for name, value in vars(w).items() if isinstance(value, re.Pattern) and name != "CALL_LIMITS"] + [EDGE_TALK, EDGE_TALK_TOO]
+_TALK = [value for name, value in vars(w).items() if isinstance(value, re.Pattern) and name not in ("CALL_LIMITS", "TAKES_IT", "TAKES_OTHER", "WONT_TAKE")] + [EDGE_TALK, EDGE_TALK_TOO]
 _PART_OF_NAME = {"main", "new", "old", "the", "नया", "मेन"}      # "Main Road", "New Colony"
 _NAMED = {"thambi", "தம்பி", "beta", "anna", "amma", "appa", "akka", "bhai", "boss", "raja", "velli", "good", "happy", "welcome", "royal", "अन्ना", "अम्मा", "அண்ணா", "அம்மா", "அப்பா", "வெள்ளி"}
 _STREETS = {"chetty", "chetti", "செட்டி", "towers", "tower", "apartment", "apartments", "street", "st", "salai", "nagar", "road", "rd", "colony", "lane", "theru", "veedhi", "veethi", "marg", "layout", "avenue", "mandapam", "homes",
@@ -283,8 +283,52 @@ _HOW_TO_FIND_IT = re.compile(r"^ (?:(?:from|by|via|through|use|the|at) )*(?:(?:m
 _FLAT_LEFT_OUT = re.compile(r" (?:flat|apartment|apt)(?: (?:number|no))? (?:(?:is|was|to|hi) )*(?:missing|not there|not mentioned|not written|not added|left out|nahi (?:hai|likha|dala|tha)|chhut gaya|chut gaya|reh gaya|miss ho gaya) ")
 
 
+# Words of a sentence that stands beside an address: "it is expensive, Flat 5, Rose Villa", "barish ho rahi hai, Flat 5".
+_SENTENCE = re.compile(r" (?:i|im|ive|we|you|your|is|are|was|were|am|has|have|had|will|be|been|hope|please|thank|thanks|god|nobody|noone|love|so|very|too|this|there|theres|nothing|birthday|gift|hurry|do|its|ordered|traffic|guard|watchman|security|"
+                       r"tha|thi|hu|hun|band|hoon|raha|rahi|rahe|gaya|gayi|bahut|bohot|bhot|kisi|koi|bata|samajh|samjho|kiya|baccha|bacha|bache|kutta|barish|pareshan|pareshani|dusri|doosri|akela|akeli|kharab|biwi|bhagwan|rider|rahunga|rahungi|rahenge|rahegi|rahega|"
+                       r"था|थी|थे|हूं|हूँ|रहा|रही|रहे|बहुत|किसी|कोई|बता|समझिए|समझो|किया|बच्चा|बच्चे|कुत्ता|बारिश|परेशान|परेशानी|दूसरी|अकेला|अकेली|खराब|रहूंगा|रहूंगी|रहेंगे|रहेगी|रहेगा|बंद|जन्मदिन|तोहफा|ज्यादा|गार्ड|राइडर|पत्नी|भगवान|नंबर|नाइट|"
+                       r"நான்|எனக்கு|உங்க|ரொம்ப|யாரும்|இது|ரைடர்|ரைடர்கிட்ட|பிறந்தநாள்|டிராஃபிக்|மழை|குழந்தை|நாய்|சொல்லுங்க|மன்னிக்கணும்|ஓகேவா|செக்யூரிட்டி|நைட்|ஷிஃப்ட்|கிஃப்ட்|அவசரம்|தடவை|இருக்கும்|நம்பர்|(?:இருக்கு|இருக்கே|இருப்ப|இருந்த|பண்ணே|சொன்னே|கொடுக்க|செய்ய|அடிக்க)[^ |]*|"
+                       r"nan|enakku|enaku|unga|romba|yarum|idhu|ithu|rider|mazhai|kuzhandhai|sollunga|purinjukonga|thadava|avasaram|velai|adhigam|(?:iruk+[aeiu]|irup+[aei]|irund|irunth|pan+en|son+en|kuduk+a|seiyal|adik+al|pesin)[^ |]*) ")
+_TELLS_WHERE = re.compile(r" (?:live|lives|stay|stays|staying|reside|address|adress|building|society|name|named|called|area|locality|located|location|shifted|moved|(?:house|flat|home|office|shop|place) is|(?:it is|that is|its|thats)(?! (?:a|an|my|the|very|so|too|not|for|expensive|costly|urgent|important|raining|hot|late|ok|fine|good|bad|only) )|new|naya|nayi|नया|नई|"
+                          r"naam|nam|नाम|pata|पता|एड्रेस|ghar(?! (?:pe|par|me|mein|mai) )|घर(?! (?:पर|पे|में) )|makan|मकान|(?:main|mai|hum|ham|मैं|हम) (?!akel|अकेल)(?:[^ |]+ )+?(?:reht|raht|रहत)[^ |]*|(?<!night )shift|(?<!नाइट )शिफ्ट|"
+                          r"(?!hospital|office|velai|work|meeting|veetl|veli)[^ |]+ (?:la|le) iruk+[^ |]*|peru|per|பேர்|பேரு|அட்ரஸ்|முகவரி|mugavari|vilasam) ")
+_UNIT_HERE = re.compile(r" (?=(?:flat|house|plot|door|shop|room|hno|h no|h|dno|फ्लैट|मकान|प्लॉट|பிளாட்|டோர்|kathavu|கதவு) (?:no |number |num |नंबर |நம்பர் |n )?[a-z]?\d)")
+
+
+# Where the customer is now, and not where the parcel goes: "naan hospital la irukken".
+_I_AM_AT = phrases("""/(?:nan |naan )?(?:hospital|aspathiri|office|work|velai|meeting|class|college|school)(?:la| la| le) iruk+[ei]n[^ |]*/, /(?:நான் )?(?:ஆஸ்பத்திரி|மருத்துவமனை|ஹாஸ்பிடல்|ஆபீஸ்|ஆஃபீஸ்|வேலை|மீட்டிங்|காலேஜ்|ஸ்கூல்)[^ |]* (?:ல )?இருக்கேன்/,
+/(?:i am|im) (?:still |now |currently )?(?:at|in) (?:the |a )?(?:hospital|meeting|work|class|office)(?: (?:now|right now))?/, /(?:main |mai |abhi )+(?:hospital|office|meeting|kaam|college|school) (?:me|mein|pe|par) (?:hu|hun|hoon)/, /(?:मैं |अभी )+(?:अस्पताल|हॉस्पिटल|ऑफिस|मीटिंग|काम|कॉलेज|स्कूल) (?:में|पर|पे) (?:हूं|हूँ|हु)/""")
+
+
+def _sentences_beside(words: Words) -> set[int]:
+    """The places of whole sentences that name no place, in a message whose address stands in another part."""
+    tokens, places, start = Words(words.raw).text.split(), set(), 0
+    if len(tokens) != len(words.text.split()):
+        return places
+    parts = []
+    for place, token in enumerate(tokens + ["|"]):
+        if token == "|":
+            text = " " + " ".join(tokens[start:place]) + " "
+            unit, pincode = _UNIT_HERE.search(text), re.search(r" \d{6}(?= [^ ])", text)
+            first = len(text[:unit.start()].split()) if unit else 0
+            last = len(text[:pincode.end()].split()) if pincode else place - start
+            parts += [(start + a, start + b) for a, b in ((0, first), (first, max(first, last)), (max(first, last), place - start)) if a < b]
+            start = place + 1
+    held = [" " + " ".join(tokens[first:last]) + " " for first, last in parts]
+    if not any(re.search(r"\d", text) and PLACE.search(text) for text in held):
+        return places
+    for (first, last), text in zip(parts, held):
+        if _SENTENCE.search(text) and not (_STARTS_OVER.search(text) or re.search(r"\d", text) or PLACE.search(text) or _AREA.search(text) or CITIES.search(text) or NAMES.search(text) or _TELLS_WHERE.search(text) or _split_landmark(words, tokens, list(range(first, last)), set())[1]):
+            places |= set(range(first, last))
+    return places
+
+
 def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address, set[int]]:
     """The address in the message and the places of its words. expecting: what we just asked for."""
+    if beside := _sentences_beside(words):            # "not working" there denies no flat number
+        words, said_all = Words(words.raw), words.text
+        words.text = said_all
+        words.hide(beside)
     tokens = words.text.split()
     asked = expecting in ("address", "house")
     old = (_written_before(words.text) if asked else set()) | _pins_taken_back(words.text)
@@ -292,7 +336,7 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
     denied = _denied_numbers(words.text)
     asked, used = asked or bool(denied) or words.has(NEW_ADDRESS), used | denied
     state, label = words.places(_STATE), words.places(_LABEL)
-    cut = used - denied | when.places | words.places(PHONE) | prices(words) | words.places(_THAT_IS_IT) | words.places(_BLAME) | words.places(_BETWEEN_PARTS) | old
+    cut = used - denied | when.places | words.places(_I_AM_AT) | words.places(PHONE) | prices(words) | words.places(_THAT_IS_IT) | words.places(_BLAME) | words.places(_BETWEEN_PARTS) | old
     talk = set().union(*(words.places(pattern) for pattern in _TALK)) - _main_in_name(words, tokens) - words.places(NAMES)
     if pincode:                                       # "send it to my office, 4th floor, Tower B, 122002": the office is part of it
         talk -= words.places(_OFFICE)

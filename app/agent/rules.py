@@ -241,6 +241,27 @@ _NO_MARK = re.compile(
 _PLAIN_YES = re.compile(r" (?:yes|yeah|yep|haan|han|ha|ji ha|हां|हा|ஆமா[^ ]*|ஆம்|aama|ama|amam) ")
 
 
+# Words beside "no problem" or "don't worry" that say nothing of their own.
+_NOTHING_MORE = {"|", "~", "sir", "madam", "mam", "maam", "ji", "bhai", "bhaiya", "boss", "bro", "anna", "akka", "please", "pls", "plz", "it", "is", "so", "to", "सर", "मैडम", "जी", "भाई", "भैया", "तो", "சார்", "மேடம்", "அண்ணா", "ங்க", "thanks", "ok", "okay"}
+
+
+def _bars(match) -> str:
+    """Words that say nothing, turned into the end of a clause: what follows starts afresh."""
+    return " ".join("|" for _ in match.group().split())
+
+
+# "I want it back" once we ask about sending it back: they want the parcel. "I want it back with the seller" is the return.
+_WANTS_IT_BACK = re.compile(r"(?<= )(?:i|we) (?:(?:will|would like to|want to|can|still|do) )*(?:take|have|get|want|need) (?:it|this|my parcel|the parcel|my order) back(?= (?:[|~]|$|now|please|sir|home))")
+
+
+def _takes_it(words: Words, words_said: Words) -> bool:
+    """"Shall we send it back?" - "yes, I will take it": they want the parcel. "Yes, I will take another one" is for the
+    return, and so is a sentence that names the return itself."""
+    if words_said.has(w.TAKES_OTHER) or words.has(w.RETURN) or words.has(w.RETURN_AGAIN) or words.has(w.DONT_WANT) or words.has(w.NOT_ORDERED):
+        return False
+    return bool(words.has(w.TAKES_IT))
+
+
 def _with_mark(message: str) -> str:
     """Puts the question mark behind a short message that is plainly a question."""
     return f"{message.rstrip()}?" if "?" not in message and len(message.split()) <= 12 and _NO_MARK.search(Words(message).text.replace("| ", "").replace(" |", "") if message.rstrip().endswith(".") else Words(message).text) else message
@@ -266,7 +287,17 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     if language is not None:
         out.language = language or out.language
         asks.add("language" if language else "other_language")
-    words.take(w.GOOD_DAY)
+    for pattern in (w.GOOD_DAY, w.WISHES):
+        words.text, words_said.text = pattern.sub(_bars, words.text), pattern.sub(_bars, words_said.text)
+    if expecting == "return":                         # "yes, never come again", "haan, nahi rakhna hai": no is for the parcel
+        words.text = _WANTS_IT_BACK.sub(lambda m: " ".join(["i", "want", "it"] + ["~"] * (len(m.group().split()) - 3)), words.text)
+        words.text = w.WONT_TAKE.sub(lambda m: " ".join(["nahi", "chahiye"] + ["~"] * (len(m.group().split()) - 2)), words.text)
+    small_talk, agreeing = words.places(w.SMALL_TALK), words.places(w.NO_TROUBLE)
+    more = any(token not in _NOTHING_MORE for place, token in enumerate(words.text.split()) if place not in small_talk | agreeing)
+    if more:
+        words.text = w.SMALL_TALK.sub(_bars, words.text)
+    if more or expecting in ("confirm", "return"):
+        words.text = w.NO_TROUBLE.sub(lambda m: " ".join(["ok"] + ["|"] * (len(m.group().split()) - 1)), words.text)
     if words.take(everyday.FALSE_REFUSAL):            # "the rider wrote that I refused, but I did not"
         asks |= {"nobody_came", "keep"}
     no_online = "?" not in message and not (words.has(w.NO_CASH) or words.has(w.LEAVES_CASH)) and words.take(w.NO_ONLINE)      # "cancel the link" cancels no parcel
@@ -277,6 +308,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     if "?" not in message and words.take(w.NOT_THE_NEIGHBOUR):
         asks.add("in_person")
     keep_address = expecting != "desk" and words.take(w.KEEP_ADDRESS) or "?" not in message and words.take(w.NO_NEW_ADDRESS)      # before "no need" and "pata nahi", which would take a part of it
+    no_coins = bool(cod_amount) and expecting not in ("address", "house", "landmark", "pincode") and words.take(w.NO_COINS)      # "change nahi hai" is about small notes
     if "?" not in message and not (expecting == "confirm" and words.has(w.ALL_FINE)) and words.take(w.NOT_THAT):        # "no refund", "I need no help"
         asks.add("not_that")
     for name, ways in everyday.QUESTIONS:
@@ -287,7 +319,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         out.question = "where"
     elif words.take(w.MAP_LOCATION):
         out.question = "location"
-    if words.take(w.CHANGE_TROUBLE):                  # "I never have change at the time of delivery"
+    if words.take(w.CHANGE_TROUBLE) or no_coins:      # "I never have change at the time of delivery"
         out.question = "change"
         words.take(w.THE_DELIVERY)
     if expecting == "landmark" and words.take(w.THAT_IS_ALL):
@@ -447,7 +479,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     if discount and "extra_money" not in asks and not (cod_amount and cod_amount in amounts):
         asks.add("discount")
     asking = expecting == "return" and _only_asks(words_said, words_said.places(w.YES) | words_said.places(w.RETURN) | words_said.places(w.RETURN_AGAIN))
-    if expecting == "return" and words.has(w.BRING_IT):
+    if expecting == "return" and (words.has(w.BRING_IT) or _takes_it(words, words_said)):
         asks.add("keep")
     if words.take(w.KEEP) or (expecting == "return" or words.has(w.RETURN)) and words.has(w.PARCEL_WANTED):
         asks.add("keep")

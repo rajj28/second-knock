@@ -192,6 +192,13 @@ After the fixes 57 of the 60 are right, and the other three are the day changes.
 without a yes, but it was the wrong question. One shared pattern now reads "no X" for a call, a refund, a time slot, an address or a way of paying (`_refused` in `app/agent/words.py`), and 12 of the 5,000 are left.
 The short version is in `tests/test_what_no_means.py`.
 
+**The other way round: what a yes means.** We ask "Shall we send it back?" and the customer writes "yes, I will take the parcel". That yes is for the
+parcel, and we read it as a yes to the return. No chat of ours had this answer in it. We found it by writing 4,959 of them in five ways of writing (yes, ok, haan, aama,
+followed by "I will take it", "I will pay", "I will be home", "try again"): 2,191 sent the parcel back. Now none does. We also went the other way, as a fix like this
+easily goes too far: of 479 real agreements such as "yes, I won't take it", 362 were carried out before and 426 now. The rest get one more question.
+"Yes, but …" on the other cards had smaller faults: "yes, I will pay online" booked the visit and lost the payment. Both are now shown on one card first.
+Tests: `tests/test_yes_i_will_take_it.py`, `tests/test_yes_but.py`.
+
 ## Does the AI help? (24 and 25 December)
 The third round was played twice before any fix: with the word rules alone, and with Gemini 3.5 Flash-Lite reading every message as well.
 

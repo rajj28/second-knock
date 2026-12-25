@@ -447,7 +447,7 @@ def _yes(out: Decision, said: Reading, parcel: Parcel) -> bool:
         _way_in(state, said)
         if said.odd_hour and (said.day or said.slot):
             return False                                            # "yes, at 6 in the morning, right?": not at that hour
-        if _new_details(said) and not _agrees(state, said):
+        if _new_details(said) and not _agrees(state, said) or _wants_to_pay_online(state, said, parcel):
             return False                                            # "yes, but in the evening" is a new wish
         if _refresh_slot(out, parcel):
             out.because = "The slot passed before the yes, so the next one is offered"
@@ -470,6 +470,12 @@ def _yes(out: Decision, said: Reading, parcel: Parcel) -> bool:
     if state.asked in ("when", "", "confirm"):                      # confirm: yes to the day a person on the desk offered
         said.asks.add("deliver")                                    # "When should we come?" "Yes, please"
     return False
+
+
+def _wants_to_pay_online(state: State, said: Reading, parcel: Parcel) -> bool:
+    """"Yes, but I have no cash", "yes, I will pay online", said to a card with nothing about the payment."""
+    return bool(said.asks & {"prepaid", "no_cash"} and "cod" not in said.asks
+                and not state.prepaid and not parcel.pays_online and parcel.cod_amount and "prepaid" in parcel.allowed)
 
 
 def _wants_the_link(state: State, said: Reading) -> bool:
