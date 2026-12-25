@@ -70,6 +70,7 @@ class Reading:
     off_topic: bool = False
     language: str = "en"
     source: str = "rules"                  # rules | model
+    plain_number: str = ""                 # "24" in "yes 24": a day, unless the address we showed has a 24
 
 
 @dataclass

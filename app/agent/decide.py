@@ -65,6 +65,13 @@ def _decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[
     if "day_later" in said.asks and _shown(state):          # later than the day we showed, not later than today
         shown = date.fromisoformat(state.day)
         said.day = shown + timedelta(days=2 if shown.weekday() == 5 else 1)
+    if "day_earlier" in said.asks and _shown(state):
+        shown = date.fromisoformat(state.day)
+        before = shown - timedelta(days=2 if shown.weekday() == 0 else 1)
+        if before in delivery_days():
+            said.day = before
+        else:
+            said.asks.add("earlier")                         # the news that this is the first one
     if "bare_no" in said.asks and (state.address_saved or parcel.pay_link):    # they have just put the order right: no visit now, not a return
         said.asks, said.reply = said.asks - {"return"}, "no"
     if "home_no" in said.asks and (state.resting or state.asked == "confirm"):
@@ -469,7 +476,7 @@ def _change_of_booking(out: Decision, said: Reading) -> bool:
     """A booked delivery is never booked twice. Only a person can move it."""
     booked = out.state.booked
     same = (said.day is None or said.day.isoformat() == booked.get("date")) and (not said.slot or said.slot == booked.get("slot"))
-    if not booked or (same and not said.not_days and not said.not_slots and not said.asks & {*COURIER_NOTES, "earlier", "day_later", "not_then"}):
+    if not booked or (same and not said.not_days and not said.not_slots and not said.asks & {*COURIER_NOTES, "earlier", "day_later", "day_earlier", "not_then"}):
         return False
     if same and not said.not_days and not said.not_slots and said.asks & set(COURIER_NOTES):
         _to_desk(out, "wish_booked", "A wish for the courier after the booking", booked)
@@ -575,6 +582,9 @@ def _another_number(state: State, said: Reading) -> None:
     changes = {change["kind"] for change in state.proposal}
     if 5 <= said.hour <= 8 and said.slot == "evening" and state.slot == "morning" and state.chosen:
         said.slot, said.odd_hour = "morning", True      # "6 baje bola na", from somebody who asked for the morning
+    if said.plain_number and "address" in changes and said.address == Address() and not said.swap \
+            and re.search(rf"(?<!\d){said.plain_number}(?!\d)", f"{state.line1} {state.landmark}"):
+        said.day, said.slot, said.hour, said.not_days, said.not_slots = None, "", 0, set(), set()       # "yes, 24 is right" is their flat
     if "shown_address" in said.asks:
         said.asks.discard("shown_address")
         if "address" not in changes:

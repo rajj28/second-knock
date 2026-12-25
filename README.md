@@ -104,7 +104,7 @@ set -a && . ./.env && set +a
 python -m app.main                                # http://localhost:8000
 ```
 ```bash
-python -m pytest                                  # about 3,500 tests, no network needed
+python -m pytest                                  # about 3,600 tests, no network needed
 (cd console && npm test)                          # the public page: its examples and suggested replies
 python -m evals.run --show 10                     # the scores above, and ten misses
 python -m evals.live https://second-knock.fly.dev  # ten customers over the live test hooks, then a look into the TMS (needs TMS_API_KEY)

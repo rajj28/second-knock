@@ -64,7 +64,7 @@ _HMM = phrases("hmm, hm, umm, um, uh, ok, okay, oh, ஹ்ம், ஹ்ம்�
 _POLITE = phrases("bhai, bhaiya, yaar, please, pls, plz, ji, sir, ye, yeh, ab, abhi, sab, ये, यह, अब, भाई, जी, यार, प्लीज, कृपया")
 _VENDAM_ALONE = phrases("வேண்டாம், வேணாம், வேணா, வேண்டா, vendam, venam, venda, vena, vendaam")
 _JOINERS = phrases("and, then, but, also, aur, phir, fir, par, lekin, bas, और, फिर, पर, लेकिन, बस, மற்றும், பிறகு, அப்புறம், ஆனா, ஆனால், appuram, aana")
-_AROUND_STOP = phrases("actually, no, nope, enough, just, kindly, now, right now, everything, hey, hello, bas, abhi, bus, வேண்டாம், போதும், podhum")
+_AROUND_STOP = phrases("arre, are, arey, samjhe, samjhi, samjha, samajh gaye, understood, got it, अरे, समझे, புரியுதா, puriyudha, actually, no, nope, enough, just, kindly, now, right now, everything, hey, hello, bas, abhi, bus, வேண்டாம், போதும், podhum")
 _NUMBER_NO = re.compile(r"(?<= )(gate|flat|lift|door|shop|room|house|tower|block|lane|plot|street|building) no(?= \w+ )")
 # "Haan, ghar par rahunga": here "par" means "at". Alone it means "but".
 _YA_BETWEEN = re.compile(r"(?<=[^ |] )(?<!ok )(?<!oh )(?<!are )(?<!arre )(?<!haan )(?<!yes )(?<!hmm )(?<!ha )(?:ya|या)(?= (?!(?:ok|okay|sure|yes|fine|correct|right|please|pls|confirm|it|its|that|thats|done|haan|sari|good|great|cool|thanks)(?= ))[^ |])")    # "9 ya 11": or, not yes
@@ -189,6 +189,9 @@ def _other_city(words: Words) -> bool:
 def says_start(message: str) -> bool:
     """START after an earlier STOP. Only asked about people who opted out."""
     return bool(_START.fullmatch(message)) or Words(message).has(w.START_AGAIN)
+
+
+_NUMBER_IS_FINE = re.compile(r"(?<= )(?:\d+)(?:th|st|nd|rd)? (?:(?:is|it|will|would|be|do|hai|also|for|me|us|that) )*(?:fine|good|great|works?|done|right|final|better|best|suits?|perfect|correct|ok|okay|do|சரியா இருக்கும்)(?= )")
 
 
 def says_stop(message: str) -> bool:
@@ -327,6 +330,9 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         if not when.day and not when.not_days:        # "not Wednesday, the day after" counts from Wednesday
             words.take(w.A_DAY_LATER)
             asks.add("day_later")
+    if expecting == "confirm" and words.has(w.A_DAY_EARLIER) and not read_when(words, expecting).day:
+        words.take(w.A_DAY_EARLIER)
+        asks.add("day_earlier")
     if words.take(w.LAST_DAY):
         asks |= {"last_day", "deliver"}
     words.text = _WEEKDAYS_ONLY.sub(_not_on_weekends, words.text)
@@ -340,7 +346,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         when = read_when(rest, expecting)
         when.places |= places
     out.day, out.slot, out.not_days, out.not_slots, out.earliest = when.day, when.slot, when.not_days, when.not_slots, when.earliest
-    out.hour, out.odd_hour = when.hour, out.odd_hour or when.odd
+    out.hour, out.odd_hour, out.plain_number = when.hour, out.odd_hour or when.odd, when.plain
     if out.day == clock.today() + timedelta(days=7) and not _NEXT_WEEK.search(words_said.text):
         asks.add("weekday_today")                     # "Monday" on a Monday: today, if we have just offered today
     if when.mismatch:
@@ -690,7 +696,9 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.discard("change")
     if "not_then" in asks and asks & {"someone_else", "return", "not_ordered"}:         # "nobody will be home, leave it with the guard"
         asks -= {"not_then", "all_day"}
-    if out.reply == "yes" and (out.doubt or asks & {"not_then", "earlier", "day_later"}):
+    if expecting == "confirm" and out.plain_number and not (out.reply or out.question or out.not_days or out.not_slots or "?" in message) and _NUMBER_IS_FINE.search(words_said.text):
+        out.reply = "yes"                             # "23 works": a yes if we showed the 23rd, else a new card
+    if out.reply == "yes" and (out.doubt or asks & {"not_then", "earlier", "day_later", "day_earlier"}):
         out.reply = ""
     if not (asks or out.reply or out.day or out.slot or out.question or out.stop or out.abusive or out.off_topic) and _only_hello(message):
         asks.add("hello")

@@ -201,6 +201,7 @@ class When:
     odd: bool = False                             # "in the morning. At 6": the courier does not start that early
     weekend_only: bool = False                    # "Sunday please, on weekdays I am not at home"
     places: set = field(default_factory=set)      # which words of the message name a day or a time
+    plain: str = ""                               # "24" in "24 chalega": it had no "th" and no "baje"
 
 
 # "I can't type it": the "can't" is about the keyboard and not about the day.
@@ -252,8 +253,62 @@ def _is_echo(mention: Mention, later: list, text: str, words: Words) -> bool:
     return bool(alone) and place < len(words.spans) and "?" in words.raw[words.spans[place][0]:words.spans[place][1]]
 
 
+# "24 chalega", "yes 5", "6 evening please": a number with only words like these around it is the day or the hour they want.
+_BESIDE_NUMBER = set("""
+    yes yeah yep ok okay okey k fine good great perfect better best right correct confirm confirmed done final sure works work suits suit possible please pls plz sir ji bhai bhaiya bro madam anna
+    it is its be will would that this then so instead only also too for me us my to do make i am we are with on by can you come deliver send bring book schedule no not sorry actually date time the th fixed
+    haan han ha haa ji nahi nahin nhi hi bhi ko ka ke ki kya na par pe wala vala wale ana ao aiye aiyega ajao ajana a jao jana jaiye bhej bhejo bhejna bhejiye bhejdo de dena dijiye lao lana le kar kardo karo karna krdo
+    rakho rakh rakhna rakhiye chalega chalegi chalta theek thik tik sahi badhiya hai he h rahega rhega hoga milunga milungi pakka manzoor manjur tareekh tarikh tareek tarik
+    vanga varunga varavum varalam varum varuven vara anupunga anuppunga anupidunga anuppidunga kudunga kodunga pannunga panunga panidunga pannidunga sari seri sariya nalla irukum irukkum podhum pothum venum mattum than dhan va la ah ama aama illa
+    हाँ हां जी नहीं आना आओ आइए आइये आइएगा आ जाओ जाना भेजो भेजना भेज भेजिए भेजिये दो देना दीजिए दे लाओ लाना ले कर करो करना रखो रख चलेगा चलेगी ठीक सही है रहेगा होगा ही भी को का की के प्लीज कृपया ओके पक्का वाला तारीख मंजूर मंज़ूर क्या
+    ஆமா ஆம் சரி சரியா ஓகே இல்ல இல்லை வாங்க வாருங்கள் வரவும் வரலாம் வா அனுப்புங்க அனுப்புங்கள் அனுப்பிடுங்க கொடுங்க குடுங்க பண்ணுங்க பண்ணிடுங்க ப்ளீஸ் நல்லது இருக்கும் வேணும் வேண்டும் மட்டும் தான் போதும் தேதி
+""".split())
+_A_PLACE = re.compile(r"(?<= )(?:\d{6}|(?:street|st|road|rd|nagar|colony|lane|gali|galli|marg|salai|theru|cross|block|sector|phase|layout|society|soc|apartments?|apts?|towers?|enclave|vihar|chowk"
+                      r"|bazaar|bazar|market|building|bldg|floor|flat|plot|house|makan|near|opposite|opp|behind|landmark|puram|\w+(?:nagar|puram|wadi|pura|pally|palya)|स्ट्रीट|सड़क|रोड|नगर|कॉलोनी|कालोनी|गली|मार्ग"
+                      r"|मोहल्ला|सेक्टर|ब्लॉक|अपार्टमेंट|सोसाइटी|सोसायटी|टावर|विहार|चौक|बाज़ार|बाजार|मार्केट|तेरू|फ्लैट|मकान|क्रॉस|फेज|फेज़|लेआउट|எஸ்டேட்|தெரு|சாலை|நகர்|ரோடு|ஸ்ட்ரீட்|காலனி|கிராஸ்|மெயின்|அபார்ட்மெண்ட்|டவர்ஸ்"
+                      r"|பிளாட்|மார்க்கெட்|புரம்|\S+(?:நகர்|புரம்)))(?= )")
+_OR_NUMBER = set("or ya and aur nahi nahin nhi not allathu alladhu या और नहीं அல்லது இல்ல இல்லை illa".split())
+
+
+def _number_said_plainly(text: str, original: str) -> tuple[str, str]:
+    """Writes such a number as "24th" or "5:00", and returns it too. 1 to 12 is a day if we can come that day, else an hour."""
+    tokens, said, plain, start, other = text.split(" "), original.split(" "), "", 0, False
+    if len(tokens) != len(said):
+        return text, ""
+    near = {(clock.today() + timedelta(days=ahead)).day for ahead in range(4)}
+    whole = [word for word in said if word not in ("", "|")]
+    for end in [place for place, word in enumerate(said) if word == "|"] + [len(said)]:
+        clause = range(start, end)
+        start = end + 1
+        numbers = [place for place in clause if said[place].isdigit()]
+        values = [int(said[place]) for place in numbers]
+        pair = len(numbers) == 2 and numbers[1] - numbers[0] == 2 and said[numbers[0] + 1] in _OR_NUMBER
+        rest = [said[place] for place in clause if said[place].strip("👍👌🙏✅😊🙂") and place not in numbers and not (pair and place == numbers[0] + 1)]
+        slots = f" {' '.join(rest)} "
+        for pattern in SLOT_WORDS.values():
+            slots = pattern.sub("", slots)
+        if any(not 1 <= value <= 31 for value in values) or set(slots.split()) - _BESIDE_NUMBER:
+            other = other or bool(re.search(r"\d", " ".join(said[place] for place in clause)))
+            continue
+        if not numbers or other and not rest:            # "house number 5 nahi, 15"
+            continue
+        if not "".join(said[numbers[-1] + 1:end]) and _A_PLACE.search(" ".join(said[end:]) + " "):      # "send it to 27, Nehru Street"
+            continue
+        if len(numbers) > 1 and not (pair and set(values) <= near and max(values) <= 12):
+            continue
+        for place, value in zip(numbers, values):
+            if tokens[place] != said[place]:
+                continue
+            if value > 12 or value in near:
+                tokens[place], plain = f"{value}th", said[place]
+            elif slots.split() == rest and not (value <= 3 and len(whole) == 1) and said[place + 1:place + 2] not in (["ko"], ["को"], ["date"], ["tarikh"], ["tareekh"], ["तारीख"]):
+                tokens[place], plain = f"{value}:00", said[place]      # "1" alone may count our choices instead
+    return " ".join(tokens), plain
+
+
 def read_when(words: Words, expecting: str = "") -> When:
-    text = TYPING.sub(lambda m: " ".join("|" for _ in m.group().split()), _without_polite_no(words.text))
+    text, plain = _number_said_plainly(words.text, Words(words.raw).text) if expecting in ("when", "confirm") else (words.text, "")
+    text = TYPING.sub(lambda m: " ".join("|" for _ in m.group().split()), _without_polite_no(text))
     text = _NOT_SO.sub(r"\1 |", text)
     text = _TIME_IN_NAME.sub("~ ~", text)
     for match in OTHERWISE.finditer(text):           # "Friday, if not then Saturday": two choices, the first one counts
@@ -303,7 +358,7 @@ def read_when(words: Words, expecting: str = "") -> When:
         if mention.hour and mention.slot == "evening" and named == {"morning"}:
             mention.slot, early = "morning", mention.hour < 8
             mention.hour = 0
-    result = When(odd=early, weekend_only=bool(weekdays_away) and any(m.day and m.day.weekday() > 4 for m in mentions))
+    result = When(plain=plain, odd=early, weekend_only=bool(weekdays_away) and any(m.day and m.day.weekday() > 4 for m in mentions))
     for mention in mentions:
         first = text.count(" ", 0, mention.start) - 1
         result.places.update(range(first, first + len(text[mention.start:mention.end].split())))

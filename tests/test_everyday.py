@@ -310,3 +310,74 @@ def test_do_not_come_asks_about_a_return(message):
 def test_do_not_come_now_means_later(message):
     said = rules.read(message, "when", "", 799)
     assert "later" in said.asks and not said.asks & {"return", "deliver", "soonest"}
+
+
+@pytest.mark.parametrize("message", [
+    "block me", "please block me", "sandesh mat bhejo", "disturb mat karo please", "arre mujhe pareshan mat karo",
+    "disturb mat karo samjhe", "en number ah eduthudunga", "en number ah delete pannunga", "delete number",
+    "குறுஞ்செய்தி அனுப்பாதீங்க", "டிஸ்டர்ப் பண்ணாதீங்க", "डिस्टर्ब मत करो",
+])
+def test_more_ways_to_say_stop(message):
+    for asked in ("when", "confirm", "return", "address"):
+        assert rules.read(message, asked, "", 799).stop, (asked, message)
+
+
+@pytest.mark.parametrize("message", [
+    "dont message, call me", "message mat karo call karo", "मैसेज मत करो कॉल करो", "message pannadheenga call pannunga",
+    "மெசேஜ் பண்ணாதீங்க கால் பண்ணுங்க", "dont message at night", "dont cancel, stop", "h block me", "tower 5 b block me",
+    "same block me rehta hu", "in a meeting, disturb mat karo", "stop at the gate", "bus stop ke paas",
+])
+def test_these_are_not_a_stop(message):
+    for asked in ("when", "confirm", "return", "address"):
+        assert not rules.read(message, asked, "", 799).stop, (asked, message)
+
+
+def _on_the_card(message, reason="CUSTOMER_NOT_REACHABLE", **details):
+    """The card shows Wednesday 23 December, morning."""
+    state, parcel = State(asked="confirm", day="2026-12-23", slot="morning", **details), Parcel(reason=reason, cod_amount=799)
+    state.proposal = decide._proposal(state, parcel)
+    return decide.decide(state, rules.read(message, "confirm", "", 799), parcel, lambda pincode: True)
+
+
+@pytest.mark.parametrize("message, day, slot", [
+    ("22 chalega", "2026-12-22", "morning"), ("yes 24", "2026-12-24", "morning"), ("haan 24 pakka", "2026-12-24", "morning"),
+    ("24 का ही ठीक है", "2026-12-24", "morning"), ("24 ஓகே வா", "2026-12-24", "morning"), ("24 👍", "2026-12-24", "morning"),
+    ("yes 5", "2026-12-23", "evening"), ("5 chalega", "2026-12-23", "evening"), ("ok 3", "2026-12-23", "afternoon"),
+    ("yes, a day earlier", "2026-12-22", "morning"), ("ek din pehle", "2026-12-22", "morning"), ("ஒரு நாள் முன்னாடி", "2026-12-22", "morning"),
+])
+def test_a_yes_with_another_number_books_nothing(fake_clock, message, day, slot):
+    decision = _on_the_card(message)
+    assert not decision.writes and (decision.state.day, decision.state.slot) == (day, slot)
+
+
+@pytest.mark.parametrize("message", ["yes 23", "23 chalega", "23 works", "23 is fine", "ok 10", "yes 23 morning"])
+def test_a_yes_that_repeats_the_card_books_it(fake_clock, message):
+    assert [write["kind"] for write in _on_the_card(message).writes] == ["reattempt"]
+
+
+@pytest.mark.parametrize("message", ["yes 24", "24 is correct", "haan 24 sahi hai"])
+def test_the_number_may_be_their_flat(fake_clock, message):
+    decision = _on_the_card(message, "ADDRESS_ISSUE", line1="Flat 24, Rose Apartments", landmark="City Mall", city="Pune", pincode="411021")
+    assert [write["kind"] for write in decision.writes] == ["address", "reattempt"]
+
+
+@pytest.mark.parametrize("message, day, slot", [
+    ("6", 6, ""), ("yes 6", 6, ""), ("6 chalega", 6, ""), ("6 aana", 6, ""), ("6 evening", 6, "evening"), ("5 nahi 6", 6, ""), ("6 or 7", 6, ""),
+    ("6 baje", None, "evening"), ("9", None, "morning"), ("5 pm", None, "evening"), ("1", None, ""),
+])
+def test_small_numbers_in_january(fake_clock, message, day, slot):
+    fake_clock.time = fake_clock.time.replace(year=2027, month=1, day=4)
+    said = rules.read(message, "when", "", 799)
+    assert (said.day and said.day.day, said.slot) == (day, slot)
+
+
+@pytest.mark.parametrize("message", ["yes, 24, thanks", "ok 24, thank you so much", "yes 24, i will be home that day", "24, main ghar pe rahunga"])
+def test_a_number_and_then_other_words(fake_clock, message):
+    assert rules.read(message, "confirm", "", 799).day.day == 24
+
+
+@pytest.mark.parametrize("message", ["24, Gandhi Nagar, 600020", "भेज दो: 24, नेहरू स्ट्रीट, 600020", "24, நேரு தெரு, 600020"])
+def test_a_number_before_a_street_is_the_house(fake_clock, message):
+    said = rules.read(message, "when", "", 799)
+    assert said.day is None and said.address.line1.startswith("24") and said.address.pincode == "600020"
+
