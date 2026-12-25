@@ -233,13 +233,17 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.add("forget_it")
     words.text = _OTHERWISE.sub(lambda m: re.sub(r"[^ ]+", "~", m.group()), words.text)
     on_time = words.take(w.ON_TIME)                             # before the day is read: "tomorrow, but don't ring the bell"
+    if words.take(w.AT_THE_GATE):
+        asks.add("missed_it")
+    if words.take(w.WAITED):
+        asks.add("upset")
     if words.take(w.NOBODY_RANG):                     # "no call, no bell, I was home all day"
         asks.add("nobody_came")
     if words.take(w.NO_BELL):
         asks.add("no_bell")
     elif words.take(w.RING_IT):
         asks.add("ring")
-    if words.take(w.SAY_AGAIN):                       # before the yes, the day and "bhejo", which would ask for the parcel
+    if words.take(w.SAY_AGAIN) or "?" in message and words.take(w.COME_AGAIN):      # before the yes, the day and "bhejo", which would ask for the parcel
         asks.add("repeat")
     call_only = words.take(w.CALL_NOT_VISIT)          # "I said call, not delivery"
     no_booking = words.take(w.NO_BOOKING_NOW) or call_only         # "no delivery booking now": neither a day nor a return
@@ -377,7 +381,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         words.hide(_places_in(words, _clauses_of(words, words.places(w.ONLY_DAY))))    # "no other day works" is no yes
     if words.take(w.FORGOT) and not (out.question or "address" in asks or expecting in ("address", "house", "landmark", "pincode")):
         out.question = "item"                         # "I don't remember what this is" is a question and not a no
-    if words.take(w.ADDRESS_WRONG):                   # before the wrong phone number: "wrong house number"
+    if words.take(w.ANOTHER_PLACE) | words.take(w.ADDRESS_WRONG):                   # before the wrong phone number: "wrong house number"
         asks.add("address")
     if words.take(w.WRONG_NUMBER):
         asks.add("wrong_number")

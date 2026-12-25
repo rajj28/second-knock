@@ -491,10 +491,10 @@ TEXTS = {
         "अभी नहीं। आपके हाँ लिखने पर सेव होगा।",
         "இன்னும் இல்லை. நீங்கள் ஆம் என்று அனுப்பியதும் சேமிப்போம்."),
     "answer_how_got": (
-        "They came with your {brand} order. We use them only to bring you this parcel.",
-        "Yeh aapke {brand} order ke saath aaye hain. Hum inhe sirf yeh parcel pahunchane ke liye use karte hain.",
-        "ये आपके {brand} ऑर्डर के साथ आए हैं। हम इन्हें सिर्फ़ यह पार्सल पहुँचाने के लिए इस्तेमाल करते हैं।",
-        "இவை உங்கள் {brand} ஆர்டருடன் வந்தவை. இந்த பார்சலைக் கொண்டு வர மட்டுமே பயன்படுத்துகிறோம்."),
+        "Your number and address came with your {brand} order. We use them only to bring you this parcel.",
+        "Aapka number aur address aapke {brand} order ke saath aaye hain. Hum inhe sirf yeh parcel pahunchane ke liye use karte hain.",
+        "आपका नंबर और पता आपके {brand} ऑर्डर के साथ आए हैं। हम इन्हें सिर्फ़ यह पार्सल पहुँचाने के लिए इस्तेमाल करते हैं।",
+        "உங்கள் எண்ணும் முகவரியும் {brand} ஆர்டருடன் வந்தவை. இந்த பார்சலைக் கொண்டு வர மட்டுமே பயன்படுத்துகிறோம்."),
     "answer_leave_out": (
         "We can't promise that the courier leaves it without a person. Someone should be there to take it: you, a neighbour or a guard.",
         "Courier parcel ko bina kisi ko diye chhod dega, yeh hum pakka nahi keh sakte. Lene ke liye koi hona chahiye: aap, padosi ya guard.",
@@ -565,6 +565,14 @@ TEXTS = {
         "Delivery ke din hum reminder nahi bhejte, isliye jo din aap chunein use yaad rakhein.",
         "डिलीवरी के दिन हम रिमाइंडर नहीं भेजते, इसलिए जो दिन आप चुनें उसे याद रखिए।",
         "டெலிவரி நாளில் நாங்கள் நினைவூட்டல் அனுப்புவதில்லை, அதனால் நீங்கள் தேர்ந்தெடுக்கும் நாளைக் குறித்துக் கொள்ளுங்கள்."),
+    "answer_no_money": (
+        "No problem. You can pay online instead: reply ONLINE. Or choose a day when the cash is ready.",
+        "Koi baat nahi. Aap online pay kar sakte hain: ONLINE likhein. Ya woh din batayein jab cash ready ho.",
+        "कोई बात नहीं। आप ऑनलाइन भुगतान कर सकते हैं: ONLINE लिखिए। या वह दिन बताइए जब नकद तैयार हो।",
+        "பரவாயில்லை. ஆன்லைனில் பணம் செலுத்தலாம்: ONLINE என்று எழுதுங்கள். அல்லது பணம் தயாராக இருக்கும் நாளைச் சொல்லுங்கள்."),
+    "answer_no_money_day": (
+        "No problem. Choose a day when the cash is ready.", "Koi baat nahi. Woh din batayein jab cash ready ho.",
+        "कोई बात नहीं। वह दिन बताइए जब नकद तैयार हो।", "பரவாயில்லை. பணம் தயாராக இருக்கும் நாளைச் சொல்லுங்கள்."),
     "answer_tracking": (
         "The tracking number ends in {tail}. We can't send a tracking link here.",
         "Tracking number ke aakhri char akshar {tail} hain. Tracking link hum yahan nahi bhej sakte.",
@@ -575,6 +583,11 @@ TEXTS = {
         "Courier ke paas yeh address hai: {address}. Sahi hai to SAME ADDRESS likhein. Nahi to pincode ke saath poora address bhejein.",
         "कूरियर के पास यह पता है: {address}. सही है तो \"पता सही है\" लिखिए। नहीं तो पिनकोड के साथ पूरा पता भेजिए।",
         "கூரியரிடம் உள்ள முகவரி: {address}. சரியாக இருந்தால் \"முகவரி சரி\" என்று எழுதுங்கள். இல்லையென்றால் பின்கோடுடன் முழு முகவரியை அனுப்புங்கள்."),
+    "address_is_saved": (
+        "This address is saved: {address}. If it should be another one, send the full address with the pincode.",
+        "Yeh address save hai: {address}. Koi aur address chahiye to pincode ke saath poora address bhejein.",
+        "यह पता सेव है: {address}. कोई और पता चाहिए तो पिनकोड के साथ पूरा पता भेजिए।",
+        "இந்த முகவரி சேமிக்கப்பட்டுள்ளது: {address}. வேறு முகவரி வேண்டுமென்றால் பின்கோடுடன் முழு முகவரியை அனுப்புங்கள்."),
     "answer_location": (
         "We can't open a map or a location here. Please write the address in words.",
         "Hum yahan map ya location nahi khol sakte. Address likh kar bhejein.",

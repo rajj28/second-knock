@@ -70,7 +70,7 @@ QUESTIONS = {
     "leave_out": "they ask us to leave the parcel at the door, with nobody there", "how_got": "how we got their number or address", "next_time": "what happens if they miss the parcel again", "which_address": "which address we have", "location": "they want to send or sent a map location",
     "no_reply": "what happens if they do not answer", "pickup": "may they collect the parcel themselves", "new_phone": "can we change the phone number",
     "returned": "has the parcel gone back already", "slots": "which times of the day there are", "fixed": "is a day booked already", "change_later": "can they change the day after it is booked",
-    "courier": "which courier company brings it", "reminder": "will we remind them", "tracking": "the tracking number or link",
+    "courier": "which courier company brings it", "reminder": "will we remind them", "tracking": "the tracking number or link", "no_money": "they say the cash is not ready, or not enough",
     "other": "any other question about this delivery"}
 EVERYDAY = {name for name, _ in everyday.QUESTIONS}         # these the rules know well, so they count if the AI ticks nothing
 NONE = "none"

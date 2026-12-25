@@ -49,7 +49,11 @@ PICKUP = phrases("""
 /(?:(?:உங்க|உங்கள்|நான்|நானே|நேர்ல|கூரியர்) )*(?:ஆபீஸ்ல|ஆபிஸ்ல|ஆஃபிஸ்ல|ஆஃபீஸ்ல|ஆபீஸ்|அலுவலகத்தில்|ஹப்ல|பிராஞ்ச்ல|ஆபீஸுக்கு|ஆபீஸ்க்கு)(?: (?:இருந்து|வந்து|நானே|நான்|நேர்ல))* (?:வாங்கிக்கலாமா|வாங்கலாமா|எடுத்துக்கலாமா|எடுக்கலாமா|வாங்கிக்கறேன்|வாங்கிக்கிறேன்|எடுத்துக்கறேன்|எடுத்துக்கிறேன்)/
 """)
 
-NEW_PHONE = phrases("""
+NEW_PHONE = phrases(r"""
+/(?:(?:please|pls|you|can|tell|ask|him|them|rider|to) )*(?:call|ring|phone|contact|reach|msg|message|whatsapp)(?: (?:me|us|him|her))? (?:on|at|to) (?:(?:this|my|the|another|other|new|number|no|num) )*\d{10}(?: (?:instead|only|please|pls|number))*/,
+/(?:(?:is|ye|yeh|mere|mera|dusre|dusra|number|no) )*\d{10} (?:pe|par|pr|ko) (?:call|phone|fone|contact)[^ |]*(?: (?:karo|karna|kare|kar|lena|do|dena|kijiye|lijiye|karwa))*/, /(?:is|dusre|doosre|naye) (?:number|no|nambar) (?:pe|par|pr) (?:call|phone|fone|contact)[^ |]*(?: (?:karo|karna|kare|kar|lena|do|dena|kijiye|lijiye|\d{10}))*/,
+/(?:(?:mera|meri|mere|my|the|this|ye|yeh|is) )*(?:dusra|doosra|naya|alternate|alternative|other|another|second|new|secondary|alt) (?:number|nambar|mobile number|phone number|mobile|phone|contact)(?: (?:is|hai|h|no))*(?: \d{10})(?: (?:hai|h|he))?/,
+/(?:\d{10} )?(?:இந்த|வேற|வேறு|புது) (?:நம்பருக்கு|எண்ணுக்கு) (?:கூப்பிடு|கால்|போன்|ஃபோன்)[^ |]*(?: (?:பண்ணுங்க|பண்ணு|செய்யுங்கள்))?(?: \d{10})?/, /(?:indha|intha|vera|veru|pudhu|puthu) (?:number|namber) ?(?:ku|kku|uku|ukku)? (?:call|phone|koop)[^ |]*(?: pann?u[^ |]*)?(?: \d{10})?/,
 /(?:can|could|how do|how can|want to|need to|please|pls|have to|will|possible to|to) (?:(?:i|you|we|u) )?(?:change|update|edit|correct|replace) (?:(?:the|my|this|our|registered|contact|delivery) )*(?:phone|mobile|contact|number)(?: (?:number|no))?/,
 /(?:(?:mera|apna|phone|mobile|contact) )+(?:number|no|nambar) (?:change|badal|update|badalna|badalwana)(?: (?:karna|karni|kar|kr|karwana|karana|ho|sakta|sakte|sakti|hu|hun|hai|h|na|do|dijiye|dena|kya|he|gaya))*/,
 /(?:(?:मेरा|अपना|फोन|फ़ोन|मोबाइल) )+(?:नंबर|नम्बर) (?:बदल|चेंज|अपडेट|बदलना|बदलवाना)(?: (?:करना|कर|सकता|सकते|सकती|हूं|हूँ|हैं|है|दो|दीजिए|क्या|गया|हो))*/,
@@ -146,6 +150,10 @@ TRACKING = phrases("""
 
 # Things only the courier or a person can know
 OTHER = phrases("""
+/(?:will|are|do|can) (?:(?:both|all|everything|the) )+(?:(?:items?|things?|products?|of them|parcels?|orders?) )*(?:(?:be|come|coming|arrive|delivered|deliver) )+(?:together|at once|at the same time|in one|same time|same day)(?: (?:parcel|box|go|time))?/, /(?:i )?(?:have )?ordered (?:\d+|two|three|four|five) (?:items?|things?|products?)(?: [|])? will (?:(?:both|all|they|everything) )+(?:come|be)(?: (?:come|delivered|together|in one|here))*/,
+/(?:dono|sab|sare|saare|teeno|tino)(?: (?:item|items|saman|chiz|chize|cheez|cheeze|product|products|order))*(?: ek (?:sath|saath))? (?:ayenge|ayega|aega|aenge|milenge|milega|ayegi) kya/, /(?:kya )(?:dono|sab|sare|saare|teeno)(?: (?:item|items|saman|chize|cheeze|product|products|order))*(?: ek (?:sath|saath))? (?:ayenge|ayega|aega|aenge|milenge|milega)/, /(?:dono|sab|sare|teeno)(?: (?:item|items|saman|product|products|order))* ek (?:sath|saath) (?:ayenge|ayega|aega|aenge|milenge|milega)/,
+/(?:क्या )?(?:दोनों|सब|सारे|तीनों)(?: (?:आइटम|सामान|चीज़ें|चीजें|प्रोडक्ट|ऑर्डर))*(?: एक साथ) (?:आएंगे|आएगा|आयेंगे|मिलेंगे|मिलेगा)/, /क्या (?:दोनों|सब|सारे|तीनों)(?: (?:आइटम|सामान|चीज़ें|चीजें|प्रोडक्ट|ऑर्डर))* (?:आएंगे|आएगा|आयेंगे|मिलेंगे|मिलेगा)/,
+/(?:rendum|rendume|ellam|ellame|moonum)(?: (?:item|items|porul|product))* (?:(?:onna|onnave|ore|onnaga) )?(?:varuma|vandhuduma|vanthuduma)/, /(?:ரெண்டும்|இரண்டும்|எல்லாம்|எல்லாமே|மூணும்)(?: (?:பொருள்|பொருளும்|ஐட்டம்))*(?: (?:ஒண்ணா|ஒன்றாக|ஒரே நேரத்துல))? (?:வருமா|வந்துடுமா)/,
 /how many (?:(?:more|delivery|total) )*(?:attempts|attempt|tries|chances)(?: (?:are|is|do|left|remaining|you|i|have|get|make|there|will|be|can))*/, /how many (?:more )?times (?:will|can|do|would) (?:you|u|they|the rider)(?: (?:try|come|attempt|deliver))?(?: (?:again|to deliver))?/,
 /kitni (?:baar|bar) (?:(?:aur|phir|or) )?(?:(?:try|koshish) )?(?:aoge|ayega|ayenge|karoge|karenge)/, /kitne (?:(?:aur|or) )?(?:attempt|attempts|chance|chances)(?: (?:aur|bache|baki|hai|h|hain|milenge|left|hote|honge))*/,
 /कितनी बार (?:और )?(?:आओगे|आएगा|आएंगे|आयेंगे)/, /कितने (?:और )?(?:अटेम्प्ट|मौके|चांस)(?: (?:बचे|बाकी|हैं|है|मिलेंगे))*/, /(?:innum )?(?:ethana|yethana) (?:thadava|dhadava|vatti|attempt|attempts|chance)(?: (?:varuveenga|varuvinga|iruku|varuvanga))*/, /(?:இன்னும் )?எத்தனை (?:தடவை|முறை|வாட்டி|சான்ஸ்)(?: (?:வருவீங்க|இருக்கு|வருவாங்க))*/,
@@ -160,7 +168,21 @@ OTHER = phrases("""
 /(?:is|was|has) (?:the |my |this )?(?:parcel|item|product|package|box) (?:been )?(?:damaged|broken|opened|torn)(?: (?:or not|already|now))?/
 """)
 
+# No question, but it wants an answer: the cash is not there yet
+NO_MONEY = phrases(r"""
+/(?:(?:i|im|we|sorry|but|am|are|a|bit|little|very|quite|running) )*(?:short|low|tight) (?:of|on|with) (?:the )?(?:money|cash|funds)(?: (?:now|right now|today|currently|at the moment|this week|these days))?/,
+/(?:(?:i|we|sorry|but) )*(?:dont|do not|didnt|did not|havent|have not|havent got|wont) (?:(?:currently|even|have|got|get|had|carry) )+(?:enough|sufficient|that much|so much|the full|full) (?:money|cash|amount|funds)(?: (?:with me|on me|in hand|now|right now|today|at home|at the moment|yet|ready|for this|for it))*/,
+/(?:(?:i|im|we|have|got) )*(?:not|no) (?:enough|sufficient) (?:money|cash|funds)(?: (?:with me|on me|in hand|now|right now|today|at home|at the moment|yet|ready))*/,
+/(?:(?:the|my|but) )*(?:money|cash|amount|funds) (?:(?:is|was|are) )?(?:not|isnt|wasnt|still not|not yet) (?:ready|arranged|available|in hand)(?: (?:now|right now|today|yet|at home|with me|at the moment))*/,
+/(?:(?:mere|mera|hamare|pas|abhi|aj|ab|lekin|par) )*(?:paise|paisa|pese|paisay|cash|nakad) (?:(?:abhi|aj|ab|thode|thoda|thode se|bahut|kafi|to|bhi) )*kam (?:hai|hain|hen|h|he|pad rahe|pad raha|pad gaye|pad gya|pad gaya)(?: (?:hai|hain|h|abhi|aj|mere pas|filhal))*/,
+/(?:(?:mere|mera|hamare|pas|abhi|aj|ab|lekin|par) )*(?:paise|paisa|pese|paisay|cash|nakad) (?:(?:abhi|aj|ab|ka|ki|to|bhi) )*(?:ready|redy|arrange|intezam|intzam|intejam|jugad|taiyar|tayyar|taiyaar) (?:nahi|nahin|nhi|nai)(?: (?:hai|hain|h|hua|hue|ho paya|ho paye|ho raha|ho rahe|kiya|kar paya|kar payi))*(?: (?:abhi|aj))?/,
+/(?:(?:मेरे|हमारे|पास|अभी|आज|लेकिन) )*(?:पैसे|पैसा|कैश|नकद) (?:(?:अभी|आज|थोड़े|थोड़ा|बहुत|का|की|तो|भी) )*कम (?:हैं|है|पड़ रहे|पड़ गए|पड़ गये)(?: (?:हैं|है|अभी|आज|मेरे पास))*/,
+/(?:(?:मेरे|हमारे|पास|अभी|आज|लेकिन) )*(?:पैसे|पैसा|कैश|नकद) (?:(?:अभी|आज|का|की|तो|भी) )*(?:तैयार|रेडी|इंतजाम|इंतज़ाम|इंतेजाम|जुगाड़|अरेंज) (?:नहीं|नही)(?: (?:हैं|है|हुआ|हुए|हो पाया|हो पाए|हो रहा|किया))*(?: (?:अभी|आज))?/,
+/(?:(?:ippo|ippa|inniku|innaiku|innikku|enkitta|ennkitta|kaila|kaiyila) )*(?:panam|kaasu|kasu|cash) (?:(?:ippo|ippa|inniku|innaiku|innikku|inum|innum|konjam|romba|kaila|kaiyila) )*(?:ready (?:illa|illai|agala|agalai|panala|pannala)|readya illa|kammiya (?:irukku|iruku|irukke)|kammi|pathala|patthala|pathadhu)(?: (?:ippo|ippa|inniku|innaiku|innum))?/,
+/(?:(?:இப்போ|இப்ப|இன்னைக்கு|என்கிட்ட|என்னிடம்|கையில) )*(?:பணம்|காசு|கேஷ்) (?:(?:இப்போ|இப்ப|இன்னைக்கு|இன்னும்|கொஞ்சம்|ரொம்ப|கையில) )*(?:ரெடி (?:இல்ல|இல்லை|ஆகல|ஆகலை|பண்ணல)|ரெடியா (?:இல்ல|இல்லை)|தயாரா (?:இல்ல|இல்லை)|தயாராக இல்லை|தயார் இல்லை|கம்மியா (?:இருக்கு|இருக்கே)|கம்மி|குறைவா இருக்கு|குறைவாக உள்ளது|பத்தல|பத்தாது|போதல)(?: (?:இப்போ|இப்ப|இன்னைக்கு))?/
+""")
+
 # (name of the question, the ways to ask it), in the order they are tried
-QUESTIONS = (("next_time", NOT_HOME), ("no_reply", DO_NOTHING), ("pickup", PICKUP), ("new_phone", NEW_PHONE), ("slots", SLOTS), ("returned", RETURNED), ("fixed", FIXED),
+QUESTIONS = (("no_money", NO_MONEY), ("next_time", NOT_HOME), ("no_reply", DO_NOTHING), ("pickup", PICKUP), ("new_phone", NEW_PHONE), ("slots", SLOTS), ("returned", RETURNED), ("fixed", FIXED),
              ("change_later", CHANGE_LATER), ("courier", COURIER), ("reminder", REMINDER), ("which_address", ADDRESS_THERE), ("amount", MORE_TO_PAY),
              ("tracking", TRACKING), ("other", OTHER))

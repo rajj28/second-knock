@@ -115,6 +115,11 @@ def _decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[
         out.say.append(("sorry_loss", {}))
     if "upset" in said.asks and state.sorry and state.asked != "desk" and not (_new_details(said) or said.reply or said.question or "return" in said.asks):
         return _to_desk(out, "desk", "The customer is upset and has said so twice")
+    if state.address_saved and state.asked == "when" and said.address == Address() and _new_details(said) and said.asks & {"address", "no_visit"} == {"address"} \
+            and not (said.swap or said.day or said.slot or said.asks & {"deliver", "anytime", "prepaid", "no_cash", "keep"}):
+        said.asks.discard("address")                                # "just change the address for now": it is done, so show what we have
+        said.reply = ""
+        out.say.append(("address_is_saved", {"address": asdict(_full_address(state, parcel))}))
     _notes(out, said, parcel)
     if state.returned:
         return _after_return(out, said)
@@ -242,6 +247,8 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
         out.say.append(("amount_wrong", {"amount": parcel.cod_amount}) if parcel.cod_amount else ("answer_paid", {}))
     elif said.question == "amount":
         out.say.append(("answer_amount", {"amount": parcel.cod_amount}) if parcel.cod_amount else ("answer_paid", {}))
+    elif said.question == "no_money":
+        _no_money(out, said, parcel)
     elif said.question == "cash":
         out.say.append(("answer_cash", {"amount": parcel.cod_amount}) if parcel.cod_amount else ("answer_paid", {}))
         if out.state.prepaid:                               # we had offered the link, and now they would rather pay cash
@@ -276,7 +283,8 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
             out.say.append(("answer_other", {}))
     elif said.question == "where" and (out.state.booked or out.state.returned):    # no day is left to choose
         out.say.append(("answer_where_set", {}))
-    elif said.question == "returned" and out.state.returned or said.question == "fixed" and (out.state.booked or out.state.asked in ("confirming", "desk")):
+    elif said.question == "returned" and out.state.returned or said.question == "fixed" and (
+            out.state.booked or out.state.asked in ("confirming", "desk") or out.state.asked == "confirm" and said.reply == "yes"):
         pass                                                # what we say next tells them
     elif said.question == "no_reply" and out.state.booked:
         out.say.append(("answer_nothing_more", {}))
@@ -291,9 +299,23 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
         out.say.append(("answer_" + said.question, {}))
 
 
+def _no_money(out: Decision, said: Reading, parcel: Parcel) -> None:
+    """The cash is not there yet: offer to pay online or another day, unless they have named one already."""
+    if said.day or said.slot or out.state.booked or out.state.prepaid or said.asks & {"prepaid", "no_cash", "desk", "return", "later"}:
+        return
+    said.reply = ""                                         # "no, the money is not ready" is about the money
+    if not parcel.cod_amount:
+        out.say.append(("answer_paid", {}))
+        return
+    out.say.append(("answer_no_money" if "prepaid" in parcel.allowed else "answer_no_money_day", {}))
+    out.because = "The cash is not ready, so we offer another way or another day"
+    if out.state.asked == "confirm" and any(change["kind"] == "reattempt" for change in out.state.proposal):
+        out.state.proposal, out.state.day, out.state.slot, out.state.asked = [], "", "", "when"
+
+
 def _paying_online(out: Decision, said: Reading, parcel: Parcel) -> None:
     """The order was changed to online payment. No cash is due any more, and the TMS has no way back to cash."""
-    if said.question in ("link", "how_pay") or said.asks & {"prepaid", "no_cash"}:
+    if said.question in ("link", "how_pay", "no_money") or said.asks & {"prepaid", "no_cash"}:
         out.say.append(("pay_link_again", {"link": parcel.pay_link}) if parcel.pay_link else ("prepaid_noted", {}))
     elif said.question in ("amount", "change", "wrong_amount"):
         out.say.append(("amount_online", {"amount": parcel.cod_amount}))
@@ -302,7 +324,7 @@ def _paying_online(out: Decision, said: Reading, parcel: Parcel) -> None:
     elif "cod" in said.asks:
         out.say.append(("cash_after_link", {}))
     said.asks -= {"prepaid", "send_link", "no_cash", "cod"}
-    if said.question in ("link", "how_pay", "amount", "change", "paid", "wrong_amount"):
+    if said.question in ("link", "how_pay", "no_money", "amount", "change", "paid", "wrong_amount"):
         said.question = ""
 
 
