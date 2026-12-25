@@ -130,13 +130,13 @@ DATES = [
     re.compile(rf"(?<= )(?P<month>{_MONTH}) (?P<day>\d{{1,2}})(?: ?(?:st|nd|rd|th))?(?= )"),                            # dec 24
     re.compile(r"(?<= )(\d{1,2})[/.\-](\d{1,2})(?:[/.\-]\d{2,4})?(?= )"),                                                    # 24/12
     re.compile(r"(?<= )(\d{1,2}) ?(?:st|nd|rd|th)(?= )(?! (?:floor|flor|flr|cross|crs|street|st|str|strt|rd|ln|main|block|phase|stage|lane|avenue|road|sector|standard|class|mile|wing|a|b|c)\b)"),  # 24th
-    re.compile(r"(?<= )(\d{1,2}) (?:tarikh|tareekh|tarik|taarikh|date|ko|तारीख|को|ஆம் தேதி[^ ]*|ம் தேதி[^ ]*|ந் தேதி[^ ]*|தேதி[^ ]*|அன்னைக்கு|அன்று|annaiku|annaikku|theethi|thethi|thedhi|am thethi)(?= )"),        # 24 tarikh
+    re.compile(r"(?<= )(\d{1,2}) (?:tarikh|tareekh|tarik|taarikh|date|ko|तारीख|को|ஆம் தேதி[^ ]*|ம் தேதி[^ ]*|ந் தேதி[^ ]*|தேதி[^ ]*|அன்னைக்கு|அன்று|ந்தேதி[^ ]*|ம்தேதி[^ ]*|ஆம்தேதி[^ ]*|annaiku|annaikku|(?:(?:am|m|aam|aavadhu|th|n) )?(?:theethi|thethi|thedhi|thaethi|tethi|thethy|dhethi)(?:la|ku|kku|ke)?)(?= )"),        # 24 tarikh
     re.compile(r"(?<= )(\d{1,2})-?(?:ஆம்|ம்|ந்) (?:தேதி[^ ]*)(?= )"),
     re.compile(r"(?<= )(1[3-9]|2\d|3[01]) ?(?:ku|kku|க்கு)(?= )"),                                                               # "23 ku", but "6 ku" is a time
 ]
 CLOCK = re.compile(
     rf"(?<= )(?P<pre>half past |quarter past |quarter to |sadhe |sade |साढ़े |at |by |around |about |after |before |between |from |post (?!office)|till |until )?(?P<h>\d{{1,2}}|{_HOUR})(?:[:.](?P<m>\d\d))?(?:(?: ?- ?| to | se | and | से | முதல் | mudhal )(?:\d{{1,2}}|{_HOUR})(?:[:.]\d\d)?)?"
-    r"(?P<unit> ?(?:am|pm|ish|o ?clock|oclock|bje|baje|baj|bajay|बजे|बज|மணி[^ ]*|mani|manikk?u?|manik[^ ]*|hrs))?(?= )")
+    r"(?P<unit> ?(?:am(?! (?:th?[ae]*[ei]+dh?t?h?[iy]|தேதி))|pm|ish|o ?clock|oclock|bje|baje|baj|bajay|बजे|बज|மணி[^ ]*|mani|manikk?u?|manik[^ ]*|hrs|kku|க்கு))?(?= )")
 # "not tomorrow", "instead of Friday": in English the "no" stands right before the day it rules out.
 NOT_NEXT = re.compile(r"(?<= )(?:not|except|excluding|instead of|rather than|other than|apart from|avoid|skip|better than)(?: (?:on|in|the|by|at|for|this))*(?= $)")
 # In Hindi and Tamil it belongs to what was said before: "kal nahi, parso".
@@ -270,6 +270,15 @@ _A_PLACE = re.compile(r"(?<= )(?:\d{6}|(?:street|st|road|rd|nagar|colony|lane|ga
 _OR_NUMBER = set("or ya and aur nahi nahin nhi not allathu alladhu या और नहीं அல்லது இல்ல இல்லை illa".split())
 
 
+_THETHI = re.compile(r"th?[ae]*[ei]+dh?t?h?[iy]|தேதி")
+_DATE_AFTER = re.compile(r"(?:th|st|nd|rd|ko|को|date|tarikh|tareekh|तारीख|தேதி.*)$|" + _THETHI.pattern)
+_HOURS_OF = {"morning": range(9, 13), "afternoon": range(1, 5), "evening": range(4, 9)}
+
+
+def _slot_word(word: str) -> str:
+    return next((slot for slot, pattern in SLOT_WORDS.items() if word and pattern.search(f" {word} ")), "")
+
+
 def _number_said_plainly(text: str, original: str) -> tuple[str, str]:
     """Writes such a number as "24th" or "5:00", and returns it too. 1 to 12 is a day if we can come that day, else an hour."""
     tokens, said, plain, start, other = text.split(" "), original.split(" "), "", 0, False
@@ -299,7 +308,12 @@ def _number_said_plainly(text: str, original: str) -> tuple[str, str]:
         for place, value in zip(numbers, values):
             if tokens[place] != said[place]:
                 continue
-            if value > 12 or value in near:
+            before, after = said[place - 1], said[place + 1:place + 3]
+            if value <= 12 and after[:1] == ["am"] and not after[1:2] == ["i"] and not _THETHI.match(" ".join(after[1:2])):     # "6 am"
+                continue
+            if value in _HOURS_OF.get(_slot_word(before), ()) and not _DATE_AFTER.match(" ".join(after[:1])):       # "shaam 6"
+                tokens[place], plain = f"{value}:00", said[place]
+            elif value > 12 or value in near:
                 tokens[place], plain = f"{value}th", said[place]
             elif slots.split() == rest and not (value <= 3 and len(whole) == 1) and said[place + 1:place + 2] not in (["ko"], ["को"], ["date"], ["tarikh"], ["tareekh"], ["तारीख"]):
                 tokens[place], plain = f"{value}:00", said[place]      # "1" alone may count our choices instead
@@ -861,13 +875,13 @@ def _calendar_date(match) -> date | None:
 
 
 def _nearest(number: int, month: int | None) -> date | None:
-    """The next date with this number. A named date a few days ago stays in the past, so we can say so."""
+    """The next date with this number. A date of the last three days stays in the past, so we can say so."""
     today = clock.today()
     for offset in range(-3, 340 if month else 28):
         day = today + timedelta(days=offset)
         if day.day == number and month in (None, day.month) and (offset >= 0 or month):
             return day
-    return None
+    return next((day for day in (today - timedelta(days=ago) for ago in (1, 2, 3)) if day.day == number and not month), None)
 
 
 def _slot_of_hour(match, text: str) -> str:

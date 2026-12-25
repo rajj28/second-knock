@@ -945,7 +945,7 @@ def _choose_slot(out: Decision, soonest: bool = False) -> None:
     day = days[0]
     state.missed_day = wanted.isoformat() if wanted and day != wanted else ""
     if wanted and day != wanted:
-        note = "sunday" if wanted.weekday() == 6 else "too_far" if wanted > day else "slot_gone"
+        note = "sunday" if wanted.weekday() == 6 and wanted >= clock.today() else "too_far" if wanted > day else "slot_gone"
         out.say.append((note, {"date": day.isoformat()}))
     elif state.slot and state.slot not in free[day]:
         out.say.append(("slot_gone", {}))

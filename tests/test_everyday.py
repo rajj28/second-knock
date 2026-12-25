@@ -1,5 +1,7 @@
 """Questions people ask before they agree to anything. Each gets its own answer, in the customer's language,
 and none of them books, returns or changes anything."""
+from datetime import date, datetime
+
 import pytest
 
 from app.agent import decide, everyday, rules
@@ -430,3 +432,25 @@ def test_a_yes_to_paying_online(fake_clock, message):
 def test_no_cash_but_online(fake_clock, message):
     assert _on_the_card(message, "COD_NOT_READY", prepaid=True).state.prepaid
 
+
+
+@pytest.mark.parametrize("message", ["5ந்தேதி", "5ந்தேதி அனுப்புங்க", "5m thethi", "5th thethi vaanga", "5 thethila anupunga", "5 am thethi", "evening 5th", "5 ko shaam ko"])
+def test_a_tamil_date_in_january(fake_clock, message):
+    fake_clock.time = datetime(2027, 1, 4, 10, 0, tzinfo=fake_clock.time.tzinfo)
+    assert rules.read(message, "when", "", 799).day == date(2027, 1, 5)
+
+
+@pytest.mark.parametrize("message, slot", [
+    ("shaam 6", "evening"), ("evening 6", "evening"), ("शाम 6", "evening"), ("மாலை 6", "evening"), ("subah 10", "morning"), ("6 kku", "evening"), ("6க்கு", "evening"), ("after 6", "evening"), ("6 baje", "evening"),
+    ("6 am", "morning"), ("6 am is fine", "morning"),
+])
+def test_an_hour_is_not_a_date_in_january(fake_clock, message, slot):
+    fake_clock.time = datetime(2027, 1, 4, 10, 0, tzinfo=fake_clock.time.tzinfo)         # the 6th is two days away
+    when = rules.read(message, "when", "", 799)
+    assert (when.day, when.slot) == (None, slot)
+
+
+@pytest.mark.parametrize("message", ["yes 20th", "20 tarikh theek hai", "yes 18 ko", "yes 20 dec", "20ம் தேதி ஓகே"])
+def test_a_yes_with_a_past_date_books_nothing(fake_clock, message):
+    decision = _on_the_card(message)
+    assert not decision.writes and decision.say[0][0] == "slot_gone"
