@@ -18,7 +18,7 @@ Where each demand is met and what proves it. "Test" names are functions in `test
 | **M4** outcomes update the TMS | `agent/turn.py`, `tms/writer.py` | `test_the_tms_shows_the_booking_as_soon_as_the_hook_answers` |
 | our bookings and the TMS agree | `audit.py`, every two minutes | `tests/test_audit.py` |
 | timeline of every event | table `event`, desk view | `test_the_history_is_in_plain_words`, `test_conversation_view_masks_and_merges` |
-| what the customer asks or complains about on the way | `agent/rules.py`, `agent/decide.py` | `test_an_upset_customer_gets_one_apology_and_then_help`, `test_edge_cases.py` |
+| what the customer asks or complains about on the way | `agent/rules.py`, `agent/decide.py` | `test_everyday.py`, `test_an_upset_customer_gets_one_apology_and_then_help`, `test_edge_cases.py` |
 | **M5** live list with filters | `api/desk.py`, `List.tsx` | `test_list_filters_and_counts` |
 | conversation view, human takeover | `api/desk.py`, `Parcel.tsx` | `test_a_person_takes_over_writes_and_hands_back`, `test_after_the_hand_back_the_agent_answers_what_was_written_meanwhile`, `test_two_people_do_not_work_on_the_same_customer` |
 | the desk reads and answers in any of the four languages | `agent/turn.py`, `agent/model.py` | `test_the_desk_reads_a_chat_in_english`, `test_a_reply_written_in_english_comes_back_in_their_language`, `test_what_the_desk_may_not_have_translated` |

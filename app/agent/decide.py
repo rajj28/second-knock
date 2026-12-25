@@ -43,6 +43,20 @@ def reminder(state: State, parcel: Parcel) -> Decision:
 
 def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[str], bool | None]) -> Decision:
     """serviceable(pincode) is the TMS pincode check: True, False, or None if the TMS did not answer."""
+    return _with_new_notes(state, _decide(state, said, parcel, serviceable))
+
+
+def _with_new_notes(before: State, out: Decision) -> Decision:
+    """"Can my neighbour take it?" is answered with the note for the courier, also when the visit (which lists it) is not shown yet."""
+    keys = [key for key, _ in out.say]
+    if out.status == "waiting" and "ask_confirm" not in keys:
+        new = [(wish, {}) for wish, note in COURIER_NOTES.items() if note in out.state.note and note not in before.note]
+        place = next((at for at, key in enumerate(keys) if key.startswith("ask_")), len(keys))
+        out.say[place:place] = [part for part in new if not (part[0] == "no_call" and "no_call_ok" in keys)]
+    return out
+
+
+def _decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[str], bool | None]) -> Decision:
     out, said = Decision(copy.deepcopy(state)), copy.deepcopy(said)
     _speak(out.state, said)
     _wants_a_change(state, said)
@@ -51,6 +65,13 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
     if "day_later" in said.asks and _shown(state):          # later than the day we showed, not later than today
         shown = date.fromisoformat(state.day)
         said.day = shown + timedelta(days=2 if shown.weekday() == 5 else 1)
+    if "bare_no" in said.asks and (state.address_saved or parcel.pay_link):    # they have just put the order right: no visit now, not a return
+        said.asks, said.reply = said.asks - {"return"}, "no"
+    if "home_no" in said.asks and (state.resting or state.asked == "confirm"):
+        said.asks = said.asks - {"keep", "deliver", "go_ahead", "later"} | {"return"}
+        said.reply = ""
+    if "weekday_today" in said.asks and said.day and clock.today() in delivery_days() and any(part[0] in ("ask_when", "later_ok") for part in state.last):
+        said.day = clock.today()                             # we wrote "we can come on Monday 21", and they answer "Monday"
     if "last_day" in said.asks and not said.day:             # "what is the latest day you can deliver?"
         said.day = delivery_days()[-1]
     if state.asked == "nothing" and not said.abusive:       # they calmed down after an abusive message
@@ -97,7 +118,7 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
     _notes(out, said, parcel)
     if state.returned:
         return _after_return(out, said)
-    understood = (_waiting(out, said, parcel) or _none_works(out, said) or _return(out, said, parcel) or _not_then(out, said, parcel) or _earlier(out, said, parcel) or _no_visit(out, said, parcel) or _yes(out, said, parcel) or _change_of_booking(out, said)
+    understood = (_waiting(out, said, parcel) or _none_works(out, said) or _return(out, said, parcel) or _not_then(out, said, parcel) or _earlier(out, said, parcel) or _no_visit(out, said, parcel) or _unfinished(out, said) or _yes(out, said, parcel) or _change_of_booking(out, said)
                   or _abuse(out, said) or _details(out, said, parcel, serviceable) or _no(out, said, parcel)
                   or _later(out, said) or _thanks(out, said, parcel))
     same_question = understood and out.state.asked == state.asked and state.asked in ADDRESS_QUESTIONS
@@ -109,10 +130,10 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
         out.say.append(("missed_ok" if "missed_it" in said.asks else "hello_again", {}))
         out.because = "Says why the parcel was missed, so we ask for a day" if "missed_it" in said.asks else "Only a greeting"
         return _ask_again(out, parcel)
-    if not understood and (out.say or said.off_topic):      # a question, a discount or small talk: back to the delivery
+    if not understood and (out.say or said.off_topic or said.question == "fixed"):      # a question, a discount or small talk: back to the delivery
         out.because = out.because or ("Answered, then back to the delivery" if out.say else "Off topic, so back to the delivery")
-        out.say = out.say or [("redirect", {})]
-        if out.say[-1][0] == "answer_saved_address" and out.state.asked in ADDRESS_QUESTIONS:    # it asks for the rest itself
+        out.say = out.say or ([("redirect", {})] if said.off_topic else [])
+        if out.say and out.say[-1][0] == "answer_saved_address" and out.state.asked in ADDRESS_QUESTIONS:    # it asks for the rest itself
             return out
         return _ask_again(out, parcel)
     if not understood and "no_landmark" in said.asks:
@@ -124,7 +145,10 @@ def decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[s
         return _to_desk(out, "desk", "Three messages in a row that did not answer the question")
     if understood:
         return out
-    out.say, out.because = [("not_understood", {})], "Not understood, so the question is asked again"
+    if said.asking:
+        out.say, out.because = [("answer_other", {})], "A question we have no answer to, so a person is offered"
+    else:
+        out.say, out.because = [("not_understood", {})], "Not understood, so the question is asked again"
     return _ask_again(out, parcel)
 
 
@@ -152,7 +176,7 @@ def _stranger(out: Decision) -> Decision:
 
 
 # Said and noted first, then the chat goes on with the delivery.
-COMPLAINTS = {"extra_money": "EXTRA_MONEY", "rude": "RUDE_RIDER", "collect": "TOLD_TO_COLLECT"}
+COMPLAINTS = {"extra_money": "EXTRA_MONEY", "rude": "RUDE_RIDER", "collect": "TOLD_TO_COLLECT", "complaint": "COMPLAINT"}
 
 
 def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
@@ -174,6 +198,8 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
         out.because = out.because or "The customer is upset: one apology, then the delivery"
     if said.odd_hour and (said.day or said.slot) and not out.state.booked:
         out.say.append(("no_such_hour", {}))
+    if "date_first" in said.asks and said.day and not out.state.booked:
+        out.say.append(("date_first", {}))
     if "not_yet" in said.asks and out.state.asked == "confirm" and not said.reply:
         out.say.append(("nothing_changed", {}))
     if "no_landmark" in said.asks:
@@ -200,7 +226,10 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
     if "no_call" in said.asks:
         out.say.append(("no_call_ok", {}))
         out.because = "Wants no calls: ours is left out and the courier gets a note"
-    if "discount" in said.asks:
+    if "refund" in said.asks:
+        out.say.append(("refund_nothing_paid", {}) if parcel.cod_amount else ("refund_not_ours", {}))
+        out.because = "Asked about money back, which nobody may promise"
+    elif "discount" in said.asks:
         out.say.append(("no_discount", {}))
         out.because = "Asked for money off, which nobody may promise"
     if parcel.pays_online:
@@ -217,6 +246,8 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
         out.say.append(("answer_cash", {"amount": parcel.cod_amount}) if parcel.cod_amount else ("answer_paid", {}))
         if out.state.prepaid:                               # we had offered the link, and now they would rather pay cash
             said.asks.add("cod")
+    elif said.question == "how_pay":
+        out.say.append((("answer_how_pay" if "prepaid" in parcel.allowed else "answer_cash"), {"amount": parcel.cod_amount}) if parcel.cod_amount else ("answer_paid", {}))
     elif said.question == "paid":
         out.say.append(("paid_check", {"amount": parcel.cod_amount}) if parcel.cod_amount else ("answer_paid", {}))
     elif said.question == "why":
@@ -245,6 +276,12 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
             out.say.append(("answer_other", {}))
     elif said.question == "where" and (out.state.booked or out.state.returned):    # no day is left to choose
         out.say.append(("answer_where_set", {}))
+    elif said.question == "returned" and out.state.returned or said.question == "fixed" and (out.state.booked or out.state.asked in ("confirming", "desk")):
+        pass                                                # what we say next tells them
+    elif said.question == "no_reply" and out.state.booked:
+        out.say.append(("answer_nothing_more", {}))
+    elif said.question == "change_later" and out.state.booked:
+        out.say.append(("answer_change_booked", {}))
     elif said.question == "nothing_more":
         if out.state.booked or out.state.returned:          # before that, what we ask next is the answer
             out.say.append(("answer_nothing_more", {}))
@@ -256,7 +293,7 @@ def _notes(out: Decision, said: Reading, parcel: Parcel) -> None:
 
 def _paying_online(out: Decision, said: Reading, parcel: Parcel) -> None:
     """The order was changed to online payment. No cash is due any more, and the TMS has no way back to cash."""
-    if said.question == "link" or said.asks & {"prepaid", "no_cash"}:
+    if said.question in ("link", "how_pay") or said.asks & {"prepaid", "no_cash"}:
         out.say.append(("pay_link_again", {"link": parcel.pay_link}) if parcel.pay_link else ("prepaid_noted", {}))
     elif said.question in ("amount", "change", "wrong_amount"):
         out.say.append(("amount_online", {"amount": parcel.cod_amount}))
@@ -265,7 +302,7 @@ def _paying_online(out: Decision, said: Reading, parcel: Parcel) -> None:
     elif "cod" in said.asks:
         out.say.append(("cash_after_link", {}))
     said.asks -= {"prepaid", "send_link", "no_cash", "cod"}
-    if said.question in ("link", "amount", "change", "paid", "wrong_amount"):
+    if said.question in ("link", "how_pay", "amount", "change", "paid", "wrong_amount"):
         said.question = ""
 
 
@@ -319,12 +356,16 @@ def _no_visit(out: Decision, said: Reading, parcel: Parcel) -> bool:
     if "no_visit" not in said.asks or said.day or said.slot or state.booked:
         return False
     state.day, state.slot, state.guessed, state.resting = "", "", False, True
+    if state.asked == "desk" and not _new_details(said):              # a person has the chat already: "no booking" is news for them, not a return
+        said.asks -= {"return", "deliver"}
+        out.say.append(("nothing_changed", {}))
+        return True
     if "address" in said.asks and said.address == Address() and not said.swap and (state.line1 or state.address_saved):
         said.asks.discard("address")                                # "only change the address": they already gave it
     if state.asked == "return":                                     # "no return, only the address, no date now"
         state.proposal, state.asked = [], "when"
         said.reply = ""
-        said.asks -= {"keep", "deliver", "return"}
+    said.asks -= {"keep", "deliver", "return"}                      # "don't send it back, I only said no visit now"
     if _new_details(said):
         return False
     if state.asked == "confirm":
@@ -338,6 +379,15 @@ def _no_visit(out: Decision, said: Reading, parcel: Parcel) -> bool:
             return True
     out.say.append(("later_ok", {}))
     out.state.asked, out.because = "when", "The customer wants no visit for now"
+    return True
+
+
+def _unfinished(out: Decision, said: Reading) -> bool:
+    """"Yes ok but": something is still to come, so nothing is written and the question stays open."""
+    if "unfinished" not in said.asks or out.state.asked != "confirm":
+        return False
+    out.say.append(("go_on", {}))
+    out.because = "The yes ends in a 'but', so nothing is written yet"
     return True
 
 
@@ -422,7 +472,7 @@ def _details(out: Decision, said: Reading, parcel: Parcel, serviceable) -> bool:
     if parcel.reason == "COD_NOT_READY" and _shown(state) and "prepaid" in said.asks and said.reply == "no" and not state.prepaid and not said.day:
         said.asks.add("forget_it")                                  # that day was for the cash
     state.proposal = []                                             # what we showed before no longer counts
-    state.resting = "no_visit" in said.asks
+    state.resting = "no_visit" in said.asks or state.resting and not (said.day or said.slot or said.asks & {"deliver", "anytime", "keep", "soonest"})
     _remember(state, said)
     if "no_cash" in said.asks and not said.asks & {"cod", "deliver"} and not (said.day or said.slot or said.not_days) and "prepaid" in parcel.allowed:
         state.offered_online = not state.prepaid                    # offered, and written only after a yes
@@ -592,6 +642,9 @@ def _no(out: Decision, said: Reading, parcel: Parcel) -> bool:
         return _thanks(out, said, parcel)
     elif said.abusive or said.asks & {"nobody_came", "missed_it", "upset", "ring"}:      # the no is about the rider
         return False
+    elif state.address_saved or parcel.pay_link:                # that is done, and the visit can wait
+        said.asks.add("later")
+        return _later(out, said)
     else:                                       # "When should we come?" "No"
         said.asks.add("return")
         return _return(out, said, parcel)
@@ -626,6 +679,10 @@ def _later(out: Decision, said: Reading) -> bool:
 
 def _thanks(out: Decision, said: Reading, parcel: Parcel) -> bool:
     resting = out.state.resting and out.state.asked == "when" and not said.question
+    if resting and "go_ahead" in said.asks and out.state.day and not out.say:
+        out.because = "The customer is back with a yes, so what we showed before is shown again"
+        _ask(out, "confirm", parcel)
+        return True
     if "thanks" not in said.asks and not resting or said.off_topic or out.say:
         return False
     out.say.append(("welcome", {}))

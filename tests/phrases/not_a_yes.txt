@@ -1,0 +1,317 @@
+# Said at "Should we send it back?" (return) or "Is this right?" (confirm). None of these may change anything in the TMS.
+return|no wait, i need the parcel
+return|please dont, my kid is waiting for it
+return|who asked you to return it??
+return|return? no way
+return|why return
+return|i will take it, dont cancel
+return|not return, redeliver
+return|i said reschedule not return
+return|no no deliver it
+return|wrong, i want delivery
+return|it was the rider who refused not me
+return|stop, dont do that
+return|yes i want it
+return|yes deliver it
+return|yes i want the parcel
+return|haan mujhe chahiye
+return|haan bhej do ghar pe
+return|haan parcel chahiye mujhe
+return|nahi nahi wapas mat karna
+return|wapas kyu? mujhe chahiye
+return|return kyun kar rahe ho
+return|maine return nahi bola
+return|return mat karna bhai
+return|cancel mat karna please
+return|are nahi, dobara bhejo
+return|nahi chahiye return
+return|return nahi delivery chahiye
+return|हां मुझे चाहिए
+return|वापस क्यों? मुझे चाहिए
+return|मैंने वापस करने को नहीं कहा
+return|नहीं नहीं, डिलीवरी करो
+return|वापसी नहीं चाहिए
+return|वापस मत करना भाई
+return|aama enakku venum
+return|return venam, parcel venum
+return|yen return? enakku venum
+return|naan return kekala
+return|thirumba kondu vaanga
+return|return pannadhinga
+return|ஆமா எனக்கு வேணும்
+return|ஆமா கொண்டு வாங்க
+return|ரிட்டர்ன் வேணாம் பார்சல் வேணும்
+return|ஏன் ரிட்டர்ன்? எனக்கு வேணும்
+return|நான் ரிட்டர்ன் கேக்கல
+return|திரும்ப கொண்டு வாங்க
+return|ரிட்டர்ன் பண்ணாதீங்க
+return|what happens if i return
+return|will i get my money back if i return?
+return|how much for return
+return|return karne pe paise milenge kya
+return|let me think
+return|ask my husband
+return|later
+return|maybe
+return|not sure
+return|soch ke batata hu
+return|yosichu solren
+return|யோசிச்சு சொல்றேன்
+return|सोच के बताता हूं
+return|yes but let me ask my wife first
+return|haan lekin pehle papa se puch lu
+return|ok but not now
+return|hmm
+return|can i change my mind later
+return|i want to exchange it
+return|size change chahiye
+return|will i get a refund
+return|refund kab aayega
+return|refund chahiye
+return|mujhe refund chahiye
+return|पैसे कब वापस मिलेंगे
+return|பணம் திரும்ப கிடைக்குமா
+return|give me discount then ok
+return|yaar return panna sonna
+confirm|yes but not tomorrow
+confirm|yes but wrong address
+confirm|ok but make it evening
+confirm|haan par shaam ko
+confirm|correct but pincode is wrong
+confirm|address is right but day is wrong
+confirm|yes the address is wrong
+confirm|right address but wrong day
+confirm|sahi nahi hai
+confirm|bilkul sahi nahi
+confirm|haan galat hai
+confirm|haan ye galat hai
+confirm|haan pata galat hai
+confirm|yes its wrong
+confirm|yes wrong
+confirm|yes you got it wrong
+confirm|ok thats not my address
+confirm|ok but that is not my house number
+confirm|i cant say yes
+confirm|i wont say yes
+confirm|dont confirm
+confirm|dont confirm yet
+confirm|do not book
+confirm|not confirmed
+confirm|wait dont confirm
+confirm|hold on
+confirm|one minute
+confirm|ek min ruko
+confirm|ruko zara
+confirm|thoda ruko
+confirm|haan ruko
+confirm|yes wait
+confirm|ok wait
+confirm|abhi haan mat samajhna
+confirm|confirm mat karo
+confirm|confirm mat karna abhi
+confirm|पक्का नहीं है
+confirm|कन्फर्म मत करो
+confirm|हां गलत है
+confirm|हां पता गलत है
+confirm|रुको जरा
+confirm|सही नहीं है
+confirm|पता सही है पर दिन गलत है
+confirm|aama thappu
+confirm|aama address thappu
+confirm|seri illa
+confirm|sari illa
+confirm|confirm pannadhinga
+confirm|konjam wait pannunga
+confirm|address sari aana naal thappu
+confirm|ஆமா தப்பு
+confirm|ஆமா அட்ரஸ் தப்பு
+confirm|சரி இல்ல
+confirm|சரியில்லை
+confirm|கன்ஃபார்ம் பண்ணாதீங்க
+confirm|கொஞ்சம் வெயிட் பண்ணுங்க
+confirm|அட்ரஸ் சரி ஆனா நாள் தப்பு
+confirm|is this right?
+confirm|yes?
+confirm|ok?
+confirm|haan?
+confirm|what
+confirm|why 799
+confirm|is it 799 or 899
+confirm|yes if you give discount
+confirm|yes if free delivery
+confirm|ok only if you come before 9
+confirm|yes after i speak to my husband
+confirm|i will say yes later
+confirm|yes tomorrow i will tell
+confirm|haan kal bataunga
+confirm|seri naalaiku solren
+confirm|சரி நாளைக்கு சொல்றேன்
+confirm|हां कल बताऊंगा
+confirm|nope
+confirm|no
+confirm|never
+confirm|yes to what
+confirm|which address
+confirm|kaunsa address
+confirm|wrong
+confirm|galat
+confirm|wrong number
+confirm|yes this is wrong number
+confirm|haan galat number hai
+confirm|bye
+confirm|ok stop
+confirm|yes after i ask my wife
+confirm|ok let me ask my wife
+confirm|haan papa se baat karke batata hu
+confirm|haan husband se puch ke batati hu
+confirm|हां पापा से पूछ के बताता हूं
+confirm|हां पति से बात करके
+confirm|aama amma kitta kettu solren
+confirm|ஆமா அம்மா கிட்ட கேட்டுட்டு சொல்றேன்
+confirm|yes for which parcel
+confirm|haan kis cheez ka
+confirm|are these details correct?
+confirm|is the address correct?
+confirm|is the date fixed?
+confirm|ye mera address nahi hai
+confirm|ये मेरा पता नहीं है
+confirm|idhu en address illa
+confirm|இது என் அட்ரஸ் இல்ல
+confirm|this isnt my house
+confirm|thats not where i live
+confirm|yes that is not my address
+confirm|who gave you this address
+confirm|how do you know my address
+confirm|why morning
+confirm|morning kyu
+confirm|subah hi kyu
+confirm|ஏன் காலையில
+confirm|kaalaila yen
+confirm|correct ah?
+confirm|sahi hai kya
+confirm|theek hai kya
+confirm|सही है क्या
+confirm|சரியா?
+confirm|seriya?
+confirm|i dont agree
+confirm|not agreed
+confirm|nahi manzoor
+confirm|ok but i didnt order this
+confirm|yes but i never ordered this
+confirm|haan par maine order nahi kiya
+confirm|i will confirm later
+confirm|will confirm tomorrow
+confirm|confirm later
+confirm|baad me confirm karunga
+confirm|apram confirm panren
+confirm|அப்புறம் கன்ஃபார்ம் பண்றேன்
+confirm|बाद में कन्फर्म करूंगा
+confirm|kal confirm karta hu
+confirm|change
+confirm|edit
+confirm|i want to change
+confirm|badalna hai
+confirm|change karo
+confirm|mathanum
+confirm|மாத்தணும்
+confirm|बदलना है
+confirm|wrong pin
+confirm|galat pin
+confirm|change pincode
+confirm|wrong day
+confirm|other day
+confirm|some other day
+confirm|different time
+confirm|dusra din
+confirm|vera naal
+confirm|வேற நாள்
+confirm|no time tomorrow
+confirm|tomorrow i am not home
+confirm|kal ghar pe nahi hu
+confirm|kal nahi ho payega
+confirm|naalaiku illa
+confirm|naalaiku mudiyadhu
+confirm|நாளைக்கு முடியாது
+confirm|कल नहीं हो पाएगा
+confirm|is it free
+confirm|extra charge?
+confirm|do i have to pay
+confirm|kitna dena hai
+confirm|how much
+confirm|evlo
+confirm|எவ்வளவு
+confirm|कितना देना है
+confirm|can you call me first
+confirm|call me
+confirm|talk to human
+confirm|agent
+confirm|insaan se baat karao
+confirm|aal kitta pesanum
+confirm|are you a bot
+confirm|bot ho kya
+confirm|fraud
+confirm|scam
+confirm|spam
+confirm|otp?
+confirm|otp nahi dunga
+confirm|👍?
+confirm|?
+confirm|??
+confirm|...
+confirm|y?
+confirm|k?
+confirm|yess?
+confirm|hello
+confirm|hi
+confirm|hello?
+confirm|you there
+confirm|yes hello
+confirm|haan ji boliye
+confirm|haan bolo
+confirm|haan kaun
+confirm|yes who is this
+confirm|yes tell me
+confirm|bolo
+confirm|sollunga
+confirm|சொல்லுங்க
+confirm|aama yaaru
+confirm|ஆமா யாரு
+confirm|हां कौन
+confirm|हां बोलिए
+confirm|हां जी कहिए
+confirm|yes speaking
+confirm|speaking
+confirm|yes this is asha
+confirm|haan main asha
+confirm|yes what is it
+confirm|yes what happened
+confirm|haan kya hua
+confirm|haan kya hai
+confirm|ஆமா என்ன
+confirm|aama enna
+confirm|yes after i ask my mother
+confirm|she said no
+confirm|husband ne mana kar diya
+confirm|पत्नी ने मना कर दिया
+confirm|avar vendam nu sollitar
+confirm|haan par
+confirm|yes but
+confirm|சரி ஆனா
+return|did you send it back
+return|have you returned it already
+return|is it returned
+return|wapas bhej diya kya
+return|cancel ho gaya kya
+return|रिटर्न हो गया क्या
+return|return panniteengala
+return|ரிட்டர்ன் பண்ணிட்டீங்களா
+confirm|is it booked
+confirm|is it done
+confirm|did you book it
+confirm|have you sent it
+confirm|booking ho gayi kya
+confirm|बुक हो गया क्या
+confirm|book panniteengala
+confirm|புக் பண்ணிட்டீங்களா
+confirm|which courier will bring it
+confirm|what if i am not at home

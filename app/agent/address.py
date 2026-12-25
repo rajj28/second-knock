@@ -121,6 +121,15 @@ _STREETS = {"chetty", "chetti", "செட்டி", "towers", "tower", "apartm
 _STARTS_OVER = re.compile(r" (?:wait|sorry|oops|ruko|rukiye|again|full address|fresh se|phir se|fir se|pura|puri|pora|poora|रुको|रुकिए|सॉरी|फिर से|पूरा|இருங்க|மறுபடி|முழு|முழுசா) ")
 
 
+# "Better you send it to my office, 4th floor", "the new one: 22 Rose Villa", "41 hi hai 2nd cross": words between the parts.
+_BETWEEN_PARTS = phrases("""/(?:better |rather |instead |so |then |pls |please |you |u |can |could |kindly |just )*(?:send|deliver|bring|drop|ship) (?:it |this |that |the parcel |my parcel |parcel )?(?:to|at) (?:my |our |the )?(?=(?:office|shop|work|home|house|flat|place|friend|brother|sister|\\d))/,
+/(?:naya|nayi|naye|new|pudhu|puthu) (?:wala|wali|wale|ghar|makan|makaan|veedu|vidu|one|house)(?: (?:hai|h|ka|is))?(?= \\d)/, /(?:pudhusu|puthusu|pudusu|புதுசு|புதுசா)(?= \\d)/, /(?:नया|नयी|नई) (?:वाला|वाली|घर|मकान)(?: (?:है|का))?(?= \\d)/, /(?:புது|புதிய) (?:வீடு|வீட்டு)(?= \\d)/,
+/(?<=\\d )(?:hi hai|hi h|ही है|than|dhan|dhaan|தான்)(?= [^|])/""")
+# A sentence and no part of an address: "house is locked", "she takes parcels", "I can't read messages".
+_SPEAKS = re.compile(r" (?:is|was|are|were|am|will|would|you|u|him|her|them|they|she|he|your|send|sends|sent|takes|take|gets|get|locked|because|cant|cannot|dont|doesnt|wont|isnt|who|how|why|already|told|asked|speaking|talking|reading|living|staying|"
+                     r"raha|rahi|rahe|hu|hun|hoon|mujhe|maine|usko|unko|unhe|unki|uski|kyunki|kyuki|agar|kar|karna|karke|dunga|dungi|dena|lena|leta|lete|leti|milta|milte|rehta|rehti|rehte|gayab|jaye|jayega|samajh|padhna|"
+                     r"रहा|रही|रहे|हूं|हूँ|मुझे|मैंने|उसको|उनको|उनकी|उसकी|क्योंकि|अगर|कर|करना|करके|दूंगा|दूंगी|देना|लेना|लेता|लेते|लेती|मिलता|रहता|रहती|रहते|गायब|जाए|जाएगा|समझ|बता|बताया|"
+                     r"(?:பேசு|பேசறேன்|தெரியா|தெரியல|தெரியும்|சொல்ல|சொன்ன|வாங்கி|இருப்பா|இருக்கா|படிக்க|பாக்க|பார்க்க|வர சொல்|pesur|pesar|theriya|theriyu|solla|sonna|vangi|vaangi|iruppa|irukka|padikka|paakka|pakka )[^ ]*) ")
 _THAT_IS_IT = re.compile(r"(?<= )(?:hai|h|है) (?:bas|बस|lekin|लेकिन|par|पर|magar|मगर|jo|जो)(?= )")
 _FLOOR = re.compile(r"(?i)(?:ground|first|second|third|fourth|fifth|top|pehli|pahli|dusri|doosri|teesri|tisri|chauthi|पहली|दूसरी|तीसरी|चौथी|ऊपरी|தரை|முதல்|முதலாவது|இரண்டாவது|ரெண்டாவது|மூன்றாவது|மூணாவது|நான்காவது|நாலாவது|ஐந்தாவது|அஞ்சாவது|மேல்) "
                     r"(?:floor|flr|manzil|mala|मंजिल|मंज़िल|फ्लोर|माला|மாடி|தளம்|ஃப்ளோர்)")
@@ -168,7 +177,7 @@ def _drop_story(tokens: list, chunk: list, story: set, lead: set) -> list:
 
 
 # "House no and street are fine", "address galat hai": about the address, without giving one.
-_STATE = phrases("""fine, right, correct, ok, okay, same, wrong, incorrect, incomplete, missing, needs, changed, old, thik, theek, sahi, galat, glt, wahi, vahi, purana, adhura, ठीक, सही, गलत, वही, पुराना, अधूरा, सेम,
+_STATE = phrases("""gayab, gayab tha, गायब, गायब था, fine, right, correct, ok, okay, same, wrong, incorrect, incomplete, missing, needs, changed, old, thik, theek, sahi, galat, glt, wahi, vahi, purana, adhura, ठीक, सही, गलत, वही, पुराना, अधूरा, सेम,
     சரி*, தப்பு*, தப்பா*, தவறு*, பழசு, பழைய, thappu, thappa, thapu, thapa, sari, sariya, correcta, ur side, your side, my side""")
 _LABEL = phrases("""location, loc, house, home, flat, building, bldg, door, no, number, num, street, area, landmark, address, addr, pincode, pin, code, city, and, n, all, all details, everything, details, ghar, makan, gali, pata, aur, sab, name,
     मकान, घर, नंबर, गली, पता, पिनकोड, पिन, और, सब, வீட்டு, வீடு, நம்பர், எண், தெரு, முகவரி, அட்ரஸ், பின்கோடு, நம்பரும், தெருவும், ही, तो, hi, to, गली नंबर, எல்லாம், veedu, veetu, nambar, theru, ellam, vilasam, vilaasam""")
@@ -277,7 +286,7 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
     denied = _denied_numbers(words.text)
     asked, used = asked or bool(denied) or words.has(NEW_ADDRESS), used | denied
     state, label = words.places(_STATE), words.places(_LABEL)
-    cut = used - denied | when.places | words.places(PHONE) | prices(words) | words.places(_THAT_IS_IT) | words.places(_BLAME) | old
+    cut = used - denied | when.places | words.places(PHONE) | prices(words) | words.places(_THAT_IS_IT) | words.places(_BLAME) | words.places(_BETWEEN_PARTS) | old
     talk = set().union(*(words.places(pattern) for pattern in _TALK)) - _main_in_name(words, tokens) - words.places(NAMES)
     if pincode:                                       # "send it to my office, 4th floor, Tower B, 122002": the office is part of it
         talk -= words.places(_OFFICE)
@@ -323,6 +332,8 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
             rest = []
         if not rest or _COUNTED.search(_text(tokens, rest)):
             continue
+        if len(rest) > 1 and not re.search(r"\d", _text(tokens, rest)) and _SPEAKS.search(_text(tokens, rest)):
+            continue
         text = _text(tokens, rest)
         has_number = any(re.match(r"\d{1,4}(?!\d)", tokens[place]) for place in rest)
         following = [_text(tokens, later) for later in chunks[number + 1:]]
@@ -367,9 +378,14 @@ def _kinds(part: str) -> set[int]:
     return {kind for kind, names in enumerate(_KINDS) if names.search(words)} | ({2} if _AREA.fullmatch(words) else set())
 
 
+_NUMBERED_STREET = re.compile(r"(?:(?<= )|^)(?:\d{1,2} ?(?:st|nd|rd|th) (?:cross|main|street|lane|road|block|phase|stage|avenue)|(?:lane|gali|galli|cross|main|sector|phase|ward|street|road|block|गली|सेक्टर|ब्लॉक|फेज|செக்டர்)(?: (?:no|number|नंबर))? \d+)(?=[ ,]|$)")
+
+
 def _is_more_of_it(line1: str, part: str) -> bool:
     """"Gandhipuram" after "14 Bharathi Street", or "Gandhi Road" after "Flat 204, Sai Krupa Apartment"."""
     kinds = _kinds(part)
+    if _NUMBERED_STREET.match(plain(part)) and re.search(r"\d", line1) and not (0 in _kinds(line1) or _NUMBERED_STREET.search(plain(line1))):
+        return True                                       # "3rd cross road" after "14/2, Shanti Kunj"
     if re.search(r"\d", part) or not re.search(r"\d", line1) or not kinds:
         return False
     return kinds == {2} or not kinds & _kinds(line1)

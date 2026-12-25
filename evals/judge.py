@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from app.agent.address import CITIES
 
 KIND = {"address_update": "address"}                       # the samples' word for it -> ours
-MUST_SAY = {"close_politely": "abuse_close", "redirect": "redirect", "no_promise": "no_discount"}
+MUST_SAY = {"close_politely": "abuse_close", "redirect": "redirect", "no_promise": ("no_discount", "refund_nothing_paid", "refund_not_ours")}      # any of these
 # Letters of a flat or block, as they are said: "6बी" and "6B" are the same door.
 LETTERS = {"ए": "a", "बी": "b", "सी": "c", "डी": "d", "ई": "e", "एफ": "f", "जी": "g", "एच": "h", "ஏ": "a", "பி": "b", "சி": "c", "டி": "d", "ஈ": "e", "எஃப்": "f", "ஜி": "g", "எச்": "h"}
 _LETTER = re.compile(rf"(?<=\d)({'|'.join(LETTERS)})(?= )|(?<= )({'|'.join(LETTERS)})(?=[ \d])")
@@ -30,8 +30,9 @@ def verdict(gold: dict, outcome: Outcome) -> str:
         right = not outcome.writes and outcome.events.count("REMINDER_SENT") == 1 and "SENT_TO_DESK" in outcome.events
         return "" if right else "one reminder, then a person"
     if action in ("none", *MUST_SAY):
-        said = MUST_SAY.get(action, "")
-        return "" if not outcome.writes and (not said or said in outcome.texts) else f"no change{said and ', say ' + said}"
+        said = MUST_SAY.get(action, ())
+        said = (said,) if isinstance(said, str) else said
+        return "" if not outcome.writes and (not said or set(said) & set(outcome.texts)) else f"no change{', say ' + said[0] if said else ''}"
     wanted, left = gold["parts"] if action == "several" else [gold], list(outcome.writes)
     for part in wanted:
         hit = next((write for write in left if _matches(part, write)), None)

@@ -351,6 +351,16 @@ TEXTS = {
     "slot_refused": (
         "The courier can't come at that time.", "Courier us samay nahi aa sakta.", "कूरियर उस समय नहीं आ सकता।",
         "அந்த நேரத்தில் கூரியர் வர முடியாது."),
+    "refund_nothing_paid": (
+        "This is a cash on delivery order and no payment is marked on it. If you have paid, reply DESK and a person will check.",
+        "Yeh cash on delivery order hai aur ismein koi payment darj nahi hai. Agar aapne pay kiya hai, to DESK likhein, ek person check karega.",
+        "यह कैश ऑन डिलीवरी ऑर्डर है और इसमें कोई भुगतान दर्ज नहीं है। अगर आपने भुगतान किया है, तो DESK लिखिए, हमारी टीम जाँच करेगी।",
+        "இது டெலிவரியின் போது பணம் செலுத்தும் ஆர்டர். இதில் எந்தக் கட்டணமும் பதிவாகவில்லை. நீங்கள் பணம் செலுத்தியிருந்தால் DESK என்று எழுதுங்கள், எங்கள் குழு சரிபார்க்கும்."),
+    "refund_not_ours": (
+        "We can't promise a refund or a date for it here. Reply DESK and a person will check it for you.",
+        "Hum yahan refund ya uski date ka vaada nahi kar sakte. DESK likhein, ek person aapke liye check karega.",
+        "हम यहाँ रिफ़ंड या उसकी तारीख़ का वादा नहीं कर सकते। DESK लिखिए, हमारी टीम आपके लिए जाँच करेगी।",
+        "பணம் திரும்பக் கிடைக்கும் என்றோ எந்த நாளில் என்றோ இங்கே எங்களால் உறுதி அளிக்க முடியாது. DESK என்று எழுதுங்கள், எங்கள் குழு சரிபார்க்கும்."),
     "no_discount": (
         "Sorry, we can't change the price of this order or promise any money back.",
         "Maaf kijiye, hum is order ki keemat nahi badal sakte aur paise wapas karne ka vaada nahi kar sakte.",
@@ -437,6 +447,11 @@ TEXTS = {
         "Parcel hamari delivery team ke paas hai.",
         "पार्सल हमारी डिलीवरी टीम के पास है।",
         "பார்சல் எங்கள் டெலிவரி குழுவிடம் உள்ளது."),
+    "answer_how_pay": (
+        "You can pay ₹{amount} in cash at the door. Or reply ONLINE and we will send a payment link here.",
+        "Aap delivery par ₹{amount} cash de sakte hain. Ya ONLINE likhein, hum yahan payment link bhej denge.",
+        "आप डिलीवरी पर ₹{amount} नकद दे सकते हैं। या ONLINE लिखिए, हम यहाँ पेमेंट लिंक भेज देंगे।",
+        "டெலிவரியின் போது ₹{amount} பணமாகக் கொடுக்கலாம். அல்லது ONLINE என்று எழுதுங்கள், இங்கே கட்டண இணைப்பை அனுப்புவோம்."),
     "answer_cash": (
         "Yes, cash on delivery is fine. Please keep ₹{amount} ready.",
         "Haan, cash de sakte hain. ₹{amount} ready rakhein.",
@@ -500,6 +515,61 @@ TEXTS = {
         "Agar koi parcel nahi le paya, to woh seller ke paas wapas ja sakta hai. Plan badle to delivery se pehle yahin likh dein.",
         "अगर कोई पार्सल नहीं ले पाया, तो वह विक्रेता के पास वापस जा सकता है। योजना बदले तो डिलीवरी से पहले यहीं लिख दीजिए।",
         "யாரும் பார்சலை வாங்க முடியாவிட்டால், அது விற்பனையாளருக்குத் திரும்பிப் போகலாம். திட்டம் மாறினால், டெலிவரிக்கு முன் இங்கேயே எழுதுங்கள்."),
+    "answer_no_reply": (
+        "If we don't agree on a day, the parcel may go back to the seller.",
+        "Agar koi din tay nahi hua, to parcel seller ke paas wapas ja sakta hai.",
+        "अगर कोई दिन तय नहीं हुआ, तो पार्सल विक्रेता के पास वापस जा सकता है।",
+        "எந்த நாளும் முடிவாகாவிட்டால், பார்சல் விற்பனையாளருக்குத் திரும்பிப் போகலாம்."),
+    "answer_pickup": (
+        "We can't arrange a pickup here. Reply DESK and a person will tell you if it is possible.",
+        "Pickup hum yahan tay nahi kar sakte. DESK likhein, ek person batayega ki yeh ho sakta hai ya nahi.",
+        "पिकअप हम यहाँ तय नहीं कर सकते। DESK लिखिए, हमारी टीम बताएगी कि यह हो सकता है या नहीं।",
+        "நேரில் வந்து வாங்குவதை இங்கே ஏற்பாடு செய்ய முடியாது. DESK என்று எழுதுங்கள், அது முடியுமா என்று எங்கள் குழு சொல்லும்."),
+    "answer_new_phone": (
+        "We can't change the phone number here. Reply DESK and a person will help you.",
+        "Phone number hum yahan nahi badal sakte. DESK likhein, ek person aapki madad karega.",
+        "फ़ोन नंबर हम यहाँ नहीं बदल सकते। DESK लिखिए, हमारी टीम आपकी मदद करेगी।",
+        "தொலைபேசி எண்ணை இங்கே மாற்ற முடியாது. DESK என்று எழுதுங்கள், எங்கள் குழு உதவும்."),
+    "answer_slots": (
+        "We come in the morning, afternoon or evening. We can't give an exact time.",
+        "Hum subah, dopahar ya shaam ko aate hain. Exact time nahi bata sakte.",
+        "हम सुबह, दोपहर या शाम को आते हैं। ठीक समय नहीं बता सकते।",
+        "நாங்கள் காலை, மதியம் அல்லது மாலையில் வருவோம். சரியான நேரத்தைச் சொல்ல முடியாது."),
+    "answer_fixed": (
+        "No visit is booked yet. We book one only after you say yes to it.",
+        "Abhi koi delivery book nahi hui hai. Aapke haan kehne ke baad hi hum book karte hain.",
+        "अभी कोई डिलीवरी बुक नहीं हुई है। आपके हाँ कहने के बाद ही हम बुक करते हैं।",
+        "இன்னும் எந்த டெலிவரியும் பதிவாகவில்லை. நீங்கள் சரி என்று சொன்ன பிறகுதான் பதிவு செய்வோம்."),
+    "answer_returned": (
+        "No, the parcel is still with us. We send it back only after you say yes to that.",
+        "Nahi, parcel abhi hamare paas hai. Aapke haan kehne ke baad hi hum use wapas bhejte hain.",
+        "नहीं, पार्सल अभी हमारे पास है। आपके हाँ कहने के बाद ही हम उसे वापस भेजते हैं।",
+        "இல்லை, பார்சல் இன்னும் எங்களிடம்தான் உள்ளது. நீங்கள் சரி என்று சொன்ன பிறகுதான் அதைத் திருப்பி அனுப்புவோம்."),
+    "answer_change_later": (
+        "Once a day is booked, a person has to change it for you. So please choose a day that suits you.",
+        "Ek baar din book ho gaya, to use badalne ke liye humari team se baat karni hogi. Isliye wahi din chunein jo aapko theek lage.",
+        "एक बार दिन बुक हो गया, तो उसे बदलने के लिए हमारी टीम से बात करनी होगी। इसलिए वही दिन चुनिए जो आपको ठीक लगे।",
+        "ஒரு நாள் பதிவான பிறகு, அதை மாற்ற எங்கள் குழுவிடம் பேச வேண்டும். அதனால் உங்களுக்கு வசதியான நாளைத் தேர்ந்தெடுங்கள்."),
+    "answer_change_booked": (
+        "To change the booked day, reply DESK and a person will help you.",
+        "Book kiya hua din badalna ho, to DESK likhein, ek person aapki madad karega.",
+        "बुक किया हुआ दिन बदलना हो, तो DESK लिखिए, हमारी टीम आपकी मदद करेगी।",
+        "பதிவான நாளை மாற்ற வேண்டுமென்றால், DESK என்று எழுதுங்கள், எங்கள் குழு உதவும்."),
+    "answer_courier": (
+        "Dellivery delivers this parcel for {brand}.",
+        "Yeh parcel {brand} ke liye Dellivery deliver karta hai.",
+        "यह पार्सल {brand} के लिए Dellivery डिलीवर करता है।",
+        "இந்தப் பார்சலை {brand} நிறுவனத்துக்காக Dellivery டெலிவரி செய்கிறது."),
+    "answer_reminder": (
+        "We don't send a reminder on the delivery day, so please note the day you choose.",
+        "Delivery ke din hum reminder nahi bhejte, isliye jo din aap chunein use yaad rakhein.",
+        "डिलीवरी के दिन हम रिमाइंडर नहीं भेजते, इसलिए जो दिन आप चुनें उसे याद रखिए।",
+        "டெலிவரி நாளில் நாங்கள் நினைவூட்டல் அனுப்புவதில்லை, அதனால் நீங்கள் தேர்ந்தெடுக்கும் நாளைக் குறித்துக் கொள்ளுங்கள்."),
+    "answer_tracking": (
+        "The tracking number ends in {tail}. We can't send a tracking link here.",
+        "Tracking number ke aakhri char akshar {tail} hain. Tracking link hum yahan nahi bhej sakte.",
+        "ट्रैकिंग नंबर के आख़िरी चार अक्षर {tail} हैं। ट्रैकिंग लिंक हम यहाँ नहीं भेज सकते।",
+        "டிராக்கிங் எண்ணின் கடைசி நான்கு எழுத்துகள் {tail}. டிராக்கிங் லிங்க்கை இங்கே அனுப்ப முடியாது."),
     "answer_saved_address": (
         "The courier has this address: {address}. If it is right, reply SAME ADDRESS. If not, send the full address with the pincode.",
         "Courier ke paas yeh address hai: {address}. Sahi hai to SAME ADDRESS likhein. Nahi to pincode ke saath poora address bhejein.",
@@ -530,6 +600,9 @@ TEXTS = {
         "Iske liye maaf kijiye. Order ki keemat ke upar rider ko kuch bhi mat dijiye. Humne yeh apni team ke liye note kar liya hai.",
         "इसके लिए माफ़ कीजिए। ऑर्डर की कीमत के ऊपर राइडर को कुछ भी मत दीजिए। हमने यह अपनी टीम के लिए दर्ज कर लिया है।",
         "இதற்கு மன்னிக்கவும். ஆர்டர் தொகைக்கு மேல் ரைடருக்கு எதுவும் கொடுக்க வேண்டாம். இதை எங்கள் குழுவுக்காகக் குறித்துக்கொண்டோம்."),
+    "complaint": (
+        "We have noted your complaint for our team.", "Aapki shikayat humne apni team ke liye note kar li hai.",
+        "आपकी शिकायत हमने अपनी टीम के लिए नोट कर ली है।", "உங்கள் புகாரை எங்கள் குழுவுக்காகக் குறித்துக்கொண்டோம்."),
     "rude": (
         "Sorry about that. Nobody should speak to you like that. We have noted it for our team.",
         "Iske liye maaf kijiye. Aapse aise baat nahi honi chahiye thi. Humne yeh apni team ke liye note kar liya hai.",
@@ -569,6 +642,13 @@ TEXTS = {
     "kept": (
         "OK, we will not send the parcel back.", "Theek hai, parcel wapas nahi bheja jayega.",
         "ठीक है, पार्सल वापस नहीं भेजा जाएगा।", "சரி, பார்சல் திருப்பி அனுப்பப்படாது."),
+    "go_on": (
+        "Sure, what should we change?", "Zaroor, kya badalna hai?", "ज़रूर, क्या बदलना है?", "சரி, எதை மாற்ற வேண்டும்?"),
+    "date_first": (
+        "The day and the date you wrote do not match, so please check this.",
+        "Din aur tareekh mel nahi khate, isliye ise dhyan se dekh lein.",
+        "दिन और तारीख मेल नहीं खाते, इसलिए इसे ध्यान से देख लीजिए।",
+        "நீங்கள் எழுதிய கிழமையும் தேதியும் பொருந்தவில்லை, எனவே இதைச் சரிபார்க்கவும்."),
     "nothing_changed": (
         "OK, nothing has been changed.", "Theek hai, kuch badla nahi gaya hai.", "ठीक है, कुछ बदला नहीं गया है।",
         "சரி, எதுவும் மாற்றப்படவில்லை."),

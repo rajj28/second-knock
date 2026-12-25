@@ -149,6 +149,28 @@ so some first messages were saved twice; we did not take those chats out. The re
 - An area sent after the street ("14 Bharathi Street", then "Gandhipuram") replaced the street. "47 B, not A" and "remove those words" did not repair an address.
 - Typed Hindi with common misspellings (नही, हु) was read worse than correct Hindi.
 
+**Third round, after those fixes (25 December, 60 new customers, four new players).**
+
+| | Chats | The TMS says exactly what the card says | Players' own verdict: got what they wanted |
+|---|---|---|---|
+| English | 15 | 14 | 13, 1 unsure |
+| Hinglish | 15 | 14 | 13, 2 unsure |
+| Hindi | 15 | 14 | 14, 1 unsure |
+| Tamil | 15 | 13 | 11, 2 unsure |
+| **All, at first sight** | **60** | **55 (92%)** | **51** |
+
+None was booked twice. Two chats ended with a change nobody wanted, both in Tamil and both the same fault: after fixing only the address or the payment, the customer
+said "venam" (no) to a visit, we took it as "I don't want the parcel" and asked about a return, and then read "no, don't send it back" as a yes. The faults, now fixed
+and covered by tests:
+
+- That return. A bare "no" after a saved address or payment is now only a no, and a question or a "no" next to "send back" never confirms a return.
+- "Yes ok but" was booked at once. We now ask what should change.
+- One customer wanted another day after the booking. A person does that, on purpose: the TMS has no way to move a booking. One player asked for an address that was not on the card.
+
+After this round we tried nearly 500 short sentences at the two moments where a yes changes the TMS. "Is it booked", typed without its question mark, had
+booked a visit, and "did you send it back" had confirmed a return. Both lists are tests now: `tests/phrases/not_a_yes.txt` and `tests/phrases/a_yes.txt`. We also asked it 93
+everyday questions ("which courier?", "what if I am not home?", "can I collect it?"); more than a third got no answer, a wrong one or the wrong language. They are in `tests/test_everyday.py`.
+
 ## Does the AI help? (24 and 25 December)
 The third round was played twice before any fix: with the word rules alone, and with Gemini 3.5 Flash-Lite reading every message as well.
 

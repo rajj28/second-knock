@@ -1,0 +1,180 @@
+# The other side: these are a yes, and must be carried out at once.
+return|yes
+return|yes send it back
+return|yes return it
+return|return it
+return|haan
+return|haan wapas kar do
+return|wapas bhej do
+return|ok
+return|yes please
+return|sure
+return|cancel it
+return|yes cancel
+return|haan cancel kar do
+return|हां
+return|हां वापस कर दो
+return|वापस भेज दो
+return|रद्द कर दो
+return|aama
+return|aama return pannunga
+return|thiruppi anuppunga
+return|ஆமா
+return|ஆமா திருப்பி அனுப்புங்க
+return|ரிட்டர்ன் பண்ணுங்க
+return|yes i dont want it
+return|i dont want it
+return|nahi chahiye, wapas kar do
+return|haan nahi chahiye
+return|venam return pannunga
+return|yes return. do i pay anything?
+return|go ahead
+return|send back
+return|return
+return|yes, take it back
+return|haan bhej do wapas
+return|yes. why did it take so long
+return|confirm return
+return|haan return hi karna hai
+return|ok cancel
+return|theek hai wapas le jao
+confirm|yes
+confirm|yes please
+confirm|yes correct
+confirm|yup
+confirm|ya
+confirm|yeah thats right
+confirm|correct
+confirm|right
+confirm|ok
+confirm|okay done
+confirm|ok go ahead
+confirm|go ahead
+confirm|yes go ahead
+confirm|confirm
+confirm|confirmed
+confirm|yes confirm it
+confirm|sure
+confirm|perfect
+confirm|yes perfect thanks
+confirm|all good
+confirm|looks good
+confirm|thats fine
+confirm|this is right
+confirm|yes this is right
+confirm|it is correct
+confirm|everything is correct
+confirm|yes all correct
+confirm|👍
+confirm|yes!
+confirm|YES
+confirm|yes, book it
+confirm|book it
+confirm|please book
+confirm|do it
+confirm|yes this is fine
+confirm|its ok
+confirm|yes its my address
+confirm|yes that is my address
+confirm|ok fine thank you
+confirm|yes and thanks
+confirm|yes come tomorrow
+confirm|yes tomorrow is fine
+confirm|yes i am at home
+confirm|yes i will be home
+confirm|yes i am available
+confirm|yes i'll be there
+confirm|i agree
+confirm|agreed
+confirm|yes i agree
+confirm|haan
+confirm|haan ji
+confirm|ji haan
+confirm|ji
+confirm|haan sahi hai
+confirm|sahi hai
+confirm|bilkul
+confirm|bilkul sahi
+confirm|theek hai
+confirm|thik h
+confirm|haan bhai
+confirm|haan theek hai
+confirm|haan kar do
+confirm|kar do
+confirm|haan confirm karo
+confirm|confirm kar do
+confirm|pakka
+confirm|haan pakka
+confirm|haan yahi hai
+confirm|haan yahi address hai
+confirm|haan aa jao
+confirm|haan bhej do
+confirm|haan main ghar pe hu
+confirm|haan main ghar pe rahunga
+confirm|manzoor hai
+confirm|done
+confirm|haan done
+confirm|हां
+confirm|हाँ जी
+confirm|जी हां
+confirm|जी
+confirm|सही है
+confirm|बिल्कुल सही
+confirm|ठीक है
+confirm|हां कर दो
+confirm|कन्फर्म करो
+confirm|हां यही पता है
+confirm|हां मैं घर पर हूं
+confirm|आ जाओ
+confirm|aama
+confirm|aamam
+confirm|seri
+confirm|sari
+confirm|aama correct
+confirm|correct than
+confirm|aama sari
+confirm|ok nga
+confirm|sari nga
+confirm|aama vaanga
+confirm|aama naan veetla iruppen
+confirm|confirm pannunga
+confirm|book pannunga
+confirm|aama adhu dhan
+confirm|ஆமா
+confirm|ஆமாம்
+confirm|சரி
+confirm|சரிங்க
+confirm|ஆமா சரி
+confirm|சரியா இருக்கு
+confirm|கரெக்ட்
+confirm|ஆமா கரெக்ட்
+confirm|ஆமா வாங்க
+confirm|ஆமா நான் வீட்ல இருப்பேன்
+confirm|கன்ஃபார்ம் பண்ணுங்க
+confirm|ஆமா அதே தான்
+confirm|ஓகே
+confirm|yes, will the rider call?
+confirm|yes. what time?
+confirm|haan, paise kitne?
+confirm|yes how much should i keep ready
+confirm|haan ji sab sahi hai
+confirm|yes sir
+confirm|yes madam
+confirm|yes everything is ok
+confirm|ok bro
+confirm|ok sir confirm
+confirm|yes yes
+confirm|haan haan
+confirm|s
+confirm|y
+confirm|k
+confirm|yes ji
+confirm|yep correct
+confirm|yes u can come
+confirm|yes do come
+confirm|sounds good
+confirm|works for me
+confirm|that works
+confirm|fine by me
+confirm|yes thats me
+confirm|yes correct address

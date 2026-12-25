@@ -418,3 +418,46 @@ def test_an_address_is_put_right_word_by_word(world, messages, line1):
 def test_the_city_follows_an_unknown_pincode(world):
     chat = Chat(world, ADDRESS)
     assert "Mumbai" not in chat.says("9 Temple Road, 625001")
+
+
+HOME = "14 Lake Road, Baner, Pune 411021"
+
+
+@pytest.mark.parametrize("messages, changes", [
+    # Half a sentence is not an answer: we wait for the rest.
+    (["tomorrow morning", "yes but", "make it Thursday evening", "yes"], "book Thu evening"),
+    (["kal subah", "haan lekin", "Thursday shaam ko", "haan"], "book Thu evening"),
+    (["कल सुबह", "हां लेकिन", "गुरुवार शाम", "हां"], "book Thu evening"),
+    (["naalaiku kaalai", "aama aana", "Thursday evening", "aama"], "book Thu evening"),
+    # Somebody at home decides, and then they are back.
+    (["tomorrow morning", "I will ask my husband", "he said ok", "yes"], "book Tue morning"),
+    (["kal subah", "biwi se puch ke batata hu", "usne haan bola", "haan"], "book Tue morning"),
+    (["कल सुबह", "पापा से पूछ के बताता हूं", "पापा ने हां कहा", "हां"], "book Tue morning"),
+    (["naalaiku kaalai", "amma kitta kettutu solren", "amma sari nu sonnanga", "aama"], "book Tue morning"),
+    # Today, in the words of our own offer.
+    (["not tomorrow", "Monday 21 evening", "yes"], "book Mon evening"),
+    # They asked for a call, not for a visit.
+    (["I said call me, not deliver"], ""),
+])
+def test_customers_who_change_their_mind_live(world, messages, changes):
+    chat = Chat(world, "CUSTOMER_NOT_REACHABLE")
+    chat.says(*messages)
+    assert told(chat) == changes
+
+
+@pytest.mark.parametrize("no", ["no", "nahi", "नहीं", "vendam", "வேண்டாம்"])
+def test_a_bare_no_after_the_address_is_not_a_return(world, no):
+    chat = Chat(world, ADDRESS)
+    chat.says(f"only save my address: {HOME}", "yes")
+    answer = chat.says(no)
+    assert chat.writes == ["address"]
+    assert "Monday 21" in answer or "திங்கட்கிழமை 21" in answer or "सोमवार 21" in answer      # "write when you know", with the days
+
+
+@pytest.mark.parametrize("message", ["will I get a refund?", "refund chahiye", "पैसे कब वापस मिलेंगे?", "பணம் திரும்ப கிடைக்குமா?"])
+def test_a_refund_question_keeps_the_return_question_open(world, message):
+    chat = Chat(world, "CUSTOMER_REFUSED")
+    chat.says("send it back", message)
+    assert told(chat) == ""
+    chat.says("yes")
+    assert told(chat) == "return"

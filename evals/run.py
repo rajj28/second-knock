@@ -36,7 +36,8 @@ FRESH = ("mixed", "en", "hi", "ta", "second_round", "third_round", "fourth_round
 FIRST_SIGHT = (("Blind chats, open half", 140, 109), ("Mixed topics", 100, 83), ("Dialect, slang, typos", 180, 149), ("Second round", 120, 79), ("Third round", 80, 73),
                ("Fourth round", 120, 115), ("Fifth round", 120, 111), ("Sixth round", 140, 120), ("Seventh round", 200, 187), ("Eighth round", 240, 213),
                ("Ninth round", 240, 217), ("Tenth round", 200, 191))
-PLAYED_LIVE = (("First round, four players", 96, 72), ("Second round, after fixing what the first showed", 80, 68))
+PLAYED_LIVE = (("First round, four players", 96, 72), ("Second round, after fixing what the first showed", 80, 68),
+               ("Third round, after fixing what the second showed", 60, 55))
 WORKERS = max(2, (os.cpu_count() or 4) // 2)
 PICK_UP, BOOK_ON_CALL, CALL_MINUTES = 0.4, 0.5, 0.75     # assumptions for the cost of silent customers
 _worlds = 0

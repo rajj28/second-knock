@@ -196,6 +196,7 @@ class When:
     not_slots: set = field(default_factory=set)
     several: bool = False                         # two different days are wanted: "24, no wait, 25"
     hour: int = 0                                 # "6 baje" and nothing that says morning or evening
+    mismatch: bool = False                        # "Wednesday 24th", and the 24th is a Thursday
     odd: bool = False                             # "in the morning. At 6": the courier does not start that early
     weekend_only: bool = False                    # "Sunday please, on weekdays I am not at home"
     places: set = field(default_factory=set)      # which words of the message name a day or a time
@@ -232,8 +233,8 @@ _I_SAID = re.compile(r" (?:(?:ko|ka|ke liye|hi|को|का|के लिए|�
 _SOMEBODY = re.compile(r" (?:usne|unhone|unhon ne|उसने|उन्होंने|he|she|they|you|your|ap ne|apne|tumne|आपने|तुमने|(?:rider|driver|boy|wale|bhai|bhaiya|courier|delivery|agent|राइडर|वाले|भैया|कूरियर) (?:ne|ने)) ")
 _YESTERDAY_TOO = re.compile(r" ?(?:kal|kl|kall|parso|parson|कल|परसों) ?")
 # "Why Tuesday?", "Tuesday kahan se aaya?": they did not ask for that day.
-_WHY_BEFORE = re.compile(r" (?:why|y|who said|who told you|who asked for|kyu|kyun|kyon|kisne bola|kisne kaha|क्यों|क्यूं|किसने कहा|किसने बोला|yen|ஏன்|yaaru sonna|yaar sonna|யாரு சொன்னா|யார் சொன்னா) (?:(?:is|it|only|the|on|this|for|again) )*$")
-_WHY_AFTER = re.compile(r" (?:(?:ko|ka|hi|को|का|ही) )?(?:kyu|kyun|kyon|क्यों|क्यूं|kahan se|kaha se|kidhar se|कहाँ से|कहां से|kisne|किसने|yen|ஏன்|yaaru sonn[^ ]*|yaar sonn[^ ]*|யாரு? சொன்[^ ]*|enga irundhu|enga irunthu|எங்க இருந்து|எங்கிருந்து)(?= )(?! (?:nahi|nahin|nhi|not|नहीं|illa|இல்ல))")
+_WHY_BEFORE = re.compile(r" (?:why|y|who said|who told you|who asked for|kyu|kyun|kyon|kisne bola|kisne kaha|क्यों|क्यूं|किसने कहा|किसने बोला|yen|ஏன்|yaa?ru sonna|yaa?r sonna|யாரு சொன்னா|யார் சொன்னா) (?:(?:is|it|only|the|on|this|for|again) )*$")
+_WHY_AFTER = re.compile(r" (?:(?:ko|ka|hi|को|का|ही) )?(?:kyu|kyun|kyon|क्यों|क्यूं|kahan se|kaha se|kidhar se|कहाँ से|कहां से|kisne|किसने|yen|ஏன்|yaa?ru sonn[^ ]*|yaa?r sonn[^ ]*|யாரு? சொன்[^ ]*|enga irundhu|enga irunthu|எங்க இருந்து|எங்கிருந்து)(?= )(?! (?:nahi|nahin|nhi|not|नहीं|illa|இல்ல))")
 _ECHO = re.compile(r"(?: (?:phir|fir|se|firse|phirse|again|are|arre|arey|array|ab|now|oh|what|kya|then|फिर|से|अरे|अब|क्या|marubadiyum|marupadiyum|thirumba|thirumbavum|மறுபடியும்|திரும்ப|திரும்பவும்|ena|enna|என்ன|ayyo|ஐயோ|அய்யோ|aiyo))* ")
 # "Sunday please. Weekdays I am not at home"
 _WEEKDAYS_AWAY = re.compile(r" (?:(?:on|in|during|all) )?(?:the )?(?:weekdays?|week days?|working days?|mon to fri|monday to friday|mon to sat|monday to saturday) (?:[^ |]+ ){0,4}?(?:not|no one|nobody|noone|office|ofc|work|working|busy|away|out|nahi|nhi|nahin|illa|cant|wont|locked|closed)(?: [^ |]+)*(?= )")
@@ -324,6 +325,7 @@ def read_when(words: Words, expecting: str = "") -> When:
         days = before_that
     result.day = _choose(days, text).day if days else None
     result.several = len({mention.day for mention in days}) > 1
+    result.mismatch = _another_weekday(text, result.day)
     result.earliest = bool(days) and _choose(days, text).earliest
     result.slot = _choose(slots, text).slot if slots else ""
     result.hour = _choose(slots, text).hour if slots and not named else 0
@@ -577,7 +579,13 @@ def _signals(text: str) -> list:
 
 # "Away till Wednesday night": Wednesday evening is gone too.
 _UNTIL_NIGHT = re.compile(r" ((?:till|until|upto) (?:tomorrow |(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?)(?:day)? ))(?:night|nite|nyt) ")
-_UNTIL_NIGHT_TAK = re.compile(r" ((?:kal|parso|\S+var|\S+day|कल|परसों|\S+वार)) (?:rat|raat|rath|night|रात) (?=(?:tak|तक) (?!bhej|de|la|pahu|aa|भेज|दे|ला|पहु|आ))")
+_UNTIL_NIGHT_TAK = re.compile(r" ((?:kal|parso|\S+var|\S+day|कल|परसों|\S+वार)) (?:rat|raat|rath|night|रात) (?=(?:tak|तक) (?!bhej|de|la|pahu|aa?|भेज|दे|ला|पहु|आ))")
+def _with_todays_number(text: str, weekday: re.Match, number: int) -> bool:
+    """True for "Monday 21" and "21st Monday" on the 21st. In "Thursday 10 baje" the number is an hour."""
+    after = re.match(rf" (?:[|] )?(?:the )?(?:(?:{_MONTH}) )?{number} ?(?:st|nd|rd|th)?(?= )(?! ?(?:am|pm|baje|bje|baj|o ?clock|oclock|बजे|மணி|mani|to|se|[.:-]))", text[weekday.end():])
+    return bool(after or re.search(rf"(?<! at)(?<! by)(?<! after)(?<! before) {number} ?(?:st|nd|rd|th)?(?: (?:of|tarikh|tareekh|तारीख|தேதி))? $", text[:weekday.start()]))
+
+
 _NEXT_MONTH = phrases("next month*, agle mahin*, agle mahene*, अगले महीन*, அடுத்த மாச*, அடுத்த மாத*, adutha maas*, adutha mas*, adutha madh*, adutha math*")
 # "Out of town till January", "after New Year next year": the first day of it.
 _MONTH_NAMES = {number: phrases(names) for number, names in {
@@ -692,6 +700,8 @@ def _find(text: str, asked_when: bool = False) -> list[Mention]:
         for match in pattern.finditer(text):
             if not PLACE_AFTER.match(text, match.end()) and not (match.group() == "sat" and HOUR_AFTER.match(text, match.end())):
                 ahead = (weekday - today.weekday() - 1) % 7 + 1
+                if ahead == 7 and _with_todays_number(text, match, today.day):
+                    ahead = 0                        # "Monday 21" on Monday the 21st, as we write it ourselves
                 following_week = ahead == 1 and _NEXT_BEFORE.search(text[:match.start()])      # nobody calls tomorrow "next Tuesday"
                 add(match, today + timedelta(days=8 if following_week else ahead))
     found.sort(key=lambda m: m.start)
@@ -731,15 +741,30 @@ def _find(text: str, asked_when: bool = False) -> list[Mention]:
     return sorted(found, key=lambda m: m.start)
 
 
+def _another_weekday(text: str, day: date | None) -> bool:
+    """"Wednesday 24th", and the 24th is a Thursday."""
+    named = {number for number, pattern in enumerate(WEEKDAYS) if pattern.search(text)}
+    return bool(day and named and day.weekday() not in named and len(named) == 1 and re.search(rf" {day.day}(?:st|nd|rd|th)?(?= )", text))
+
+
 def _join(mentions: list, text: str) -> list:
-    """Puts "kal" and "shaam" of "kal shaam" together. In "subah 7 baje" the word wins over the clock."""
-    joined = []
+    """Puts "kal" and "shaam" of "kal shaam" together. In "subah 7 baje" and "7 baje subah" the word wins over the clock."""
+    joined, by_clock = [], False
     for mention in mentions:
         last = joined[-1] if joined else None
+        if last and last.day and mention.day and last.day != mention.day and BETWEEN.match(text[last.end:mention.start]):
+            by_date = [re.search(r"\d", text[one.start:one.end]) is not None for one in (last, mention)]
+            if by_date[0] != by_date[1] and any(pattern.search(f" {text[one.start:one.end]} ") for one, dated in zip((last, mention), by_date) if not dated for pattern in WEEKDAYS):
+                last.end, last.day, last.slot = mention.end, last.day if by_date[0] else mention.day, last.slot or mention.slot      # "Monday 22nd": the date counts
+                continue
         if last and BETWEEN.match(text[last.end:mention.start]) and not (last.day and mention.day) and (mention.day or mention.slot):
+            if by_clock and mention.slot and not mention.hour:      # "6 baje subah"
+                last.slot, last.hour = mention.slot, 0
+            by_clock = by_clock or bool(mention.hour) and not last.slot
             last.end, last.day, last.slot, last.week = mention.end, last.day or mention.day, last.slot or mention.slot, False
         else:
             joined.append(mention)
+            by_clock = bool(mention.hour)
     return joined
 
 
@@ -785,8 +810,8 @@ def _slot_of_hour(match, text: str) -> str:
 
 
 _NIGHT = r"(?:raat|rat|night|nite|रात|இரவு|rathiri|raathiri|iravu)"
-_LATE = re.compile(rf"(?<= )(?:(?:(?:1[01]|10[: ]30) ?pm|after 9(?: ?pm| in the night| at night)|{_NIGHT} (?:9|nau|नौ|ஒன்பது) (?:baje|बजे) ke? ?(?:bad|baad|बाद))|(?:{_NIGHT}(?: (?:ko|ke|ku|at))? (?:1[0-2]|das|gyarah|barah|दस|ग्यारह|बारह|பத்து)|(?:1[0-2]|ten|eleven|twelve) (?:baje |o ?clock )?(?:(?:at|in the|ko|ke) )?{_NIGHT})|midnight|aadhi raat)(?= )")
-_EARLY = re.compile(r"(?<= )(?:[3-7] ?am|(?:subah|subh|subah subah|सुबह|காலை|kaalai|kalai) (?:(?:exact|exactly|sharp|theek|thik|ठीक|कल|kal|ek dam|ekdam|एकदम|சரியா|sariya) )?(?:[3-7]|char|paanch|panch|che|chhe|chah|saat|चार|पाँच|पांच|छह|छः|छे|सात|ஐந்து|ஆறு|ஏழு|aaru|ezhu) (?:baje|बजे|மணி[^ ]*|mani[^ ]*)|morning (?:at )?[3-7](?: ?am| o ?clock| mani[^ ]*|(?= \|))|[3-7] (?:o ?clock )?in the morning|[3-7] maniku? (?:kaalaila|kalaila))(?= )")
+_LATE = re.compile(rf"(?<= )(?:(?:(?:1[01]|10[: ]30) ?pm|after 9(?: ?pm| in the night| at night)|{_NIGHT} (?:9|nau|नौ|ஒன்பது) (?:baje|बजे) ke? ?(?:bad|baad|बाद))|(?:{_NIGHT}(?: (?:ko|ke|ku|at))? (?:1[0-2]|das|gyarah|barah|दस|ग्यारह|बारह|பத்து)|(?:1[0-2]|ten|eleven|twelve) (?:baje |o ?clock )?(?:(?:at|in the|ko|ke) )?{_NIGHT})|midnight|aa?dhi raa?t)(?= )")
+_EARLY = re.compile(r"(?<= )(?:[3-7] ?am|(?:[3-7]|char|paanch|panch|che|chhe|chah|saa?t|चार|पाँच|पांच|छह|छः|छे|सात|ஐந்து|ஆறு|ஏழு|aa?ru|ezhu) (?:o ?clock|baje|बजे|மணி[^ ]*|mani[^ ]*) (?:(?:in the|ko|ke|को|के) )?(?:morning|subah|subh|सुबह|காலை[^ ]*|kaalai[^ ]*|kalai[^ ]*)|(?:subah|subh|subah subah|सुबह|காலை|kaalai|kalai) (?:(?:exact|exactly|sharp|theek|thik|ठीक|कल|kal|ek dam|ekdam|एकदम|சரியா|sariya) )?(?:[3-7]|char|paanch|panch|che|chhe|chah|saa?t|चार|पाँच|पांच|छह|छः|छे|सात|ஐந்து|ஆறு|ஏழு|aa?ru|ezhu) (?:baje|बजे|மணி[^ ]*|mani[^ ]*)|morning (?:at )?[3-7](?: ?am| o ?clock| mani[^ ]*|(?= \|))|[3-7] (?:o ?clock )?in the morning|[3-7] maniku? (?:kaalaila|kalaila))(?= )")
 _BEFORE_IT = re.compile(r" (?:before|by|till|til|until|upto|up to|not at|not after) $")       # "any time before 10 pm" is fine
 _UP_TO_IT = re.compile(r"(?: (?:baje|बजे|mani|மணி))? (?:tak|tk|तक|varai|வரை|se pehle|se phle|से पहले|ke pehle)(?= )")
 

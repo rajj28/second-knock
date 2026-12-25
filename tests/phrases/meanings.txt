@@ -804,8 +804,8 @@ when|right now please|anytime
 when|abhi|anytime
 when|not now|later
 when|i am not home right now|!anytime
-when|tracking link|where !prepaid
-when|send me the tracking link|where !prepaid
+when|tracking link|tracking !prepaid
+when|send me the tracking link|tracking !prepaid
 when|track karne ka link bhejo|where !prepaid
 when|send the payment link|prepaid
 when|order number?|item
@@ -882,9 +882,9 @@ address | my location is near city mall | address
 |will i get a call|call_first
 |rider call karega kya|call_first
 |ask him to call me before he comes|call_first
-|is it confirmed?|when
+|is it confirmed?|fixed
 |confirm hai na?|when
-|is it booked?|when
+|is it booked?|fixed
 |pakka aayega na?|when
 |last time also you said this|nobody_came
 |pichli baar bhi yahi bola tha|nobody_came
@@ -896,7 +896,11 @@ confirm|can i change the time|not_then
 confirm|time change karna hai|not_then
 confirm|reschedule|not_then
 confirm|change it|change
-confirm|is it confirmed?|when !yes
+confirm|is it confirmed?|fixed !yes
+confirm|is it booked|fixed !yes
+confirm|is delivery booked|fixed !yes
+confirm|is it done|fixed !yes
+confirm|yes is it booked|fixed yes
 confirm|wrong day|not_then
 confirm|மாத்தணும்|not_then
 confirm|confirmed|yes
@@ -1202,3 +1206,47 @@ return|paise to nahi katenge?|other !yes
 when|wapis bhej dena|return
 confirm|கொஞ்சம் கம்மி பண்ண முடியுமா|discount
 when|online payment wahi rehne do|!forget_it
+return|why return|!yes !return
+return|return kyun kar rahe ho|!yes !return
+return|ரிட்டர்ன் ஏன்|!yes !return
+return|yes, i want the parcel|keep !return
+return|haan, mujhe chahiye|keep !yes
+return|aama kondu vaanga|keep !return
+return|திரும்ப கொண்டு வாங்க|keep !yes
+return|फिर से ले आओ|keep !yes
+return|who told you to return it|keep !yes
+return|kisne bola return karne ko|keep !yes
+return|naan return kekave illa|keep !yes
+return|stop, don't return it|!STOP !yes
+return|i dont want it sent back|keep !yes
+return|refund chahiye|discount !deliver !yes
+confirm|i can't say yes|not_yet !yes
+confirm|isko haan mat samajhna|not_yet !yes
+confirm|yes to what?|explain !yes
+confirm|haan kis cheez ka|explain !yes
+confirm|yes, after i ask my sister|later !yes
+confirm|haan mummy se puch ke|later !yes
+confirm|ஆமா அப்பா கிட்ட கேட்டுட்டு|later !yes
+confirm|haan boliye|repeat !yes
+confirm|हां जी कहिए|repeat !yes
+confirm|aama yaaru|repeat !yes
+confirm|yes, this is Kavita|repeat !yes
+confirm|that is not my address|!yes
+confirm|ये मेरा पता नहीं है|!yes
+confirm|idhu en address illa|!yes
+confirm|i don't agree|no !yes
+confirm|haan lekin|unfinished !yes
+when|i am filing a complaint, come tomorrow|complaint
+when|don't book any visit|no_visit
+when|i said call me, not deliver|no_visit
+when|visit book mat karo abhi|no_visit
+when|my wife says yes|go_ahead
+when|papa ne haan bola|go_ahead
+when|அம்மா சரின்னு சொன்னாங்க|go_ahead
+when|ghar walon ne mana kar diya|home_no
+when|avanga vendam nu sollitanga|home_no
+when|Thursday 25th|date_first
+when|illa vendam|bare_no
+when|வேண்டாம்|bare_no
+when|parcel vendam|return !bare_no
+when|நாளைக்கு வேண்டாம்|!bare_no !return

@@ -14,6 +14,7 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import func, select
 
 from app import clock, store
+from app.agent import everyday
 from app.agent.types import SLOTS, Parcel, Reading, State
 from app.config import settings
 from app.safety import HIDDEN
@@ -60,14 +61,18 @@ ASKS = {
 # What the rules saw stays, even if the AI does not mention it: a complaint must not get lost, and some have no word above.
 KEPT = {"address", "pincode", "address_ok", "no_landmark", "other_parcel", "discount", "wrong_number", "received", "exchange", "only_day", "none_works",
         "send_link", "missing", "extra_money", "rude", "collect", "bereaved", "upset", "not_then", "all_day", "no_bell", "in_person", "language", "other_language", "earlier", "day_later", "last_day", "soonest", "change", "forget_it",
-        "not_yet", "no_visit", "cancel_visit", "drop_notes", "ring", "nobody_else", "repeat"}
+        "not_yet", "no_visit", "cancel_visit", "drop_notes", "ring", "nobody_else", "repeat", "unfinished", "date_first", "complaint", "keep", "go_ahead", "weekday_today", "home_no", "bare_no", "refund"}
 QUESTIONS = {
     "item": "what is in the parcel", "amount": "how much they have to pay", "when": "when it will come", "hour": "at what exact time the courier comes", "why": "why it was not delivered",
     "who": "who we are, or whether this is a fraud", "open_box": "may they open it before paying", "where": "where the parcel is now",
-    "paid": "they have paid already", "cash": "whether cash on delivery is still fine", "trust": "they doubt that we are real, or fear a scam", "wrong_amount": "they say the amount is wrong", "explain": "they do not understand our message", "change": "whether the rider has change for a big note", "rider": "who the rider is, or the rider's number",
+    "paid": "they have paid already", "cash": "whether cash on delivery is still fine", "how_pay": "how they can pay", "trust": "they doubt that we are real, or fear a scam", "wrong_amount": "they say the amount is wrong", "explain": "they do not understand our message", "change": "whether the rider has change for a big note", "rider": "who the rider is, or the rider's number",
     "nothing_more": "whether they have to do anything else", "split": "whether they can pay in parts",
     "leave_out": "they ask us to leave the parcel at the door, with nobody there", "how_got": "how we got their number or address", "next_time": "what happens if they miss the parcel again", "which_address": "which address we have", "location": "they want to send or sent a map location",
+    "no_reply": "what happens if they do not answer", "pickup": "may they collect the parcel themselves", "new_phone": "can we change the phone number",
+    "returned": "has the parcel gone back already", "slots": "which times of the day there are", "fixed": "is a day booked already", "change_later": "can they change the day after it is booked",
+    "courier": "which courier company brings it", "reminder": "will we remind them", "tracking": "the tracking number or link",
     "other": "any other question about this delivery"}
+EVERYDAY = {name for name, _ in everyday.QUESTIONS}         # these the rules know well, so they count if the AI ticks nothing
 NONE = "none"
 
 
@@ -198,7 +203,7 @@ def combine(rules: Reading, form: dict) -> Reading:
     kept = rules.asks & KEPT
     said = replace(rules, source="model", asks=set(form["asks"]) | kept, day=_day(form["day"]), slot=_word(form["slot"]),
                    not_days={day for day in map(_day, form["not_days"]) if day}, not_slots=set(form["not_slots"]),
-                   question=_word(form["question"]), abusive=form["abusive"], off_topic=form["off_topic"], reply=_word(form["reply"]))
+                   question=_word(form["question"]) or (rules.question if rules.question in EVERYDAY else ""), abusive=form["abusive"], off_topic=form["off_topic"], reply=_word(form["reply"]))
     if rules.earliest:                                # "I am back on 2 January": the form has no field for "not before"
         said.day = rules.day
     if "not_ordered" in said.asks:                     # the rules read it the same way: they do not want the parcel

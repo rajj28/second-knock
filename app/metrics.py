@@ -35,7 +35,7 @@ from app.store import Call, Conversation, Event, Message, ModelCall, Ndr, TmsWri
 
 MESSAGE_INR = 0.115
 CALL_MINUTE_INR = 4.6
-COMPLAINTS = ("MISSING_PARCEL", "EXTRA_MONEY", "RUDE_RIDER", "TOLD_TO_COLLECT")
+COMPLAINTS = ("MISSING_PARCEL", "EXTRA_MONEY", "RUDE_RIDER", "TOLD_TO_COLLECT", "COMPLAINT")
 
 
 @dataclass

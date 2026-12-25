@@ -1,0 +1,166 @@
+"""Everyday questions about a delivery, in English, Hinglish, Hindi, Tamil, and Tamil in English letters.
+
+Only data, like words.py. They are taken out of the message before the rest of the rules read it, because their words mean
+something else there: "what if I am not home" is no request for another day, "will you send a reminder" does not ask for the parcel,
+and "the rider said I refused" is no return. Each name is a question in texts.py ("answer_<name>"), or a hint that the courier's note is wrong (FALSE_REFUSAL).
+"""
+from app.agent.text import phrases
+
+_WHAT_IF = "(?:what|wat|wht) (?:(?:will|would|wil) )?(?:(?:happens|happen|hapens|about) )?(?:if|when)"
+_THIRD = "(?:rider|driver|courier|he|she|they|you|u|app|message|sms|msg|status|it|system|boy|guy|agent|order|parcel|delivery)"
+
+# The courier wrote "refused" and the customer says that is not true
+FALSE_REFUSAL = phrases(rf"""
+/{_THIRD} (?:[^ |]+ )?(?:said|says|saying|told|wrote|marked|reported|claims|claimed|shows|showing|mentioned|written)(?: (?:that|me|it|as|you|them|like))* (?:(?:i|we|customer) )?(?:(?:had|have|has|was|am) )?(?:refused|rejected|cancelled|canceled|denied|declined|returned|unavailable|not available|not home|not at home|not there|unreachable|not reachable)(?: (?:it|the parcel|the delivery|delivery|the order|my order))?(?: [|])? (?:(?:but|and) )?(?:(?:i|we|its|thats|that is|it is|this is) )?(?:did not|didnt|never|not|have not|havent|wasnt|was|a lie|lie|false|wrong|untrue)(?: (?:did|refused|refuse|cancel|cancelled|true|that|so|do it|reject|home|there|available|at home))*/,
+/(?:i|we) (?:never|did not|didnt|have not|havent|had not) (?:(?:even|ever) )?(?:refuse|refused|reject|rejected|deny|denied|decline|declined)(?: (?:it|the parcel|the delivery|delivery|the order|my order|anything|this|to take it))?/,
+/(?:rider|driver|delivery wale|courier wale|usne|unhone|boy) (?:ne )?(?:bola|kaha|likha|bataya|likh diya|bol diya)(?: ki)?(?: (?:maine|mene|main|customer|ne|parcel|delivery))* (?:mana|refuse|cancel|reject|inkar)(?: (?:kar|kr))? (?:kiya|kia|diya|dia)(?: (?:hai|tha|h))?(?: [|])? (?:par|pr|lekin|magar|but|jabki) (?:(?:maine|mene|main|aisa|to) )*(?:nahi|nahin|nhi|kab)(?: (?:kiya|kia|hua|bola|kaha|hai))*/,
+/(?:maine|mene|main|mai|hamne|humne) (?:(?:to|toh|kabhi|use|usko|isko|parcel|delivery|order) )*(?:mana|refuse|reject|inkar) (?:(?:hi|bhi|to) )?(?:nahi|nahin|nhi|kab) (?:kiya|kia)(?: (?:tha|hai|h))?/,
+/(?:मैंने|हमने|मैने) (?:(?:तो|कभी|पार्सल|डिलीवरी|ऑर्डर|उसे) )*(?:मना|रिफ्यूज|इनकार|इंकार|रिजेक्ट) (?:(?:ही|भी|तो) )?(?:नहीं|कब) (?:किया|की)(?: (?:था|थी|है))?/,
+/(?:naan|nan|nanga) (?:(?:parcel|delivery|order|venam|vendam|refuse|reject) )+(?:(?:nu|ah|a) )?(?:sollala|sollave illa|sollavey illa|pannala|pannave illa|pannavey illa)/,
+/(?:நான்|நாங்க|நாங்கள்) (?:(?:பார்சல்|டெலிவரி|ஆர்டர்|வேண்டாம்னு|வேணாம்னு|ரெஃப்யூஸ்|ரிஜெக்ட்) )+(?:சொல்லல|சொல்லவே இல்ல|சொல்லவேயில்ல|பண்ணல|பண்ணவே இல்ல|பண்ணவேயில்ல)/
+""")
+
+# What happens if nobody is there to take it
+NOT_HOME = phrases(rf"""
+/{_WHAT_IF} (?:(?:i|im|we|the house|somebody|someone|there) )(?:[^ |]+ )?(?:(?:not|isnt|arent|never|cant|wont) (?:[^ |]+ )?(?:[^ |]+ )?(?:home|house|there|available|around|town|office|reachable|receive it|receive|collect it|take it|take the parcel|pick up)|miss it|miss the parcel|miss the delivery|miss|missed it|missed|out|away|locked|unavailable)(?: (?:tomorrow|today|that day|then|again))?/,
+/{_WHAT_IF} (?:nobody|noone|no one|nobody is|no body) (?:[^ |]+ )?(?:[^ |]+ )?(?:home|house|there|available|around|receive it|takes it|take it|opens|answers|opens the door)(?: (?:tomorrow|today|that day|then))?/,
+/(?:(?:agar|agr) )?(?:(?:main|mai|mein|me|hum|ham|koi) )?(?:(?:kal|us din|tab|usdin) )?(?:(?:ghar|home) )?(?:(?:pe|par|pr|me|mein) )?(?:(?:koi|main|mai|hum) )?(?:nahi|nahin|nhi|na) (?:mila|mile|milu|milun|hua|hue|hui|raha|rahe|rahi|hoga|rahega|honge|hu|hun|tha|available)(?: (?:hua|raha|rahe))? (?:to|toh)(?: (?:phir|fir))? kya(?: (?:hoga|hota|karoge|karenge|karega))?(?: hai)?/,
+/(?:अगर )?(?:(?:मैं|हम|कोई) )?(?:घर (?:पर|पे|में) )?(?:(?:कोई|मैं) )?नहीं (?:मिला|मिले|मिली|हुआ|हुए|रहा|रहे|रही|होगा|रहेगा|हूं|हूँ|था) तो(?: फिर)? क्या(?: (?:होगा|करोगे|करेंगे|होता))?(?: है)?/,
+/(?:(?:nan|naan|nanga|yarum|yaarum|veetla|vetla|veetula|veettula|vitla) )+(?:illana|illanna|illainna|illaina|illena|illati|illatti|illenna) (?:enna|yenna)(?: [^ |]+)?/,
+/(?:(?:நான்|நாங்க|நாங்கள்|யாரும்|யாருமே|வீட்டுல|வீட்ல|வீட்டில்) )+(?:இல்லன்னா|இல்லனா|இல்லைன்னா|இல்லைனா|இல்லாட்டி|இல்லையென்றால்|இல்லாவிட்டால்) என்ன(?: [^ |]+)?/
+""")
+
+# What happens if they never answer
+DO_NOTHING = phrases(rf"""
+/{_WHAT_IF} (?:i|we) (?:(?:do|did) nothing|(?:dont|do not|didnt|did not|cant|never) (?:reply|answer|respond|do anything|choose a day|choose|pick a day|pick a date|decide|confirm|say anything|write back))/,
+/(?:(?:agar|agr) )?(?:(?:main|mai|maine|mene|hum) )?(?:kuch|reply|jawab|message|answer|response) (?:(?:hi|bhi) )?(?:nahi|nahin|nhi|na) (?:kiya|kia|kru|karu|karun|diya|dia|du|kare|kiye) (?:to|toh)(?: (?:phir|fir))? kya(?: (?:hoga|hota|karoge|karenge))?(?: hai)?/,
+/(?:अगर )?(?:(?:मैं|मैंने|हम) )?(?:कुछ|जवाब|रिप्लाई) (?:(?:ही|भी) )?नहीं (?:किया|दिया|करूं|करूँ|दूं|दूँ) तो(?: फिर)? क्या(?: (?:होगा|करोगे))?/,
+/(?:(?:nan|naan) )?(?:onnum|reply|badhil|pathil) (?:pannala|pannalana|pannalanna|pannalaina|podalana|podalanna|sollalana|sollalanna) (?:enna|yenna)(?: [^ |]+)?/,
+/(?:நான் )?(?:ஒன்னும்|ஒண்ணும்|எதுவும்|பதில்|ரிப்ளை) (?:பண்ணலன்னா|பண்ணலனா|சொல்லலன்னா|சொல்லலனா|செய்யலன்னா|செய்யாவிட்டால்|போடலன்னா|அனுப்பலன்னா) என்ன(?: [^ |]+)?/
+""")
+
+# May they fetch it themselves?
+PICKUP = phrases("""
+/(?:can|could|may|shall|should|possible to|how do|where do|how can|where can|want to|wanna|will|ill|let me) (?:(?:i|we|someone|my [^ |]+) )?(?:(?:come and|come to|come|just|directly|also) )?(?:collect|pick|pickup|get|take) (?:(?:it|the parcel|my parcel|the order|my order|this|that|up|myself|personally|directly) )*(?:from|at) (?:(?:your|ur|the|a|nearest|nearby|courier|delivery) )*(?:office|hub|branch|warehouse|centre|center|depot|godown|facility)/,
+/(?:is )?(?:self )?(?:pickup|pick up) (?:possible|available|allowed|option|facility)(?: (?:there|available))?/, self pickup*, self pick up*, self collection*,
+/(?:(?:main|mai|hum|aap|ap|aapke|apke|aapki|courier|delivery|ke|ki) )*(?:office|hub|branch|warehouse|godown|center|centre|daftar) se (?=[^|]*(?:khud|jau|jaun|lu|lun|sakt[aei]|lenge|karu|kar lu|aau)(?: |$))(?:(?:khud|main|mai|hum|parcel|aake|aakar|jake|jakar) )*(?:le|collect|pick|pickup|utha|lene)(?: (?:karu|kar|kr|up|jau|jaun|ja|lu|lun|sakta|sakte|sakti|hu|hun|hai|h|lenge|aau|aaun|kya|aa))*/,
+/(?:(?:आपके|आपकी|कूरियर|मैं|खुद|ख़ुद) )*(?:ऑफिस|ऑफ़िस|हब|ब्रांच|दफ्तर|दफ़्तर|गोदाम|सेंटर) से (?:(?:खुद|ख़ुद|आकर|आके|जाकर|पार्सल|मैं) )*(?:ले|लेने|कलेक्ट|पिकअप)(?: (?:कर|जाऊं|जाऊँ|लूं|लूँ|आऊं|आऊँ|आ|जा|सकता|सकते|सकती|हूं|हूँ|हैं|है|क्या))+/,
+/(?:(?:unga|ungal|naan|nan|naane|nane|nanga|courier) )*(?:office|offis|hub|branch|godown|warehouse|center|centre)(?:la|ku)?(?: (?:la|ku|irundhu|irunthu|vandhu|vanthu|naan|nan|naane|nane|nerla))* (?:vangikalama|vangikkalama|vangalama|eduthukalama|eduthukkalama|edukalama|collect pannalama|pickup pannalama|vangikiren|vangikaren|eduthukiren|eduthukaren|eduthukkiren)/,
+/(?:(?:உங்க|உங்கள்|நான்|நானே|நேர்ல|கூரியர்) )*(?:ஆபீஸ்ல|ஆபிஸ்ல|ஆஃபிஸ்ல|ஆஃபீஸ்ல|ஆபீஸ்|அலுவலகத்தில்|ஹப்ல|பிராஞ்ச்ல|ஆபீஸுக்கு|ஆபீஸ்க்கு)(?: (?:இருந்து|வந்து|நானே|நான்|நேர்ல))* (?:வாங்கிக்கலாமா|வாங்கலாமா|எடுத்துக்கலாமா|எடுக்கலாமா|வாங்கிக்கறேன்|வாங்கிக்கிறேன்|எடுத்துக்கறேன்|எடுத்துக்கிறேன்)/
+""")
+
+NEW_PHONE = phrases("""
+/(?:can|could|how do|how can|want to|need to|please|pls|have to|will|possible to|to) (?:(?:i|you|we|u) )?(?:change|update|edit|correct|replace) (?:(?:the|my|this|our|registered|contact|delivery) )*(?:phone|mobile|contact|number)(?: (?:number|no))?/,
+/(?:(?:mera|apna|phone|mobile|contact) )+(?:number|no|nambar) (?:change|badal|update|badalna|badalwana)(?: (?:karna|karni|kar|kr|karwana|karana|ho|sakta|sakte|sakti|hu|hun|hai|h|na|do|dijiye|dena|kya|he|gaya))*/,
+/(?:(?:मेरा|अपना|फोन|फ़ोन|मोबाइल) )+(?:नंबर|नम्बर) (?:बदल|चेंज|अपडेट|बदलना|बदलवाना)(?: (?:करना|कर|सकता|सकते|सकती|हूं|हूँ|हैं|है|दो|दीजिए|क्या|गया|हो))*/,
+/(?:(?:en|ennoda|phone|mobile|contact) )+(?:number|namber)(?:ah|a)?(?: ah)? (?:matha|mathanum|mathalama|mathunga|change|update)(?: (?:pannalama|pannanum|panna|mudiyuma|pannunga))*/,
+/(?:(?:என்|என்னோட|போன்|ஃபோன்|மொபைல்) )+(?:நம்பர்|நம்பரை|நம்பர|எண்ணை|எண்) (?:மாத்த|மாத்தணும்|மாத்தலாமா|மாற்ற|மாற்றலாமா|சேஞ்ச்|மாத்துங்க)(?: (?:முடியுமா|வேண்டும்|பண்ணலாமா|பண்ணனும்|பண்ணணும்|பண்ணுங்க))?/
+""")
+
+SLOTS = phrases("""
+/(?:कितने बजे|कब) (?:तक|से) [^|]*(?:स्लॉट|slot)(?: (?:में|का|है))*/, /(?:स्लॉट|slot|सुबह|दोपहर|शाम) (?:का |की |में )?(?:कितने बजे|कब) (?:तक|से)(?: [^ |]+)?(?: (?:होता|होती|रहता|आता|है))*/,
+/(?:kitne baje|kab|kitne bje) (?:se|tak) [^|]*slot(?: (?:hai|h|hota|me|mein|ka))*/, /(?:morning|afternoon|evening|subah|dopahar|sham)(?: slot)? (?:ka |ki |me |mein )?(?:kitne baje|kab|kitne bje) (?:se|tak)(?: (?:hota|hoti|rehta|hai|h))*/,
+/(?:morning|afternoon|evening)(?: slot)? (?:is )?(?:until|till|from|upto|up to) (?:what|when|which)(?: time)?/, /(?:until|till|upto|from) (?:what|which) time (?:is|does) (?:the )?(?:morning|afternoon|evening)[^|]*/,
+/(?:kalaila|madhiyam|sayangalam|morning|evening|afternoon) slot (?:ethana|yethana) mani (?:varaikum|vara|la irundhu)/, /(?:காலை|மதியம்|மாலை|சாயங்காலம்) (?:ஸ்லாட் )?(?:எத்தனை மணி|எப்போ) (?:வரைக்கும்|வரை|வரைக்கு)/,
+/(?:what|which|whats|wat) (?:(?:are|is|r|all|the|your|available|possible|delivery|time) )*(?:slots|slot|timeslots|timeslot|time options)(?: (?:are|is|available|there|free|open|possible|do you have|can i choose|you have|left))*/,
+/(?:what|wat|which) time (?:is|does|do you mean by|means) (?:the |your )?(?:morning|afternoon|evening)(?: (?:slot|start|starts|mean|means|for you))*/,
+/(?:what|when) (?:does|is|do) (?:the |your )?(?:morning|afternoon|evening)(?: slot)? (?:start|starts|begin|mean|end|ends)/,
+/(?:morning|afternoon|evening)(?: (?:slot|time))? (?:means|is) (?:what|which|wat|when)(?: time)?/,
+/(?:kaunsa|konsa|kaun sa|kon sa|kaunse|konse|kaun se|kon se|kya kya|kitne) (?:(?:time|delivery) )?(?:slots|slot)(?: (?:hai|hain|h|available|milega|milenge|khali|he))*/,
+/(?:subah|dopahar|sham|morning|evening|afternoon)(?: (?:ka|ki|ke|slot|time))* (?:matlab|mtlb|yani|mane|means)(?: (?:kya|kitne|kab|baje|time|se))+/,
+/(?:कौन सा|कौनसा|कौन से|कौनसे|क्या क्या) (?:टाइम )?स्लॉट(?: (?:है|हैं|मिलेगा|मिलेंगे|खाली))*/, /(?:सुबह|दोपहर|शाम)(?: (?:का|की|के|स्लॉट))* (?:मतलब|यानी)(?: (?:क्या|कितने|कब|बजे))+/,
+/(?:enna|endha|yenna|entha|enna enna) (?:(?:time|delivery) )?(?:slots|slot)(?: (?:iruku|irukku|available|ellam))*/,
+/(?:kalaila|madhiyam|sayangalam|morning|evening|afternoon)(?: slot)? (?:na|nna|nu sonna) (?:enna|ethana|eppo|yethana)(?: (?:mani|time|ku))*/,
+/(?:என்ன|எந்த|என்னென்ன) (?:டைம் )?ஸ்லாட்(?: (?:இருக்கு|உள்ளது))?/, /(?:காலைன்னா|காலைனா|காலையில்னா|மதியம்னா|மதியம்ன்னா|மாலைன்னா|மாலைனா|சாயங்காலம்னா) (?:என்ன|எத்தனை|எப்போ)(?: (?:மணி|டைம்))?/
+""")
+
+# Is anything booked already?
+RETURNED = phrases("""
+/(?:is|was|has|did|have|are) (?:it|this|that|the parcel|my parcel|parcel|the order|my order|order|you|u) (?:been |already |all )*(?:returned|return|returning|cancelled|canceled|cancel|cancelling)(?: (?:it|the parcel|my parcel|the order|my order|already|now|or not|yet))*/,
+/(?:did|have|has|are) (?:you|u|they) (?:already )?(?:send|sent|sending) (?:it|the parcel|my parcel|this|parcel) back(?: (?:already|now|or not|yet|to the seller))*/,
+/(?:parcel |order )?(?:return|wapas|vapas|cancel|cancelled)(?: (?:ho|kar|bhej|kr))* (?:gaya|gya|gayi|diya|dia|chuka)(?: (?:hai|h))? (?:kya|ya nahi)/, /kya (?:parcel |order )?(?:return|wapas|vapas|cancel)(?: (?:ho|kar|bhej|kr))* (?:gaya|gya|gayi|diya|dia|chuka)(?: (?:hai|h))?/,
+/(?:पार्सल |ऑर्डर )?(?:रिटर्न|वापस|कैंसिल)(?: (?:हो|कर|भेज))* (?:गया|गई|दिया|चुका)(?: है)? (?:क्या|या नहीं)/, /क्या (?:पार्सल |ऑर्डर )?(?:रिटर्न|वापस|कैंसिल)(?: (?:हो|कर|भेज))* (?:गया|गई|दिया|चुका)(?: है)?/,
+/(?:return|cancel|thirupi|thiruppi) (?:[^ |]+ )?(?:panniteengala|panitingala|panniteengla|pannitingala|anupiteengala|anuppiteengala|anupitingala|ayiducha|aagiducha|ayducha|aayiducha)/,
+/(?:ரிட்டர்ன்|கேன்சல்|திருப்பி|ரத்து) (?:[^ |]+ )?(?:பண்ணிட்டீங்களா|பண்ணிட்டிங்களா|அனுப்பிட்டீங்களா|அனுப்பிட்டிங்களா|ஆயிடுச்சா|ஆகிடுச்சா|ஆச்சா)/,
+""")
+
+FIXED = phrases("""
+/(?:did|have|has) (?:you|u|they) (?:already )?(?:book|booked|confirm|confirmed|schedule|scheduled|fix|fixed|arrange|arranged)(?: (?:it|the|my|a|this|delivery|visit|slot|already|yet|or not))*/,
+/(?:book|confirm|fix|schedule|arrange) (?:panniteengala|panitingala|panniteengla|pannitingala|ayiducha|aagiducha|ayducha|aayiducha|achha|acha)/, /(?:புக்|கன்ஃபார்ம்|கன்பார்ம்|ஃபிக்ஸ்) (?:பண்ணிட்டீங்களா|பண்ணிட்டிங்களா|ஆயிடுச்சா|ஆகிடுச்சா|ஆச்சா)/,
+/(?:book|booking|confirm|schedule)(?: (?:ho|kar|kr))* (?:gaya|gya|gayi|diya|dia)(?: (?:hai|h))? (?:kya|ya nahi)/, /kya (?:book|booking|confirm|schedule)(?: (?:ho|kar|kr))* (?:gaya|gya|gayi|diya|dia)(?: (?:hai|h))?/,
+/(?:बुक|बुकिंग|कन्फर्म)(?: (?:हो|कर))* (?:गया|गई|दिया)(?: है)? (?:क्या|या नहीं)/, /क्या (?:बुक|बुकिंग|कन्फर्म)(?: (?:हो|कर))* (?:गया|गई|दिया)(?: है)?/,
+/is (?:it|this|that) (?:already )?(?:booked|fixed|confirmed|final|finalised|scheduled|done)(?: (?:already|now|or not|yet|for me))*/,
+/(?:is|are|has) (?:the |my |this )?(?:date|day|slot|time|delivery date|visit|delivery|booking|appointment)(?: been)?(?: already)? (?:fixed|final|finalised|finalized|confirmed|booked|set|scheduled)(?: (?:already|now|or not|yet))*/,
+/(?:date|din|time|slot|delivery|booking|visit)(?: (?:ki|ka))? (?:fix|fixed|confirm|confirmed|final|pakka|book)(?: (?:ho gaya|ho gya|ho gayi|hua))? (?:hai |h )?kya/, /kya (?:date|din|time|slot|delivery|booking|visit) (?:fix|fixed|confirm|confirmed|final|pakka|book)(?: (?:ho gaya|ho gya|ho gayi|hua|hai|h))*/,
+/(?:तारीख|तारीख़|डेट|दिन|टाइम|डिलीवरी) (?:फिक्स|फ़िक्स|पक्की|पक्का|कन्फर्म|तय)(?: (?:हो गई|हो गया|है))* क्या/, /क्या (?:तारीख|तारीख़|डेट|दिन|डिलीवरी) (?:फिक्स|फ़िक्स|पक्की|पक्का|कन्फर्म|तय)(?: (?:हो गई|हो गया|है))*/,
+/(?:date|naal|time|delivery|slot) (?:fix|confirm|book|final) (?:ayiducha|agiducha|ayducha|achha|acha|aana|panniyacha|panitingala|panniteengala)/, /(?:தேதி|டேட்|நாள்|டெலிவரி) (?:ஃபிக்ஸ்|கன்ஃபார்ம்|உறுதி|முடிவு) (?:ஆயிடுச்சா|ஆகிடுச்சா|ஆச்சா|ஆகிவிட்டதா)/
+""")
+
+# May they change the day after it is booked?
+CHANGE_LATER = phrases(f"""
+/(?:can|could|may|will|shall|is it possible to) (?:(?:i|we|it|the date|the day|you) )?(?:(?:still|be) )*(?:change|changed|reschedule|rescheduled|move|moved|shift|modify|edit|postpone)(?: (?:it|the date|the day|the slot|the time|date|day|the delivery|this|be))* (?:later|afterwards|after booking|after that|after confirming|again|once booked|if needed|if required)(?: on)?/,
+/{_WHAT_IF} (?:i|we) (?:want|need|have) to (?:change|reschedule) (?:(?:it|the date|the day|date|the slot) )?(?:later|afterwards|after that|after booking)/,
+/(?:(?:baad|bad) (?:me|mein|m) (?:(?:date|din|time|slot|isko|ise|day|delivery) )?|(?:date|din|time|slot|day) (?:baad|bad) (?:me|mein|m) )(?:badal|change|bdl|shift|reschedule)(?: (?:kar|kr|ho|sakta|sakte|sakti|hu|hun|hai|h|hain|jayega|jayegi|payega|kya|skta|skte|skti))+/,
+/(?:बाद में (?:(?:तारीख|तारीख़|डेट|दिन|समय|इसे) )?|(?:तारीख|तारीख़|डेट|दिन|समय) बाद में )(?:बदल|चेंज)(?: (?:कर|सकता|सकते|सकती|हूं|हूँ|हैं|है|क्या|हो|जाएगा|जाएगी))+/,
+/(?:(?:apram|appuram|aprom|apparam|pinnadi|later) (?:(?:date|day|naal|time|slot)(?:ah|a)? )?|(?:date|day|naal|time|slot)(?:ah|a)? (?:apram|appuram|aprom|apparam|pinnadi|later) )(?:matha|mathalama|change)(?: (?:mudiyuma|pannalama|panna|mudiuma))*/,
+/(?:(?:அப்புறம்|பிறகு|பின்னாடி|அப்பறம்) (?:(?:தேதி|டேட்|நாள்|தேதியை) )?|(?:தேதி|டேட்|நாள்|தேதியை) (?:அப்புறம்|பிறகு|பின்னாடி|அப்பறம்) )(?:மாத்த|மாத்தலாமா|மாற்ற|மாற்றலாமா|சேஞ்ச்)(?: (?:முடியுமா|பண்ணலாமா))?/
+""")
+
+COURIER = phrases("""
+/(?:which|what|whats the|what is the|wat) (?:courier|delivery company|delivery partner|delivery service|logistics|shipping company)(?: (?:company|service|partner|name|is it|is this|are you|do you use|will bring it|will deliver it|will deliver|is delivering it|is delivering|is coming|has it))*/,
+/who is (?:the courier|(?:delivering|bringing) (?:it|this|my parcel|the parcel|my order))/,
+/(?:kaunsa|konsa|kaun sa|kon sa|kaunsi|konsi|kaun si|kon si|kis|kiska) (?:courier|curier|delivery company|delivery partner)(?: (?:company|service|hai|h|he|se|wala|aa raha|ayega|aayega))*/,
+/(?:कौन सा|कौनसा|कौन सी|कौनसी|किस) (?:कूरियर|कुरियर|कोरियर)(?: (?:कंपनी|सर्विस|है|से|आएगा))*/,
+/(?:endha|entha|enna) (?:courier|curier)(?: (?:company|service|la|varum|varuthu))*/, /(?:எந்த|என்ன) (?:கூரியர்|கொரியர்|குரியர்)(?: (?:கம்பெனி|சர்வீஸ்|ல|வரும்))*/
+""")
+
+REMINDER = phrases("""
+/(?:will|can|could|do|would) (?:(?:you|u|i|we) )(?:(?:please|pls|also) )?(?:send|give|get|set)(?: (?:me|us|a|an|any|one))* (?:reminder|remind|reminders|alert|notification)(?: (?:before|on the day|that day|again|message|msg|call|in the morning|tomorrow|first))*/,
+/(?:will|can|could) (?:you|u) (?:(?:please|pls) )?remind (?:me|us)(?: (?:before|on the day|that day|again|in the morning|tomorrow|first))*/,
+/when (?:will|do|would) (?:you|u) (?:message|msg|text|write|remind|update|ping)(?: (?:me|us))?(?: (?:again|next|back))?/,
+/(?:reminder|yaad|remind)(?: (?:bhej|bhejoge|bhejenge|dila|diladoge|dilaoge|dilayenge|doge|karoge|milega|ayega|aayega|kar|kr|dena|denge|kya|hai))+/,
+/(?:रिमाइंडर|याद)(?: (?:भेजोगे|भेजेंगे|दिलाओगे|दिलाएंगे|दिला|भेज|दोगे|देंगे|आएगा|मिलेगा|करोगे|क्या))+/,
+/(?:reminder|remind|nyabagam|gnabagam)(?: (?:pannuveengala|pannuvingala|anupuveengala|anupuvingala|varuma|kudupeengala|paduthuveengala))+/, /(?:ரிமைண்டர்|ரிமைண்ட்|ஞாபகம்)(?: (?:அனுப்புவீங்களா|வருமா|பண்ணுவீங்களா|குடுப்பீங்களா|படுத்துவீங்களா))+/, ஞாபகப்படுத்துவீங்களா, நினைவூட்டுவீங்களா
+""")
+
+# "Is my address correct in your system?" says nothing about whether it is
+ADDRESS_THERE = phrases("""
+/(?:is|was|are) (?:(?:my|the|this|our) )?(?:address|adress|addres|adres) (?:(?:you have|u have|with you|there|in the system) )?(?:correct|right|ok|fine|proper|complete|updated)(?: (?:in|on|with|at|there)(?: (?:your|the|ur|you))?(?: [^ |]+)?)?/,
+/do (?:you|u) have (?:(?:my|the) )?(?:correct|right|full|complete|proper) (?:address|adress)/,
+/kya (?:(?:mera|meri|aapke paas) )*(?:address|pata) (?:sahi|thik|theek|correct|right)(?: (?:hai|h|he))?/, /(?:mera |meri )?(?:address|pata) (?:sahi|thik|theek|correct|right) (?:(?:hai|h|he) )?kya/,
+/क्या (?:मेरा )?(?:पता|एड्रेस|ऐड्रेस) (?:सही|ठीक)(?: है)?/, /(?:मेरा )?(?:पता|एड्रेस|ऐड्रेस) (?:सही|ठीक) (?:है )?क्या/,
+/(?:en |ennoda )?(?:address|adress|mugavari) (?:correct|sari|crct)(?:ah|a|aa)(?: (?:iruka|irukka))?/, /(?:என் |என்னோட )?(?:அட்ரஸ்|முகவரி) (?:சரியா|கரெக்டா)(?: (?:இருக்கா|உள்ளதா))?/
+""")
+
+# Will another visit cost more?
+MORE_TO_PAY = phrases("""
+/(?:do|will|should|is|are|does) (?:(?:i|we|there|it|you) )?(?:(?:have to|need to|be) )?(?:pay|charged|charge|cost|any|an|extra|charges|a)(?: (?:any|a|an|extra|more|money|charge|charges|fee|fees|cost|pay|again))* (?:for|on) (?:(?:the|a|this|another|each|every) )?(?:second|2nd|next|new|another|re|third|extra|again)(?: (?:delivery|attempt|visit|time|redelivery|try))?/,
+/(?:extra|kooda|athigama|adhigama) (?:kasu|panam|charge|charges|paisa|amount) (?:kudukanuma|kudukkanuma|tharanuma|aguma|varuma|iruka|venuma|katanuma|kattanuma)/,
+/(?:எக்ஸ்ட்ரா|கூடுதல்|அதிக) (?:காசு|பணம்|கட்டணம்|சார்ஜ்) (?:குடுக்கணுமா|கொடுக்கணுமா|ஆகுமா|வேணுமா|இருக்கா|தரணுமா|வருமா)/,
+/(?:एक्स्ट्रा|अतिरिक्त|अलग से|ज़्यादा|ज्यादा) (?:पैसे|पैसा|चार्ज|शुल्क|चार्जेस) (?:लगेंगे|लगेगा|देने|देना|होंगे|होगा|लगेगी)(?: (?:होंगे|होगा|पड़ेंगे|पड़ेगा|है|हैं))*(?: क्या)?/
+""")
+
+TRACKING = phrases("""
+/(?:(?:please|pls|can you|can u|could you|kindly) )*(?:send|share|give|provide|forward)(?: (?:me|us|the|a|my))* tracking(?: (?:link|id|number|no|url|details|info))*/, /(?:what is |whats |need |want )?(?:the |my )?(?:tracking|awb)(?: (?:number|no|id|link|url|details))+(?: (?:please|pls|do|dedo|de do|dijiye|bhejo|bhej do|kya hai|batao|bata do|kudunga|sollunga|anupunga|enna))*/
+""")
+
+# Things only the courier or a person can know
+OTHER = phrases("""
+/how many (?:(?:more|delivery|total) )*(?:attempts|attempt|tries|chances)(?: (?:are|is|do|left|remaining|you|i|have|get|make|there|will|be|can))*/, /how many (?:more )?times (?:will|can|do|would) (?:you|u|they|the rider)(?: (?:try|come|attempt|deliver))?(?: (?:again|to deliver))?/,
+/kitni (?:baar|bar) (?:(?:aur|phir|or) )?(?:(?:try|koshish) )?(?:aoge|ayega|ayenge|karoge|karenge)/, /kitne (?:(?:aur|or) )?(?:attempt|attempts|chance|chances)(?: (?:aur|bache|baki|hai|h|hain|milenge|left|hote|honge))*/,
+/कितनी बार (?:और )?(?:आओगे|आएगा|आएंगे|आयेंगे)/, /कितने (?:और )?(?:अटेम्प्ट|मौके|चांस)(?: (?:बचे|बाकी|हैं|है|मिलेंगे))*/, /(?:innum )?(?:ethana|yethana) (?:thadava|dhadava|vatti|attempt|attempts|chance)(?: (?:varuveenga|varuvinga|iruku|varuvanga))*/, /(?:இன்னும் )?எத்தனை (?:தடவை|முறை|வாட்டி|சான்ஸ்)(?: (?:வருவீங்க|இருக்கு|வருவாங்க))*/,
+/(?:do|will|should|is|what|which|any)(?: [^ |]+)?(?: [^ |]+)?(?: [^ |]+)?(?: [^ |]+)?(?<! order)(?<! tracking)(?<! parcel) (?:id|aadhar|adhar|aadhaar|identity|id card)(?: (?:proof|card|required|needed|necessary|for it|to show|is needed|is required))*/,
+/(?:koi )?(?:id|aadhar|adhar|aadhaar)(?: (?:proof|card|ki|ka))* (?:chahiye|chaiye|dikhana|dikhani|lagega|lagegi|zaruri|jaruri)(?: (?:hoga|hogi|padega|padegi|hai|h|kya))*/, /(?:आईडी|आधार|पहचान पत्र)(?: (?:प्रूफ|कार्ड))? (?:चाहिए|दिखाना|दिखानी|लगेगा|लगेगी|ज़रूरी|जरूरी)(?: (?:होगा|होगी|पड़ेगा|पड़ेगी|है|क्या))*/,
+/(?:id|aadhar|adhar)(?: (?:proof|card))* (?:venuma|vennuma|kamikanuma|kattanuma|thevaiya|kudukanuma)/, /(?:ஐடி|ஆதார்)(?: (?:கார்டு|ப்ரூஃப்))? (?:வேணுமா|வேண்டுமா|காட்டணுமா|தேவையா|காமிக்கணுமா)/,
+/(?:what|which|whose)(?: [^ |]+)? name (?:(?:is|was|it|there) )*(?:on|for)(?: (?:the|my|this|it|parcel|order|package|box))*/, /(?:kis|kiske) (?:ke )?(?:naam|nam) (?:se|pe|par|ka)(?: (?:hai|h|parcel|order|aya|he))*/, /किसके नाम (?:से|पर|का)(?: (?:है|पार्सल|ऑर्डर|आया))*/, /(?:yar|enna) (?:per|peru|perla|peyar)(?:la)?(?: (?:la|iruku|irukku|parcel|vandhuruku))*/, /(?:யார்|என்ன) (?:பேர்ல|பெயரில்|பேருல|பெயர்ல)(?: (?:இருக்கு|பார்சல்|வந்திருக்கு))*/,
+/(?:how long|how many min[^ |]*|how much time) (?:will|can|does|would|do) (?:the |your )?(?:rider|driver|courier|delivery boy|delivery guy|delivery person|delivery man|he|they|you|u) (?:wait|be waiting|stay)(?: (?:for me|at the door|there|here|outside))*/,
+/(?:(?:rider|delivery boy|delivery wala|courier wala|aap|vo|woh) )?(?:kitni der|kitna time|kitne minute)(?: tak)? (?:wait|ruk|intezar|rukega|rukoge)(?: (?:karega|karoge|karenge|sakta|sakte|hai))*/, /(?:(?:राइडर|डिलीवरी वाला) )?(?:कितनी देर|कितने मिनट|कितना समय)(?: तक)? (?:रुकेगा|रुकेंगे|इंतज़ार|इंतजार|वेट)(?: (?:करेगा|करेंगे|है))*/,
+/(?:rider )?(?:evlo|evalo|evvalavu|ethana) (?:neram|nimisham|time|minute|minutes) (?:wait (?:pannuvar|pannuvanga|pannuvaru|pannuveenga)|nippar|nippanga|iruppar)/, /(?:ரைடர் )?(?:எவ்வளவு|எத்தனை) (?:நேரம்|நிமிஷம்|நிமிடம்) (?:வெயிட்|நிப்பார்|நிப்பாரு|காத்திருப்பார்|இருப்பார்)(?: (?:பண்ணுவார்|பண்ணுவாரு|பண்ணுவாங்க))?/,
+/(?:is|will) (?:it|this|the parcel|the product|the item|the order)(?: be)? (?:returnable|exchangeable|refundable|replaceable)(?: (?:after|if|once|later)[^|]*)?/, /(?:can|could) (?:it|this|the parcel|the product|the item) be (?:returned|exchanged|replaced) (?:after|if|once|later)[^|]*/,
+/(?:is|was|has) (?:the |my |this )?(?:parcel|item|product|package|box) (?:been )?(?:damaged|broken|opened|torn)(?: (?:or not|already|now))?/
+""")
+
+# (name of the question, the ways to ask it), in the order they are tried
+QUESTIONS = (("next_time", NOT_HOME), ("no_reply", DO_NOTHING), ("pickup", PICKUP), ("new_phone", NEW_PHONE), ("slots", SLOTS), ("returned", RETURNED), ("fixed", FIXED),
+             ("change_later", CHANGE_LATER), ("courier", COURIER), ("reminder", REMINDER), ("which_address", ADDRESS_THERE), ("amount", MORE_TO_PAY),
+             ("tracking", TRACKING), ("other", OTHER))
