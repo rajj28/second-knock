@@ -1161,3 +1161,44 @@ hello|who sent this parcel|item !deliver
 hello|yaaru anuppinathu|item !deliver
 confirm|remove that line about the guard|drop_notes
 confirm|i never said yes|not_yet !yes
+confirm|haan theek hai, koi aur nahi lega, main hi lunga|yes nobody_else !no
+confirm|ok but nobody else, only my wife takes it|nobody_else !no
+confirm|हाँ, कोई और नही लेगा, पापा ही लेंगे|yes nobody_else !no
+confirm|சரி, வேற யாரும் வாங்க மாட்டாங்க|nobody_else !no
+confirm|is cash fine?|cash !yes !cod
+confirm|cash chalega na?|cash !yes
+confirm|you never said if cod is ok or not|cash !yes
+confirm|cash on delivery please|cod !cash
+confirm|he comes 5pm sharp, right?|hour !yes
+confirm|7 baje aayega na|hour !yes
+confirm|yes, 6 pm|yes !hour
+when|let me speak to some person there|desk
+when|konjam aal kitta pesanum|desk
+when|ஆள்கிட்ட பேசணும்|desk
+desk|how long will they take to reply|desk_when !deliver
+desk|will it come today or not?|desk_when !deliver
+desk|kitni der lagegi|desk_when
+desk|eppo pesuvanga|desk_when
+when|मेने कोई पार्सल नही मंगवाया, मैं सुमन नही हूं|not_ordered wrong_number
+when|मैं घर नही हूं, पार्सल कल लाना|!wrong_number
+when|hindi venam, english la sollunga|language !return
+when|why hindi? tamil la pesunga|language
+when|डिलीवरी अभी नही चाहिए, सिर्फ पता ठीक करो|no_visit !return
+when|no delivery booking now, only save the address|no_visit !return
+when|delivery ka mat pucho abhi|no_visit !return
+when|time abhi nahi bata sakta|later
+when|भाई से पूछ के बताऊंगा|later
+confirm|kya bola? dobara batao|repeat !yes
+confirm|say that again please|repeat !yes
+confirm|என்ன சொன்னீங்க? மறுபடி சொல்லுங்க|repeat !yes
+hello|parcel dobara bhejo|deliver !repeat
+when|please send it again|deliver !repeat
+confirm|landmark add ho gaya kya?|saved !yes
+when|is my address saved or not?|saved
+when|dabbe me kya hai|item
+when|உள்ள என்ன இருக்கு|item
+when|entha kadai la vaanginathu|item
+return|paise to nahi katenge?|other !yes
+when|wapis bhej dena|return
+confirm|கொஞ்சம் கம்மி பண்ண முடியுமா|discount
+when|online payment wahi rehne do|!forget_it

@@ -10,7 +10,7 @@ type TestSet = {
 type Round = { name: string; total: number; correct: number }
 type Variant = { name: string; chats: number; right: number; booked_twice: number; false_promise: number; left_in_doubt: number }
 export type EvalRun = {
-  run_at?: string; reader?: string; sets?: TestSet[]; first_sight?: Round[]; ablation?: Variant[]
+  run_at?: string; reader?: string; sets?: TestSet[]; first_sight?: Round[]; played_live?: Round[]; ablation?: Variant[]
   cost?: { model_inr_per_chat: number | null; message_inr_per_chat: number | null; per_rescue_inr: number | null; note: string
     scenarios: { replies: number; per_rescue_inr: number }[] }
 }
@@ -46,6 +46,7 @@ export default function Evals({ run }: { run: EvalRun }) {
         </details>
       ))}
       {run.first_sight && <FirstSight rounds={run.first_sight} />}
+      {run.played_live && <PlayedLive rounds={run.played_live} />}
       {run.ablation && <Ablation rows={run.ablation} />}
       {run.cost && (
         <section>
@@ -63,25 +64,45 @@ export default function Evals({ run }: { run: EvalRun }) {
 
 /** The scores before we read the misses. They say more about a new customer than the table above. */
 function FirstSight({ rounds }: { rounds: Round[] }) {
-  const sum = (key: 'total' | 'correct') => rounds.reduce((all, round) => all + round[key], 0)
   return (
     <section>
-      <h3>Chats it had never seen: {sum('correct')} of {sum('total')} right the first time</h3>
+      <h3>Chats it had never seen: {total(rounds, 'correct')} of {total(rounds, 'total')} right the first time</h3>
       <p className="muted">
         AI agents that had not seen our code wrote them. Each round was scored once, then we fixed what it showed. The second round has 35 labels that we
         corrected later; with those it is 113.
       </p>
-      <div className="scroll">
-        <table>
-          <thead><tr><th>Round</th><th className="num">Right at first sight</th><th className="num">Share</th></tr></thead>
-          <tbody>
-            {rounds.map((round) => (
-              <tr key={round.name}><td>{round.name}</td><td className="num">{round.correct} of {round.total}</td><td className="num">{Math.round((100 * round.correct) / round.total)}%</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Rounds rounds={rounds} />
     </section>
+  )
+}
+
+function PlayedLive({ rounds }: { rounds: Round[] }) {
+  return (
+    <section>
+      <h3>Customers who answer back: {total(rounds, 'correct')} of {total(rounds, 'total')} right the first time</h3>
+      <p className="muted">
+        A written chat cannot react to what we say. Here AI agents played customers live, each with a card that says what they want, and wrote every message
+        after reading our answer. This is harder, and closer to real people.
+      </p>
+      <Rounds rounds={rounds} />
+    </section>
+  )
+}
+
+const total = (rounds: Round[], key: 'total' | 'correct') => rounds.reduce((all, round) => all + round[key], 0)
+
+function Rounds({ rounds }: { rounds: Round[] }) {
+  return (
+    <div className="scroll">
+      <table>
+        <thead><tr><th>Round</th><th className="num">Right at first sight</th><th className="num">Share</th></tr></thead>
+        <tbody>
+          {rounds.map((round) => (
+            <tr key={round.name}><td>{round.name}</td><td className="num">{round.correct} of {round.total}</td><td className="num">{Math.round((100 * round.correct) / round.total)}%</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 

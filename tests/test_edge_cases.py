@@ -357,3 +357,64 @@ def test_a_note_can_be_taken_back(world):
     chat = Chat(world)
     assert "someone else will receive" in chat.says("tomorrow evening, leave it with the guard")
     assert "someone else will receive" not in chat.says("remove that line about the guard")
+
+
+def test_only_the_customer_takes_it_after_all(world):
+    chat = Chat(world)
+    assert "someone else will receive" in chat.says("tomorrow evening, my brother will take it")
+    assert "someone else will receive" not in chat.says("no wait, nobody else takes it, i will")
+    chat.says("yes")
+    assert told(chat) == "book Tue evening"
+
+
+def test_a_question_about_cash_or_the_hour_is_no_yes(world):
+    chat = Chat(world)
+    chat.says("tomorrow evening")
+    assert "cash on delivery is fine" in chat.says("is cod still ok?").lower() and told(chat) == ""
+    chat.says("7pm sharp ok?")
+    assert told(chat) == ""
+    chat.says("yes")
+    assert told(chat) == "book Tue evening"
+
+
+def test_say_it_again_repeats_the_last_message(world):
+    chat = Chat(world)
+    shown = chat.says("tomorrow evening")
+    assert chat.says("say that again please") == shown and told(chat) == ""
+
+
+def test_send_it_again_is_about_the_parcel(world):
+    assert "Tuesday, 22 December" in Chat(world).says("please send it again")
+
+
+def test_nothing_new_is_offered_while_a_person_has_the_chat(world):
+    chat = Chat(world)
+    chat.says("i want to talk to a person")
+    answer = chat.says("ok how long will they take? will it come today or not")
+    assert "promise" in answer and "reply yes" not in answer.lower() and told(chat) == ""
+
+
+def test_only_the_address_and_no_visit(world):
+    chat = Chat(world, ADDRESS)
+    chat.says("12 Hill Road, near City Park, 411021")
+    chat.says("yes, no delivery booking now")
+    assert told(chat).startswith("address") and "book" not in told(chat)
+
+
+@pytest.mark.parametrize("messages, line1", [
+    (["12 Hill Road to thk, 411021", 'remove "to thk" from the address', "yes"], "12 Hill Road"),
+    (["14 Bharathi Street, 641012", "Gandhipuram", "yes"], "14 Bharathi Street, Gandhipuram"),
+    (["B-17, Sector 4, Saket, 110016", "where is B-17? write the house number", "yes"], "B-17, Sector 4, Saket"),
+    (["47 A, Nehru Nagar, 411021", "sorry, 47 B not A", "yes"], "47 B, Nehru Nagar"),
+    (["Flat 6, Sun Towers, Lake Road, 411021", "no, the address is only 6 Lake Road", "yes"], "6 Lake Road"),
+    (["9 Temple Road, 625001"], "12 Lake Road"),
+])
+def test_an_address_is_put_right_word_by_word(world, messages, line1):
+    chat = Chat(world, ADDRESS)
+    chat.says(*messages)
+    assert world.shipments[chat.awb]["address"]["line1"] == line1
+
+
+def test_the_city_follows_an_unknown_pincode(world):
+    chat = Chat(world, ADDRESS)
+    assert "Mumbai" not in chat.says("9 Temple Road, 625001")

@@ -104,7 +104,7 @@ UNTIL = phrases("until, till, til, upto, up to, by, tak, तक, வரை*, var
 # "Salary comes on Wednesday, after that" at the end of the message. Not "Wednesday, after that no more messages".
 AFTER_THAT = re.compile(r" (?:only )?(?:after (?:that|it|this)|uske (?:bad|baad)|us ke bad|उसके बाद|அதுக்கு அப்புறம்|அதுக்கு பிறகு|அதன் பிறகு|adhuku apram|athuku apram)"
                         r"(?: (?:only|hi|ही|please|pls|deliver|send|come|bhejna|bhejo|bhej do|ana|aana|a jana|lana|भेजना|भेज दो|आना|लाना|தான்|வாங்க|அனுப்புங்க|vanga|anupunga))*(?: \|)* $")
-AFTER = phrases("after, /post(?! (?:office|ofis|box|graduate))/, ke bad*, k bad*, bad mein, के बाद*, அப்புறம்*, பிறகு*, கழித்து*, மேல*, apram*, appuram*, piragu*, aprom*, mela*, mudinj*, முடிஞ்சு*")
+AFTER = phrases("after, /post(?! (?:office|ofis|box|graduate))/, ke bad*, k bad*, bad mein, के बाद*, அப்புறம்*, பிறகு*, கழித்து*, /மேல[^ ]*(?! (?:[^ |]+ )?(?:வீதி|தெரு|சாலை|ரோடு|நகர்|வெளி|மாட))/, apram*, appuram*, piragu*, aprom*, mela*, mudinj*, முடிஞ்சு*")
 BEFORE = phrases("before, ke pehle, se pehle*, se pahle*, pehle, से पहले*, के पहले*, முன்*, முன்னாடி*, முன்னால*, munnadi*, munnad*, munna*, kulla*, உள்ள*, குள்ள*")
 IN_DAYS = re.compile(r"(?<= )(?:in |after )?(\d{1,2}|[^ \d]+) (?:days?|din|dino|दिन|दिनों|நாள்[^ ]*|நாட்[^ ]*|nal|nall?ai|naal[^ ]*|nal[^ ]*)(?: (?:later|after|ke bad|bad|में|के बाद|बाद|கழித்து|கழிச்சு|அப்புறம்|பிறகு|la|kalichu|kazhichu|kalithu|kazhithu|apram|appuram))?(?= )")
 IN_DAYS_CUE = re.compile(r" (?:in|after|later|bad|बाद|में|கழித்து|கழிச்சு|அப்புறம்|பிறகு|kalichu|kazhichu|kalithu|kazhithu|apram|appuram) ")
@@ -128,7 +128,7 @@ DATES = [
     re.compile(rf"(?<= )(\d{{1,2}})(?: ?(?:st|nd|rd|th))?(?: of)? ({_MONTH})(?: \d{{4}})?(?= )"),                       # 24 dec, 24th of december
     re.compile(rf"(?<= )(?P<month>{_MONTH}) (?P<day>\d{{1,2}})(?: ?(?:st|nd|rd|th))?(?= )"),                            # dec 24
     re.compile(r"(?<= )(\d{1,2})[/.\-](\d{1,2})(?:[/.\-]\d{2,4})?(?= )"),                                                    # 24/12
-    re.compile(r"(?<= )(\d{1,2}) ?(?:st|nd|rd|th)(?= )(?! (?:floor|flor|flr|cross|street|main|block|phase|stage|lane|avenue|road|sector|standard|class|mile|wing|a|b|c)\b)"),  # 24th
+    re.compile(r"(?<= )(\d{1,2}) ?(?:st|nd|rd|th)(?= )(?! (?:floor|flor|flr|cross|crs|street|st|str|strt|rd|ln|main|block|phase|stage|lane|avenue|road|sector|standard|class|mile|wing|a|b|c)\b)"),  # 24th
     re.compile(r"(?<= )(\d{1,2}) (?:tarikh|tareekh|tarik|taarikh|date|ko|तारीख|को|ஆம் தேதி|ம் தேதி|தேதி[^ ]*|ந் தேதி|அன்னைக்கு|அன்று|annaiku|annaikku|theethi|thethi|thedhi|am thethi)(?= )"),        # 24 tarikh
     re.compile(r"(?<= )(\d{1,2})-?(?:ஆம்|ம்|ந்) (?:தேதி[^ ]*)(?= )"),
     re.compile(r"(?<= )(1[3-9]|2\d|3[01]) ?(?:ku|kku|க்கு)(?= )"),                                                               # "23 ku", but "6 ku" is a time

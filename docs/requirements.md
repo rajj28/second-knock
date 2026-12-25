@@ -10,7 +10,7 @@ Where each demand is met and what proves it. "Test" names are functions in `test
 | idempotent write-backs, no double reschedules | `tms/writer.py`, unique index in `store.py` | `test_600_random_fault_runs`, `test_two_threads_sending_one_write_post_once`, `test_two_chats_about_one_parcel_book_once` |
 | "loses the response to a write that succeeded" | `tms/writer.py` | `test_lost_answer_is_checked_not_resent`; on the live page: play "The courier system loses an answer"; `evals/ablation.py` shows what each protection is worth |
 | **M3** the right conversation per failure reason | `agent/decide.py`, `agent/texts.py` | `test_edge_cases.py`, `evals/` |
-| the customer's language | `agent/rules.py`, `agent/say.py` | `test_reader.py` with 450 single messages in `tests/phrases/meanings.txt`, `test_unknown_language_gets_a_second_one` |
+| the customer's language | `agent/rules.py`, `agent/say.py` | `test_reader.py` with about 1,200 single messages in `tests/phrases/meanings.txt`, `test_unknown_language_gets_a_second_one` |
 | new slot, corrected address with pincode check, landmark, prepaid | `agent/decide.py`, `agent/address.py` | `test_an_address_and_a_day_go_out_in_that_order`, `test_a_refused_address_is_asked_again_and_nothing_is_booked_to_it`, `test_prepaid_and_return` |
 | confirms it back | `agent/decide.py` | `test_nothing_is_written_without_a_yes`, `test_a_new_slot_is_booked_only_after_the_yes` |
 | one reminder | `followup.py` | `test_ladder_goes_in_order_and_only_once` |
@@ -23,7 +23,7 @@ Where each demand is met and what proves it. "Test" names are functions in `test
 | conversation view, human takeover | `api/desk.py`, `Parcel.tsx` | `test_a_person_takes_over_writes_and_hands_back`, `test_after_the_hand_back_the_agent_answers_what_was_written_meanwhile`, `test_two_people_do_not_work_on_the_same_customer` |
 | the desk reads and answers in any of the four languages | `agent/turn.py`, `agent/model.py` | `test_the_desk_reads_a_chat_in_english`, `test_a_reply_written_in_english_comes_back_in_their_language`, `test_what_the_desk_may_not_have_translated` |
 | contacted, resolved, rescued %, time to resolve | `metrics.py`, `Results.tsx` | `test_metrics_by_hand`, `test_time_counts_from_the_failed_attempt` |
-| **M6** personal data masked in AI prompts and logs | `safety.py` | `test_the_ai_never_sees_who_or_where`, `test_logs_are_masked_down_to_the_traceback`, `test_logs_hold_no_secrets_and_no_customer_details` |
+| **M6** personal data masked in AI prompts; logs hold no names, addresses or messages, and phone numbers, emails and keys are masked | `safety.py` | `test_the_ai_never_sees_who_or_where`, `test_logs_are_masked_down_to_the_traceback`, `test_logs_hold_no_secrets_and_no_customer_details` |
 | never promises refunds or discounts | `safety.py`, `agent/texts.py` | `test_none_of_our_own_texts_promises_money`, `test_promises_of_money_are_caught`, `test_the_desk_cannot_promise_money` |
 | "STOP" opts the customer out | `agent/turn.py`, table `opt_out` | `test_stop_is_confirmed_once_and_then_silence`, `test_stop_during_a_slow_turn_silences_that_turn`, `test_opted_out_people_are_skipped`, `test_no_reminder_and_no_call_after_someone_else_settled_it` |
 | **G1** test runner on the 300 samples, cost per rescue | `evals/run.py` | `python -m evals.run`, desk → Results |

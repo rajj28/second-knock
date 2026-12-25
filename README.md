@@ -25,7 +25,9 @@ curl -X POST $URL/api/eval/conversations/$ID/messages -H 'content-type: applicat
      -d '{"text": "kal shaam ko bhej do"}'
 # {"messages": [{"text": "..."}]}
 ```
-The answer comes after the write to the TMS is settled. The hooks exist only with `EVAL_HOOKS=1`. They work with the tester's own TMS key, at any hour, and ignore pilot and quiet-hour settings.
+The answer comes after the write to the TMS is settled. If the TMS stays silent for 56 seconds, the answer says that we are still confirming, and the write goes on in the background. An empty `text` means that the customer stays silent: you get the next reminder. If a message does not show the customer's language, the first question comes in two languages.
+
+The hooks exist only with `EVAL_HOOKS=1`. They work with the tester's own TMS key, at any hour, with the standard brand settings, and ignore pilot and quiet hours.
 
 ## Status
 | Asked for | State | Where | Proof |
@@ -36,6 +38,8 @@ The answer comes after the write to the TMS is settled. The hooks exist only wit
 | M4 Write-back and timeline | done | `app/tms/writer.py`, desk view | `test_turn.py`, `test_desk.py` |
 | M5 Console: list, filters, takeover, replies in the customer's language, metrics, CSV | done | `console/`, `app/api/desk.py`, `app/metrics.py` | `test_desk.py`, `test_api.py` |
 | M6 Masking, no promises, STOP | done | `app/safety.py` | `test_safety.py`, `test_texts.py` |
+| Card numbers, OTPs and passwords taken out before a message is saved | done | `app/safety.py` | `test_safety.py` |
+| Our bookings compared with the TMS every two minutes | done | `app/audit.py`, `app/jobs.py` | `test_audit.py` |
 | G1 Test runner and cost per rescue | done | `evals/run.py`, `evals/ablation.py` | [evals/HISTORY.md](evals/HISTORY.md) |
 | G2 Settings per brand | done | desk → Brands | `test_desk.py` |
 | Bonus: pincode check | done | `app/agent/turn.py`, `app/tms/client.py` | `test_turn.py` |
@@ -68,6 +72,7 @@ A chat counts only if the TMS holds the right thing at the end, and nothing else
 | 200 more, by four new writers, **at first sight** | 191 (96%) | 3 | 0 |
 | The same 200 the way the live link reads, with Gemini where the rules need help, **at first sight** | 190 (95%) | 4 | 0 |
 | 96 customers played live, answering what we say, **at first sight** | 72 (75%) | 12 | 0 |
+| 80 more, played live after fixing what the 96 showed, **at first sight** | 68 (85%) | 2 | 0 |
 | The 1,880 written chats after we fixed what they showed | 1,870 | 2 | 0 |
 
 These are the word rules alone, unless the row says otherwise. The live link asks Gemini 3.5 Flash-Lite only when the rules find nothing or the message is long: about one message in nine. The samples were used to write the rules, so 300 of 300 says little; the first-sight rows say more. About the 35 labels: the writer had marked chats where nothing should be written as "close politely", which our judge keeps for insults. We saw that only after the run, so both numbers stand here. Another 140 chats stay unopened until the last day. All results, also the bad ones: [evals/HISTORY.md](evals/HISTORY.md).
@@ -85,10 +90,10 @@ These are the word rules alone, unless the row says otherwise. The live link ask
 
 So reading the parcel does most of the work. The key alone fails when the TMS forgets it, a fault we added to our test TMS and have not seen in the real one. We keep both.
 
-**Cost per rescued parcel:** about ₹4.50 if 35% of the customers reply, ₹5.80 if 20% do. This covers messages at the WhatsApp price and calls at a Twilio price. How many people pick up is a guess, to be measured in week 1.
+**Cost per rescued parcel:** about ₹3 to ₹6. ₹5.80 if 20% of the customers reply, ₹4.50 if 35% do, ₹2.60 if 60% do. This covers messages at the WhatsApp price and calls at a Twilio price. How many people reply and pick up is a guess, to be measured in week 1.
 
 ## Run it
-You need Python 3.11, Node 22 and a TMS sandbox key.
+You need Python 3.11, Node 22 and a TMS sandbox key. On Windows, use Git Bash or WSL for these commands.
 ```bash
 python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
@@ -98,7 +103,7 @@ set -a && . ./.env && set +a
 python -m app.main                                # http://localhost:8000
 ```
 ```bash
-python -m pytest                                  # about 2,300 tests, no network needed
+python -m pytest                                  # about 2,400 tests, no network needed
 (cd console && npm test)                          # the public page: its examples and suggested replies
 python -m evals.run --show 10                     # the scores above, and ten misses
 python -m evals.live https://second-knock.fly.dev  # ten customers over the live test hooks, then a look into the TMS (needs TMS_API_KEY)

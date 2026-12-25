@@ -86,7 +86,7 @@ Kept-open connections; reads are retried with growing, random waits and obey `Re
 | `saved_case` | Conversations that the desk kept as tests |
 
 ## Safety
-- `safety.py` hides names, phones, emails, addresses and pincodes before the AI sees a message, and masks every log line, also inside error traces. It finds names by rules (the name on the parcel, words after "my name is", unknown words with a capital), so a rare name in small letters can slip through.
+- `safety.py` hides names, phones, emails, addresses and pincodes before the AI sees a message, and takes phone numbers, emails and keys out of every log line, also inside error traces. We never log a name, an address or what a customer wrote. The AI's mask finds names by rules (the name on the parcel, words after "my name is", unknown words with a capital), so a rare name in small letters can slip through.
 - What the agent says is fixed templates in four languages. The AI never answers a customer, so it cannot promise anything. A person's reply on the console passes a word filter for money promises before it goes out. The filter can miss unusual wording.
 - The desk can use the AI to translate: the customer's messages into English, and its own reply into the customer's language. Customer messages are masked first. A reply that holds a name, a phone number or an address is refused, not masked. A translation in which a number changed is thrown away, and a person reads every translated reply before sending it.
 - The CSV download holds no names, phones or addresses.
@@ -97,7 +97,7 @@ Kept-open connections; reads are retried with growing, random waits and obey `Re
 |---|---|---|
 | Plain Python for the steps | LangChain, LangGraph | They offer saved state, steps, retries and human takeover. We have these in a table, a function and the writer, and exactly-once writes would still be our job. The AI has one task here: read a message |
 | Fixed texts | AI-written replies | Brands are billed for loose promises. The price: we sound less free |
-| Rules first; the AI only when they find nothing or the message is long | AI on every message | Measured on 80 new chats: every message took 152 calls and 76 were right; this way it takes 20 calls and 77 are right. Most answers need no 2-second wait, and less text leaves the house. The price: a short message that the rules misread gets no second look |
+| Rules first; the AI only when they find nothing or the message is long | AI on every message | Measured on 80 new chats: every message took 152 calls and 76 were right; this way it takes 20 calls and 77 are right, the same as the rules alone. We keep the AI for wordings nobody here thought of. Most answers need no 2-second wait, and less text leaves the house. The price: a short message that the rules misread gets no second look |
 | SQLite, one process | Postgres, workers, a queue | 2,000 parcels and 30 requests a minute. The price: one machine, and a few seconds' break on each deploy |
 | Threads and plain functions | async everywhere | One turn reads from top to bottom |
 | Polling in the console (every few seconds) | WebSockets | One thing less that can break |

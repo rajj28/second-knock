@@ -28,6 +28,7 @@
 | Ring-me could call a number that had said STOP in a chat. My first fix compared "+91..." with ten digits and would never have matched | Looked at how the TMS stores numbers before trusting the fix | Both forms are compared, with a test |
 | One incomplete change from the desk stopped the check of all unclear writes | Same reviewer | The desk refuses incomplete changes, and one bad row no longer stops the others |
 | The agent added a visit for tomorrow morning when a customer only gave a new address, and one yes confirmed both. In an earlier round we had changed four labels to fit that | Three of the ninth round's writers expected the address alone | A change without a day is saved alone, then we ask for the day. The four labels are back to what their writers wrote |
+| The written chats were at 99%, so the agent looked done | Helpers who played customers live and answered back: 72 of 96 right | Fixed what they ran into, then 80 new customers: 68 right. The lower numbers are on the Results page too |
 | "I dont want whatsapp updates from you" stopped the messages and also sent the parcel back | Tenth round of unseen chats | "Don't want" about messages is a STOP and nothing else |
 | "Leave it with the guard" was read as "never mind" and dropped the chosen time. "Nobody rang the bell" told the courier not to ring | AI players who answered back live, one message at a time. Written chats had not shown it | Wishes for the courier are read first, and a note can be taken back |
 

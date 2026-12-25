@@ -4,6 +4,7 @@ import json
 import sys
 import types
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
@@ -134,10 +135,15 @@ def test_demo_passcode_and_default_secret(app, fake_clock, monkeypatch):
     assert web.get("/api/login").json() == {"demo": "second-knock"}
     monkeypatch.setattr(auth, "settings", dataclasses.replace(auth.settings, show_demo_passcode=False))
     assert web.get("/api/login").json() == {"demo": None}
-    monkeypatch.setattr(auth, "settings", dataclasses.replace(
-        auth.settings, public_url="https://x.example", session_secret="local-development-only"))
-    with pytest.raises(RuntimeError, match="SESSION_SECRET"):
-        web.post("/api/login", json={"passcode": "second-knock", "name": "Ravi"})
+    for no_secret in ("local-development-only", ""):
+        monkeypatch.setattr(auth, "settings", dataclasses.replace(auth.settings, public_url="https://x.example", session_secret=no_secret))
+        with pytest.raises(RuntimeError, match="SESSION_SECRET"):
+            web.post("/api/login", json={"passcode": "second-knock", "name": "Ravi"})
+
+
+def test_the_settings_file_works_with_docker():
+    lines = (Path(__file__).parent.parent / ".env.example").read_text(encoding="utf-8").splitlines()
+    assert not [line for line in lines if "=" in line and not line.startswith("#") and " " in line], "docker keeps a comment as part of the value"
 
 
 def test_ten_wrong_passcodes_then_wait(app, fake_clock):

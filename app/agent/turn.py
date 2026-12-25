@@ -361,6 +361,7 @@ def replay(conversation_id: str) -> list[dict]:
                 rows = [TmsWrite(status="confirmed", reply=replies.get(change["kind"]), **change) for change in out.writes]
                 out = decide.after_writes(out, rows, parcel)
             if out.say:
+                out.state.last = [list(part) for part in out.say]
                 turn["replies"] = [say.render(out.say, _spoken(out.state.speak or said.language, brand), parcel, brand.tone)]
         for change in turn["writes"]:
             if change["kind"] == "address":
@@ -517,6 +518,7 @@ def _finish(conversation_id: str, out: Decision, rows=(), language: str = "", he
         chat = db.get(Conversation, conversation_id)
         ndr, brand, parcel = _about(db, chat)
         chat.language = language or chat.language
+        out.state.last = [list(part) for part in out.say] or out.state.last
         chat.state = out.state.to_json()
         if heard:
             message_id, why = heard

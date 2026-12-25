@@ -11,7 +11,12 @@ from app.agent.types import Address
 from app.agent.when import NUMBERS, When
 
 CITY_OF_PINCODE = {"110": "Delhi", "226": "Lucknow", "400": "Mumbai", "411": "Pune", "500": "Hyderabad", "560": "Bengaluru",
-                   "600": "Chennai", "641": "Coimbatore", "700": "Kolkata", "800": "Patna"}
+                   "600": "Chennai", "641": "Coimbatore", "700": "Kolkata", "800": "Patna",
+                   "122": "Gurugram", "141": "Ludhiana", "143": "Amritsar", "160": "Chandigarh", "208": "Kanpur", "211": "Prayagraj", "221": "Varanasi",
+                   "248": "Dehradun", "282": "Agra", "302": "Jaipur", "380": "Ahmedabad", "390": "Vadodara", "395": "Surat", "440": "Nagpur",
+                   "452": "Indore", "462": "Bhopal", "520": "Vijayawada", "530": "Visakhapatnam", "570": "Mysuru", "575": "Mangaluru",
+                   "620": "Tiruchirappalli", "625": "Madurai", "636": "Salem", "682": "Kochi", "695": "Thiruvananthapuram", "751": "Bhubaneswar",
+                   "781": "Guwahati", "834": "Ranchi"}
 CITIES = phrases("""new delhi, delhi, dilli, lucknow, mumbai, bombay, pune, hyderabad, bengaluru, bangalore, chennai, madras, coimbatore, kovai, kolkata, patna, gurgaon, gurugram, noida,
     maharashtra, karnataka, tamil nadu, tamilnadu, telangana, uttar pradesh, bihar, west bengal, port blair, andaman, india,
     नई दिल्ली, दिल्ली, लखनऊ, मुंबई, पुणे, हैदराबाद, बेंगलुरु, बैंगलोर, चेन्नई, कोयंबटूर, कोलकाता, पटना, महाराष्ट्र, बिहार, உத்தர பிரதேசம்,
@@ -100,12 +105,12 @@ EDGE_TALK = phrases("""sirf, सिर्फ, सिर्फ़, just, beta, be
 EDGE_TALK_TOO = phrases("""batau, bataun, batau to, bataun to, batana ho, batana ho to, bolu, bolu to, bolun to, chahiye to, if you need*, if you want*, if needed, if u need*, if u want*, need one, for reference, बताऊं, बताऊं तो, बताना हो तो, बोलूं तो, சொல்லணும்னா*, சொல்லனும்னா*, சொன்னா, வேணும்னா*, sollanumna*, sonna, venumna*,
 இந்த அட்ரஸுக்கு, இந்த அட்ரஸ்க்கு, இந்த அட்ரஸ், இந்த அட்ரஸ்ல, இந்த முகவரிக்கு, இந்த முகவரி, இந்த இடத்துக்கு, inda addressku, indha addressku, intha addressku, inda address ku, indha address ku, intha address ku, inda address, indha address, intha address,
 galti ho gay*, galti ho gai*, galti hogay*, गलती हो गई*, गलती हो गयी*, गलती से लिख*, typing mistake*, typo*, by mistake, my mistake, my bad, thappa potten*, thappa solliten*, தப்பா போட்டேன்*, தப்பா போட்டுட்டேன்*, தப்பா சொல்லிட்டேன்*, தப்பாயிடுச்சு*, new one, correct one, right one, the one, likh le, likh lena, लिख ले, लिख लेना, apun ka, apun, apna, अपना, boss, suno, suniye, dekho, dekhiye, सुनो, सुनिए, देखो, देखिए, nu podunga, னு போடுங்க, nu ezhudhunga,
-as such, rest is same, rest same, rest all same, rest is ok, rest is correct, rest is fine, all rest same, everything else is same, everything else same, everything else is correct, remaining same, remaining is same, others same, other things same,
+/(?:write|put|add|include|mention|show) (?:the |my )?(?:house|flat|door|plot) (?:number|no)(?! \\d)/, /(?:मकान|घर|फ्लैट) (?:नंबर|नम्बर) (?:तो |भी )?(?:लिखो|लिखिए|डालो)/, /(?:makan|ghar|flat|house) (?:number|no|nambar) (?:to |bhi )?(?:likho|likhiye|dalo|daalo)/, where is, where did, बाकी, baki, and rest, rest, wo line, vo line, that line, वो लाइन, other line, as such, rest is same, rest same, rest all same, rest is ok, rest is correct, rest is fine, all rest same, everything else is same, everything else same, everything else is correct, remaining same, remaining is same, others same, other things same,
     baki same, baki sab same, baki wahi, baki sab wahi, baki sahi, baki sab sahi, baki thik, baki sab thik, baki theek, baki sab theek, baki address same, baki address wahi, baki address sahi,
     बाकी वही, बाकी सब वही, बाकी सही, बाकी सब सही, बाकी सब ठीक, बाकी ठीक, बाकी पता वही, बाकी पता सही, बाकी सेम, बाकी सब सेम,
     மத்தது அதே, மத்ததெல்லாம் அதே, மத்தது எல்லாம் அதே, மற்றது அதே, மற்றதெல்லாம் அதே, மத்தது சரி, மத்ததெல்லாம் சரி, மத்தது எல்லாம் சரி, மற்றதெல்லாம் சரி, மீதி அதே, மீதி சரி,
     mathathu athe, mathadhu adhe, mathathellam athe, mathathu same, mathathellam same, mathathu sari, mathathellam sari, meethi same,
-    likhta*, likhti*, likh raha*, likh rahi*, bhejta hu, bhejti hu, bata raha*, bata rahi*, लिखता*, लिखती*, लिख रहा*, लिख रही*, बता रहा*, बता रही*, எழுதுறேன், அனுப்புறேன், சொல்றேன், eluthuren, solren""")
+    likhta*, likhti*, likh raha*, likh rahi*, likh rha*, likh rhi*, bta rha*, bta rhi*, btata*, bej rha*, bhej rha*, to thk, to thik, to theek, तो ठीक, kara sakte*, karwa sakte*, karva sakte*, kar sakte*, करा सकते*, करवा सकते*, कर सकते*, करा दो, करवा दो, kara do, karwa do, இதுதான், இதான், இது தான், idhan, ithan, wali gali me*, bas itna*, itna hi*, इतना ही*, बस इतना*, सिर्फ इतना*, bhejta hu, bhejti hu, bata raha*, bata rahi*, लिखता*, लिखती*, लिख रहा*, लिख रही*, बता रहा*, बता रही*, எழுதுறேன், அனுப்புறேன், சொல்றேன், eluthuren, solren""")
 # Shops and places whose name holds an everyday word.
 NAMES = phrases("/(?:बस|bus) (?:अड्ड|स्टैंड|स्टैण्ड|स्टॉप|स्टाप|डिपो|स्टेशन|ad+[ae]|stand|depot|station)[^ ]*/, /(?:morning|evening|sunday|monday) (?:star|glory|dew|breeze|view|mist|walk)/, bus stop*, shoppers stop, link road, /good (?:morning|evening) (?:bakery|hotel|stores?|cafe|school|sweets|medicals?)/, /(?:morning|evening|sham|subah|sandhya) (?:bazar|nagar|lane|colony|bakery)/, cafe coffee day, coffee day, easy day, big bazar, reliance fresh, reliance smart, more supermarket, more megastore, sunday market, sunday bazar, monday market, friday market, good luck, morning star, evening star, new market")
 _TALK = [value for name, value in vars(w).items() if isinstance(value, re.Pattern) and name != "CALL_LIMITS"] + [EDGE_TALK, EDGE_TALK_TOO]
@@ -116,6 +121,7 @@ _STREETS = {"chetty", "chetti", "செட்டி", "towers", "tower", "apartm
 _STARTS_OVER = re.compile(r" (?:wait|sorry|oops|ruko|rukiye|again|full address|fresh se|phir se|fir se|pura|puri|pora|poora|रुको|रुकिए|सॉरी|फिर से|पूरा|இருங்க|மறுபடி|முழு|முழுசா) ")
 
 
+_THAT_IS_IT = re.compile(r"(?<= )(?:hai|h|है) (?:bas|बस|lekin|लेकिन|par|पर|magar|मगर|jo|जो)(?= )")
 _FLOOR = re.compile(r"(?i)(?:ground|first|second|third|fourth|fifth|top|pehli|pahli|dusri|doosri|teesri|tisri|chauthi|पहली|दूसरी|तीसरी|चौथी|ऊपरी|தரை|முதல்|முதலாவது|இரண்டாவது|ரெண்டாவது|மூன்றாவது|மூணாவது|நான்காவது|நாலாவது|ஐந்தாவது|அஞ்சாவது|மேல்) "
                     r"(?:floor|flr|manzil|mala|मंजिल|मंज़िल|फ्लोर|माला|மாடி|தளம்|ஃப்ளோர்)")
 _FLOOR_FIRST = re.compile(_FLOOR.pattern + r",? \S+ \S+")      # "third floor, Sun Towers"
@@ -132,6 +138,8 @@ _COUNTED = re.compile(r" (?:\d+(?:-\d+)?|had|only had|have a|a) (?:\d+ )?(?:days
 # "The landmark was the problem": says which part went wrong, and names none.
 _BLAME = phrases("""/(?:लैंडमार्क|लैंड मार्क|landmark|पता|पते|address|pincode|पिनकोड) (?:की|के|ki|ke) (?:वजह|कारण|चक्कर|wajah|wajeh|vajah|karan|chakkar)(?: (?:से|में|se|me))?(?: (?:दिक्कत|problem|dikkat|परेशानी|pareshani|गड़बड़|gadbad|देरी|deri|issue)[^ ]*)?(?: (?:हुई|हुआ|थी|hui|hua|thi|आई|ayi|हो|ho))?(?: (?:है|hai|थी|thi|रही|rahi))*/""")
 STORY = phrases("""/(?:so )?(?:just |first )?(?:please |pls )?(?:fix|sort|solve) (?:this|it|that)(?: out)?(?: first| now)?/, get lost, getting lost, your people, your guys, ur people, ur guys, enna kodumai*, என்ன கொடுமை*, he is just lazy, he is lazy, just lazy, so lazy, very lazy, /(?:ek|one|a|एक|ஒரு) \d (?:extra|jyada|zyada|jada|reh|rah|miss|missing|kam|less|more|digit|ज्यादा|रह|छूट|अधिक)[^ |]*(?: (?:lag|ho|kar|reh|rah|gaya|gya|diya|tha|hai|h|गया|था|है)[^ |]*)*/, delivery boy, delivery guy, delivery man, delivery person, delivery wala, delivery wale, delivery agent, courier boy, courier guy, courier wala, your boy, your guy, your man, your rider, ur boy, ur guy, ur man, the boy, the guy, the rider, ur rider,
+    bhej do, bhej dijiye, bhej dena, bhejo, भेज दो, भेज दीजिए, भेज देना, भेजो, kaha gaya, kaha gya, kahan gaya, kahan gya, kha gya, kha gaya, kidhar gaya, कहा गया, कहां गया, किधर गया, enga poachu, எங்க போச்சு,
+    bataya, bataya tha, btaya, btaya tha, bola tha, diya tha, बताया, बताया था, बोला था, दिया था, लिखा था, लिखना था, likhna tha, likhna h,
     went, go, gone, going, came, reached, visited, couldnt, didnt, search, searched, searching, find, found, lost, call, called, told, asked, shifted, shift, moved, relocated, printed, typed, entered, gave, given, put, last month, last week, last year, this month, this week,
     send there, sent, there, chhap gaya, chap gaya, chhap gya, chap gya, chhapa, likha, likha hai, likha h, likha tha, likh diya, likh di, gaya, gya, gayi, gaye, chala gaya, badal gaya, badal gya, dal diya, daal diya,
     galat, isi, usi, isi pe, usi pe, wahi, waha, wahan, sahi wala, sahi, one sec, ek sec, likho, likh lo, mila, nahi mila, nhi mila, dhund*, dhoond*, bhej*, bej*, boli, bola, chhod, chhoda, reh gaya, reh gya, extra, lag gaya, lag gya,
@@ -139,7 +147,7 @@ STORY = phrases("""/(?:so )?(?:just |first )?(?:please |pls )?(?:fix|sort|solve)
 
 
 # What stands right before an address: "new addr pls note: shop 3", "sahi pata makan no 45".
-LEAD = phrases("addr, address, adress, pata, pata hai, pata h, please note, pls note, note, note kar*, address is, addr is, address hai, address h, पता, पता है, முகவரி, அட்ரஸ்")
+LEAD = phrases("एड्रेस, अड्रेस, ऐड्रेस, एड्रैस, अड्रस, addr, address, adress, pata, pata hai, pata h, please note, pls note, note, note kar*, address is, addr is, address hai, address h, पता, पता है, முகவரி, அட்ரஸ்")
 
 
 def _drop_story(tokens: list, chunk: list, story: set, lead: set) -> list:
@@ -163,7 +171,7 @@ def _drop_story(tokens: list, chunk: list, story: set, lead: set) -> list:
 _STATE = phrases("""fine, right, correct, ok, okay, same, wrong, incorrect, incomplete, missing, needs, changed, old, thik, theek, sahi, galat, glt, wahi, vahi, purana, adhura, ठीक, सही, गलत, वही, पुराना, अधूरा, सेम,
     சரி*, தப்பு*, தப்பா*, தவறு*, பழசு, பழைய, thappu, thappa, thapu, thapa, sari, sariya, correcta, ur side, your side, my side""")
 _LABEL = phrases("""location, loc, house, home, flat, building, bldg, door, no, number, num, street, area, landmark, address, addr, pincode, pin, code, city, and, n, all, all details, everything, details, ghar, makan, gali, pata, aur, sab, name,
-    मकान, घर, नंबर, गली, पता, पिनकोड, पिन, और, सब, வீட்டு, வீடு, நம்பர், எண், தெரு, முகவரி, அட்ரஸ், பின்கோடு, எல்லாம், veedu, veetu, nambar, theru, ellam, vilasam, vilaasam""")
+    मकान, घर, नंबर, गली, पता, पिनकोड, पिन, और, सब, வீட்டு, வீடு, நம்பர், எண், தெரு, முகவரி, அட்ரஸ், பின்கோடு, நம்பரும், தெருவும், ही, तो, hi, to, गली नंबर, எல்லாம், veedu, veetu, nambar, theru, ellam, vilasam, vilaasam""")
 NEW_ADDRESS = phrases("new addr*, new adress*, naya pata, naya address, nayi address, sahi pata, correct addr*, correct adress*, right addr*, right adress*, shift to, नया पता, सही पता, புது அட்ரஸ்*, புதிய முகவரி*, சரியான முகவரி*, pudhu address*, puthu address*, correctana address")
 _GOING = re.compile(r" (?:jana|gaya|gaye|gayi|gya|gyi|ja|hu|hun|hoon|tha|the|thi|जाना|गया|गए|गई|जा|हूं|हूँ|था|थे|थी) ")
 _OFFICE = phrases("office, ऑफिस, ஆபீஸ், ஆபிஸ்")
@@ -188,6 +196,78 @@ def _is_denied(tokens: list, places: set) -> bool:
 _NUMBER_AND_NAME = re.compile(r"^ ?[1-9]\d{0,3}[a-z]?(?:[/-]\w+)*(?: [^\W\d]+){1,4} ?$", re.IGNORECASE)
 
 
+_QUOTED = re.compile(r"""(?<![\w'’])["“”„'‘’`]([^"“”„\n]{1,60}?)["“”'‘’`](?!\w)""")
+_TAKE_AWAY = (r"(?:hata\w*|hta\w*|htao|nikal\w*|remove|delete|erase|हटा[^ ]*|निकाल[^ ]*|எடுத்து[^ ]*|எடுங்க[^ ]*|நீக்க[^ ]*|eduthu\w*|edunga|neek\w*)"
+              r"(?: (?:do|dena|de|dijiye|kar do|karo|it|this|दो|दे|देना|दीजिए|போடுங்க|podunga))*")
+_WHY_THERE = r"(?:why|kyu|kyun|kyon|q|kya|क्यों|क्यूं|क्यू|क्या|ஏன்|எதுக்கு|என்ன|yen|en|ethukku|edhukku|enna)"
+_IS_WRONG = r"(?:(?:is |are |was |ye |yeh |तो |to )?(?:wrong|galat|glt|incorrect|गलत|ग़लत|தப்பு|தவறு|thappu|thapu|not needed|not required|nahi chahiye|nhi chahiye|नहीं चाहिए|வேண்டாம்|வேணாம்|vendam|venam))"
+_OUT_BEFORE = re.compile(rf" (?:(?:remove|delete|erase|drop|without|take out|{_WHY_THERE}|what|whats|what is) (?:(?:is|this|that|the|did|have|you|u|ye|yeh|ये|यह|word|words|part|line|write|written|wrote|put|add|added|it|hai|h|है|aapne|apne|likha|likh|diya|लिखा|आपने|இது|idhu|ithu) ){{0,6}}"
+                         r"|(?:you|u|they|aapne|apne|tumne|आपने|तुमने) (?:have |has |had )?(?:wrote|written|put|added|typed|likha|likh diya|dala|लिखा|लिख दिया|डाला) (?:hai |h |है |as )?)$")
+_OUT_AFTER = re.compile(rf"^ (?:(?:ko|wala|wali|vala|word|words|part|line|bhi|is|ye|yeh|को|वाला|शब्द|भी|ये|னு|nu) )*(?:{_TAKE_AWAY}|{_WHY_THERE}|{_IS_WRONG})(?= )")
+_IS_RIGHT = re.compile(r"^ (?:(?:is|was|hi|to|ही|तो) )*(?:correct|right|sahi|ok|okay|theek|thik|सही|ठीक|சரி|sari)(?= )")
+_OUT_OF_IT = (re.compile(r"^ (?:(?:please|pls|plz|ok|no|and|just|so|also) )*(?:remove|delete|erase|take out) (?:(?:the|this|that|word|words|line|part) )*(?P<what>[^ |~]+(?: [^ |~]+){0,5}?)"
+                         r"(?: (?:from|in|out of) .*| (?:please|pls|word|words|line|part|also|too))? $"),
+              re.compile(rf"^ (?:.* (?:me|mein|main|m|se|from|में|से|மே|la|ல|லேர்ந்து|irundhu) (?:se |से )?)?(?:(?:wo|woh|vo|ye|yeh|bas|sirf|aur|वो|वह|ये|यह|बस|और|அந்த|இந்த|antha|andha|indha) )*(?P<what>[^ |~]+(?: [^ |~]+){{0,5}}?)"
+                         rf"(?: (?:ko|wala|wali|word|bhi|को|वाला|शब्द|भी|னு|nu))* {_TAKE_AWAY} (?:(?:please|pls|plz|na|ji|yaar|bhai|प्लीज|ना|जी|भाई) )*$"))
+
+
+def taken_out(words: Words) -> tuple[list[str], set[int]]:
+    """What the customer wants out of the address we showed: 'remove "to thk"', 'why did you write "to thk"?', "12 Lake Road hatao".
+    The places are those of quoted words and of what is said about them: none of that belongs to a new address."""
+    tokens, found, places = words.text.split(), [], set()
+    for match in _QUOTED.finditer(words.raw):
+        inside = [place for place, (start, end) in enumerate(words.spans) if start < match.end(1) and end > match.start(1)]
+        if not inside:
+            continue
+        before = _OUT_BEFORE.search(f" {' '.join(tokens[:inside[0]])} ")
+        rest = f" {' '.join(tokens[inside[-1] + 1:])} "
+        after = _OUT_AFTER.match(rest)
+        if (before or after) and not _IS_RIGHT.match(rest):
+            first = inside[0] - (len(before.group().split()) if before else 0)
+            found.append(match.group(1).strip())
+            places |= set(range(first, inside[-1] + 1 + (len(after.group().split()) if after else 0)))
+    start = 0
+    for clause in words.text.split("|"):
+        size = len(clause.split())
+        if not places & set(range(start, start + size)):
+            match = next(filter(None, (pattern.search(f" {clause.strip()} ") for pattern in _OUT_OF_IT)), None)
+            if match:
+                first = start + len(f" {clause.strip()} "[:match.start("what")].split())
+                found.append(_raw(words, list(range(first, first + len(match["what"].split())))))
+        start += size + 1
+    return found, places
+
+
+_ONLY_THIS = re.compile(r" (?:only|just|sirf|bas|सिर्फ|केवल|बस|மட்டும்|mattum) (?:(?:itna|itna hi|this|this much|address|addr|pata|likho|likhna|write|put|इतना|इतना ही|पता|लिखो|लिखना|इतना लिखो|मकान|house|flat|no) )*(?:\| )?(?:[^ |~]+ )?\d")
+
+
+def is_all_of_it(words: Words, address: Address, taken: list[str]) -> bool:
+    """"Only 42 MG Road" is the whole address, so nothing of the old line stays. "Just flat 6" is a part of one."""
+    named = sum(len(word) > 1 and not re.search(r"\d", word) for word in re.split(r"[\s,.-]+", address.line1)) > 1 and re.search(r"\d", address.line1)
+    return bool(named and (taken or _ONLY_THIS.search(words.text)))
+
+
+def without(line: str, unwanted: str) -> str:
+    """The address line without these words. The line as it is if they do not stand in it."""
+    there, gone = Words(line), Words(unwanted).left()
+    tokens = [token for token in there.text.split()]
+    kept = [place for place, token in enumerate(tokens) if token != "|"]
+    for start in range(len(kept) - len(gone) + 1):
+        places = kept[start:start + len(gone)]
+        if gone and [tokens[place] for place in places] == gone:
+            rest = there.raw[:there.spans[places[0]][0]].rstrip(" ,.-") + (", " if "|" in tokens[places[0] - 1:places[0]] + tokens[places[-1] + 1:places[-1] + 2] else " ")
+            return re.sub(r"\s+", " ", rest + there.raw[there.spans[places[-1]][1]:].lstrip(" ,.-")).strip(" ,.-")
+    return line
+
+
+_JUST_A_HOUSE = re.compile(r"(?<= )(?:only|sirf|just|सिर्फ|केवल) \d+(?= [a-z] | \d| (?:[^ |~]+ ){0,3}?(?:road|rd|street|st|nagar|colony|lane|gali|main|cross|floor|sector|block|marg|salai|theru|रोड|नगर|गली|मार्ग|कॉलोनी|सेक्टर|தெரு|நகர்|ரோடு|சாலை|வீதி) )")
+
+
+def prices(words: Words) -> set[int]:
+    """The places of amounts. "Just 500" is one, "just 47 B, Gandhi Nagar" is not."""
+    return words.places(MONEY) - words.places(_JUST_A_HOUSE)
+
+
 def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address, set[int]]:
     """The address in the message and the places of its words. expecting: what we just asked for."""
     tokens = words.text.split()
@@ -197,7 +277,7 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
     denied = _denied_numbers(words.text)
     asked, used = asked or bool(denied) or words.has(NEW_ADDRESS), used | denied
     state, label = words.places(_STATE), words.places(_LABEL)
-    cut = used - denied | when.places | words.places(PHONE) | words.places(MONEY) | words.places(_BLAME) | old
+    cut = used - denied | when.places | words.places(PHONE) | prices(words) | words.places(_THAT_IS_IT) | words.places(_BLAME) | old
     talk = set().union(*(words.places(pattern) for pattern in _TALK)) - _main_in_name(words, tokens) - words.places(NAMES)
     if pincode:                                       # "send it to my office, 4th floor, Tower B, 122002": the office is part of it
         talk -= words.places(_OFFICE)
@@ -262,7 +342,8 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
         name = _strip_talk(tokens, said, names)
         if 1 < len(name) < 5 and len(said) - len(name) < 3 and not set(name) & (cut | talk) and "~" not in _text(tokens, said) and _SIGHT.search(_text(tokens, name)):
             landmark, used = _raw(words, name), used | set(name)
-        elif 1 < len(name) < 5 and len(said) == len(name) and not set(name) & (cut | talk) and PLACE.search(_text(tokens, name)):       # "KK Nagar"
+        elif len(said) == len(name) and not set(name) & (cut | talk) and (len(name) == 1 and _AREA.search(_text(tokens, name)) or
+                                                                          1 < len(name) < 5 and PLACE.search(_text(tokens, name))):       # "KK Nagar", "Gandhipuram"
             streets, used = [_tidy(_raw(words, name))], used | set(name)
     if streets or landmark or pincode:
         used = used | aside
@@ -272,20 +353,50 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
     return Address(line1, landmark, "" if pincode[:3] in CITY_OF_PINCODE else city, pincode), used
 
 
+_AREA = re.compile(r"(?<![^ ])[^ \d]{2,}(?:puram|palayam|pettai|nagar|wadi|ganj|halli|pally|pakkam|kuppam|gaon|garh|abad|புரம்|பாளையம்|பேட்டை|நகர்|பாக்கம்|குப்பம்|पुरम|गंज|नगर|वाड़ी|वाडी|गांव|बाद|पुर)(?![^ ])")
+
+_KINDS = [re.compile(rf"(?<![^ ])(?:{kind})(?![^ ])") for kind in (
+    "road|rd|street|st|str|strt|lane|marg|gali|galli|cross|theru|salai|veedhi|veethi|रोड|गली|मार्ग|स्ट्रीट|தெரு|சாலை|ரோடு|வீதி|ஸ்ட்ரீட்|ஸ்ட்ரீட்டு",
+    "apartments?|apts?|towers?|heights|residency|society|soc|building|bldg|complex|mansion|अपार्टमेंट|सोसायटी|सोसाइटी|बिल्डिंग|टावर|அப்பார்ட்மென்ட்|டவர்ஸ்|டவர்",
+    "nagar|colony|vihar|puram|layout|extension|extn|enclave|peth|नगर|कॉलोनी|विहार|पेठ|நகர்|காலனி|புரம்")]
+
+
+def _kinds(part: str) -> set[int]:
+    """What a part of an address names: 0 a street, 1 a building, 2 an area."""
+    words = " ".join(plain(word) for word in part.replace(",", " ").split())
+    return {kind for kind, names in enumerate(_KINDS) if names.search(words)} | ({2} if _AREA.fullmatch(words) else set())
+
+
+def _is_more_of_it(line1: str, part: str) -> bool:
+    """"Gandhipuram" after "14 Bharathi Street", or "Gandhi Road" after "Flat 204, Sai Krupa Apartment"."""
+    kinds = _kinds(part)
+    if re.search(r"\d", part) or not re.search(r"\d", line1) or not kinds:
+        return False
+    return kinds == {2} or not kinds & _kinds(line1)
+
+
 def city_for(address: Address) -> str:
     """The city follows the pincode: the saved city is wrong whenever the pincode was wrong."""
     return CITY_OF_PINCODE.get(address.pincode[:3]) or address.city
 
 
-def merge(old: Address, new: Address, adding: bool = False, swap: tuple = ()) -> Address:
+def merge(old: Address, new: Address, adding: bool = False, swap: tuple = (), whole: bool = False, theirs: bool = False) -> Address:
     """Adds what a new message says to what we already know. "No, flat 6" changes only the flat.
-    adding: we only miss the pincode, so an area name is more of the same address and not a new one."""
+    adding: we only miss the pincode, so an area name is more of the same address and not a new one.
+    theirs: the customer wrote the old address in this chat, so "Gandhipuram" goes behind the street they gave."""
+    if whole:                                                          # "only 42 MG Road": nothing of the old line stays
+        old = Address("", "", old.city, old.pincode)
     line1 = new.line1 or old.line1
     swapped = _swap_number(old.line1, new, swap)
     if swapped:
         line1 = swapped
     elif adding and new.line1 and old.line1 and not re.search(r"\d", new.line1):
         line1 = f"{old.line1}, {new.line1}"
+    elif theirs and _is_more_of_it(old.line1, new.line1):
+        parts = [part.strip() for part in old.line1.split(",")]
+        if not any(plain(new.line1) in plain(part) for part in parts):
+            parts = parts[:-1] if len(parts) > 1 and _kinds(parts[-1]) == _kinds(new.line1) == {2} else parts      # another area, not a second one
+            line1 = ", ".join([*parts, new.line1])
     elif new.line1 and old.line1:
         first, _, rest = old.line1.partition(",")
         same_part = _swap_part(old.line1, new.line1) or _only_a_part(old.line1, new.line1)
@@ -334,6 +445,8 @@ def _numbers_only(line1: str) -> bool:
 def _said_again(line1: str, part: str) -> bool:
     """"House 14, road no 3" repeats the start of "house no 14 road no 3, Shivaji Nagar". The area stays."""
     had, now = ([word for word in re.findall(r"\w+", plain(text)) if word not in ("no", "number", "नंबर")] for text in (line1, part))
+    if re.search(r"\d", part) and f"{plain(line1)},".replace(" ", ",").startswith(f"{plain(part)},".replace(" ", ",")):
+        return True                                                    # "B-17? write the house number", with B-17 in front already
     return len(now) > 2 and had[:len(now)] == now
 
 
@@ -435,7 +548,8 @@ _OWN = r"(?:[a-z][ -]?)?\d{1,4}(?:[/-]\d{1,4})?[a-z]?"
 _SLIP = (r"(?:(?:was |is |to |toh |तो |wala |वाला )*(?:galti se|galt se|by mistake|mistakenly|galat|glt|wrong|a typo|typo|गलती से|गलत|தப்பா|தப்பு|தவறா|thappa|thapa|thapu)"
          r"(?: (?:likh|type|typ|bol|bhej|de|di|ho|gaya|gya|gayi|tha|hai|h|लिख|टाइप|बोल|भेज|दिया|दी|गया|था|है|போட்|சொல்|டைப்|அடிச்|எழுத|pot|sol|adich|ezhudh)[^ |]*)*)")
 _NAME_IT = r"(?:(?:its|it is|is|sahi|correct|right|actual|actually|asli|flat|house|door|plot|shop|room|number|no|makan|ghar|सही|असली|नंबर|फ्लैट|मकान|सरी|சரியான|பிளாட்|நம்பர்) )*"
-_SLIPPED = (re.compile(rf"(?<= )(?P<right>{_OWN}) (?:(?:hai|h|he|is|it is|है|dhan|than|தான்) )?(?:\| )?(?:and |aur |और )?(?P<slip>(?P<wrong>{_OWN}) {_SLIP})(?= )"),      # "201 hai, 210 galti se likha"
+_SLIPPED = (re.compile(r"(?<= )(?P<right>\d{1,4} ?[a-z]) (?:\| )?(?P<slip>not (?P<wrong>[a-z]))(?= (?:\||$))"),                                                        # "47 B, not A"
+            re.compile(rf"(?<= )(?P<right>{_OWN}) (?:(?:hai|h|he|is|it is|है|dhan|than|தான்) )?(?:\| )?(?:and |aur |और )?(?P<slip>(?P<wrong>{_OWN}) {_SLIP})(?= )"),      # "201 hai, 210 galti se likha"
             re.compile(rf"(?<= )(?P<slip>(?P<wrong>{_OWN}) {_SLIP}) (?:\| )?{_NAME_IT}(?P<right>{_OWN})(?= )"))                                                          # "210 galat hai, 201"
 # "Flat 210 Lotus Residency, Kondapur. Sorry, 201"
 _SORRY = (r"(?<= )(?:sorry|sry|soory|oops|typo|wait|ruko|no no|nahi nahi|nahin nahin|nhi nhi|i mean|i meant|matlab|mera matlab|correction|"
@@ -474,7 +588,8 @@ def number_swap(text: str) -> tuple:
     for pattern in _SLIPPED:
         match = pattern.search(text)
         if match:
-            return match["wrong"].replace(" ", ""), match["right"].replace(" ", "")
+            wrong, right = match["wrong"].replace(" ", ""), match["right"].replace(" ", "")
+            return (right[:-1] + wrong if wrong.isalpha() else wrong), right
     for pattern in _NOT_THAT_NUMBER:
         match = pattern.search(text)
         if match:
@@ -514,6 +629,8 @@ def _swap_number(line1: str, new: Address, swap: tuple) -> str:
     pattern = rf"(?<![^\W_]){before}{re.sub(r'(?<=[0-9])(?=[a-z])|(?<=[a-z])-?(?=[0-9])', '[ -]?', wrong)}(?![\w/])"
     gap = re.search(r"(?<=[a-z])[ -](?=\d)", (re.search(pattern, line1, re.IGNORECASE) or [""])[0], re.IGNORECASE)       # "B-12" becomes "D-12", not "D12"
     right = re.sub(r"(?<=^[a-z])(?=\d)", gap.group() if gap else "", right)
+    behind = re.search(r"(?<=\d)[ -](?=[a-z])", (re.search(pattern, line1, re.IGNORECASE) or [""])[0], re.IGNORECASE)    # "47 A" becomes "47 B"
+    right = re.sub(r"(?<=\d)(?=[a-z]$)", behind.group() if behind else "", right)
     fixed = re.sub(pattern, right.upper(), line1, count=1, flags=re.IGNORECASE)
     return fixed if fixed != line1 else ""
 

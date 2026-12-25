@@ -437,6 +437,16 @@ TEXTS = {
         "Parcel hamari delivery team ke paas hai.",
         "पार्सल हमारी डिलीवरी टीम के पास है।",
         "பார்சல் எங்கள் டெலிவரி குழுவிடம் உள்ளது."),
+    "answer_cash": (
+        "Yes, cash on delivery is fine. Please keep ₹{amount} ready.",
+        "Haan, cash de sakte hain. ₹{amount} ready rakhein.",
+        "हाँ, कैश दे सकते हैं। ₹{amount} तैयार रखिए।",
+        "ஆம், பணமாகக் கொடுக்கலாம். ₹{amount} தயாராக வைத்திருங்கள்."),
+    "answer_desk_when": (
+        "They will write to you in this chat. I can't promise a time. Until then nothing changes.",
+        "Woh aapko isi chat mein likhenge. Kab tak, yeh main pakka nahi bata sakta. Tab tak kuch nahi badlega.",
+        "वे आपको इसी चैट में लिखेंगे। कब तक, यह मैं पक्का नहीं बता सकता। तब तक कुछ नहीं बदलेगा।",
+        "அவர்கள் இந்த சாட்டிலேயே எழுதுவார்கள். எப்போது என்று உறுதியாகச் சொல்ல முடியாது. அதுவரை எதுவும் மாறாது."),
     "answer_change": (
         "Please keep ₹{amount} ready. We don't know if the rider has change.",
         "₹{amount} ready rakhein. Rider ke paas change hoga ya nahi, yeh humein pata nahi.",

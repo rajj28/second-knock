@@ -26,14 +26,14 @@ More rounds, each written by AI agents that did not see our code, each played on
 | Round | Chats | At first sight | Now |
 |---|---|---|---|
 | Mixed topics | 100 | 83 | 99 |
-| Dialect, slang, typos, mixed languages | 180 | 149 (83%) | 176 |
+| Dialect, slang, typos, mixed languages | 180 | 149 (83%) | 178 |
 | Second round, after the first fixes | 120 | 79 with the labels as written, 113 with corrected labels | 120 |
-| Third round, with short and odd wordings | 80 | 73 (91%) | 77 |
+| Third round, with short and odd wordings | 80 | 73 (91%) | 79 |
 | Fourth round, half of it Hindi and Tamil | 120 | 115 (96%) | 120 |
 | Fifth round, written the way a judge would test us | 120 | 111 (93%) | 120 |
 | Sixth round, by a new writer who was asked to trip us up | 140 | 120 (86%) | 140 |
 | Seventh round, in the style of the brief's samples | 200 | 187 (94%) | 200 |
-| Eighth round, by writers playing a judge who tries to catch us out | 240 | 213 (89%) | 236 |
+| Eighth round, by writers playing a judge who tries to catch us out | 240 | 213 (89%) | 237 |
 | Ninth round, four writers, one for each language, asked for ordinary people with awkward wishes | 240 | 217 (90%) | 240 |
 | Tenth round, four new writers with the same task | 200 | 191 (96%) | 200 |
 
@@ -48,8 +48,9 @@ answered with "shall we come tomorrow?". Those are fixed and are now tests (`tes
 **What the judge forgives.** In addresses it ignores the city name, words such as "next" and the way a letter is written ("6बी" is "6B"),
 because the pincode, which must match exactly, already says which city it is.
 
-**Five chats are still wrong.** In one we follow the client's rule and not the label: who insists that they never ordered gets a return.
-One label can be argued either way. Three are Tamil address chats where the customer corrects a part of the address in their own words.
+**Ten of the 1,880 written chats are still wrong,** three of the blind ones and seven of the later ones. We leave them. In some we follow the client's rule and
+not the label: who insists that they never ordered gets a return, and a day named before the switch to online payment is still shown and booked after a yes. Four are
+Tamil chats in which an address is corrected in the customer's own words. `python -m evals.run --show 10` lists them.
 
 **Fourth round (24 December, code at 1471e17).** English 30 of 30, Hinglish 30 of 30, Hindi 28 of 30, Tamil 27 of 30, one change nobody asked
 for, none booked twice. What was wrong: "in the afternoon, I am at the office in the morning" gave the morning (twice); "I bought it from a shop"
@@ -125,7 +126,28 @@ agreed to what we showed (a visit after a new address, for example). The other t
 - An address in pieces ("house 14, road no 3", then "Shivaji Nagar, 800012") lost its first piece.
 - "How did you get my number?" and "Will I be charged if I send it back?" got no answer.
 
-We do not give a score after the fixes: the customers' next lines answered our old replies, so playing the same lines again proves little.
+We do not give a score after the fixes: the customers' next lines answered our old replies, so playing the same lines again proves little. New customers do:
+
+**Second round, after those fixes (25 December, 80 new customers, four new players).**
+
+| | Chats | The TMS says exactly what the card says | Players' own verdict: got what they wanted |
+|---|---|---|---|
+| English | 20 | 18 | 19 |
+| Hinglish | 20 | 19 | 19 |
+| Hindi | 20 | 14 | 15, 1 unsure |
+| Tamil | 20 | 17 | 16, 3 unsure |
+| **All, at first sight** | **80** | **68 (85%)** | **69** |
+
+None was booked twice. Two chats ended with a change the card did not have: one customer agreed to a visit we showed, one asked for no more messages. In one
+of the twelve misses the address is right, but the card has it in English letters and the customer wrote Tamil. The disk of the test laptop was full during this round,
+so some first messages were saved twice; we did not take those chats out. The real faults, now fixed and covered by tests:
+
+- "Nobody else, I will take it myself" did not remove the note about someone else.
+- "Is cash fine?" and "7 pm sharp, right?" got no real answer.
+- "What did you say? Tell me again" was not understood. We now repeat the last message.
+- "How long will they take?", asked while waiting for a person, was answered with a new offer of a visit.
+- An area sent after the street ("14 Bharathi Street", then "Gandhipuram") replaced the street. "47 B, not A" and "remove those words" did not repair an address.
+- Typed Hindi with common misspellings (नही, हु) was read worse than correct Hindi.
 
 ## Does the AI help? (24 and 25 December)
 The third round was played twice before any fix: with the word rules alone, and with Gemini 3.5 Flash-Lite reading every message as well.
@@ -157,11 +179,9 @@ The tenth round was played both ways as well, now with the rule we took: Gemini 
 
 It was called 41 times, 1.4 seconds in the middle and 5.4 at worst. It repaired none of the nine and broke one: for "leave it, the ATM is far, I will
 pay by gpay, drop the cash" it ticked both cash and online. Now the rules decide when the AI ticks both. So on 280 unseen chats the AI has not
-earned its place: 262 right with it, 264 without. We keep it because it can only add a STOP or wishes that still need the customer's yes, and because it
-writes the desk's English view. Switching it off costs nothing: remove the key.
-
-**The three that are still wrong.** One pincode sent in two messages ("600", then "020"). Two customers name a day, then choose to pay
-online: we book both after they see both and say yes, the labels want only the payment.
+earned its place: 262 right with it, 264 without. We keep it for wordings nobody here thought of, and because it
+writes the desk's English view. It can misread a message, as this chat shows, but it cannot book alone: every change still needs the customer's yes to what we show.
+Only a STOP needs no yes. Switching it off costs nothing: remove the key.
 
 ## What does each protection against double booking do? (24 December)
 

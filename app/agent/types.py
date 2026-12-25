@@ -60,6 +60,8 @@ class Reading:
     not_slots: set = field(default_factory=set)
     address: Address = Address()
     swap: tuple = ()                       # ("88", "89") for "89, not 88": only this number of the address changes
+    whole: bool = False                    # "only 42 MG Road": this is the whole address, nothing of the old one stays
+    take_out: list = field(default_factory=list)      # words the customer wants out of the address we showed
     doubt: bool = False                    # "yes, if ...", "ok, but later": no yes, whatever else reads it as one
     question: str = ""                     # item, amount, when, hour, why, who, open_box, where, paid, link, change, rider, next_time, which_address, other
     stop: bool = False
@@ -103,6 +105,7 @@ class State:
     address_saved: bool = False
     misses: int = 0                        # messages in a row that brought us no further
     bad_pincodes: int = 0
+    last: list = field(default_factory=list)       # what we wrote last, for "say that again"
     speak: str = ""                        # the language they asked for. It stays, whatever they type in
 
     def to_json(self) -> dict:

@@ -77,3 +77,4 @@ def test_first_sight_covers_every_chat_we_show():
     assert chats == sum(total for _, total, _ in run.FIRST_SIGHT)
     history = (run.HERE / "HISTORY.md").read_text(encoding="utf-8")
     assert all(f"| {total} | {right}" in history for _, total, right in run.FIRST_SIGHT[1:]) and "| 300 | 109 (" in history
+    assert all(f"**{total}** | **{right} (" in history for _, total, right in run.PLAYED_LIVE)

@@ -10,10 +10,12 @@ import argparse
 import json
 import logging
 import os
+import shutil
 import tempfile
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timedelta
+from multiprocessing import util
 from pathlib import Path
 
 from app import clock, followup, intake, metrics, store
@@ -34,6 +36,7 @@ FRESH = ("mixed", "en", "hi", "ta", "second_round", "third_round", "fourth_round
 FIRST_SIGHT = (("Blind chats, open half", 140, 109), ("Mixed topics", 100, 83), ("Dialect, slang, typos", 180, 149), ("Second round", 120, 79), ("Third round", 80, 73),
                ("Fourth round", 120, 115), ("Fifth round", 120, 111), ("Sixth round", 140, 120), ("Seventh round", 200, 187), ("Eighth round", 240, 213),
                ("Ninth round", 240, 217), ("Tenth round", 200, 191))
+PLAYED_LIVE = (("First round, four players", 96, 72), ("Second round, after fixing what the first showed", 80, 68))
 WORKERS = max(2, (os.cpu_count() or 4) // 2)
 PICK_UP, BOOK_ON_CALL, CALL_MINUTES = 0.4, 0.5, 0.75     # assumptions for the cost of silent customers
 _worlds = 0
@@ -107,7 +110,9 @@ def play(chat: dict, seed: int, faults: float) -> dict:
 def _new_world(start: datetime) -> tuple[FakeClock, FakeTms]:
     global _worlds
     if not _worlds:
-        store.open_db(os.path.join(tempfile.mkdtemp(prefix="second-knock-"), "evals.db"), scratch=True)
+        folder = tempfile.mkdtemp(prefix="second-knock-")
+        store.open_db(os.path.join(folder, "evals.db"), scratch=True)
+        util.Finalize(None, lambda: (store.close_db(), shutil.rmtree(folder, ignore_errors=True)), exitpriority=0)      # atexit does not run in worker processes
         logging.disable(logging.WARNING)
     _worlds += 1
     tms.reset_caches()
@@ -192,7 +197,8 @@ def run(final: bool = False) -> tuple[dict, dict]:
     report = {"run_at": datetime.now(clock.IST).isoformat(timespec="seconds"),
               "reader": settings.model if settings.model_enabled else "word rules, no AI",
               "sets": [summary(test_set, results[test_set["name"]]) for test_set in sets],
-              "first_sight": [{"name": name, "total": total, "correct": correct} for name, total, correct in FIRST_SIGHT], "cost": cost(results[sets[0]["name"]])}
+              "first_sight": [{"name": name, "total": total, "correct": correct} for name, total, correct in FIRST_SIGHT],
+              "played_live": [{"name": name, "total": total, "correct": correct} for name, total, correct in PLAYED_LIVE], "cost": cost(results[sets[0]["name"]])}
     return report, results
 
 

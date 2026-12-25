@@ -224,6 +224,12 @@ def open_db(path: str = settings.db_path, scratch: bool = False) -> None:
     _make_session.configure(bind=engine)
 
 
+def close_db() -> None:
+    """Let go of the file, so that a scratch database can be deleted on Windows too."""
+    if engine := _make_session.kw.get("bind"):
+        engine.dispose()
+
+
 @contextmanager
 def session() -> Iterator[Session]:
     """One short transaction: commits at the end, rolls back on any error."""

@@ -2,11 +2,11 @@
 import dataclasses
 import json
 import time
-from datetime import date
+from datetime import date, datetime, timezone
 
 import pytest
 
-from app import safety, store
+from app import clock, safety, store
 from app.agent import model, rules, turn
 from app.agent.types import Parcel, State
 from app.config import settings
@@ -118,6 +118,18 @@ def test_the_daily_limit(world, ai, monkeypatch):
     with store.session() as db:
         db.add(store.ModelCall(model="x", cost_inr=0.4))
     assert not model.available("eval")
+
+
+def test_the_day_begins_at_midnight_in_india(world, ai, monkeypatch):
+    use(monkeypatch, anthropic_api_key="test", model="claude-haiku-5-5", model_daily_limit_inr=1.0)
+    now = [datetime(2026, 12, 23, 18, 20, tzinfo=timezone.utc)]                          # 23:50 on the 23rd in India
+    monkeypatch.setattr(clock, "now", lambda: now[0])
+    with store.session() as db:
+        db.add(store.ModelCall(model="x", cost_inr=2.0))
+    assert not model.available("eval")
+    now[0] = datetime(2026, 12, 23, 20, 0, tzinfo=timezone.utc)                          # 01:30 on the 24th, still the 23rd in UTC
+    assert model.available("eval")
+    assert model._situation("x", State(), PARCEL).count("Today is Thursday, 2026-12-24, 01:30") == 1
 
 
 def test_the_limit_per_minute(world, ai, monkeypatch):

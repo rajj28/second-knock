@@ -23,8 +23,8 @@ class Login(BaseModel):
 
 
 def _sign(body: str) -> str:
-    # The default secret is in the source, so on a public address anyone could forge a cookie with it.
-    if settings.public_url and settings.session_secret == "local-development-only":
+    # The default secret is in the source and an empty one is no secret, so on a public address anyone could forge a cookie with it.
+    if settings.public_url and settings.session_secret in ("", "local-development-only"):
         raise RuntimeError("Set SESSION_SECRET before running on a public address.")
     return hmac.new(settings.session_secret.encode(), body.encode(), hashlib.sha256).hexdigest()
 

@@ -1,5 +1,5 @@
 """Reads one customer message. Our rules (rules.py) read every message. The AI (model.py) reads it again if the rules found nothing
-in it or if it is long. Asking the AI about every message took 7 times as many calls and got no more chats right (evals/HISTORY.md)."""
+in it or if it is long. On 80 chats: AI on every message 152 calls and 76 right, this way 20 calls and 77, the rules alone 77 (evals/HISTORY.md)."""
 import re
 
 from app import safety
@@ -28,7 +28,7 @@ def read(message: str, state: State, language: str, parcel: Parcel, private: str
 def _clear(message: str, said: Reading) -> bool:
     """The rules found something and the message is short: the AI has nothing to add, and the customer need not wait for it."""
     found = (said.reply or said.asks - {"thanks"} or said.day or said.slot or said.not_days or said.not_slots
-             or said.question or said.abusive or said.off_topic)
+             or said.question or said.abusive or said.off_topic or said.take_out)
     return bool(found) and len(message.split()) <= LONG
 
 
@@ -43,6 +43,7 @@ def labels(said: Reading) -> dict:
         "wants": ", ".join(sorted(said.asks)).replace("_", " "),
         "asks about": said.question,
         "address": ", ".join(filter(None, [address.line1, address.landmark, address.city, address.pincode])),
+        "take out": ", ".join(said.take_out),
         "also": ", ".join(name for name, true in (("stop", said.stop), ("abusive", said.abusive), ("off topic", said.off_topic)) if true),
     }
     return {name: value for name, value in facts.items() if value}

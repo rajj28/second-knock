@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-25T02:01:03+05:30",
+ "run_at": "2026-12-25T13:30:31+05:30",
  "reader": "word rules, no AI",
  "sets": [
   {
@@ -442,6 +442,18 @@
    "name": "Tenth round",
    "total": 200,
    "correct": 191
+  }
+ ],
+ "played_live": [
+  {
+   "name": "First round, four players",
+   "total": 96,
+   "correct": 72
+  },
+  {
+   "name": "Second round, after fixing what the first showed",
+   "total": 80,
+   "correct": 68
   }
  ],
  "cost": {

@@ -32,11 +32,15 @@ def clean(raw: str) -> str:
     return re.sub(r"\b([ap])\. ?m\b\.?", r"\1m", text, flags=re.IGNORECASE)
 
 
+_SHORT_FORMS = {"nhi": "nahi", "nahin": "nahi", "नही": "नहीं", "हु": "हूं"}
+
+
 def plain(word: str) -> str:
-    """Spelling variants that mean the same: haan/han, हाँ/हां, ज़रूर/जरूर, yesss/yes, don't/dont."""
+    """Spelling variants that mean the same: haan/han, हाँ/हां, ज़रूर/जरूर, yesss/yes, don't/dont, nhi/nahi."""
     word = word.lower().replace("'", "").replace("’", "").replace("ँ", "ं").replace("़", "")
     word = re.sub(r"([^\d])\1{2,}", r"\1", word)
-    return word.replace("aa", "a")
+    word = word.replace("aa", "a")
+    return _SHORT_FORMS.get(word, word)
 
 
 def _fix_typo(word: str) -> str:
@@ -100,7 +104,7 @@ EVERYDAY: set[str] = set()   # every word in our lists: ordinary talk that canno
 def phrases(*lists: str) -> re.Pattern:
     """A word list as one pattern. Items are separated by commas. A final * allows any ending, " .. " allows up to three
     other words in between, and /.../ is a spelling rule, because romanised Hindi and Tamil have no fixed spelling."""
-    items = {item.strip() for text in lists for item in text.replace("\n", ",").split(",")}
+    items = dict.fromkeys(item.strip() for text in lists for item in text.replace("\n", ",").split(","))      # in the written order
     rules = [item[1:-1] for item in items if item.startswith("/")]
     items = {" ".join(plain(w) for w in clean(item).split()) for item in items if not item.startswith("/")} - {""}
     EVERYDAY.update(word for item in items for word in item.split() if word != "..")

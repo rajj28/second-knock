@@ -96,3 +96,6 @@ House 18, Azad Nagar, 800012, landmark Durga Mandir jod do|House 18, Azad Nagar|
 leave out the old one, new address is 5 Sunrise Lane, 641012|5 Sunrise Lane||641012
 ghar makan 7, Tilak Road, 411021|makan 7, Tilak Road||411021
 14, 2nd street, KK Nagar, 600020|14, 2nd street, KK Nagar||600020
+12 மேல வீதி, மதுரை 625001|12 மேல வீதி, மதுரை||625001
+flat 9 b, nehru colony 3rd st, 600020|flat 9 b, nehru colony 3rd st||600020
+पता सिर्फ 8 तिलक रोड है, 411021|8 तिलक रोड||411021
