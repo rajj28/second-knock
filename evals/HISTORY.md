@@ -199,6 +199,11 @@ easily goes too far: of 479 real agreements such as "yes, I won't take it", 362 
 "Yes, but …" on the other cards had smaller faults: "yes, I will pay online" booked the visit and lost the payment. Both are now shown on one card first.
 Tests: `tests/test_yes_i_will_take_it.py`, `tests/test_yes_but.py`.
 
+**The day a customer does not want.** "Kal rider mat bhejna" (don't send the rider tomorrow) and "cancel tomorrow's delivery" name a day only to refuse it. We wrote 1,135 such
+sentences for the first wording and 602 for the second, in English, Hinglish, Hindi and Tamil. We misread 496 and 128 of them: we offered that very day, or asked whether to send the parcel back. Nothing would have been
+written without a yes, but the customer has to say no twice. Now 4 and 0 are left. In the other direction, "cancel the order" and "since Monday I am saying cancel it" still lead to the return question.
+Tests: `tests/test_not_that_day.py`.
+
 ## Does the AI help? (24 and 25 December)
 The third round was played twice before any fix: with the word rules alone, and with Gemini 3.5 Flash-Lite reading every message as well.
 

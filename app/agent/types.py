@@ -109,6 +109,7 @@ class State:
     misses: int = 0                        # messages in a row that brought us no further
     bad_pincodes: int = 0
     last: list = field(default_factory=list)       # what we wrote last, for "say that again"
+    wish: dict = field(default_factory=dict)      # {"date", "slot"} they asked for after the booking. Only a person can book it
     speak: str = ""                        # the language they asked for. It stays, whatever they type in
 
     def to_json(self) -> dict:

@@ -139,6 +139,19 @@ def _decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[
         said.asks.discard("address")                                # "just change the address for now": it is done, so show what we have
         said.reply = ""
         out.say.append(("address_is_saved", {"address": asdict(_full_address(state, parcel))}))
+    if "that_address" in said.asks:                                 # "yes, just change the address": the new one we have read out
+        said.asks.discard("that_address")
+        if said.address == Address() and any(change["kind"] == "address" for change in state.proposal):
+            said.asks.discard("address")
+            if not (said.reply or said.asks or said.day or said.slot):
+                said.asks.add("deliver")                            # without a yes we show it once more
+    if "else_return" in said.asks:                                  # "if you don't come there, send it back"
+        if said.address.pincode and serviceable(said.address.pincode) is not False:
+            said.asks.discard("return")                             # we do
+        else:
+            said.asks -= {"keep", "deliver", "address", "pincode"}
+            said.asks.add("return")
+            said.address = Address()
     _notes(out, said, parcel)
     if state.returned:
         return _after_return(out, said)
@@ -503,7 +516,16 @@ def _change_of_booking(out: Decision, said: Reading) -> bool:
     if same and not said.not_days and not said.not_slots and said.asks & set(COURIER_NOTES):
         _to_desk(out, "wish_booked", "A wish for the courier after the booking", booked)
     else:
-        _to_desk(out, "change_booked", "The customer wants to change a delivery that is already booked", booked)
+        reason, state = "The customer wants to change a delivery that is already booked", out.state
+        if (said.day or said.slot) and not same:
+            earlier = state.wish.get("date", booked["date"]) if state.wish and not said.day else booked["date"]
+            state.wish = {"date": said.day.isoformat() if said.day else earlier, "slot": said.slot or ("" if said.day else state.wish.get("slot", ""))}
+        if state.wish and state.wish["date"] in {str(day) for day in said.not_days}:
+            state.wish = {}
+        if state.wish:
+            _to_desk(out, "change_noted", f"{reason}. They asked for: {state.wish['date']} {state.wish['slot']}".strip(), {**booked, "wish": state.wish})
+        else:
+            _to_desk(out, "change_booked", reason, booked)
     return True
 
 

@@ -8,7 +8,7 @@ from app.agent.texts import TEXTS, when
 from app.agent.types import LANGUAGES, Address, Parcel, State
 
 VALUES = {"brand": "Plum", "items": "Face wash", "tail": "0723", "cash": "", "amount": 799, "days": "", "link": "https://pay.example/x", "pincode": "400001",
-          "date": "2026-12-22", "slot": "morning", "address": "B-17, Green Park"}
+          "date": "2026-12-22", "slot": "morning", "wish": {"date": "2026-12-24", "slot": ""}, "address": "B-17, Green Park"}
 
 
 @pytest.mark.parametrize("key", TEXTS)

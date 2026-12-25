@@ -71,7 +71,7 @@ SEND = phrases("""/(?:வைங்க|வைங்களேன்|வையு�
     भेज*, आओ, आना, आइए*, आइये*, आ जाओ, आ जाइए*, आ जाना, आएं, आएगा, लाओ, लाना, लाइए*, ले आओ, ला दो, दे दो, देना, दीजिए*, चाहिए*, रख*, ठीक*, सही, चलेगा*, कर दो, कीजिए*, कर देना, करना, करो, मिलूंगा*, मिलूंगी*, रहूंगा*, रहूंगी*, रहेंगे*, हूं, हां, ले लूंगा*, ले लूंगी*, सकते*, होगा,
     வா, வாங்க*, வாருங்*, வரவும்*, வரலாம்*, வர*, வந்து*, அனுப்பு*, அனுப்பி*, கொண்டு*, எடுத்து*, கொடு*, குடு*, தாருங்*, இருப்பேன்*, இருப்போம்*, இருக்கேன்*, சரி*, ஓகே*, பண்ணு*, பண்ணி*, செய்*, முடியும்*, வேண்டும்*, வேணும்*, பரவாயில்ல*, நல்ல*, டெலிவரி*, டெலிவர்*,
     va, vanga*, varunga*, varavum*, varalam*, vandhu*, vanthu*, anup*, kondu*, eduthu*, kudu*, kodu*, iruppen*, irupen*, irukken*, iruken*, sari*, seri*, pannu*, panidu*, pannidu*, mudiyum*, venum*, vendum*, nalla*, paravalla*""")
-RULED_OUT = phrases("""தேவையில்ல*, தேவை இல்ல*, theva illa*, thevai illa*, thevaillai, anupad*, anupath*, varadhing*, varathing*, varading*, cancel*, रद्द*, कैंसिल*, ரத்து*, கேன்சல்*, doesnt, dont, isnt, not possible, not good, not convenient, not fine, not ok, not okay, not suit*, doesnt work, does not work, wont work, will not work, dont come, do not come, dont send, do not send, dont deliver, do not deliver, dont bring, do not bring, dont want*, do not want*, not, cant*, cannot*, can not*, wont*, will not*, no, never, avoid, except, excluding, other than, instead of, rather than, apart from, skip, difficult*, mushkil*,
+RULED_OUT = phrases("""தேவையில்ல*, தேவை இல்ல*, theva illa*, thevai illa*, thevaillai, anupad*, anupath*, anuppad*, anuppath*, pannad*, pannath*, podadh*, podath*, vekkad*, vekkath*, vaikkad*, vaikkath*, vaikad*, vaikath*, பண்ணாதீ*, போடாதீ*, வைக்காதீ*, rehne do, rahne do, rehne dijiye, rehne de, रहने दो, रहने दीजिए, bad for me, bad for us, not suitable, /na (?:bhejo|bheje|bhejen|bhejein|bhejiye|bhejiyega|aaye|aye|ayen|aayen|aae|laye|layen|laaye|lae|karein|kare)/, /ना (?:भेज|आए|आएं|लाए|लाएं)[^ |]*/, varadhing*, varathing*, varading*, cancel*, रद्द*, कैंसिल*, ரத்து*, கேன்சல்*, doesnt, dont, isnt, not possible, not good, not convenient, not fine, not ok, not okay, not suit*, doesnt work, does not work, wont work, will not work, dont come, do not come, dont send, do not send, dont deliver, do not deliver, dont bring, do not bring, dont want*, do not want*, not, cant*, cannot*, can not*, wont*, will not*, no, never, avoid, except, excluding, other than, instead of, rather than, apart from, skip, difficult*, mushkil*,
     nahi*, nahin*, nhi*, nai, mat, mt, na ana, ke alawa, ke siva, ke bajay*, ki jagah*, नहीं*, नही*, मत, न, के अलावा, के सिवा*, के बजाय*, की जगह*, मुश्किल*,
     வேண்டாம்*, வேணாம்*, முடியாது*, முடியல*, இல்லை, இல்ல, இல்லாம*, கூடாது*, வராதீ*, அனுப்பாதீ*, தவிர*, பதில்*, பதிலா*, கஷ்டம்*, vendam*, venam*, mudiyath*, mudiyadh*, illa, illai, ila, varath*, varadh*, thavira*, bathil*, badhil*, kashtam*""")
 _LEFT_WITH = re.compile(r" (?:pas|paas|pe|par|me|mein|yaha|yahan|waha|wahan|gate|guard|पास|पे|पर|में|यहां|वहां|गेट|गार्ड)(?: (?:ko|को|hi|ही))? (?:chhod|chod|छोड)[^ ]*")   # "guard ke paas chhod dena"
@@ -83,7 +83,7 @@ no one is home*, no one is at home*, nobody is home*, nobody is at home*, noone 
 guests are*, guests will*, guests coming*, have guests*, mehman a*, mehmaan a*, मेहमान आ*, விருந்தாளி*,
 /(?:there is|theres|there will be|we have|i have|have|got) (?:a |an |some |one )?(?:small |big |family )?(?:function|wedding|marriage|party|pooja|puja|ceremony|engagement)(?: (?:at|in) (?:home|my home|our home|my place|our place|my house|our house|the house))?/, have to go*, need to go*, got to go*, have work*, have a meeting*, have an exam*, have an appointment*, have a function*, have a wedding*, jana hai*, jana he, jana padega*, jana h, kaam hai*, meeting hai*, exam hai*, i am at college*, im at college*, i am in college*, im in college*, i have college*, i have class*, i have office*, i have work*, i have school*, i have a class*, i work on, i work in the, i work during*, i work till, i work until, i work from, office rehta hu*, office rehta hoon*, office rehti hu*, office rehti hoon*, office rahta hu*, office rahti hu*, office rehta hai*, office rahta hai*, office rehte*, office me rehta*, office mein rehta*, office me rehti*, office mein rehti*, office me hota*, office mein hota*, office me hoti*, office mein hoti*, dukan par rehta*, dukan pe rehta*, college rehta*, college rahta*, school rehta*, school rahta*, class rehti*, class rahti*, class hoti hai*, meeting rehti*, meeting rahti*, kaam rehta*, kam rehta*, kaam rahta*, kam rahta*, ऑफिस रहता*, ऑफिस रहती*, ऑफिस रहते*, ऑफिस में रहता*, ऑफिस में रहती*, ऑफिस में होता*, ऑफिस में होती*, ऑफिस होता*, दुकान पर रहता*, दुकान पर रहती*, कॉलेज रहता*, कॉलेज होता*, स्कूल रहता*, स्कूल होता*, क्लास रहती*, क्लास होती*, मीटिंग रहती*, मीटिंग होती*, काम रहता*, ஆபீஸ் இருக்*, ஆபீஸ்ல இருப்*, ஆஃபீஸ் இருக்*, ஆஃபீஸ்ல இருப்*, ஆபிஸ் இருக்*, ஆபிஸ்ல இருப்*, காலேஜ் இருக்*, ஸ்கூல் இருக்கும்*, கிளாஸ் இருக்*, மீட்டிங் இருக்*, வேலை இருக்கும்*, எக்ஸாம் இருக்*, பரீட்சை இருக்*, office iruku*, office irukk*, office irukum*, officela irup*, office la irup*, college iruku*, college irukk*, college irukum*, class iruku*, class irukum*, meeting iruku*, meeting irukum*, exam iruku*, exam irukk*, velai irukum*, velai irukkum*, shadi hai*, function hai*, hospital me hu*, hospital me rah*, जाना है*, जाना पड़ेगा*, काम है*, मीटिंग है*, परीक्षा है*, शादी है*, अस्पताल में*, போகணும்*, போகனும்*, போக வேண்டும்*, போறேன்*, போகிறேன்*, poganum*, poganam*, poren*, porom*, கல்யாணம்*, kalyanam*,
 not in town, not in city, not in the city, not in station, not in delhi, not in mumbai, not in chennai, not in bangalore, not in pune,
-busy*, out of station, out of town, out of city, outstation*, travelling*, traveling*, not home, not at home, not be home, not be at home, not be there, not be available, not available, not there, nobody home, nobody at home, nobody will*, no one will*, no one home, no one at home, out, away, outside, on leave, in office, at office, at work,
+busy*, out of station, out of town, out of city, outstation*, travelling*, traveling*, not home, not at home, not be home, not be at home, not be there, not be available, not available, not there, nobody home, nobody at home, nobody will*, no one will*, no one home, no one at home, nobody is there, no one is there, noone is there, nobody there, no one there, out, away, outside, on leave, in office, at office, at work,
     bahar*, busy hu, nahi hu*, nahi hoon*, nahi hun*, nahi rahunga*, nahi rahungi*, nahi rahenge*, nahi milunga*, nahi milungi*, nahi honga*, nahi hoga*, nahi ho paunga*, nahi le paunga*, koi nahi hai*, koi nahi hoga*, koi nahi rahega*, koi nahi milega*, shehar se bahar*, gaon ja*, ja raha*, ja rahi*, office mein*, office me*,
     बाहर*, व्यस्त*, बिजी*, नहीं हूं*, नहीं रहूंगा*, नहीं रहूंगी*, नहीं मिलूंगा*, नहीं मिलूंगी*, नहीं होऊंगा*, नहीं रहेंगे*, कोई नहीं है*, कोई नहीं होगा*, कोई नहीं रहेगा*, कोई नहीं मिलेगा*, जा रहा*, जा रही*,
     வெளியூர்*, வெளிய*, பிஸி*, இருக்க மாட்டேன்*, இருக்கமாட்டேன்*, இருக்க மாட்டோம்*, இருக்க மாட்டாங்க*, வீட்டில் இல்லை*, வீட்ல இல்ல*, யாரும் இல்ல*, யாரும் இருக்க*, யாரும் வீட்ல*, ஊர்ல இல்ல*, ஊரில் இல்லை*, ஊருக்கு*, வேலை இருக்கு*,
@@ -139,7 +139,9 @@ CLOCK = re.compile(
     rf"(?<= )(?P<pre>half past |quarter past |quarter to |sadhe |sade |साढ़े |at |by |around |about |after |before |between |from |post (?!office)|till |until )?(?P<h>\d{{1,2}}|{_HOUR})(?:[:.](?P<m>\d\d))?(?:(?: ?- ?| to | se | and | से | முதல் | mudhal )(?:\d{{1,2}}|{_HOUR})(?:[:.]\d\d)?)?"
     r"(?P<unit> ?(?:am(?! (?:th?[ae]*[ei]+dh?t?h?[iy]|தேதி))|pm|ish|o ?clock|oclock|bje|baje|baj|bajay|बजे|बज|மணி[^ ]*|mani|manikk?u?|manik[^ ]*|hrs|kku|க்கு))?(?= )")
 # "not tomorrow", "instead of Friday": in English the "no" stands right before the day it rules out.
-NOT_NEXT = re.compile(r"(?<= )(?:not|except|excluding|instead of|rather than|other than|apart from|avoid|skip|better than)(?: (?:on|in|the|by|at|for|this))*(?= $)")
+_ANY_BUT = re.compile(r"((?<= )(?:any ?day|any ?time|anything|every ?day|any other day)) but ")
+_SAYING_SINCE = re.compile(r"(?<= )(?:(?:since|from) (?:yesterday|the )?[^ |]+ (?:i am |im |i have been |ive been |we are |i was )?(?:saying|telling|asking)|[^ |]+ (?:se|से) (?:hi |ही )?(?:(?:mai|main|me|मैं) )?(?:bol|bata|keh|kah|बोल|बता|कह)[^ |]* (?:rah|rha|rhi|रह)[^ |]*)(?= )")
+NOT_NEXT = re.compile(r"(?<= )(?:(?:any ?day|any ?time|anything|everyday|any) but|(?:cancel|postpone|call off|hold|hold off|skip)(?: (?:it|this|my|the|a|delivery|visit|booking|slot))*|not|except|excluding|instead of|rather than|other than|apart from|avoid|skip|better than)(?: (?:on|in|the|by|at|for|this|from))*(?= $)")
 # In Hindi and Tamil it belongs to what was said before: "kal nahi, parso".
 IN_PLACE_OF = re.compile(r"^.* (?:ki jagah|ke jagah|ki jagha|ke bajay|ke bajaye|ke badle|ki bajay|ki bajaye|की जगह|के बजाय|के बजाए|के बदले|பதிலா|பதிலாக|பதில்|badhila|badhilaa|badhilaga|bathila|bathilaa|bathilaga|badila)(?: (?:me|mein|pe|par|में|पर))? $")
 SAYS_NO = re.compile(r"(?:(?<= )(?:nahi|nahin|nhi|nai|नहीं|नही|illa|illai|ila|vendam|venam|இல்லை|இல்ல|வேண்டாம்|வேணாம்) )+(?:(?:yaar|yar|bhai|bhaiya|ji|na|pls|please|sir|madam|beta|anna|akka|pa|nga|यार|भाई|भैया|जी|बेटा|அண்ணா|பா|ங்க) )*$|^(?: no)+ $|^(?: no)+(?= i am saying | i said | i meant | i mean | its | it is | make it )")
@@ -155,6 +157,8 @@ _NOT_HOURS = re.compile(r" (?:flat|house|door|plot|shop|room|no|number|hno|dno|g
 WORK_HOURS = re.compile(r"(?<= )(?:office|duty|shift|work|job|college|school|ऑफिस|ड्यूटी|ஆபீஸ்|டியூட்டி)(?: (?:time|timing|timings|hours|is|hai|ka|ki|का|की|டைம்))* \d{1,2} (?:to|se|से) \d{1,2}(?= )")
 _NEXT_BEFORE = re.compile(r" (?:next|agle|agla|agli|अगले|अगला|அடுத்த|adutha) $")
 BARE_DATE = re.compile(r"(?<= )(1[3-9]|2\d|3[01])(?= )")
+_VISIT_NEXT = re.compile(r" (?:please |pls )?(?:dont|do not|no need to|never) (?:come|send|deliver|bring|let)[^ |]* ")
+_VISIT_BEFORE = re.compile(r" (?:come|send|deliver|bring|anyone|someone|rider|boy|guy|man|driver|courier|parcel|order|it) on $")
 EITHER_DATE = re.compile(r"(?<= )(1[3-9]|2\d|3[01]) (?:or|ya|या|allathu|alladhu|அல்லது) (1[3-9]|2\d|3[01])(?= )(?! (?:[a-z]*floor|cross|street|main|[a-z]* ?road)\b)")
 # "Not on 22, 23 or 24", "22, 23 ko nahi", "24/25 ko": days in a list, when the words around it say that they are days.
 _IN_LIST, _LINK = r"(?:1[3-9]|2\d|3[01])(?: ?(?:st|nd|rd|th))?", r"or|and|n|nor|ya|aur|या|और|allathu|alladhu|அல்லது|மற்றும்"
@@ -411,6 +415,8 @@ def read_when(words: Words, expecting: str = "") -> When:
         text, plain = _number_said_plainly(text, _tamil_ku(Words(words.raw).text))
     text = TYPING.sub(lambda m: " ".join("|" for _ in m.group().split()), _without_polite_no(text))
     text = _without_other_noes(_NOT_SO.sub(r"\1 |", _without_last_time(text)))
+    text = _ANY_BUT.sub(r"\1 not ", text)
+    text = _SAYING_SINCE.sub(_tildes, text)
     text = _TIME_IN_NAME.sub("~ ~", text)
     for match in OTHERWISE.finditer(text):           # "Friday, if not then Saturday": two choices, the first one counts
         if _find(text[:match.start()]) and _find(" " + text[match.end():].lstrip()):
@@ -645,6 +651,20 @@ _IF, _IS_NOT = re.compile(r" (?:if|agar|agr|अगर) $"), re.compile(r"^ (?:(?
 _COMES_BEFORE = re.compile(r" (?P<meal>(?:(?:ke|के) (?:khane|khana|khaane|lunch|bhojan|खाने|भोजन|लंच)|சாப்பா[^ ]*|sap+a+t[^ ]*) )?(?:ku |kku |க்கு )?(?:(?:se|ke|से|के) (?:pehle|pahle|phle|pehele|पहले)|முன்[^ ]*|mun+a[^ ]*)(?= )")
 
 
+_BESIDE_A_TIME = re.compile(r" (?:on|in|at|the|ko|को|ku|kku|க்கு|la|ல|please|pls|plz|never|mind|ok|okay|sorry|ji|hi|also|bhi|sir|bhai|pa) (?=(?:[^ ]+ )*$)")
+
+
+def names_only_a_time(text: str) -> bool:
+    """Is this part of a message a day or a time and nothing else?"""
+    text = f" {text.strip()} "
+    found = _find(text, True)
+    for mention in found:
+        text = text[:mention.start] + "~" * (mention.end - mention.start) + text[mention.end:]
+    while _BESIDE_A_TIME.search(text):
+        text = _BESIDE_A_TIME.sub(" ", text)
+    return bool(found) and not text.strip(" ~")
+
+
 def _judge(mention: Mention, before: str, after: str, spoken: str = "") -> None:
     """Decides what the words around a day say about it. "before" ends at the last clause break."""
     same_clause, _, next_clause = after.partition("|")
@@ -734,7 +754,7 @@ _NOT_BEFORE_IT = re.compile(r" (?:(?:ko|ke|se|ku|kku|से|के|க்கு)
 
 
 # "Don't come in the morning please": the "please" goes with the "don't".
-_POLITE_NO = re.compile(r"(?<= )(?:(?:dont|do not|never|cant|cannot|not|no need to) (?:(?:come|send|deliver|bring|dispatch|visit|ship|schedule|book|possible|ok|good|free|available)[^ ]* )?(?:(?:in|on|at|the|it|by|this|that|for|me|parcel|order) )*"
+_POLITE_NO = re.compile(r"(?<= )(?:(?:dont|do not|never|cant|cannot|not|no need to|no delivery|no visit) (?:(?:let|come|send|deliver|bring|dispatch|visit|ship|schedule|book|possible|ok|good|free|available)[^ ]* )?(?:(?:in|on|at|the|it|by|this|that|for|me|parcel|order|a|any|your|rider|driver|courier|delivery|boy|guy|man|person|anyone|anybody|someone|somebody|come) )*"
                         r"|(?:mat|nahi|mt|मत|नहीं) (?:aana|ana|aao|ao|aiye|aaiye|bhejo|bhejna|lana|lao|आना|आओ|भेजो|भेजना|लाना) |(?:வராதீங்க|அனுப்பாதீங்க|வேண்டாம்|varadheenga|varadhinga|anuppadheenga|vendam) )"
                         r"(?:[^ |~]+ ){1,2}(?P<polite>please|pls|plz|ok|okay|sir|pa|ப்ளீஸ்|प्लीज|प्लीज़)(?= (?:[|]|$))")
 
@@ -743,10 +763,14 @@ def _without_polite_no(text: str) -> str:
     return _POLITE_NO.sub(lambda m: m.group()[:m.start("polite") - m.start()] + "~" * len(m["polite"]), text)
 
 
+_WHO_BRINGS_IT = re.compile(r"(?<= )(?:delivery|courier|डिलीवरी|डिलिवरी|டெலிவரி) (?:boys?|guys?|man|men|person|people|partner|agent|executive|wal[aei]|bhaiya|anna|aal|बॉय|वाल[ाेी]|मैन|பாய[^ |]*|ஆள[^ |]*)(?= )")
+
+
 def _signals(text: str) -> list:
     """(position, "yes" or "no") for each telling word, in order."""
     found = []
     text = _LEFT_WITH.sub(lambda m: " " + "~" * (len(m.group()) - 1), text)
+    text = _WHO_BRINGS_IT.sub(lambda m: "~" * len(m.group()), text)      # the "deliver" in "delivery boy" sends nothing
     for pattern, answer in ((FINE, "yes"), (AWAY, "no"), (RULED_OUT, "no"), (_SKIP_IT, "no"), (SEND, "yes")):
         found += [(match.start(), answer) for match in pattern.finditer(text)]
         text = pattern.sub(lambda m: "~" * len(m.group()), text)
@@ -867,6 +891,8 @@ def _find(text: str, asked_when: bool = False) -> list[Mention]:
             add(match, _nearest(int(match.group(1)), None))
         elif asked_when and lead and lead[0] in _COME and re.match(r" (?:\||$)", text[match.end():]) \
                 and not re.search(r"\d", text[:match.start()].rpartition("|")[2]):      # "busy on 23, come 25", but not "door 5/23, not 22"
+            add(match, _nearest(int(match.group(1)), None))
+        elif lead == ["on"] and (_VISIT_NEXT.match(text, match.end()) or _VISIT_BEFORE.search(text[:match.start()]) and re.match(r" (?:[|~]|$|please |pls )", text[match.end():])):
             add(match, _nearest(int(match.group(1)), None))
     for match in _DATE_IN_WORDS.finditer(text):
         add(match, _nearest(DATE_WORDS[match.group(1)], None))

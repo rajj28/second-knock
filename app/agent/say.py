@@ -56,6 +56,9 @@ def _line(key: str, values: dict, language: str, parcel: Parcel, tone: str) -> s
     if values.get("date"):
         known["day"] = day_text(date.fromisoformat(values["date"]), language)
         known["when"] = when(values, language) if values.get("slot") else known["day"]
+    if values.get("wish"):
+        wish = values["wish"]
+        known["wish"] = when(wish, language) if wish.get("slot") else day_text(date.fromisoformat(wish["date"]), language)
     return text(key, language, **known)
 
 

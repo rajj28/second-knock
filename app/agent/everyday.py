@@ -202,7 +202,21 @@ NO_MONEY = phrases(r"""
 /(?:(?:இப்போ|இப்ப|இன்னைக்கு|என்கிட்ட|என்னிடம்|கையில) )*(?:பணம்|காசு|கேஷ்) (?:(?:இப்போ|இப்ப|இன்னைக்கு|இன்னும்|கொஞ்சம்|ரொம்ப|கையில) )*(?:ரெடி (?:இல்ல|இல்லை|ஆகல|ஆகலை|பண்ணல)|ரெடியா (?:இல்ல|இல்லை)|தயாரா (?:இல்ல|இல்லை)|தயாராக இல்லை|தயார் இல்லை|கம்மியா (?:இருக்கு|இருக்கே)|கம்மி|குறைவா இருக்கு|குறைவாக உள்ளது|பத்தல|பத்தாது|போதல)(?: (?:இப்போ|இப்ப|இன்னைக்கு))?/
 """)
 
+OTHER_RIDER = phrases(r"""
+/(?:(?:can|could|please|pls|you|u|will|just) )*(?:send|get|assign|give|need|want|arrange|find|have)(?: (?:me|us|a|an|some|the))* (?:another|other|different|new|better|someone else as|some other) (?:rider|driver|courier|delivery boy|delivery guy|delivery man|delivery person|delivery agent|courier boy|courier guy|agent|guy|boy|person)(?: (?:please|pls|this time|next time|to deliver|for this|for the delivery|then))*/,
+/(?:can|could|please|pls|will|is it possible to)(?: (?:the|you|u|my))* (?:rider|driver|delivery boy|delivery guy|delivery man|delivery person|delivery agent|courier boy) (?:(?:be|get) )?(?:change|changed|replaced|different)(?: (?:please|pls))?/,
+/(?:change|replace) (?:(?:the|this|that|my|your) )*(?:rider|driver|delivery boy|delivery guy|delivery man|delivery person|delivery agent|courier boy)(?: (?:please|pls|this time))*/,
+/(?:not|dont send|do not send|no) (?:(?:the|that|this) )*same (?:rider|driver|delivery boy|delivery guy|delivery man|delivery person|courier boy|guy|boy|person|man)(?: (?:again|please|pls))*/,
+/(?:koi )?(?:dusra|dusre|doosra|doosre|naya|alag|aur koi|koi aur) (?:rider|driver|delivery boy|delivery wala|delivery wale|courier wala|courier wale|courier boy|ladka|ladke|banda|bande|admi)(?! (?:le|lega|legi|lenge|lene|lelega|receive|collect|hoga|milega|rahega|ले|लेगा|लेंगे|लेने|होगा|मिलेगा))(?: (?:ko|hi|chahiye|chaiye|bhej|bhejo|bhejna|bhejiye|bhejiyega|do|dena|dijiye|please|mil|sakta|hai|kya|ke|sath|is|bar))*/,
+/(?:rider|driver|delivery boy|delivery wala|delivery wale|courier wala|courier boy)(?: ko)? (?:badlo|badal|badaliye|change)(?: (?:do|dijiye|karo|kar|kardo|kijiye|sakte|ho|hai|kya|please|dena))*/,
+/(?:कोई )?(?:दूसरा|दूसरे|नया|अलग|कोई और) (?:राइडर|ड्राइवर|डिलीवरी बॉय|डिलीवरी वाला|डिलीवरी वाले|कूरियर वाला|कूरियर वाले|लड़का|लड़के|लडका|लडके|आदमी)(?! (?:le|lega|legi|lenge|lene|lelega|receive|collect|hoga|milega|rahega|ले|लेगा|लेंगे|लेने|होगा|मिलेगा))(?: (?:को|ही|चाहिए|भेज|भेजो|भेजना|भेजिए|भेजिएगा|दो|दीजिए|प्लीज))*/,
+/(?:राइडर|ड्राइवर|डिलीवरी बॉय|डिलीवरी वाला|डिलीवरी वाले)(?: को)? (?:बदलो|बदल|बदलिए|चेंज)(?: (?:दो|दीजिए|करो|कर|कीजिए|सकते|हो|हैं|क्या))*/,
+/(?:vera|vere|veru|pudhu|puthu) (?:rider|driver|delivery boy|delivery aal|delivery al|courier boy|courier aal|aal|al|aala|ala|paiyan)(?: (?:a|ah|anupp|anupunga|anuppunga|anupuga|venum|vendum|kudunga|please))*/,
+/(?:வேற|வேறு|புது) (?:ரைடர்|ரைடரை|டிரைவர்|டெலிவரி பாய்|டெலிவரி ஆள்|கூரியர் பாய்|ஆள்|ஆளை|ஆளு|பையன்|பையனை)(?: (?:அனுப்புங்க|அனுப்புங்கள்|அனுப்பு|வேணும்|வேண்டும்|குடுங்க|ப்ளீஸ்))*/,
+/(?:rider|driver|delivery boy|ரைடர்|ரைடரை|டெலிவரி பாய்|டெலிவரி பாயை)(?: (?:a|ah))? (?:mathunga|maathunga|mathu|maathu|mathuveengala|மாத்துங்க|மாற்றுங்கள்|மாத்த|மாத்து)[^ ]*/
+""")
+
 # (name of the question, the ways to ask it), in the order they are tried
-QUESTIONS = (("why", WHAT_IS_WRONG), ("no_money", NO_MONEY), ("next_time", NOT_HOME), ("no_reply", DO_NOTHING), ("pickup", PICKUP), ("new_phone", NEW_PHONE), ("slots", SLOTS), ("returned", RETURNED), ("fixed", FIXED),
+QUESTIONS = (("other_rider", OTHER_RIDER), ("why", WHAT_IS_WRONG), ("no_money", NO_MONEY), ("next_time", NOT_HOME), ("no_reply", DO_NOTHING), ("pickup", PICKUP), ("new_phone", NEW_PHONE), ("slots", SLOTS), ("returned", RETURNED), ("fixed", FIXED),
              ("change_later", CHANGE_LATER), ("courier", COURIER), ("reminder", REMINDER), ("which_address", ADDRESS_THERE), ("amount", MORE_TO_PAY),
              ("tracking", TRACKING), ("other", OTHER))

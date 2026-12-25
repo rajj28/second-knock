@@ -61,14 +61,14 @@ ASKS = {
 # What the rules saw stays, even if the AI does not mention it: a complaint must not get lost, and some have no word above.
 KEPT = {"address", "old_address", "not_quite", "pincode", "address_ok", "no_landmark", "other_parcel", "discount", "wrong_number", "received", "exchange", "only_day", "none_works",
         "send_link", "missing", "extra_money", "rude", "collect", "bereaved", "upset", "not_then", "all_day", "no_bell", "in_person", "language", "other_language", "earlier", "day_later", "last_day", "soonest", "change", "forget_it",
-        "not_yet", "no_visit", "cancel_visit", "drop_notes", "ring", "nobody_else", "repeat", "unfinished", "date_first", "complaint", "keep", "go_ahead", "weekday_today", "home_no", "bare_no", "refund"}
+        "not_yet", "not_that", "else_return", "that_address", "no_visit", "cancel_visit", "drop_notes", "ring", "nobody_else", "repeat", "unfinished", "date_first", "complaint", "keep", "go_ahead", "weekday_today", "home_no", "bare_no", "refund"}
 QUESTIONS = {
     "item": "what is in the parcel", "amount": "how much they have to pay", "when": "when it will come", "hour": "at what exact time the courier comes", "why": "why it was not delivered",
     "who": "who we are, or whether this is a fraud", "open_box": "may they open it before paying", "where": "where the parcel is now",
     "paid": "they have paid already", "cash": "whether cash on delivery is still fine", "how_pay": "how they can pay", "trust": "they doubt that we are real, or fear a scam", "wrong_amount": "they say the amount is wrong", "explain": "they do not understand our message", "change": "whether the rider has change for a big note", "rider": "who the rider is, or the rider's number",
     "nothing_more": "whether they have to do anything else", "split": "whether they can pay in parts",
     "leave_out": "they ask us to leave the parcel at the door, with nobody there", "how_got": "how we got their number or address", "next_time": "what happens if they miss the parcel again", "which_address": "which address we have", "location": "they want to send or sent a map location",
-    "no_reply": "what happens if they do not answer", "pickup": "may they collect the parcel themselves", "new_phone": "can we change the phone number",
+    "no_reply": "what happens if they do not answer", "other_rider": "they want a different rider", "pickup": "may they collect the parcel themselves", "new_phone": "can we change the phone number",
     "returned": "has the parcel gone back already", "slots": "which times of the day there are", "fixed": "is a day booked already", "change_later": "can they change the day after it is booked",
     "courier": "which courier company brings it", "reminder": "will we remind them", "tracking": "the tracking number or link", "no_money": "they say the cash is not ready, or not enough",
     "other": "any other question about this delivery"}

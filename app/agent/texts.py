@@ -246,6 +246,15 @@ TEXTS = {
         "Aapki delivery book hai: {when}. Aapki baat humne apni team ko de di hai. Woh aapko yahin likhenge.",
         "आपकी डिलीवरी बुक है: {when}। आपकी बात हमने अपनी टीम को दे दी है। वे आपको यहीं लिखेंगे।",
         "உங்கள் டெலிவரி பதிவாகியுள்ளது: {when}. உங்கள் வேண்டுகோளை எங்கள் குழுவிடம் கொடுத்துள்ளோம். அவர்கள் உங்களுக்கு இங்கேயே எழுதுவார்கள்."),
+    "change_noted": (
+        "Your delivery is still booked: {when}. You asked for: {wish}. Only a person can move a booked delivery, so we have "
+        "passed this on. They will write to you here.",
+        "Aapki delivery abhi bhi book hai: {when}. Aapne kaha: {wish}. Booked delivery ko sirf ek person badal sakta hai, "
+        "isliye humne yeh aage de diya hai. Woh aapko yahin likhenge.",
+        "आपकी डिलीवरी अभी भी बुक है: {when}। आपने कहा: {wish}। बुक हो चुकी डिलीवरी को सिर्फ़ एक व्यक्ति बदल सकता है, "
+        "इसलिए हमने यह आगे दे दिया है। वे आपको यहीं लिखेंगे।",
+        "உங்கள் டெலிவரி இன்னும் பதிவில் உள்ளது: {when}. நீங்கள் கேட்டது: {wish}. பதிவான டெலிவரியை ஒருவரால் மட்டுமே மாற்ற "
+        "முடியும், அதனால் இதை எங்கள் குழுவிடம் ஒப்படைத்துள்ளோம். அவர்கள் உங்களுக்கு இங்கேயே எழுதுவார்கள்."),
     "change_booked": (
         "Your delivery is booked: {when}. Only a person can move a booked delivery, so we have passed this on. "
         "They will write to you here.",
@@ -472,6 +481,11 @@ TEXTS = {
         "Hum sirf din ka hissa book kar sakte hain, exact time nahi.",
         "हम सिर्फ़ दिन का हिस्सा बुक कर सकते हैं, ठीक समय नहीं।",
         "நாளின் ஒரு பகுதியை மட்டுமே பதிவு செய்ய முடியும், சரியான நேரத்தை அல்ல."),
+    "answer_other_rider": (
+        "The courier company decides who brings it, so we can't promise another rider. If there was a problem with the rider, tell us here and a person will look into it.",
+        "Kaun aayega, yeh courier company tay karti hai, isliye dusre rider ka vaada nahi kar sakte. Rider se koi dikkat hui ho to yahin likhein, ek person dekhega.",
+        "कौन आएगा, यह कूरियर कंपनी तय करती है, इसलिए दूसरे राइडर का वादा नहीं कर सकते। राइडर से कोई परेशानी हुई हो तो यहीं लिखिए, एक व्यक्ति देखेगा।",
+        "யார் வருவார் என்பதை கூரியர் நிறுவனம் முடிவு செய்யும், அதனால் வேறு ரைடரை உறுதி சொல்ல முடியாது. ரைடரால் பிரச்சனை இருந்தால் இங்கே எழுதுங்கள், ஒருவர் பார்ப்பார்."),
     "answer_rider": (
         "We don't have the rider's name or number here.", "Rider ka naam ya number hamare paas nahi hai.",
         "राइडर का नाम या नंबर हमारे पास नहीं है।", "ரைடரின் பெயரோ எண்ணோ எங்களிடம் இல்லை."),
