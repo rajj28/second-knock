@@ -73,7 +73,7 @@ Kept-open connections; reads are retried with growing, random waits and obey `Re
 ## The customer who does not answer
 45 minutes → one reminder → 45 minutes → one call → the desk. The times are set per brand. No reminder, call or first message between 9 PM and 8 AM. Before each of them we read the parcel: if the customer told the call centre to stop, or a person already settled it, nothing goes out. If the TMS does not answer, we wait. The call in the browser is read by the browser's own voice, or, with a Sarvam key, from recordings: each line is recorded once, kept next to the database, and the lines that may follow a key press are ready before it is pressed. Sarvam gets the brand name and the offered days, never a name, number or address. The call reads out two slots: 1 or 2 books, 3 asks for a person, 9 is STOP. **In this demo the call rings in the browser**; the Twilio code for real calls is in `voice/twilio.py`, needs an account, and has only been tested against Twilio's published signature example.
 
-## Data
+## Data model
 | Table | What it holds |
 |---|---|
 | `tenant` | One per TMS key: ours, and one per tester |
@@ -92,7 +92,7 @@ Kept-open connections; reads are retried with growing, random waits and obey `Re
 - The CSV download holds no names, phones or addresses.
 - STOP never depends on the AI. Word rules look for it in every message, before anything else, with about 150 tested ways to say it. The AI can only find one more that the rules missed; it can never overrule one. A STOP stops the messages and nothing else: "I want nothing, stop" sends no parcel back, "send it back and stop" does both, except from somebody who says it is not their parcel: they are only opted out. After it: one confirmation, then silence, for that phone number on all its parcels. If they write again, even START, a person sees it; the TMS has no way to undo an opt-out.
 
-## Why it is built this way
+## Trade-offs: why it is built this way
 | Choice | Instead of | Because |
 |---|---|---|
 | Plain Python for the steps | LangChain, LangGraph | They offer saved state, steps, retries and human takeover. We have these in a table, a function and the writer, and exactly-once writes would still be our job. The AI has one task here: read a message |

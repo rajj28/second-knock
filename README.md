@@ -15,6 +15,15 @@ Built for Dellivery's failed-delivery (NDR) desk: AccioJob India AI Open, Round 
 
 Most conversations on the live desk come from *simulated customers*, who answer with lines from the 300 sample chats. They show that the system runs, not how real people behave, and the console says so.
 
+## Test logins
+| Page | How to get in |
+|---|---|
+| [Customer page](https://second-knock.fly.dev) | No login |
+| [Delivery desk](https://second-knock.fly.dev/desk) | Press **Open the demo desk**, or type any name and the passcode `second-knock` |
+| Test hooks | No login. They take your own TMS sandbox key |
+
+All parcels and customers there are made up.
+
 ## Test hooks
 ```bash
 curl -X POST $URL/api/eval/conversations -H 'content-type: application/json' \
@@ -29,7 +38,7 @@ The answer comes after the write to the TMS is settled. If the TMS stays silent 
 
 The hooks exist only with `EVAL_HOOKS=1`. They work with the tester's own TMS key, at any hour, with the standard brand settings, and ignore pilot and quiet hours.
 
-## Status
+## Feature status
 | Asked for | State | Where | Proof |
 |---|---|---|---|
 | M1 Discovery note | done | [docs/discovery.md](docs/discovery.md) | two pages |
@@ -102,13 +111,13 @@ So reading the parcel does most of the work. The key alone fails when the TMS fo
 
 **Cost per rescued parcel:** about ₹3 to ₹6. ₹5.80 if 20% of the customers reply, ₹4.50 if 35% do, ₹2.60 if 60% do. This covers messages at the WhatsApp price and calls at a Twilio price. Reading a message with the AI adds about ₹0.05. How many people reply and pick up is a guess, to be measured in week 1.
 
-## Run it
+## Setup
 You need Python 3.11, Node 22 and a TMS sandbox key. On Windows, use Git Bash or WSL for these commands.
 ```bash
 python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 (cd console && npm ci && npm run build)
-cp .env.example .env                              # fill in TMS_API_KEY
+cp .env.example .env                              # fill in TMS_API_KEY; every setting is explained in the file
 set -a && . ./.env && set +a
 python -m app.main                                # http://localhost:8000
 ```
@@ -120,5 +129,8 @@ python -m evals.live https://second-knock.fly.dev  # ten customers over the live
 docker build -t second-knock . && docker run --env-file .env -p 8000:8000 second-knock
 ```
 
+## AI usage log
+Claude Code wrote most of the code and texts. I chose the track, the scope and the order of work, and I answer for every line. In the product, an AI only reads messages and translates for the desk; plain code decides and writes. The full log, with every place where AI was wrong and how we noticed: [docs/ai-log.md](docs/ai-log.md).
+
 ## More
-[ARCHITECTURE.md](ARCHITECTURE.md): how it works and why · [docs/runbook.md](docs/runbook.md): when something breaks · [docs/client-note.md](docs/client-note.md): one page for Ritu's team · [docs/ai-log.md](docs/ai-log.md): where AI helped and where it was wrong
+[ARCHITECTURE.md](ARCHITECTURE.md): how it works and why · [docs/runbook.md](docs/runbook.md): when something breaks · [docs/client-note.md](docs/client-note.md): one page for Ritu's team
