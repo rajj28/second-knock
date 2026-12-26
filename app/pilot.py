@@ -49,9 +49,10 @@ RULES = [
 ]
 
 
-def stop_rules(db) -> list[dict]:
+def stop_rules(db, everything: list | None = None) -> list[dict]:
     """Each rule with its value over the last 7 days. Chats from the test page cannot stop the pilot."""
-    parcels = [p for p in load_parcels(db, clock.now() - timedelta(days=7)) if p.ndr.source != "try"]
+    since = clock.now() - timedelta(days=7)
+    parcels = [p for p in everything or load_parcels(db, since) if p.ndr.source != "try" and p.ndr.first_seen_at >= since]
     enough = sum(p.contacted for p in parcels) >= MIN_PARCELS
     rows = []
     for name, limit, measure, is_rate in RULES:
@@ -60,9 +61,9 @@ def stop_rules(db) -> list[dict]:
     return rows
 
 
-def targets(db) -> list[dict]:
+def targets(db, everything: list | None = None) -> list[dict]:
     """What the client asked for in four weeks. met is None while the number cannot be judged, and note says why."""
-    parcels = [p for p in load_parcels(db) if p.ndr.source != "try"]
+    parcels = [p for p in everything or load_parcels(db) if p.ndr.source != "try"]
     rescued = [p for p in parcels if p.rescued]
     today = clock.today().isoformat()
     past = [p for p in rescued if p.confirmed("reattempt")[-1].payload["date"] < today]
@@ -107,7 +108,8 @@ def paused() -> bool:
 
 def report(db) -> dict:
     """Agent against control for each brand. Every new failure of a side counts, contacted or not. The test page is no pilot customer."""
-    parcels = new_failures(db, [p for p in load_parcels(db) if p.ndr.source != "try"])
+    everything = load_parcels(db)
+    parcels = new_failures(db, [p for p in everything if p.ndr.source != "try"])
     rollout = {brand.name: brand.rollout_percent for brand in db.scalars(select(Brand))}
     brands = []
     for name in sorted({p.ndr.brand for p in parcels} | set(rollout)):
@@ -119,7 +121,7 @@ def report(db) -> dict:
                           "rescued": sum(bool(p.confirmed("reattempt")) and not p.returned for p in group),
                           "returned": sum(p.returned for p in group)}
         brands.append({"brand": name, "rollout_percent": rollout.get(name, 100), **sides})
-    rules = stop_rules(db)
-    return {"brands": brands, "stop_rules": rules, "targets": targets(db),
+    rules = stop_rules(db, everything)
+    return {"brands": brands, "stop_rules": rules, "targets": targets(db, everything),
             "paused": _paused_by_person(db) or not all(rule["ok"] for rule in rules),
             "note": "Only failures since the agent was switched on are counted, without chats from the test page. Control outcomes show only when they are recorded here."}

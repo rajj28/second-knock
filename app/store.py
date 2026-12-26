@@ -3,6 +3,8 @@
 Rule for all callers: never keep a session open while talking to the network.
 """
 import hashlib
+import sqlite3
+import threading
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -204,6 +206,8 @@ class SavedCase(Base):
 
 
 _make_session = sessionmaker(expire_on_commit=False)
+_watch: dict = {"opened": 0, "connection": None}
+_watch_lock = threading.Lock()
 
 
 def open_db(path: str = settings.db_path, scratch: bool = False) -> None:
@@ -222,10 +226,29 @@ def open_db(path: str = settings.db_path, scratch: bool = False) -> None:
 
     Base.metadata.create_all(engine)
     _make_session.configure(bind=engine)
+    _watch_file(path)
+
+
+def _watch_file(path: str | None) -> None:
+    with _watch_lock:
+        if _watch["connection"]:
+            _watch["connection"].close()
+        _watch["opened"] += 1
+        _watch["connection"] = sqlite3.connect(path, check_same_thread=False) if path and path != ":memory:" else None
+
+
+def version() -> tuple[int, int]:
+    """Another value as soon as anybody has saved anything. SQLite tells this to a connection that never writes itself."""
+    with _watch_lock:
+        if not _watch["connection"]:
+            _watch["opened"] += 1               # nothing to ask, so nothing counts as unchanged
+            return _watch["opened"], 0
+        return _watch["opened"], _watch["connection"].execute("PRAGMA data_version").fetchone()[0]
 
 
 def close_db() -> None:
     """Let go of the file, so that a scratch database can be deleted on Windows too."""
+    _watch_file(None)
     if engine := _make_session.kw.get("bind"):
         engine.dispose()
 

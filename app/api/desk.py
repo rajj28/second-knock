@@ -19,6 +19,7 @@ from app.agent.types import LANGUAGES
 from app.api.shapes import clean, entry, iso, our_entries, write_json
 from app.auth import require_desk
 from app.config import settings
+from app.kept import kept
 from app.limits import Limit
 from app.metrics import Parcel, costs, failed_at, load_parcels, metrics
 from app.store import Brand, Conversation, Ndr, SavedCase, TmsWrite, log_event
@@ -117,21 +118,26 @@ class Filters(BaseModel):
     q: str = ""
 
 
-def _found(filters: Filters) -> tuple[list[tuple[str, dict]], list[str]]:
-    """The parcels that match, the latest first, each with the view it belongs to. And all brand names."""
+@kept(20)
+def _everything() -> list[tuple[str, dict]]:
+    """All parcels, the latest first, each with the view it belongs to. Every open page asks for this every few seconds."""
     with store.session() as db:
-        everything = load_parcels(db)
+        return [(p.view, _row(p)) for p in sorted(load_parcels(db), key=_activity, reverse=True)]
+
+
+def _found(filters: Filters) -> tuple[list[tuple[str, dict]], list[str]]:
+    """The parcels that match, in the same order. And all brand names."""
+    everything = _everything()
     needle = filters.q.strip().lower()
     found = []
-    for p in sorted(everything, key=_activity, reverse=True):
-        row = _row(p)
+    for view, row in everything:
         wanted = (("reason", filters.reason), ("brand", filters.brand), ("language", filters.language))
         if any(value and row[key] != value for key, value in wanted):
             continue
         if needle and not any(needle in row[key].lower() for key in ("awb", "customer", "city")):
             continue
-        found.append((p.view, row))
-    return found, sorted({p.ndr.brand for p in everything})
+        found.append((view, row))
+    return found, sorted({row["brand"] for _, row in everything})
 
 
 def _in_view(found: list[tuple[str, dict]], view: str) -> list[dict]:
@@ -364,6 +370,11 @@ def replay(conversation_id: str):
 
 @router.get("/metrics")
 def get_metrics(days: int = Query(7, ge=1, le=90)):
+    return _metrics_json(days)
+
+
+@kept(20)
+def _metrics_json(days: int) -> dict:
     with store.session() as db:
         return metrics(db, days)
 
@@ -396,6 +407,7 @@ def save_brand(name: str, rules: BrandRules, person: str = Depends(require_desk)
 
 
 @router.get("/pilot")
+@kept(20)
 def get_pilot():
     with store.session() as db:
         return _pilot_json(db)

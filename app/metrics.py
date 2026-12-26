@@ -36,6 +36,7 @@ from app.store import Call, Conversation, Event, Message, ModelCall, Ndr, TmsWri
 MESSAGE_INR = 0.115
 CALL_MINUTE_INR = 4.6
 COMPLAINTS = ("MISSING_PARCEL", "EXTRA_MONEY", "RUDE_RIDER", "TOLD_TO_COLLECT", "COMPLAINT")
+COUNTED = ("OPTED_OUT", "SENT_TO_DESK", "NOBODY_CAME", "WRITE_UNCLEAR", *COMPLAINTS)     # the events that lists and numbers look at
 
 
 @dataclass
@@ -55,6 +56,7 @@ class Parcel:
         return [w for w in self.writes if w.kind == kind and w.status == "confirmed"]
 
     def has_event(self, kind: str) -> bool:
+        assert kind in COUNTED, kind
         return any(e.kind == kind for e in self.events)
 
     @property
@@ -100,6 +102,7 @@ class Parcel:
 
 
 def load_parcels(db, since=None, ndr_id=None) -> list[Parcel]:
+    """One parcel comes with all its events. Many come with one of each kind that is counted: an outage writes thousands."""
     query = select(Ndr).where(Ndr.source != "eval")
     if ndr_id:
         query = query.where(Ndr.id == ndr_id)
@@ -122,7 +125,12 @@ def load_parcels(db, since=None, ndr_id=None) -> list[Parcel]:
             parcels[row.ndr_id].writes.append(row)
     by_awb = {(p.ndr.tenant_id, p.ndr.awb): p for p in parcels.values()}
     awbs = [awb for _, awb in by_awb]
-    for row in db.scalars(select(Event).where(Event.awb.in_(awbs)).order_by(Event.id)):
+    events = select(Event).where(Event.awb.in_(awbs)).order_by(Event.id)
+    if not ndr_id:
+        events = events.where(Event.id.in_(
+            select(func.min(Event.id)).where(Event.kind.in_(COUNTED))
+            .group_by(Event.tenant_id, Event.awb, Event.conversation_id, Event.kind, func.json_extract(Event.detail, "$.kind"))))
+    for row in db.scalars(events):
         parcel = by_conversation.get(row.conversation_id) or by_awb.get((row.tenant_id, row.awb))
         if parcel and row.conversation_id not in evals:
             parcel.events.append(row)
