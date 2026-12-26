@@ -212,14 +212,14 @@ def ring(chat, phone="98765 43210", consent=True):
 
 
 def test_ring_me_is_off_without_twilio():
-    assert client.get("/api/voice/status").json() == {"real_calls": False}
+    assert client.get("/api/voice/status").json() == {"real_calls": False, "test_phones_only": False}
     reply = ring("x")
     assert reply.status_code == 409 and "browser" in reply.json()["detail"]
 
 
 def test_ring_me_needs_consent_and_an_indian_mobile(fake_clock, twilio_on):
     chat = make_chat()
-    assert client.get("/api/voice/status").json() == {"real_calls": True}
+    assert client.get("/api/voice/status").json() == {"real_calls": True, "test_phones_only": False}
     assert ring(chat, consent=False).status_code == 400
     for bad in ("12345", "5876543210", "+1 415 867 5309", "98765432100"):
         assert ring(chat, bad).status_code == 400
@@ -363,3 +363,20 @@ def test_the_opening_is_recorded_while_the_phone_rings(fake_clock, sarvam_on, ch
 def test_tamil_keys_are_words_that_sound_right():
     lines = " ".join(line["text"] for line in script.menu([{"date": "2026-12-22", "slot": "morning"}, {"date": "2026-12-22", "slot": "evening"}], "ta"))
     assert "ஒன்றை" in lines and "இரண்டை" in lines and "மூன்றை" in lines and "ஒன்பதை" in lines and " ஐ " not in lines
+
+
+def test_a_trial_line_rings_only_our_own_phones_and_those_without_the_hourly_limit(fake_clock, twilio_on, monkeypatch):
+    monkeypatch.setattr(voice, "settings", dataclasses.replace(voice.settings, twilio_only_to="+919876543210 +919000000001"))
+    assert client.get("/api/voice/status").json() == {"real_calls": True, "test_phones_only": True}
+    chat = make_chat()
+    other = ring(chat, "9111111111")
+    assert other.status_code == 409 and "trial" in other.json()["detail"]
+    assert ring(chat).status_code == 200 and ring(chat).status_code == 200
+    assert twilio_on == ["+919876543210"] * 2
+
+
+def test_the_real_phone_plays_our_recording_and_reads_the_line_when_there_is_none(twilio_on):
+    with_and_without = [{"lang": "hi-IN", "text": "a", "audio": "/api/voice/recordings/x.mp3"}, {"lang": "ta-IN", "text": "b & c", "audio": ""}]
+    said = twilio.twiml("c1", with_and_without, ended=True)
+    xml.dom.minidom.parseString(said)
+    assert "<Play>https://demo.example/api/voice/recordings/x.mp3</Play><Say voice=" in said and "b &amp; c</Say><Hangup/>" in said

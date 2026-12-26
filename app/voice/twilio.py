@@ -46,18 +46,20 @@ def place_call(call_id: str, phone: str, *, transport=None) -> str:
     return reply.json()["sid"]
 
 
-def _say(lines: list[dict]) -> str:
-    return "".join(f"<Say voice={quoteattr(VOICES[line['lang']])} language={quoteattr(line['lang'])}>"
-                   f"{escape(line['text'])}</Say>" for line in lines)
+def _speak(lines: list[dict]) -> str:
+    """Our own recording of the line, the same voice as in the browser. Without one Twilio reads the line itself."""
+    return "".join(f"<Play>{escape(settings.public_url.rstrip('/') + line['audio'])}</Play>" if line.get("audio") else
+                   f"<Say voice={quoteattr(VOICES[line['lang']])} language={quoteattr(line['lang'])}>{escape(line['text'])}</Say>"
+                   for line in lines)
 
 
 def twiml(call_id: str, lines: list[dict], ended: bool) -> str:
     if ended:
-        body = _say(lines) + "<Hangup/>"
+        body = _speak(lines) + "<Hangup/>"
     else:
         # actionOnEmptyResult: silence must reach us too, so the menu can be repeated once.
         body = (f'<Gather input="dtmf" numDigits="1" timeout="{KEY_WAIT_SECONDS}" method="POST" '
-                f'actionOnEmptyResult="true" action={quoteattr(webhook_url(call_id, "key"))}>{_say(lines)}</Gather>')
+                f'actionOnEmptyResult="true" action={quoteattr(webhook_url(call_id, "key"))}>{_speak(lines)}</Gather>')
     return f'<?xml version="1.0" encoding="UTF-8"?><Response>{body}</Response>'
 
 

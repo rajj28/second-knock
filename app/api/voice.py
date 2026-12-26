@@ -4,6 +4,7 @@ import hmac
 import re
 import threading
 from datetime import timedelta
+from pathlib import PurePosixPath
 from urllib.parse import parse_qsl
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -18,6 +19,7 @@ from app.voice import flow, sarvam, script, twilio
 router = APIRouter(prefix="/api/voice")
 CALLS_PER_DAY = 10
 ONE_PER_NUMBER = timedelta(hours=1)
+OVER = {"lines": [], "ended": True}
 _caps_lock = threading.Lock()  # two requests at once must not both slip under a limit
 
 
@@ -33,7 +35,7 @@ class RingMe(BaseModel):
 
 @router.get("/status")
 def status() -> dict:
-    return {"real_calls": twilio.configured()}
+    return {"real_calls": twilio.configured(), "test_phones_only": bool(settings.twilio_only_to)}
 
 
 def _voiced(reply: dict) -> dict:
@@ -97,7 +99,8 @@ def _reserve_call(conversation_id: str, phone: str) -> str:
         query = select(store.Call).where(store.Call.carrier == "twilio",
                                          store.Call.created_at > clock.now() - timedelta(days=1))
         recent = list(db.scalars(query))
-        if any(c.offer.get("who") == who and clock.now() - c.created_at < ONE_PER_NUMBER for c in recent):
+        ours = phone in settings.twilio_only_to.split()
+        if not ours and any(c.offer.get("who") == who and clock.now() - c.created_at < ONE_PER_NUMBER for c in recent):
             raise HTTPException(429, "We already called this number. Please try again in an hour.")
         if len(recent) >= CALLS_PER_DAY:
             raise HTTPException(429, "The real calls for today are used up. Use the call in your browser.")
@@ -109,8 +112,10 @@ def _reserve_call(conversation_id: str, phone: str) -> str:
         db.add(call)
         chat.called_at = chat.called_at or clock.now()
         store.log_event(db, chat.tenant_id, chat.awb, "CALL_STARTED", chat.id, carrier="twilio")
+        brand_name, language = ndr.brand, chat.language
     for call_id in browser_calls:  # one phone rings at a time
         flow.hang_up(call_id)
+    flow.record_ahead(brand_name, language)
     return call.id
 
 
@@ -123,6 +128,8 @@ def ring_me(body: RingMe) -> dict:
     phone = indian_mobile(body.phone)
     if not phone:
         raise HTTPException(400, "Please enter a 10 digit Indian mobile number.")
+    if settings.twilio_only_to and phone not in settings.twilio_only_to.split():
+        raise HTTPException(409, "Our phone line is a trial, so it rings only our own test phone. Use the call in your browser.")
     call_id = _reserve_call(body.conversation_id, phone)
     try:
         provider_id = twilio.place_call(call_id, phone)
@@ -146,26 +153,28 @@ async def signed_form(request: Request) -> dict:
     return dict(pairs)
 
 
-def _xml(body: str) -> Response:
-    return Response(body, media_type="application/xml")
+def _xml(call_id: str, reply: dict) -> Response:
+    """The lines in our recorded voice. One that is not ready is read by Twilio: it does not wait for an answer for long."""
+    lines = sarvam.voiced(reply["lines"])
+    sarvam.voiced(reply.get("may_follow", []))
+    ready = [line if sarvam.recording(PurePosixPath(line.get("audio") or "").stem, wait=1) else {**line, "audio": ""} for line in lines]
+    return Response(twilio.twiml(call_id, ready, reply.get("ended", False)), media_type="application/xml")
 
 
 @router.post("/twilio/{call_id}/menu")
 def twilio_menu(call_id: str, form: dict = Depends(signed_form)) -> Response:
     try:
-        reply = flow.answer(call_id)
+        return _xml(call_id, flow.answer(call_id))
     except flow.CallOver:
-        return _xml(twilio.twiml(call_id, [], ended=True))
-    return _xml(twilio.twiml(call_id, reply["lines"], ended=False))
+        return _xml(call_id, OVER)
 
 
 @router.post("/twilio/{call_id}/key")
 def twilio_key(call_id: str, form: dict = Depends(signed_form)) -> Response:
     try:
-        reply = flow.press(call_id, form.get("Digits", ""))
+        return _xml(call_id, flow.press(call_id, form.get("Digits", "")))
     except flow.CallOver:
-        return _xml(twilio.twiml(call_id, [], ended=True))
-    return _xml(twilio.twiml(call_id, reply["lines"], reply["ended"]))
+        return _xml(call_id, OVER)
 
 
 @router.post("/twilio/{call_id}/status")

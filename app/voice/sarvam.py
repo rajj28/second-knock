@@ -40,7 +40,7 @@ def voiced(lines: list[dict]) -> list[dict]:
     return [{**line, "audio": f"/api/voice/recordings/{_start(line)}.mp3"} for line in lines]
 
 
-def recording(name: str) -> Path | None:
+def recording(name: str, wait: float = SECONDS) -> Path | None:
     """The file, after waiting for one that is being made. None if there is none: only our own lines are ever recorded."""
     if not re.fullmatch(r"[0-9a-f]{32}", name):
         return None
@@ -48,7 +48,7 @@ def recording(name: str) -> Path | None:
         job = _making.get(name)
     if job:
         try:
-            job.result(timeout=SECONDS)
+            job.result(timeout=wait)
         except TimeoutError:
             return None
     file = _file(name)

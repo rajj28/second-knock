@@ -48,6 +48,8 @@ class Settings:
     twilio_account_sid: str = os.getenv("TWILIO_ACCOUNT_SID", "")
     twilio_auth_token: str = os.getenv("TWILIO_AUTH_TOKEN", "")
     twilio_from: str = os.getenv("TWILIO_FROM", "")
+    # Our own test phones, "+91…", with spaces between them. If this is set, no other number is ever rung.
+    twilio_only_to: str = os.getenv("TWILIO_ONLY_TO", "")
 
     @property
     def channel(self) -> str:

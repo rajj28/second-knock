@@ -121,7 +121,7 @@ function Live({ id, steps, reason, language, phone }: LiveProps) {
   const [callId, setCallId] = useState('')
   const [left, setLeft] = useState(steps)      // what the example still has to say
   const list = useRef<HTMLDivElement>(null)
-  const realCalls = usePoll<{ real_calls: boolean }>('/api/voice/status').data?.real_calls
+  const phoneLine = usePoll<{ real_calls: boolean; test_phones_only: boolean }>('/api/voice/status').data
   const data = chat.data
   const call = data?.call
   const ringing = call?.carrier === 'browser' && ['ringing', 'answered'].includes(call.status) ? call.id : ''
@@ -223,7 +223,7 @@ function Live({ id, steps, reason, language, phone }: LiveProps) {
         </div>
         {data && !coming && data.status === 'waiting' && !data.human && <button onClick={skip} disabled={!!pending || !!callId}>Customer does not reply: skip the wait</button>}
         <p className="note" role="status">{note === NEXT.call && call?.status !== 'ringing' ? '' : note}</p>
-        {realCalls && data?.status === 'waiting' && !data.human && <RingMe id={id!} onCalled={() => setCallId('')} />}
+        {phoneLine?.real_calls && data?.status === 'waiting' && !data.human && <RingMe id={id!} oursOnly={phoneLine.test_phones_only} onCalled={() => setCallId('')} />}
         {error && <Problem error={error} />}
       </section>
       <section className="behind" aria-labelledby="behind-title">
@@ -264,7 +264,7 @@ function Live({ id, steps, reason, language, phone }: LiveProps) {
 }
 
 // Shown only when the server can place real calls.
-function RingMe({ id, onCalled }: { id: string; onCalled: () => void }) {
+function RingMe({ id, oursOnly, onCalled }: { id: string; oursOnly: boolean; onCalled: () => void }) {
   const [phone, setPhone] = useState('')
   const [consent, setConsent] = useState(false)
   const [sent, setSent] = useState(false)
@@ -288,6 +288,7 @@ function RingMe({ id, onCalled }: { id: string; onCalled: () => void }) {
       <label>Or get the call on your own phone<input type="tel" required placeholder="10 digit mobile number" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
       <label className="check"><input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />I agree to one automated call on this number</label>
       <button>Ring my phone</button>
+      {oursOnly && <p className="muted">This phone line is a trial. It rings only our own test phone, so please use the call in your browser.</p>}
       {sent && <p role="status">Calling your phone now.</p>}
       {error && <Problem error={error} />}
     </form>
