@@ -349,3 +349,11 @@ The 300 sample chats, while three in ten TMS requests fail, each time with one p
 
 We had expected the key to do most of the work. It is the reading. The key alone fails only when the TMS forgets keys. Our test TMS does
 that on purpose; we have not seen the sandbox do it.
+
+## A real outage (26 December)
+From about 8 AM to 5 PM the contest's sandbox answered every change with an error (500), while reading still worked. We had not planned this test.
+
+- Six changes from chats on the live link waited. They were tried again all day, one of them 1,064 times, always with the same key and after reading the parcel.
+- At 5:01 PM the sandbox took changes again. All six were confirmed within about a minute, and the customers got the message. Booked twice: 0.
+- It also showed a mistake of ours: every try added two lines to the parcel's timeline, and each counted as a "lost answer recovered" on the Results page (4,726 instead of 10). Now an outage is logged once for each change, and a lost answer counts once, when the change is confirmed.
+- After that, `python -m evals.live` on the live link: 10 of 10.

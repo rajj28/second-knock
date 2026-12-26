@@ -84,6 +84,9 @@ A chat counts only if the TMS holds the right thing at the end, and nothing else
 
 These are the word rules alone, unless the row says otherwise. On the live link Gemma 4 (hosted by Sarvam, with Gemini 3.5 Flash-Lite as the backup) also reads about three messages in five, and every write still needs the customer's yes. On 480 messages nobody had tuned anything on, the rules alone read 371 right (77%) and rules with Gemma 428 (89%). The samples were used to write the rules, so 300 of 300 says little; the first-sight rows say more. About the 35 labels: the writer had marked chats where nothing should be written as "close politely", which our judge keeps for insults. We saw that only after the run, so both numbers stand here. The sealed chats showed our most serious gap: ways to say STOP that the word rules did not know. It is fixed, and written up with the rest. Addresses buried in a lot of talk remain the weakest point: 47% exactly right at first sight, which is why each one is read back before it is saved. All results, also the bad ones: [evals/HISTORY.md](evals/HISTORY.md).
 
+**A real outage.** On 26 December the contest's sandbox refused every change from about 8 AM to 5 PM. Customers who wrote were told that it was noted but not confirmed yet.
+Six changes waited, and we tried them again all day with the same keys. When the sandbox came back, all six went through, none twice, and the customers got their confirmation.
+
 **What stops double bookings.** The 300 samples again with 30% of TMS requests failing, each time with one protection taken away (`python -m evals.ablation`):
 
 | How a lost answer is handled | Right | Booked twice | Told "booked", but it is not | Booked, but not told |
