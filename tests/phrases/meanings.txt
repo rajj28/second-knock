@@ -1281,3 +1281,92 @@ when|मैं यह ऑर्डर नहीं लूँगा|return
 when|naan indha parcel ah vaanga maaten|return
 when|இந்த ஆர்டர் நான் வாங்க மாட்டேன்|return
 when|i will not take it from the neighbour|!return
+confirm|there is nobody at the house now|!yes missed_it
+return|no need to send it back yet|!yes
+return|wapas bhejne ki koi zarurat nahi hai abhi|!yes
+return|i didnt tell you to return it yet|!yes !return
+confirm|come at 6 exactly|evening
+when|one minute please|later
+when|ruko 1 min, address galat likha hai|address
+when|nobody called Mahesh lives here|wrong_number
+when|i never told you morning|not-morning !morning
+when|maine subah kab bola|not-morning !morning
+|please cancel that booking|cancel_booking
+confirm|i dont have gpay or upi|cod
+confirm|phonepe nahi chalta mera|cod
+when|not friday, saturday is ok|sat !fri
+when|naalaikku 5 ku vaanga|tue evening
+when|8 to 11 vaanga|morning
+confirm|i did not change the address|old_address
+confirm|why have you changed my address|old_address
+confirm|not that old address|that_address
+address|flat number is 27, Lily Towers|address !question
+confirm|is it booked or no|!yes !no
+when|my cousin can take it|someone_else
+when|mera chhota bhai le lega|someone_else
+when|என் தங்கச்சி வாங்கிப்பா|someone_else
+return|i will take it back|keep !return
+when|how much cash do i keep ready|amount
+when|kitna paisa taiyar rakhu|amount
+address|44 Proof House Lane, Pune 411021|411021
+when|stop messaging me, i dont know who this is. send it back|STOP
+confirm|why did you write road|!yes
+pincode|21 illa 12|!411021
+when|kal 11 shaam|tue evening
+when|i am her daughter, its my mothers parcel. tomorrow morning is ok|!someone_else !wrong_number tue morning
+when|main unki beti bol rahi hu, kal shaam ko bhejo|!someone_else tue evening
+when|அவரோட மகன் பேசுறேன், நாளைக்கு காலைல அனுப்புங்க|!someone_else tue morning
+when|my sister will take the parcel|someone_else
+when|मैं उनका बेटा बोल रहा हूँ|!someone_else
+when|24 ku thaan salary varum|thu
+when|cash 23 ku than varum|wed
+when|online wonline nahi karna mujhe|cod !prepaid
+when|cash vash nahi hai abhi|no_cash
+when|யாரையும் இப்ப கூப்பிட வேண்டாம்|no_call !return !STOP
+when|yaarayum koopida vendam|no_call !return !STOP
+when|ennai koopida vendam|no_call !return !STOP
+when|yaarayum anuppa vendam|!no_call
+confirm|yes but you must come up to the 3rd floor|yes
+confirm|haan lekin 2nd floor pe aana hoga|yes
+confirm|aama aana 3rd floor varanum|yes
+confirm|yes but come on the 24th|thu
+when|dont send someone on 23 please|not-wed !return
+when|nobody came today|!no_visit
+when|aaj koi nahi aaya|!no_visit
+when|kal subah se ghar pe rahungi|morning
+when|aane se pehle call kar dena|call_first
+when|maine ye parcel manga hi nahi|not_ordered
+when|i did not order any parcel|not_ordered
+confirm|who said yes|!yes
+confirm|when did i say yes|!yes
+confirm|do you want me to write yes|!yes
+confirm|should i write yes or no|!yes
+confirm|are you sure about the time|!yes
+confirm|you sure he comes|!yes
+confirm|correct time please|!yes
+confirm|right number batao|!yes
+confirm|it was fine last month|!yes
+confirm|ok ask my wife|!yes
+confirm|let me confirm with my wife|!yes
+confirm|great service, three days late|!yes
+confirm|perfect timing as always|!yes
+confirm|haan suno|!yes
+confirm|haan bolo|!yes
+confirm|kis baat ka haan|!yes
+confirm|theek se padho|!yes
+confirm|theek hai kya|!yes
+confirm|हाँ या ना, क्या लिखूँ|!yes
+confirm|ठीक से पढ़ो|!yes
+confirm|हाँ सुनो|!yes
+confirm|किस बात का हाँ|!yes
+confirm|சரியா|!yes explain
+confirm|sariya|!yes explain
+confirm|சரி சொல்லுங்க|!yes
+confirm|எதுக்கு சரி|!yes
+confirm|arre maine haan bola na|yes
+confirm|i said yes|yes
+confirm|the time is right|yes
+confirm|right, thats correct|yes
+confirm|theek hai bhejo|yes
+confirm|சரியா இருக்கு|yes
+confirm|service achhi hai, haan bhej do|yes

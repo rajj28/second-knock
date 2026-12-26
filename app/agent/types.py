@@ -72,6 +72,7 @@ class Reading:
     source: str = "rules"                  # rules | model
     names_return: bool = False             # "send it back", "cancel it": more than "I don't want anything"
     plain_number: str = ""                 # "24" in "yes 24": a day, unless the address we showed has a 24
+    address_wrong: bool = False            # "no, the address is wrong"
     unread: tuple[str, ...] = ()           # words that no rule used
 
 

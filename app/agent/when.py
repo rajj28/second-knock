@@ -103,8 +103,8 @@ lautunga*, lautungi*, lautenge*, laut raha*, laut rahi*, laut kar*, laut a*, wap
 திரும்பி வரு*, திரும்பி வந்*, திரும்ப வரு*, திரும்ப வந்*, thirumbi varu*, thirumbi vandh*, thirumba varu*, thirumbi varen*""")
 UNTIL = phrases("until, till, til, upto, up to, by, tak, तक, வரை*, varai*, varaik*, varaikum*")
 # "Salary comes on Wednesday, after that" at the end of the message. Not "Wednesday, after that no more messages".
-AFTER_THAT = re.compile(r" (?:only )?(?:after (?:that|it|this)|uske (?:bad|baad)|us ke bad|उसके बाद|அதுக்கு அப்புறம்|அதுக்கு பிறகு|அதன் பிறகு|adhuku apram|athuku apram)"
-                        r"(?: (?:only|hi|ही|please|pls|deliver|send|come|bhejna|bhejo|bhej do|ana|aana|a jana|lana|भेजना|भेज दो|आना|लाना|தான்|வாங்க|அனுப்புங்க|vanga|anupunga))*(?: \|)* $")
+AFTER_THAT = re.compile(r" (?:so |then |only |please )*(?:after (?:that|it|this)|uske (?:bad|baad)|us ke bad|उसके बाद|(?:அதுக்கு|அதற்கு) (?:அப்புறம்?|பிறகு|மேல)[^ |]*|அதுக்கப்புறம்[^ |]*|அதன் பிறகு|a[dt]h?uk+u ?(?:ap+[aou]*r[aou]?m|piragu)|a[dt]h?u?k+a?p+[aou]*r[aou]?m)"
+                        r"(?: (?:only|hi|ही|so|please|pls|deliver|send|come|it|bhejna|bhejo|bhej do|ana|aana|a jana|lana|भेजना|भेजो|भेज दो|आना|लाना|தான்|வாங்க|அனுப்புங்க|than|dhan|vanga|anup+unga))*(?: \|)* $")
 AFTER = phrases("after, /post(?! (?:office|ofis|box|graduate))/, ke bad*, k bad*, bad mein, के बाद*, அப்புறம்*, பிறகு*, கழித்து*, /மேல[^ ]*(?! (?:[^ |]+ )?(?:வீதி|தெரு|சாலை|ரோடு|நகர்|வெளி|மாட))/, apram*, appuram*, piragu*, aprom*, mela*, mudinj*, முடிஞ்சு*")
 BEFORE = phrases("before, ke pehle, se pehle*, se pahle*, pehle, से पहले*, के पहले*, முன்*, முன்னாடி*, முன்னால*, munnadi*, munnad*, munna*, kulla*, உள்ள*, குள்ள*")
 IN_DAYS = re.compile(r"(?<= )(?!do days? after )(?:in |after )?(\d{1,2}|[^ \d]+) (?:days?|din|dino|दिन|दिनों|நாள்[^ ]*|நாட்[^ ]*|nal|nall?ai|naal[^ ]*|nal[^ ]*)(?: (?:later|after|ke bad|bad|में|के बाद|बाद|கழித்து|கழிச்சு|அப்புறம்|பிறகு|la|kalichu|kazhichu|kalithu|kazhithu|apram|appuram))?(?= )")
@@ -142,6 +142,16 @@ CLOCK = re.compile(
 # "not tomorrow", "instead of Friday": in English the "no" stands right before the day it rules out.
 _ANY_BUT = re.compile(r"((?<= )(?:any ?day|any ?time|anything|every ?day|any other day)) but ")
 _SAYING_SINCE = re.compile(r"(?<= )(?:(?:since|from) (?:yesterday|the )?[^ |]+ (?:i am |im |i have been |ive been |we are |i was )?(?:saying|telling|asking)|[^ |]+ (?:se|से) (?:hi |ही )?(?:(?:mai|main|me|मैं) )?(?:bol|bata|keh|kah|बोल|बता|कह)[^ |]* (?:rah|rha|rhi|रह)[^ |]*)(?= )")
+# "Messages since morning", "subah se phone aa raha hai", "காலைலேர்ந்து தொல்ல": how long it has gone on, and no time for a visit.
+_PART = r"(?:morning|mrng|afternoon|noon|evening|eve|night|subah|subha|savere|dopahar|dupahar|shaam|sham|rat|raat|सुबह|सवेरे|दोपहर|शाम|रात)"
+_PART_TAMIL = r"(?:kala[iy]|kala|kalai|madhiyam|mathiyam|sayangal|sayangalam|sayandhiram|malai|nait|night|காலை|மதிய|சாயங்கால|சாயந்திர|மாலை|நைட்)"
+_SINCE = re.compile(rf"(?<= )(?:(?P<sure>since (?:the |today |yesterday |last |this |early )*{_PART}(?: itself| only)?)|from (?:the |today |yesterday |last |this |early )*{_PART}"
+                    rf"|(?:(?:kal|aj|कल|आज|nethu|netru|நேத்து|நேற்று) )?(?:{_PART} (?:hi |ही )?(?:se|से)|{_PART_TAMIL}[^ |]* (?:irund|irunth|lernd|lernth|இருந்து|லேர்ந்து)[^ |]*"
+                    rf"|{_PART_TAMIL}[^ |]*(?:lernd|lernth|lend|irund|irunth|லேர்ந்து|லேந்து|ிருந்து)[^ |]*))(?= )")
+_GOES_ON = re.compile(r" (?:(?:m[ea]?s+[ea]?ge?s?|messaging|texting|msgs?|calls?|phones?|fone|मैसेज|मेसेज|संदेश|कॉल|फोन|மெசேஜ்|மெஸேஜ்|கால்|போன்|ஃபோன்)(?! (?:kar(?! (?:rah|rha))|karke|karna|karo|karlena|before|me|pan+unga|pan+itu|कर|करके|करना|करो|பண்ணுங்க|பண்ணிட்டு) )"
+                      r"|calling|ringing|baj|pareshan|disturb[^ |]*|troubl[^ |]*|irritat[^ |]*|dimag|tang|wait|waiting|intezar|intzar|intejar|tholl?a[^ |]*|thondh?arav[^ |]*|kathu[^ |]*|kathitu[^ |]*"
+                      r"|बज|परेशान|डिस्टर्ब|दिमाग|तंग|इंतजार|इंतज़ार|वेट|தொல்ல[^ |]*|தொந்தரவு|காத்து[^ |]*|வெயிட்) ")
+_TA = re.compile(r"(?<= )(\d{1,2}) (ता|ta|tar|tar[iy]k)( [|])?(?= (?:को|ko|ki|की|se|से|shaam|sham|subah|शाम|सुबह|dopahar|दोपहर) )")      # "11 ता. को"
 NOT_NEXT = re.compile(r"(?<= )(?:(?:any ?day|any ?time|anything|everyday|any) but|(?:cancel|postpone|call off|hold|hold off|skip)(?: (?:it|this|my|the|a|delivery|visit|booking|slot))*|not|except|excluding|instead of|rather than|other than|apart from|avoid|skip|better than)(?: (?:on|in|the|by|at|for|this|from))*(?= $)")
 # In Hindi and Tamil it belongs to what was said before: "kal nahi, parso".
 IN_PLACE_OF = re.compile(r"^.* (?:ki jagah|ke jagah|ki jagha|ke bajay|ke bajaye|ke badle|ki bajay|ki bajaye|की जगह|के बजाय|के बजाए|के बदले|பதிலா|பதிலாக|பதில்|badhila|badhilaa|badhilaga|bathila|bathilaa|bathilaga|badila)(?: (?:me|mein|pe|par|में|पर))? $")
@@ -439,11 +449,11 @@ def read_when(words: Words, expecting: str = "") -> When:
     text, plain = _tamil_ku(words.text), ""
     if expecting in ("when", "confirm"):
         text, plain = _number_said_plainly(text, _tamil_ku(Words(words.raw).text))
-    text = _date_beside(text)
+    text = _date_beside(_TA.sub(lambda m: f"{m.group(1)} {'तारीख' if m.group(2) == 'ता' else 'tarikh'}{' ~' if m.group(3) else ''}", text))
     text = TYPING.sub(lambda m: " ".join("|" for _ in m.group().split()), _without_polite_no(text))
     text = _without_other_noes(_NOT_SO.sub(r"\1 |", _without_last_time(text)))
     text = _ANY_BUT.sub(r"\1 not ", text)
-    text = _SAYING_SINCE.sub(_tildes, text)
+    text = _without_since(_SAYING_SINCE.sub(_tildes, text))
     text = _TIME_IN_NAME.sub("~ ~", text)
     for match in OTHERWISE.finditer(text):           # "Friday, if not then Saturday": two choices, the first one counts
         if _find(text[:match.start()]) and _find(" " + text[match.end():].lstrip()):
@@ -526,8 +536,10 @@ def read_when(words: Words, expecting: str = "") -> When:
         elif mention.slot and (not mention.day or result.day in (None, mention.day)):
             result.day = result.day or mention.day    # "not tomorrow morning" still leaves the rest of tomorrow
             result.not_slots.add(mention.slot)
-    if result.day and not result.earliest and AFTER_THAT.search(text[mentions[-1].end:]):
+    if result.day and (not result.earliest or result.slot == "evening") and AFTER_THAT.search(text[mentions[-1].end:]):
         result.day = _next_open_day(result.day)
+        if "|" not in text[_choose(days, text).end:mentions[-1].start]:       # "I am back on the 1st at night": that is when they come, and not we
+            result.slot, result.hour = "", 0
     result.not_days.discard(result.day)
     result.mismatch = _another_weekday(text, result.day, result.not_days)
     result.not_slots.discard(result.slot)
@@ -576,6 +588,15 @@ def _slot_from(match) -> str:
     if unit == "am" or 9 <= hour <= 11:
         return "morning" if hour <= 9 else "afternoon"
     return "afternoon" if hour in (12, 1, 2) else "evening"
+
+
+def _without_since(text: str) -> str:
+    """Takes "since morning" out, when the words around it say what has gone on since then. "From tomorrow morning I am home" stays."""
+    for match in reversed(list(_SINCE.finditer(text))):
+        before, after = text[:match.start()].rpartition("|")[2].split(), text[match.end():].partition("|")[0].split()
+        if match["sure"] or _GOES_ON.search(f" {' '.join(before[-4:])} ~ {' '.join(after[:6])} "):
+            text = text[:match.start()] + _tildes(match) + text[match.end():]
+    return text
 
 
 def _blank(text: str) -> str:

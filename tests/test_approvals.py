@@ -33,7 +33,7 @@ def test_the_same_words_as_a_question_or_a_no_are_not(message):
 
 def test_a_yes_and_a_question_keep_both():
     said = read("जी हाँ, यह सही है। क्या आने से पहले लड़का फोन करेगा?")
-    assert said.reply == "yes" and "call_first" in said.asks and not said.question
+    assert said.reply == "yes" and "call_first" in said.asks and said.question in ("", "call_time")
 
 
 @pytest.mark.parametrize("message", ["everything is fine but my flat is 14", "everything is fine, but come monday", "all ok, only the pincode is 411021"])

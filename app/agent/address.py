@@ -95,7 +95,7 @@ _NOT_THAT_PART = tuple(re.compile(rule) for rule in (
     rf"(?<= )(?P<wrong>[a-z]) {_NOT} (?:\| )?(?P<right>[a-z][ -]?\d{{1,4}})(?= )",                                            # "B nahi, D-12"
     rf"(?<= )not (?P<wrong>[a-z]) (?:\| )?(?:but |its |it is )*(?P<right>[a-z][ -]?\d{{1,4}})(?= )",
     rf"(?<= )(?P<right>[a-z][ -]?\d{{1,4}}) (?:\| )?not (?P<wrong>[a-z])(?= (?!\d))"))
-EDGE_TALK = phrases("""ku, kku, ukku, sirf, सिर्फ, सिर्फ़, just, beta, beti, बेटा, बेटी, bhaiya, bhaiyya, भैया, भईया, thambi, tambi, தம்பி, தம்பீ, should say, it should say, must say, should read, மட்டும், mattum, jod do, jod dena, jod dijiye, jod lo, jodo, are ruko, arey ruko, arre ruko, are, arey, arre, oh wait, oops, अरे रुको, अरे रुकिए, अरे, ஸாரி, அய்யோ, new place is, my place is, place is, new house is, new home is, new flat is, live on, live at, live in, stay on, stay at, stay in, staying at, staying in, living at, living in, padta, padta hai, padta h, padega, pdta, पड़ता है, पड़ेगा, shud, shud be, shd be, /one(?= (?:is|\\|))/, னு, ன்னு, nu, nnu, likh do, likh dijiye, likh dena, add karo, add kar do, add kardo, add karna, add karna tha, add kar dijiye, daal do, dal do, daal dijiye, लिख दो, लिख दीजिए, जोड़ दो, जोड़ दीजिए, डाल दो, சேர்த்து*, சேருங்க*, போடுங்க*, வைங்க*, pls add, kindly, pta, wala, wali, vala, vali, wale, वाला, वाली, वाले, naya pta, pata likho, tha, thi, था, थी, थे, sorry, actually, correct, right, exact, full, complete, proper, current, new, updated, our, write, note, use, take, add, here, here is, heres, below, following, mistake, missing, was, were, wrong, incomplete, only, but, because,
+EDGE_TALK = phrases("""update to, update it to, update, update kar do, update karo, update pannunga, अपडेट करो, अपडेट कर दो, ku, kku, ukku, sirf, सिर्फ, सिर्फ़, just, beta, beti, बेटा, बेटी, bhaiya, bhaiyya, भैया, भईया, thambi, tambi, தம்பி, தம்பீ, should say, it should say, must say, should read, மட்டும், mattum, jod do, jod dena, jod dijiye, jod lo, jodo, are ruko, arey ruko, arre ruko, are, arey, arre, oh wait, oops, अरे रुको, अरे रुकिए, अरे, ஸாரி, அய்யோ, new place is, my place is, place is, new house is, new home is, new flat is, live on, live at, live in, stay on, stay at, stay in, staying at, staying in, living at, living in, padta, padta hai, padta h, padega, pdta, पड़ता है, पड़ेगा, shud, shud be, shd be, /one(?= (?:is|\\|))/, னு, ன்னு, nu, nnu, likh do, likh dijiye, likh dena, add karo, add kar do, add kardo, add karna, add karna tha, add kar dijiye, daal do, dal do, daal dijiye, लिख दो, लिख दीजिए, जोड़ दो, जोड़ दीजिए, डाल दो, சேர்த்து*, சேருங்க*, போடுங்க*, வைங்க*, pls add, kindly, pta, wala, wali, vala, vali, wale, वाला, वाली, वाले, naya pta, pata likho, tha, thi, था, थी, थे, sorry, actually, correct, right, exact, full, complete, proper, current, new, updated, our, write, note, use, take, add, here, here is, heres, below, following, mistake, missing, was, were, wrong, incomplete, only, but, because,
     i stay at, i stay in, i live at, i live in, i am at, staying at, living at, located at, come to, deliver to, send to, bring to, change to, change it to, make it, note down, write down, should be, will be, as follows, now, instead,
     maf kijiye, maf karna, sorry ji, galti se, likh lo, likho, likhna, likh dena, likhdo, likh do, लिखना, लिख देना, लिख दो, likhiye, likh lijiye, note karo, note kar lo, note kijiye, pura, poora, sahi wala, rehta hu, rehti hu, rehte hai, rahta hu, par bhejo, pe bhejo, par bhej do, pe bhej do, yaha, yahan, isko, usko, ye raha, yeh raha,
     माफ कीजिए, माफ कीजिये, माफ करना, सॉरी, गलती से, लिख लो, लिखो, लिखिए, लिख लीजिए, नोट करो, नोट कर लीजिए, पूरा, सही, नया, मेरा, हमारा, रहता हूं, रहती हूं, पर भेज दो, पर भेजिए, यहां, यह रहा, ये रहा, इस पते पर, इस पर,
@@ -133,6 +133,16 @@ _SPEAKS = re.compile(r" (?:is|was|are|were|am|will|would|you|u|him|her|them|they
                      r"raha|rahi|rahe|hu|hun|hoon|mujhe|maine|usko|unko|unhe|unki|uski|kyunki|kyuki|agar|kar|karna|karke|dunga|dungi|dena|lena|leta|lete|leti|milta|milte|rehta|rehti|rehte|gayab|jaye|jayega|samajh|padhna|"
                      r"रहा|रही|रहे|हूं|हूँ|मुझे|मैंने|उसको|उनको|उनकी|उसकी|क्योंकि|अगर|कर|करना|करके|दूंगा|दूंगी|देना|लेना|लेता|लेते|लेती|मिलता|रहता|रहती|रहते|गायब|जाए|जाएगा|समझ|बता|बताया|"
                      r"(?:பேசு|பேசறேன்|தெரியா|தெரியல|தெரியும்|சொல்ல|சொன்ன|வாங்கி|இருப்பா|இருக்கா|படிக்க|பாக்க|பார்க்க|வர சொல்|pesur|pesar|theriya|theriyu|solla|sonna|vangi|vaangi|iruppa|irukka|padikka|paakka|pakka )[^ ]*) ")
+# One word that only a sentence has: "maariten", "panren", "mudiyuma", "rahenge", "shifted". The endings carry the verb in Tamil and Hindi.
+SENTENCE = re.compile(
+    r"(?:paisa|paise|money|panam|kasu|dunga|dungi|lunga|lungi|दूंगा|दूंगी|लूंगा|लूंगी|पैसा|पैसे|பணம்|காசு|we|weve|have|has|had|moved|shifted|shifting|stay|live|lives|want|wanted|need|make|hope|got|can|could|write|thats|that|here|there|anymore|properly|correctly|fine|useless|anyway|anyways|once|carefully|quickly|fast|soon|must|let|lets|know|think|see|says"
+    r"|hum|ham|hume|humne|hamne|humein|hoga|hogi|honge|hoge|gaye|gayi|gai|gaya|gye|gyi|rehte|rehta|rehti|rahte|rahta|rahti|rahe|badal|badla|badli|liya|liye|diya|diye|bheja|bhejna|bhejo|bhejiye|bhejiyega|chuke|chuki|chuka|hain|tha|thi|log|wo|woh|waha|vaha|wahan|vahan|yaha|yahan"
+    r"|samjhe|samajh|likhna|likha|padta|chahte|chahta|chahiye|aana|ana|ane|jana|dena|lena|karna|karo|thik|thikse|jaldi"
+    r"|naan|nan|nanga|nanka|anga|inga|vera|veetuku|vitukku|vetuku|veetla|vitla|vetla|panna|pana|seri|sari|nala|nalla|konjam|konjum|than|dhan|dan|ipo|ippo|ipa|ippa|kondu|vanthu|vandhu"
+    r"|हम|हमने|होगा|होगी|होंगे|गए|गये|गई|गयी|गया|रहते|रहता|रहती|लिया|लिये|दिया|दिये|भेजा|भेजना|भेजो|भेजिए|भेजिएगा|चुके|चुका|चुकी|हैं|हूं|था|थी|थे|लोग|वो|वहां|यहां|समझे|लिखना|लिखा|पड़ता|चाहिए|आना|जाना|करना|करो|जल्दी|से"
+    r"|நான்|நாங்க|நாங்கள்|அங்க|அங்கே|இங்க|இங்கே|வேற|வீட்டுக்கு|வீட்ல|வீட்டுல|வீட்டில|பண்ண|கொண்டு|வந்து|கொஞ்சம்|நல்லா|தான்|இப்போ|இப்ப"
+    r"|(?!om)[a-z]{2,}(?:unga|ungi|onga|enge|engi|ega|egi)|[a-z]{2,}(?:it+en|ut+en|iden|nren|uren|oren|uven|upen|uken|irkken|yuma|kuma|uruma|urom|orom|uvom|upom|it+om|it+u|yudha|yutha|kudha|kutha|rudha|rutha|uchu|anum|alama)|vanga|varanga|solranga"
+    r"|[^ a-z]{2,}(?:ूंगा|ूंगी|ेंगे|ेंगी|ेगा|ेगी|ேன்|ோம்|ுங்க|ோங்க|ாங்க|ீங்க|வாங்க|ுமா|லாமா|ாச்சு|ுச்சு|ணும்|ுதா|ீங்களா|ிட்டு)|வாங்க|முடியுமா|ஆச்சா)")
 _THAT_IS_IT = re.compile(r"(?<= )(?:hai|h|है) (?:bas|बस|lekin|लेकिन|par|पर|magar|मगर|jo|जो)(?= )")
 _FLOOR = re.compile(r"(?i)(?:ground|first|second|third|fourth|fifth|top|pehli|pahli|dusri|doosri|teesri|tisri|chauthi|पहली|दूसरी|तीसरी|चौथी|ऊपरी|தரை|முதல்|முதலாவது|இரண்டாவது|ரெண்டாவது|மூன்றாவது|மூணாவது|நான்காவது|நாலாவது|ஐந்தாவது|அஞ்சாவது|மேல்) "
                     r"(?:floor|flr|manzil|mala|मंजिल|मंज़िल|फ्लोर|माला|மாடி|தளம்|ஃப்ளோர்)")
@@ -380,6 +390,7 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
             city, used = city or _raw(words, _places(text, town, rest)), used | set(_places(text, town, rest))
             rest = rest[:len(rest) - len(town.group().split())]
         rest = _strip_talk(tokens, _drop_story(tokens, _strip_talk(tokens, rest, talk), story, lead), talk)
+        rest = _strip_talk(tokens, _without_sentence(tokens, rest), talk)
         town = CITIES.search(_text(tokens, rest)) if rest else None
         if set(rest) <= label or town and town.group() == _text(tokens, rest).strip():      # "home is 400021", "the Mumbai one is 400021"
             rest = []
@@ -420,6 +431,26 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
     line1 = ", ".join(street for place, street in enumerate(streets)      # "house number is 12. 12, Park Road" names it once
                       if not any(f"{later} ".lower().startswith(f"{street} ".lower()) for later in streets[place + 1:]))
     return Address(line1, landmark, "" if pincode[:3] in CITY_OF_PINCODE else city, pincode), used
+
+
+def _without_sentence(tokens: list[str], places: list[int]) -> list[int]:
+    """Takes the talk away in front of an address and behind it: "vera veetuku maariten", "pay panren 3 Bharathi Salai"."""
+    spoken = [SENTENCE.fullmatch(tokens[place]) is not None for place in places]
+    if not any(spoken):
+        return places
+    names = [tokens[place][0].isdigit() or bool(PLACE.search(f" {tokens[place]} ") or _AREA.fullmatch(tokens[place])) for place in places]
+    if not any(names):
+        return []
+    first, last = names.index(True), len(names) - names[::-1].index(True)
+    start = max((number + 1 for number in range(first) if spoken[number]), default=0)
+    while start and start < first and tokens[places[start]] in _LEFT_OVER and tokens[places[start + 1]] not in ("number", "no", "नंबर", "नम्बर", "நம்பர்", "எண்"):
+        start += 1
+    if any(spoken[last:]):
+        return places[start:last]
+    return places[start:]
+
+
+_LEFT_OVER = {"home", "ghar", "fine", "ok", "hai", "h", "me", "pe", "par", "la", "घर", "है", "में", "पे", "पर", "வீடு"}
 
 
 _AREA = re.compile(r"(?<![^ ])[^ \d]{2,}(?:puram|palayam|pettai|nagar|wadi|ganj|halli|pally|pakkam|kuppam|gaon|garh|abad|புரம்|பாளையம்|பேட்டை|நகர்|பாக்கம்|குப்பம்|पुरम|गंज|नगर|वाड़ी|वाडी|गांव|बाद|पुर)(?![^ ])")

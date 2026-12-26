@@ -17,6 +17,7 @@ from sqlalchemy import func, select
 
 from app import clock, store
 from app.agent import everyday
+from app.agent.calendar import delivery_days
 from app.agent.types import COURIER_NOTES, SLOTS, Parcel, Reading, State
 from app.config import provider, settings
 from app.safety import HIDDEN
@@ -228,8 +229,12 @@ def combine(rules: Reading, form: dict) -> Reading:
                    question=_word(form["question"]) or (rules.question if rules.question in EVERYDAY else ""), abusive=form["abusive"], off_topic=form["off_topic"], reply=_word(form["reply"]))
     if rules.earliest:                                # "I am back on 2 January": the form has no field for "not before"
         said.day = rules.day
+    elif rules.day and rules.day not in delivery_days() and said.day not in delivery_days():
+        said.day = rules.day                          # "can he come Sunday 3rd?": the AI leaves out a day we do not offer, and we have to say so
     if "not_ordered" in said.asks:                     # the rules read it the same way: they do not want the parcel
         said.asks.add("return")
+        if "wrong_number" not in rules.asks:           # "I ordered nothing, you caught the wrong person" is about the order
+            said.asks.discard("wrong_number")
     pay = {"prepaid", "cod"}
     if pay <= said.asks and len(pay & rules.asks) == 1:  # "I'll use gpay, drop the cash": the AI ticked both
         said.asks -= pay - rules.asks
@@ -245,6 +250,9 @@ def combine(rules: Reading, form: dict) -> Reading:
     return said
 
 
+AGREES = {"deliver", "keep", "prepaid", "cod", "address", "thanks", *COURIER_NOTES}         # these go together with a yes
+
+
 def fill_gaps(rules: Reading, form: dict, state: State) -> Reading:
     """A short message that the rules understood: what they found stands, and the AI only adds what they left empty."""
     ai = combine(rules, form)
@@ -253,17 +261,28 @@ def fill_gaps(rules: Reading, form: dict, state: State) -> Reading:
         said.asks = said.asks - {"return"} | {"discount"}                      # "give some money back for the delay"
     if state.asked in ("when", "confirm") and not (said.reply == "yes" or said.asks & FINAL):
         said.asks |= ai.asks & ADDS - ({"missed_it"} if "not_then" in said.asks else set())
-        if not (said.earliest or said.not_days or said.not_slots):
+        changed = state.asked == "confirm" and (said.day or said.slot)          # "at 10 in the morning" to a card for Thursday
+        if not (changed or said.earliest or said.not_days or said.not_slots):
             card = (state.day, state.slot) if state.asked == "confirm" else ("", "")     # the AI likes to repeat our card
             if ai.day and not said.day and ai.day.isoformat() != card[0]:
                 said.day = ai.day
-            if ai.slot and not said.slot and ai.slot != card[1]:
+            if ai.slot and not rules.slot and ai.slot != card[1]:
                 said.slot = ai.slot
     if ai.question not in ("", "other", "nothing_more") and not said.question and said.reply != "yes" and not rules.asks - LEAVES_ROOM:
         said.question, said.asks = ai.question, said.asks - {"later", "go_ahead"}
     if state.asked == "confirm" and ai.reply == "yes" and not said.reply:
         said.reply = "yes"
     return said
+
+
+def takes_back_the_yes(message: str, form: dict, opens: bool) -> bool:
+    """The rules saw a yes and left some words unread. True if the AI read those words as something else: "was ok last week" agrees to nothing.
+    opens: the message starts with the yes. "Yes, how much is it?" is a yes with a question, so there only a clear no counts."""
+    if form["reply"] != NONE or opens:
+        return form["reply"] == "no"
+    if form["day"] != NONE or form["slot"] != NONE or set(form["asks"]) & AGREES:
+        return False
+    return bool(form["asks"]) or form["question"] not in (NONE, "nothing_more") or len(message.split()) > 3
 
 
 def against_a_yes(said: Reading) -> bool:

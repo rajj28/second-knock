@@ -59,6 +59,7 @@ def _with_new_notes(before: State, out: Decision) -> Decision:
 def _decide(state: State, said: Reading, parcel: Parcel, serviceable: Callable[[str], bool | None]) -> Decision:
     out, said = Decision(copy.deepcopy(state)), copy.deepcopy(said)
     _speak(out.state, said)
+    _will_he_call(out.state, said)
     _keep_old_address(out.state, said, parcel)
     _has_paid(out.state, said)
     _wants_a_change(state, said)
@@ -203,7 +204,7 @@ def _stop(out: Decision, said: Reading, parcel: Parcel, serviceable) -> Decision
         wishes = []
     elif refused and said.names_return and "rto" in parcel.allowed:
         wishes = [_return_change(said)]
-    elif not wishes and not refused and (said.day and said.slot or "deliver" in said.asks and (said.day or said.slot) or said.asks & {"address", "prepaid"}):
+    elif not wishes and not refused and (said.day and (said.slot or "deliver" in said.asks) or said.asks & {"address", "prepaid"}):
         trial = Decision(copy.deepcopy(state))
         _details(trial, said, parcel, serviceable)
         wishes = trial.state.proposal
@@ -563,6 +564,12 @@ def _details(out: Decision, said: Reading, parcel: Parcel, serviceable) -> bool:
         return False
     if parcel.reason == "COD_NOT_READY" and _shown(state) and "prepaid" in said.asks and said.reply == "no" and not state.prepaid and not said.day:
         said.asks.add("forget_it")                                  # that day was for the cash
+    if "keep" in said.asks and state.asked in ("when", "return", "") and not state.booked and not state.proposal and not (
+            said.day or said.slot or said.not_days or said.not_slots or said.reply == "yes" or said.asks - {"keep", "thanks", "upset"} or any(vars(said.address).values())):
+        out.say.append(("kept", {}))
+        out.because = "The customer keeps the parcel"
+        _ask(out, "when", parcel)
+        return True
     state.proposal = []                                             # what we showed before no longer counts
     state.resting = "no_visit" in said.asks or state.resting and not (said.day or said.slot or said.asks & {"deliver", "anytime", "keep", "soonest"})
     _remember(state, said)
@@ -665,6 +672,15 @@ def _another_number(state: State, said: Reading) -> None:
     if wrong == str(shown.day) and days and not in_address:
         said.day, said.address, said.swap, said.reply = days[0], Address(), (), ""
         said.asks.discard("address")
+
+
+def _will_he_call(state: State, said: Reading) -> None:
+    """"Will he call before coming?" Until the visit is booked we can ask the rider to do so. After that a change needs a person, and an answer does not."""
+    if said.question == "call_time" and "call_first" in said.asks:
+        if state.booked and not state.proposal:
+            said.asks.discard("call_first")
+        else:
+            said.question = ""
 
 
 def _keep_old_address(state: State, said: Reading, parcel: Parcel) -> None:
@@ -770,6 +786,9 @@ def _no(out: Decision, said: Reading, parcel: Parcel) -> bool:
     elif state.address_saved or parcel.pay_link:                # that is done, and the visit can wait
         said.asks.add("later")
         return _later(out, said)
+    elif said.question:                         # "I don't know what they ordered, see what you can do": they ask first
+        out.because = "They asked something, and the visit is still open"
+        _ask(out, "when", parcel)
     else:                                       # "When should we come?" "No"
         said.asks.add("return")
         return _return(out, said, parcel)
@@ -953,6 +972,12 @@ def _rules_out_the_visit(state: State, said: Reading) -> bool:
     return bool(_shown(state) and "not_then" in said.asks and not (said.day or said.slot))
 
 
+def _corrects(state: State, said: Reading) -> bool:
+    """"No, the address is wrong. 3 Bharathi Salai": what stands around that street on our card was never a part of it."""
+    ours, theirs = _squeeze(state.line1), _squeeze(said.address.line1)
+    return state.asked == "confirm" and said.address_wrong and bool(re.search(r"\d", theirs)) and theirs != ours and theirs in ours
+
+
 def _remember(state: State, said: Reading) -> None:
     if _rules_out_the_visit(state, said):
         if "all_day" in said.asks:
@@ -975,7 +1000,7 @@ def _remember(state: State, said: Reading) -> None:
     elif "address" in said.asks:
         rest = bool(said.address.pincode) and not state.pincode and said.reply != "no"           # the area and the pincode of an address that had none
         known = merge(Address(state.line1, state.landmark, state.city, state.pincode), said.address,
-                      adding=state.asked == "pincode" or bool(said.address.city) or rest, swap=said.swap, whole=said.whole, theirs=True)
+                      adding=state.asked == "pincode" or bool(said.address.city) or rest, swap=said.swap, whole=said.whole or _corrects(state, said), theirs=True)
         state.line1, state.landmark, state.city, state.pincode = known.line1, known.landmark, known.city, known.pincode
     ruled_out = {day.isoformat() for day in said.not_days}
     state.not_days = sorted(set(state.not_days) | ruled_out)
