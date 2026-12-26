@@ -894,6 +894,13 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.discard("no_call")
         words.take(_PHONE_ME)                         # "ek phone kar dena" before coming is a note, no wish to talk
     words.take(_NO_CALL_CAME)                         # "the boy did not even call me"
+    if (out.day or out.slot) and "?" not in message and _CALL_FROM_THE_GATE.search(words_said.text):      # "stop at the gate, the guard will call me"
+        asks.add("call_first")
+        words.text = _CALL_FROM_THE_GATE.sub(lambda m: re.sub(r"[^ |]+", "~", m.group()), words.text)
+        words.take(_PHONE_ME)
+        if re.fullmatch(r"(?i)(?:the )?(?:main )?(?:gate|கேட்|गेट)", out.address.landmark or "") and not (out.address.line1 or out.address.pincode):
+            out.address = replace(out.address, landmark="")       # where to wait, not where they live
+            asks.discard("address")
     if (out.day or out.slot) and words.take(w.COMPLAINT):     # "come on Thursday, and note a complaint about that boy"
         asks.add("complaint")
     if _is_an_address(out.address) and not words.has(_WITH_A_PERSON):
@@ -1154,6 +1161,12 @@ def _is_an_address(address) -> bool:
 
 
 _PHONE_ME = phrases("call me*, phone me*, ring me*, please call, pls call, call please, call pls, call karo*, phone karo*, call kar do, call kar dijiye, call kijiye*, phone kijiye*, mujhe call*, mujhe phone*, कॉल करो*, कॉल कीजिए*, कॉल करें*, कॉल कर दीजिए*, फोन करो*, फोन कीजिए*, फोन करें*, मुझे कॉल*, मुझे फोन*, போன் பண்ணு*, போன் செய்யு*, கால் பண்ணு*, கால் செய்யு*, கூப்பிடு*, phone pannunga*, phone panunga*, call pannunga*, call panunga*, koopidu*, kupdu*")
+_CALL = r"(?:call|phone|ring|inform|कॉल|फोन|கால்|போன்|ஃபோன்)"
+_CALL_DONE = r"(?: (?:me|us|pan+[^ |]+|பண்[^ |]+|kar[^ |]*|kij[^ |]*|do|कर[^ |]*|कीज[^ |]*))*"
+_AT_THE_GATE = (r"(?:(?:at|near|from|to|outside) (?:the |my |our )?(?:main |society |building )?(?:gate|entrance|reception|lobby)|downstairs|down stairs|gate (?:pe|par|pr|ke|kitta|kita|la|ku)|neeche|niche"
+                r"|गेट (?:पे|पर|के)|नीचे|(?:கேட்|கேட்டு) (?:கிட்ட|ல|க்கு)|கேட்ல|கேட்டுல|கீழ[^ |]*)")
+_CALL_FROM_THE_GATE = re.compile(rf" (?:{_AT_THE_GATE}(?= )(?! se (?:call|phone))[^|]*? {_CALL}{_CALL_DONE}|{_CALL}{_CALL_DONE} {_AT_THE_GATE}"
+                                 rf"|(?:the |our |my )?(?:guard|watchman|security(?: guard)?|gatekeeper) (?:(?:he|will|can|should|just|to|ll) )+{_CALL}{_CALL_DONE})(?= )")
 # "OTP to nahi mangoge na": a question, though it has a no in it.
 _WONT_YOU = phrases("""/(?:nahi|nahin|nhi|नहीं|नही) (?:[^ |]+ )?[^ |]+(?:oge|enge|ega|egi|ogi|ोगे|ेंगे|ेगा|ेगी) (?:na|ना|न)(?= [|]|[ ]*$)/""")
 _NO_CALL_CAME = phrases("/(?:ek bhi|ek|koi|koi bhi) (?:call|phone|msg|message) (?:tak )?(?:nahi|nahin|nhi) (?:kiya|kia|aaya|aya|kara|mila)/, /(?:call|phone) (?:tak |bhi )?(?:nahi|nahin|nhi) (?:kiya|kia|kara)/, /(?:एक भी|एक|कोई|कोई भी) (?:कॉल|फोन|फ़ोन) (?:तक )?(?:नहीं|नही) (?:किया|आया|मिला)/, /(?:didnt|did not|didn t|never|not|nobody|noone|no one|without)(?: even)? (?:call|called|calling|phone|phoned|ring|rang) (?:me|us)(?: once)?/, /(?:kitni|itni|kitne) bar (?:call|phone) kar[^ ]*/, /(?:कितनी|इतनी) बार (?:कॉल|फोन|फ़ोन) कर[^ ]*/")

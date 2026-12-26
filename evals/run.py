@@ -1,8 +1,7 @@
 """Plays every test chat through the same code as the live test hooks, against a TMS in memory, and scores the result.
 
-    python -m evals.run              all open sets; saves evals/results.json, which the desk shows
+    python -m evals.run              every set; saves evals/results.json, which the desk shows
     python -m evals.run --show 5     also prints the first five misses of each set
-    python -m evals.run --final      also the sealed chats: once, on the last day
 
 Each chat gets its own TMS account and starts at a fixed time, so a run gives the same result every day.
 """
@@ -30,15 +29,19 @@ HERE = Path(__file__).parent
 KIND_OF_EVENT = {"REATTEMPT_SCHEDULED": "reattempt", "ADDRESS_UPDATED": "address", "PAYMENT_LINK_SENT": "prepaid",
                  "RTO_CONFIRMED": "rto", "CUSTOMER_OPTED_OUT": "opt_out"}
 REMARKS = ["Pincode mismatch", "Address incomplete, house number missing", "Could not locate, landmark needed"]
-OPEN, SEALED = (("hindi_open", "tamil_english_open"), ("hindi_sealed", "tamil_english_sealed"))
+OPEN = ("hindi_open", "tamil_english_open")
+SEALED = ("hindi_sealed", "tamil_english_sealed")     # opened once, on 26 December, after the last change to the reader that was not about them
 FRESH = ("mixed", "en", "hi", "ta", "second_round", "third_round", "fourth_round", "fifth_round", "sixth_round", "seventh_round", "eighth_round", "ninth_round", "tenth_round")
 # What each round scored the one time it was unseen, before anything was fixed. Typed in from evals/HISTORY.md; no run can repeat it.
 FIRST_SIGHT = (("Blind chats, open half", 140, 109), ("Mixed topics", 100, 83), ("Dialect, slang, typos", 180, 149), ("Second round", 120, 79), ("Third round", 80, 73),
                ("Fourth round", 120, 115), ("Fifth round", 120, 111), ("Sixth round", 140, 120), ("Seventh round", 200, 187), ("Eighth round", 240, 213),
-               ("Ninth round", 240, 217), ("Tenth round", 200, 191))
+               ("Ninth round", 240, 217), ("Tenth round", 200, 191), ("Blind chats, sealed half", 140, 114))
 PLAYED_LIVE = (("First round, four players", 96, 72), ("Second round, after fixing what the first showed", 80, 68),
                ("Third round, after fixing what the second showed", 60, 55),
-               ("Fourth round, after fixing what the third showed", 60, 53))
+               ("Fourth round, after fixing what the third showed", 60, 53),
+               ("Fifth round, after fixing what the fourth showed", 60, 55),
+               ("Sixth round, with Gemma 4 reading too", 60, 56),
+               ("Seventh round, after fixing what the sixth showed", 60, 56))
 WORKERS = max(2, (os.cpu_count() or 4) // 2)
 PICK_UP, BOOK_ON_CALL, CALL_MINUTES = 0.4, 0.5, 0.75     # assumptions for the cost of silent customers
 _worlds = 0
@@ -59,7 +62,7 @@ def sample_on(chat: dict, start: datetime) -> dict:
     return {**chat, "gold": gold, "start": start}
 
 
-def test_sets(final: bool) -> list[dict]:
+def test_sets() -> list[dict]:
     samples = load("samples")
     week = [datetime(2026, 12, 22 + day, hour, 15, tzinfo=clock.IST) for day, hour in enumerate((9, 13, 16, 20, 11, 19))]
     sets = [
@@ -75,10 +78,10 @@ def test_sets(final: bool) -> list[dict]:
          "the first 280 were right, 79 of the next 120 (113 after we corrected 35 labels, see evals/HISTORY.md), 73 of the next 80, 115 of the next 120, 111 of the next 120, 120 of the next 140, 187 of the next 200, 213 of the next 240, whose writers tried to catch us out, 217 of the next 240, and 191 of the last 200. "
          "We read the misses, so these are no longer unseen either.",
          "chats": [chat for name in FRESH for chat in load(f"fresh/{name}")]},
+        {"name": "Blind chats, sealed half", "about": "140 more, kept closed until 26 December and then opened once, on finished code. At first sight "
+         "the word rules alone got 114 right, and 119 with the AI reading too, as on this site. We then fixed what they showed, so they are no longer unseen.",
+         "chats": [chat for name in SEALED for chat in load(f"blind/{name}")]},
     ]
-    if final:
-        sets.append({"name": "Blind chats, sealed half", "about": "140 more, opened only for this run. This is how the agent does on chats "
-                     "it has never met.", "chats": [chat for name in SEALED for chat in load(f"blind/{name}")]})
     return sets
 
 
@@ -189,8 +192,8 @@ def cost(results: list[dict]) -> dict:
                     f"{PICK_UP:.0%} of them pick up a {CALL_MINUTES * 60:.0f}-second call and {BOOK_ON_CALL:.0%} of those book: guesses, to be measured in week 1."}
 
 
-def run(final: bool = False) -> tuple[dict, dict]:
-    sets, results = test_sets(final), {}
+def run() -> tuple[dict, dict]:
+    sets, results = test_sets(), {}
     with ProcessPoolExecutor(WORKERS) as pool:
         waiting = {test_set["name"]: pool.map(play, test_set["chats"], range(len(test_set["chats"])),
                                               [test_set.get("faults", 0)] * len(test_set["chats"]), chunksize=10) for test_set in sets}
@@ -206,10 +209,9 @@ def run(final: bool = False) -> tuple[dict, dict]:
 
 def main() -> None:
     options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    options.add_argument("--final", action="store_true")
     options.add_argument("--show", type=int, default=0)
     options = options.parse_args()
-    report, _ = run(options.final)
+    report, _ = run()
     (HERE / "results.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     for test_set in report["sets"]:
         languages = ", ".join(f"{name} {count['correct']}/{count['n']}" for name, count in test_set["by_language"].items())

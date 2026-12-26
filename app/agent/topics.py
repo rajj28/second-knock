@@ -171,6 +171,8 @@ def add_guess(message: str, said: Reading, expecting: str, sure: bool = False) -
              or said.asks - _MAY_STAND_BESIDE - _MAY_STAND_BY.get(topic, set()) or any(vars(said.address).values()))
     if found or expecting in ("address", "house", "landmark", "pincode") and "?" not in message:
         return said
+    if topic == "fixed" and said.reply == "yes" and "?" not in message:      # "ya confirmed"
+        return said
     if not topic or "desk" in said.asks and topic not in ("call_time", "rider"):
         return said
     asks = said.asks - {"desk", "later", "go_ahead"}

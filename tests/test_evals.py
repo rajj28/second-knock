@@ -73,7 +73,7 @@ def test_the_protections_are_what_stops_double_bookings(world):
 
 def test_first_sight_covers_every_chat_we_show():
     """The Results page adds these up, so they have to be the same chats as the sets that were unseen once."""
-    chats = sum(len(run.load(f"blind/{name}")) for name in run.OPEN) + sum(len(run.load(f"fresh/{name}")) for name in run.FRESH)
+    chats = sum(len(run.load(f"blind/{name}")) for name in run.OPEN + run.SEALED) + sum(len(run.load(f"fresh/{name}")) for name in run.FRESH)
     assert chats == sum(total for _, total, _ in run.FIRST_SIGHT)
     history = (run.HERE / "HISTORY.md").read_text(encoding="utf-8")
     assert all(f"| {total} | {right}" in history for _, total, right in run.FIRST_SIGHT[1:]) and "| 300 | 109 (" in history

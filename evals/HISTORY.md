@@ -4,7 +4,7 @@ Every number is written down when it is measured, also the bad ones. "First sigh
 run on those chats and nobody who wrote the reader had read them.
 
 The blind chats were written by AI agents that got the brief and the sample format, but no access to our code.
-Half of them ("sealed") stay closed until the last day. The rest ("open") are used for development after the first-sight run.
+Half of them ("sealed") stayed closed until 26 December (see [The sealed chats](#the-sealed-chats-26-december)). The rest ("open") are used for development after the first-sight run.
 
 | Date | What | Reader | 300 samples | Blind, open (140) | Chats with a write nobody asked for |
 |---|---|---|---|---|---|
@@ -14,7 +14,7 @@ Half of them ("sealed") stay closed until the last day. The rest ("open") are us
 | 24 Dec 2026 | Edge cases in four languages (commit 0d32d5f) | word rules only | 300, same checks | 137 (en 30/30, hinglish 35/35, hi 35/35, ta 28/30, Tamil in English letters 9/10) | 0 of 140 |
 
 From the second row on, the open chats are no longer unseen: we read the misses and fixed the word lists.
-Only the first row and the sealed half say how the reader does on chats it has never met.
+Only the first row, and the sealed half further down, say how the reader does on chats it has never met.
 
 **The address rule changed once.** At first an address with more than two extra words was a miss, and so was "14" for "१४".
 Now the numbers must be the same and 80% of the wanted words must be there (`evals/judge.py`). All rows above use the new rule.
@@ -204,6 +204,61 @@ sentences for the first wording and 602 for the second, in English, Hinglish, Hi
 written without a yes, but the customer has to say no twice. Now 4 and 0 are left. In the other direction, "cancel the order" and "since Monday I am saying cancel it" still lead to the return question.
 Tests: `tests/test_not_that_day.py`.
 
+**Fifth round (25 December, 60 new customers, four new players, dated 8 January).**
+
+| | Chats | The TMS says exactly what the card says | Players' own verdict: got what they wanted |
+|---|---|---|---|
+| English | 15 | 14 | 15 |
+| Hinglish | 15 | 12 | 14 |
+| Hindi | 15 | 14 | 14 |
+| Tamil | 15 | 15 | 15 |
+| **All, at first sight** | **60** | **55 (92%)** | **58** |
+
+Three of the five were changes nobody asked for: a payment link for somebody who had only asked whether they could pay online, a visit on the 9th for somebody who had insisted on six o'clock ("9" was the date to us), and a parcel
+sent back for a customer who wrote "not mine, send it back or do whatever, just don't message me", where the card had only the STOP. After this round we generated sentences again, for each kind of mistake the players had met:
+
+| What the customer means | Sentences tried | Read wrong before | After |
+|---|---|---|---|
+| "Nobody is home now" is not a wish for another day | 1,668 | 590 | 0 |
+| "Not now, but tomorrow evening" is one | 3,600 | 282 | 20 |
+| "My brother will take it" (somebody else at the door) | 1,146 | 973 | 6 |
+| Questions about paying: "UPI at the door?", "which app?" | 701 | 592 | 5 |
+| Everyday questions: "who is this?", "what did I order?" | 7,038 | 1,623 | 188 |
+| Plain approvals: "go ahead", "seri", "theek hai kar do" | 1,323 | 62 | 17 |
+
+These are sentences we generated ourselves, so the last column is a check and no score. The score is on 1,664 everyday questions that a language model wrote and nobody had tuned anything on. They came in three
+parts, and we fixed what each showed before we opened the next: 334 of 520 right (64%), then 425 of 624 (68%), then 425 of 520 (82%).
+
+**Sixth round (25 December, 60 new customers, four new players, dated 30 December).** From here on Gemma 4 reads next to the word rules, as on the live link.
+
+| | Chats | The TMS says exactly what the card says | Players' own verdict: got what they wanted |
+|---|---|---|---|
+| English | 15 | 14 | 14 |
+| Hinglish | 15 | 15 | 15 |
+| Hindi | 15 | 15 | 15 |
+| Tamil | 15 | 12 | 13 |
+| **All, at first sight** | **60** | **56 (93%)** | **57** |
+
+Two wanted another day after the booking, which a person does. One address was first saved with the customer's own chat words in it ("vera veetuku maariten", I moved house) and was right
+only after the customer had complained. One customer agreed to a visit and then said STOP; the card had only the STOP.
+
+**Seventh round (26 December, 60 new customers, four new players, dated Saturday 2 January, so that a Sunday lies between the days).**
+
+| | Chats | The TMS says exactly what the card says | Players' own verdict: got what they wanted |
+|---|---|---|---|
+| English | 15 | 14 | 14, 1 unsure |
+| Hinglish | 15 | 15 | 15 |
+| Hindi | 15 | 13 | 13, 1 unsure |
+| Tamil | 15 | 14 | 13, 2 unsure |
+| **All, at first sight** | **60** | **56 (93%)** | **55** |
+
+No change nobody asked for in this round. Three of the four misses are addresses: a landmark lost when the customer typed the address again, a place name written twice, and "khali 18" (only 18) saved
+with the "khali". In rounds five to seven, as before, an address counts as right when it is the one on the card in another script.
+
+**Talk inside an address, our weakest point (26 December).** So we had two sets of 240 addresses written that are buried in talk ("he should ring, the lift is broken, it is plot 58, next to the supermarket, sorry, no name board yet"),
+and 80 corrections of an address we had shown. Rules written from the first set took the second, which we had not read, from 81 to 113 right (34% to 47%), and the corrections from 22 to 49 of 80. That is a strict count, where one extra word
+is a miss. After we had read those misses too it is 147 and 75, which is no first-sight number. This is why every address is shown and saved only on a yes, and why one that stays unclear goes to a person.
+
 ## Does the AI help? (24 and 25 December)
 The third round was played twice before any fix: with the word rules alone, and with Gemini 3.5 Flash-Lite reading every message as well.
 
@@ -254,13 +309,30 @@ asks Gemma 4 first and Gemini if Gemma fails. Gemma took about half a second in 
 
 The mistakes showed who should lead. In long messages, where the two disagreed about a day or a time, the AI was right 20 times and the rules twice. In short answers it is the other way round:
 at the moment where we ask "is this right?", a day that only the AI saw was wrong 62 times out of 64. So now the AI leads in long messages and only fills gaps in short ones.
-That gives 449 of the 480 (94%), but the rule was chosen on these same messages, so it is no first-sight number. The live rounds above are.
+That gives 449 of the 480 (94%), but the rule was chosen on these same messages, so it is no first-sight number. Rounds six and seven above and the sealed chats below are.
 
 On all 1,880 written chats the rules alone reach 1,872 and rules with Gemma, before that last change, 1,862: on chats the rules already know, the AI breaks a few and repairs none.
 
 **The AI may take a yes back, but never give one.** "Who said yes?", "should I write yes?" and "haan ya na, kya likhu?" (yes or no, what do I write?) all contain a yes. We wrote 308 such messages and
 406 real agreements. Before, 20 of the 308 booked the visit; now 3 do ("accha" alone in two scripts, and "ok, how much is it?" in Tamil, which we take as agreement on purpose). All 406 real ones still count.
 Part of that is new word rules. The rest is a second look: when a yes to a booking or a return has unread words around it, the AI is asked, and it can only take the yes back. Tests: `tests/test_second_look.py`, `tests/test_approvals.py`.
+
+## The sealed chats (26 December)
+140 blind chats stayed closed for the whole contest. We opened them once, on 26 December, on code that was finished and already live (commit c8220ef).
+
+| Reader | Chats | Right at first sight | English | Hinglish | Hindi | Tamil | Tamil in English letters | Changes nobody asked for | Booked twice |
+|---|---|---|---|---|---|---|---|---|---|
+| Rules alone | 140 | 114 (81%) | 26/30 | 29/35 | 29/35 | 22/30 | 8/10 | 3 | 0 |
+| **Rules and Gemma 4, as the live link reads** | 140 | **119 (85%)** | 27/30 | 30/35 | 29/35 | 24/30 | 9/10 | 3 | 0 |
+
+The open half had 109 of 140 (78%) at first sight, two days earlier. We had hoped for more. On chats we had read, the same rules had 1,872 of 1,880. The distance between the two is what tuning on known chats hides, and
+the reason why we count first sight only. Here the AI repaired five chats and broke none.
+
+**What they showed.** Two Tamil customers said STOP in words we did not know ("stop doing WhatsApp to this number", and "msg panatheenga", don't message), and the rules missed both. The AI found both, but a STOP must not depend on the AI. So we wrote 75 more ways to say it, in four languages: the rules missed
+45 of them. That was the most serious gap of the whole week, and none of our earlier chats had shown it. After the fix we wrote 43 others: 8 were missed at first, and now none is. All of them are in
+`tests/phrases/stop.txt`, next to the sentences that only look like a STOP ("stop near the temple and message me"). One chat got a payment link after "no, leave it, I will give cash", because we knew "I will give cash" in Tamil only with other endings. The other misses were "if not that day, then Friday", "call me from the gate" and landmarks such as "the medical shop below the building".
+
+After the fixes the rules alone have 133 of the 140. They are no longer unseen, so the 81% and 85% above are the numbers to remember.
 
 ## What does each protection against double booking do? (24 December)
 

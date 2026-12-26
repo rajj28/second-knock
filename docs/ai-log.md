@@ -17,6 +17,7 @@
 | The TMS replays an old answer when a key is used for another parcel | Trying it on the sandbox | Keys are built from parcel and decision, and the answer is checked |
 | Our own background reading used up the 30 requests a minute; a key press on the call took 20 seconds | Trying the running app by hand, after all tests were green | Background work may use 12 of 28 requests; a caller waits 8 seconds at most |
 | We expected the AI to read better than our word rules, and asked it about every message | 80 new chats, played with and without it: 73 right without, 72 with | The AI is asked only when the rules find nothing or the message is long |
+| Later we saw that this result came from chats much like the ones the rules grew up with | 480 messages written the way people really type: rules alone 371 right, with Gemma 4 428 | The AI reads about three messages in five. It leads in long messages and fills gaps in short ones |
 | The contest hooks would have been silent at night and for parcels in the control group | Going through the brief line by line | The hooks always talk, and a test holds that |
 | "Not before 8 AM" and "within 30 minutes" cannot both be true: 45% of failures are logged at night | Counting the hours in the data | The target is now "30 minutes, or by 8:30 AM" |
 | After a customer had switched to online payment, the recap still said "keep cash ready". All tests were green | Playing the Tamil payment example in the browser | The conversation knows about the switch, no text asks for cash after it, and a test holds that |
@@ -31,6 +32,10 @@
 | The written chats were at 99%, so the agent looked done | Helpers who played customers live and answered back: 72 of 96 right | Fixed what they ran into, then 80 new customers: 68 right, then 60 more: 55 right. The lower numbers are on the Results page too |
 | "I dont want whatsapp updates from you" stopped the messages and also sent the parcel back | Tenth round of unseen chats | "Don't want" about messages is a STOP and nothing else |
 | "Leave it with the guard" was read as "never mind" and dropped the chosen time. "Nobody rang the bell" told the courier not to ring | AI players who answered back live, one message at a time. Written chats had not shown it | Wishes for the courier are read first, and a note can be taken back |
+
+## The last check
+The 140 chats we had kept closed were opened once, on 26 December: 114 right with the rules alone, 119 with the AI. They showed that the rules did not know many ways to say STOP: of 75 we then wrote, 45 were missed. All our own tests had been green.
+The fix and the tests for it came after the count, and the first number stays in the table.
 
 ## What was not checked by a person yet
 The Hindi and Tamil texts have not been read by a native speaker. No real phone has been called.

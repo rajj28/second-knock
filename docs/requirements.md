@@ -10,7 +10,7 @@ Where each demand is met and what proves it. "Test" names are functions in `test
 | idempotent write-backs, no double reschedules | `tms/writer.py`, unique index in `store.py` | `test_600_random_fault_runs`, `test_two_threads_sending_one_write_post_once`, `test_two_chats_about_one_parcel_book_once` |
 | "loses the response to a write that succeeded" | `tms/writer.py` | `test_lost_answer_is_checked_not_resent`; on the live page: play "The courier system loses an answer"; `evals/ablation.py` shows what each protection is worth |
 | **M3** the right conversation per failure reason | `agent/decide.py`, `agent/texts.py` | `test_edge_cases.py`, `evals/` |
-| the customer's language | `agent/rules.py`, `agent/say.py` | `test_reader.py` with about 1,200 single messages in `tests/phrases/meanings.txt`, `test_unknown_language_gets_a_second_one` |
+| the customer's language | `agent/rules.py`, `agent/say.py` | `test_reader.py` with about 1,400 single messages in `tests/phrases/meanings.txt`, `test_unknown_language_gets_a_second_one` |
 | new slot, corrected address with pincode check, landmark, prepaid | `agent/decide.py`, `agent/address.py` (`spoken.py` cuts the talk off, `rename.py` and `amend.py` read corrections) | `test_an_address_and_a_day_go_out_in_that_order`, `test_a_refused_address_is_asked_again_and_nothing_is_booked_to_it`, `test_prepaid_and_return` |
 | confirms it back | `agent/decide.py` | `test_nothing_is_written_without_a_yes`, `test_a_new_slot_is_booked_only_after_the_yes` |
 | one reminder | `followup.py` | `test_ladder_goes_in_order_and_only_once` |

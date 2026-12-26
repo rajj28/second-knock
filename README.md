@@ -44,7 +44,7 @@ The hooks exist only with `EVAL_HOOKS=1`. They work with the tester's own TMS ke
 | G2 Settings per brand | done | desk → Brands | `test_desk.py` |
 | Bonus: pincode check | done | `app/agent/turn.py`, `app/tms/client.py` | `test_turn.py` |
 | Bonus: replies in Hindi and Tamil script | done | `app/agent/texts.py` | `test_texts.py`; **not yet read by a native speaker** |
-| Bonus: voice call when nobody answers | **simulated**: rings in the browser. Read by the browser's own voice; with a `SARVAM_API_KEY`, by recorded Indian voices | `app/voice/` | `test_voice.py` |
+| Bonus: voice call when nobody answers | done as a **simulated call**: it rings in the browser, and an Indian voice (Sarvam) speaks English, Hindi and Tamil. Without a `SARVAM_API_KEY` the browser's own voice reads | `app/voice/` | `test_voice.py` |
 | Real phone calls (Twilio) | code only, never rung a real phone | `app/voice/twilio.py` | signature example from Twilio's docs |
 | Real WhatsApp | not built | | the chat page stands in for it |
 | Pilot: share, control group, stop rules | done | `app/pilot.py`, desk → Results | `test_desk.py` |
@@ -75,9 +75,14 @@ A chat counts only if the TMS holds the right thing at the end, and nothing else
 | 80 more, played live after fixing what the 96 showed, **at first sight** | 68 (85%) | 2 | 0 |
 | 60 more, played live after fixing what the 80 showed, **at first sight** | 55 (92%) | 2 | 0 |
 | 60 more, played live after fixing what the 60 showed, **at first sight** | 53 (88%) | 4 | 0 |
-| The 1,880 written chats after we fixed what they showed | 1,870 | 1 | 0 |
+| 60 more, played live after the next fixes, **at first sight** | 55 (92%) | 3 | 0 |
+| 60 more, now with the AI reading too, **at first sight** | 56 (93%) | 1 | 0 |
+| 60 more, played live after the last fixes, AI reading too, **at first sight** | 56 (93%) | 0 | 0 |
+| **140 sealed chats, opened once on 26 December on finished code, at first sight** | **114 (81%)** | 3 | 0 |
+| **The same 140 the way the live link reads, with Gemma 4, at first sight** | **119 (85%)** | 3 | 0 |
+| All 2,020 written chats after we fixed what they showed | 2,005 | 2 | 0 |
 
-These are the word rules alone, unless the row says otherwise. The live link asks Gemini 3.5 Flash-Lite only when the rules find nothing or the message is long: about one message in nine. The samples were used to write the rules, so 300 of 300 says little; the first-sight rows say more. About the 35 labels: the writer had marked chats where nothing should be written as "close politely", which our judge keeps for insults. We saw that only after the run, so both numbers stand here. Another 140 chats stay unopened until the last day. All results, also the bad ones: [evals/HISTORY.md](evals/HISTORY.md).
+These are the word rules alone, unless the row says otherwise. On the live link Gemma 4 (hosted by Sarvam, with Gemini 3.5 Flash-Lite as the backup) also reads about three messages in five, and every write still needs the customer's yes. On 480 messages nobody had tuned anything on, the rules alone read 371 right (77%) and rules with Gemma 428 (89%). The samples were used to write the rules, so 300 of 300 says little; the first-sight rows say more. About the 35 labels: the writer had marked chats where nothing should be written as "close politely", which our judge keeps for insults. We saw that only after the run, so both numbers stand here. The sealed chats showed our most serious gap: ways to say STOP that the word rules did not know. It is fixed, and written up with the rest. Addresses buried in a lot of talk remain the weakest point: 47% exactly right at first sight, which is why each one is read back before it is saved. All results, also the bad ones: [evals/HISTORY.md](evals/HISTORY.md).
 
 **What stops double bookings.** The 300 samples again with 30% of TMS requests failing, each time with one protection taken away (`python -m evals.ablation`):
 
@@ -92,7 +97,7 @@ These are the word rules alone, unless the row says otherwise. The live link ask
 
 So reading the parcel does most of the work. The key alone fails when the TMS forgets it, a fault we added to our test TMS and have not seen in the real one. We keep both.
 
-**Cost per rescued parcel:** about ₹3 to ₹6. ₹5.80 if 20% of the customers reply, ₹4.50 if 35% do, ₹2.60 if 60% do. This covers messages at the WhatsApp price and calls at a Twilio price. How many people reply and pick up is a guess, to be measured in week 1.
+**Cost per rescued parcel:** about ₹3 to ₹6. ₹5.80 if 20% of the customers reply, ₹4.50 if 35% do, ₹2.60 if 60% do. This covers messages at the WhatsApp price and calls at a Twilio price. Reading a message with the AI adds about ₹0.05. How many people reply and pick up is a guess, to be measured in week 1.
 
 ## Run it
 You need Python 3.11, Node 22 and a TMS sandbox key. On Windows, use Git Bash or WSL for these commands.
@@ -105,7 +110,7 @@ set -a && . ./.env && set +a
 python -m app.main                                # http://localhost:8000
 ```
 ```bash
-python -m pytest                                  # about 4,300 tests, no network needed
+python -m pytest                                  # about 4,700 tests, no network needed
 (cd console && npm test)                          # the public page: its examples and suggested replies
 python -m evals.run --show 10                     # the scores above, and ten misses
 python -m evals.live https://second-knock.fly.dev  # ten customers over the live test hooks, then a look into the TMS (needs TMS_API_KEY)

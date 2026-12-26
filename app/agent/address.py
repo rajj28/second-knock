@@ -23,7 +23,7 @@ CITIES = phrases("""new delhi, delhi, dilli, lucknow, mumbai, bombay, pune, hyde
     maharashtra, karnataka, tamil nadu, tamilnadu, telangana, uttar pradesh, bihar, west bengal, port blair, andaman, india,
     नई दिल्ली, दिल्ली, लखनऊ, मुंबई, पुणे, हैदराबाद, बेंगलुरु, बैंगलोर, चेन्नई, कोयंबटूर, कोलकाता, पटना, महाराष्ट्र, बिहार, உத்தர பிரதேசம்,
     சென்னை, கோயம்புத்தூர், கோவை, மும்பை, பெங்களூரு, பெங்களூர், டெல்லி, புனே, ஹைதராபாத், தமிழ்நாடு""")
-PLACE = phrases("""flat, house, hno, plot, door, dno, shop, room, floor, flor, flr, block, building, bldg, tower, wing, apartment*, apartmnt*, apt, apts, appartment*, society, soc, residency, residence, villa, villas, heights,
+PLACE = phrases("""/(?:unit|यूनिट|யூனிட்) (?:(?:no|number|नंबर|எண்) )?[a-z]?\\d+[a-z]?/, flat, house, hno, plot, door, dno, shop, room, floor, flor, flr, block, building, bldg, tower, wing, apartment*, apartmnt*, apt, apts, appartment*, society, soc, residency, residence, villa, villas, heights,
     enclave, complex, colony, nagar, ngr, sector, sec, phase, street, st, strt, road, rd, lane, gali, galli, cross, layout, extension, extn, extention, marg, chowk, mohalla, vihar, bazar, bagh, hostel, pg, village, vill, gaon, gav, gram, taluk, taluka, tehsil, dist, district,
     ward, quarter, quarters, bungalow, chawl, basti, para, pally, salai, theru, veedhi, veethi, nivas, niwas, bhavan, bhawan, sadan, kunj, puram, avenue, garden, gardens, manzil, makan, ka ghar, ke ghar, ka makan, c o, s o, w o, care of, ghar no, ghar number, kothi, dukan, godown, office no, post office, near,
     veetu en, vittu en, kathavu en, kadhavu en, madi, kudiyiruppu,
@@ -345,6 +345,12 @@ def _sentences_beside(words: Words) -> set[int]:
     return places
 
 
+_A_BUILDING = r"(?:building|bldg|ghar|house|home|hostel|office|apartments?|society|बिल्डिंग|घर|मकान|हॉस्टल|ऑफिस|सोसायटी|பில்டிங்|வீட்டு?க்கு|வீட்டுக்கு|பில்டிங்குக்கு)"
+_OUR_BUILDING = re.compile(rf"(?:(?P<before>below|under|behind|opposite|opp|next to|beside|in front of|near)(?: (?:the|our|my|this))? {_A_BUILDING}"
+                           rf"|{_A_BUILDING}(?: (?:ke|के))? (?:neeche|niche|samne|saamne|peeche|piche|bagal me|bagal mein|paas|नीचे|सामने|पीछे|बगल में|पास|கீழ|கீழே|எதிர்ல|எதிரே|பின்னாடி|பக்கத்துல))", re.IGNORECASE)
+_A_STREET = re.compile(r"(?i)road|street|nagar|colony|lane|gali|sector|layout|block|floor|flat|enclave|vihar|रोड|नगर|कॉलोनी|गली|सेक्टर|फ्लैट|தெரு|நகர்|ரோடு|சாலை|மாடி")
+
+
 def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address, set[int]]:
     """The address in the message and the places of its words. expecting: what we just asked for."""
     if beside := _sentences_beside(words):            # "not working" there denies no flat number
@@ -447,6 +453,9 @@ def read_address(words: Words, when: When, expecting: str = "") -> tuple[Address
     if streets and not (landmark or pincode or re.search(r"\d", " ".join(streets[1:]))) and _HOW_TO_FIND_IT.search(f" {Words(streets[0]).text.replace('|', ' ').strip()} "):
         landmark = re.sub(r"^(?:from|by|via|through|use) (?:the )?", "", ", ".join(streets), flags=re.IGNORECASE)      # "gate number 3 se aana"
         streets = []
+    if len(streets) == 1 and _OUR_BUILDING.fullmatch(landmark) and len(streets[0].split()) < 6 and not re.search(r"\d", streets[0]) and not _A_STREET.search(streets[0]):
+        first, second = (streets[0], landmark) if _OUR_BUILDING.fullmatch(landmark)["before"] else (landmark, streets[0])
+        landmark, streets = f"{first} {second}", []                  # "there is a medical shop below the building" gives no new street
     if len(streets) == 1 and streets[0].isdigit() and _FLAT_LEFT_OUT.search(words.text):       # "flat number is missing, it's 402"
         streets = [f"Flat {streets[0]}"]
     line1 = ", ".join(street for place, street in enumerate(streets)      # "house number is 12. 12, Park Road" names it once
@@ -729,7 +738,8 @@ def _swap_unit(line1: str, unit: str) -> str:
 
 def has_house(line1: str) -> bool:
     """Enough for a courier to find the door: a number, a named house or village, or a floor and the building."""
-    named = re.search(r"villa|niva|niwa|bhav|bhaw|sadan|manzil|house|hostel|village|gaon|gram|shop|office|makan|kothi|गांव|मकान|भवन|निवास|दुकान|हॉस्टल|கிராம|விடுதி|கடை", line1, re.IGNORECASE)
+    named = re.search(r"villa|niva|niwa|bhav|bhaw|sadan|manzil|house|hostel|village|gaon|gram|shop|office|makan|kothi|गांव|मकान|भवन|निवास|दुकान|हॉस्टल|கிராம|விடுதி|கடை"
+                      r"|(?:flat|house|door|plot|shop|room|unit)(?: no| number)? (?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b|(?:கதவு|வீட்டு|டோர்) (?:எண்|நம்பர்) \S+", line1, re.IGNORECASE)
     return len(line1.strip()) >= 5 and bool(re.search(r"\d", line1) or named or _FLOOR_FIRST.search(line1))
 
 

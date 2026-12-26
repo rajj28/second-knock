@@ -1392,3 +1392,16 @@ confirm|yes this is right now, i will tell the day later|yes no_visit
 confirm|haan ab sahi hai, din baad me bataungi|yes no_visit
 confirm|ஆமா இப்ப சரி, நாள் அப்புறம் சொல்றேன்|yes no_visit
 confirm|the lane is wrong, everything else is right|not_quite !yes
+when|agar wo din nahi hua to friday morning|fri morning
+when|morning wont work evening pls|evening not-morning
+when|बुधवार नहीं हो पाएगा तो गुरुवार शाम को|thu evening
+when|காலைல வேண்டாம் மத்தியானம் வாங்க|afternoon not-morning
+when|kal aana, gate se call kar dena|tue call_first !desk
+when|naalaikku kaalaila vaanga, gate kitta ninnu phone pannunga|tue morning call_first !desk
+when|நாளைக்கு சாயந்திரம் வாங்க, கேட் கிட்ட நின்னு போன் பண்ணுங்க|tue evening call_first !desk
+when|friday evening, wait at the gate and the guard will phone me|fri evening call_first !desk
+when|the security refused him, call me tomorrow|desk !call_first
+when|will the watchman call me tomorrow morning?|desk !call_first
+when|cash ellam thara mudiyadhu, online la katren|prepaid
+confirm|venam vidunga, cashe tharen, naalaikku saayandhiram|tue evening cod
+confirm|வேணாம், கேஷே கொடுக்கிறேன், நாளைக்கு காலைல|tue morning cod
