@@ -320,15 +320,15 @@ On all 1,880 written chats the rules alone reach 1,872 and rules with Gemma, bef
 Part of that is new word rules. The rest is a second look: when a yes to a booking or a return has unread words around it, the AI is asked, and it can only take the yes back. Tests: `tests/test_second_look.py`, `tests/test_approvals.py`.
 
 ## Why did the strong model fail? (26 December)
-A model of 105 billion parameters should not lose against our word rules. We read its mistakes one by one and found five causes. Four of them are ours, not the model's.
+A model of 105 billion parameters should not lose against our word rules. We read its mistakes one by one. Five causes were ours: four in the question we asked, one in our own code.
 
 1. **No room to think.** Our form allowed only labels, so the model had to decide with its first word. One short note before the labels costs about 0.1 seconds.
-2. **We gave it our work.** It had to look up dates in a calendar that shows two Saturdays. Now a model may say "Saturday, the next one", and code finds the date.
+2. **We gave it our work.** It had to look up dates in a calendar that shows two Saturdays. Code does that better: the model only has to say "Saturday, the next one".
 3. **A rule of ours was hidden in the question.** "Yes" meant "yes, and nothing else is open". That is a decision. The model should only say what was written ("yes, but ..."), and code decides what counts.
 4. **Labels without a way out.** Two labels could fit one message, and there was none for "I am not sure", so it guessed.
 5. **Our own joining code.** Where the rules had already read the right day, a weaker reading of the AI could replace it. This fix helps every model, and it is live.
 
-Then we had 200 new messages written (120 long, 80 short, four languages), labelled them first, and read them once with each reader, through the same code that runs live:
+We wrote a new question without the first four. Then we had 200 new messages written (120 long, 80 short, four languages), labelled them first, and read them once with each reader, through the same code that runs live:
 
 | Reader | 120 long | 80 short | All 200 |
 |---|---|---|---|
