@@ -320,6 +320,41 @@ def test_back_on_a_day_is_not_overruled(world):
     assert said.earliest and said.day == date(2027, 1, 2)
 
 
+def merged(message: str, asked: str = "when", **answer):
+    """A long message, where the AI leads. The card shows 22 December, evening."""
+    return model.combine(rules.read(message, asked), form(**answer), message, State(asked=asked, day="2026-12-22", slot="evening"))
+
+
+def test_our_own_dates_beat_the_ones_of_the_ai(world):
+    assert merged("please send it on Monday the 4th", day="2026-12-28").day == date(2027, 1, 4)
+    assert merged("send it on christmas, all of us are at home then", day="2026-12-22").day == date(2026, 12, 25)
+    assert merged("whenever he likes, I am always there", day="2026-12-22").day is None              # no word for tomorrow
+    assert merged("can he come right now, I am at the door", day="2026-12-21").day == date(2026, 12, 21)
+    assert merged("kal koi nahi aaya, main ghar pe tha", day="2026-12-22", asks=["nobody_came"]).day is None      # kal: yesterday
+
+
+def test_a_wanted_day_is_no_return(world):
+    said = merged("bring it by Wednesday or cancel it, I travel on Thursday", day="2026-12-23", asks=["return"])
+    assert said.day == date(2026, 12, 23) and "return" not in said.asks
+
+
+def test_the_rules_add_the_time_the_ai_left_out(world):
+    assert merged("Wednesday sometime after five please", day="2026-12-23").slot == "evening"
+    assert not merged("we are back Tuesday night, so Wednesday is the earliest", day="2026-12-23").slot
+
+
+def test_a_yes_to_the_card_with_a_question_beside_it(world):
+    card = {"day": "2026-12-22", "slot": "evening", "asks": ["deliver"]}
+    assert merged("fine, send him tomorrow evening, only check he carries change", "confirm", question="change", **card).reply == "yes"
+    assert merged("will he really come tomorrow evening", "confirm", question="when", **card).reply == ""
+    assert merged("send him tomorrow evening if my wife is home", "confirm", **card).reply == ""
+
+
+def test_a_stranger_sends_nothing_back(world):
+    said = merged("you are messaging the wrong person, I got this sim only last month and I dont know who ordered that", asks=["wrong_number", "not_ordered"])
+    assert "wrong_number" in said.asks and not said.asks & {"return", "not_ordered"}
+
+
 def test_no_key_no_call(world, monkeypatch):
     use(monkeypatch, anthropic_api_key="", gemini_api_key="")
     assert not model.available()

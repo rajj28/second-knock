@@ -92,3 +92,66 @@ gurvar ki subah bhejna|24 morning
 24 ki shaam ko bhej do|24 evening
 wednesday morning, no sorry, thursday morning|24 morning
 back from the gym around lunch tomorrow, come then|22 afternoon
+# hours in words, and "before five"
+tomorrow after five|22 evening
+kal paanch ke baad|22 evening
+naalaikku anju ku mela|22 evening
+friday after ten|25 morning
+kal 5 baje se pehle|22 afternoon
+come after two days|23 -
+monday pls, not before|28 -
+kal chhodo, parso subah|23 morning x22
+kal ghar band rahega|- - x22
+house will be locked tomorrow|- - x22
+naalaikku veedu pooti irukkum|- - x22
+kal ghar pe taala rahega, parso aana|23 - x22
+# Pongal and Sankranti are on the 15th in 2027
+संक्रांति वाले दिन भेजो|15 -
+pongal anniku kaalaila vaanga|15 morning
+pongal mudinju marunaal kaalaila vaanga|16 morning
+பொங்கலுக்கு அடுத்த நாள் கொண்டு வாங்க|16 -
+thursday the 14th january is good, we are home for pongal anyway|14 -
+# January, in words and in numbers
+fourth of january evening|4 evening
+the second of january|2 -
+third jan|3 -
+january fifth|5 -
+first january|1 -
+by the fifth|- -
+do tarikh ko subah|2 morning
+teen tareekh ko aana|3 -
+ek tarikh ko bhejna|1 -
+pehli tarikh ko nahi|- - x1
+paanch january|5 -
+solah january shaam|16 evening
+दो तारीख को सुबह|2 morning
+पहली तारीख को भेजना|1 -
+चार जनवरी|4 -
+rendam thedhi kaalaila|2 morning
+naalam thedhi|4 -
+moonam thethi|3 -
+padhinettam thedhi kaalaila|18 morning
+pathombadham thedhi madhiyam|19 afternoon
+irubathi naalam thedhi kaalaila|24 morning
+நாலாம் தேதி மாலை|4 evening
+இரண்டாம் தேதி காலை|2 morning
+5 ஆம் தேதி|5 -
+ஜனவரி நாலு|4 -
+4th|4 -
+5th please|5 -
+come by 5|- afternoon
+ek tarikh batao|- -
+rendu thedhi sollunga|- -
+first may i know the amount|- -
+# Lists of early dates, and politely
+not on 22nd and 23rd please|- - x22 x23
+dont come on 4th and 5th please|- - x4 x5
+4 ya 5 baje|- evening
+come between 4 and 5|- evening
+the day before christmas, morning|24 morning
+the evening before christmas|24 evening
+the day before friday|24 -
+one day before friday, in the evening|24 evening
+friday ke ek din pehle aana|24 -
+the day before the 24th, morning|23 morning
+the day after thursday|25 -

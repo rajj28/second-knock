@@ -63,6 +63,7 @@ class Reading:
     whole: bool = False                    # "only 42 MG Road": this is the whole address, nothing of the old one stays
     take_out: list = field(default_factory=list)      # words the customer wants out of the address we showed
     doubt: bool = False                    # "yes, if ...", "ok, but later": no yes, whatever else reads it as one
+    condition: bool = False                # there is an "if" in it
     question: str = ""                     # item, amount, when, hour, why, who, open_box, where, paid, how_pay, link, change, rider, next_time, which_address, other
     asking: bool = False                   # it is a question, whether or not we know the answer
     stop: bool = False

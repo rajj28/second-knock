@@ -50,7 +50,7 @@ def read(message: str, state: State, language: str, parcel: Parcel, private: str
         said, clear = replace(said, reply="", doubt=True), False
     if state.line1 and "address" not in said.asks:        # "there is no landmark" about the address they typed: no wish for another one
         form = {**form, "asks": [wish for wish in form["asks"] if wish != "address"]}
-    return model.fill_gaps(guessed, form, state) if clear else topics.add_guess(text, model.combine(said, form), state.asked, sure=True), shown
+    return model.fill_gaps(guessed, form, state, text) if clear else topics.add_guess(text, model.combine(said, form, text, state), state.asked, sure=True), shown
 
 
 def _clear(message: str, said: Reading) -> bool:

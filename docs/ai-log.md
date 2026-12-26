@@ -18,6 +18,7 @@
 | Our own background reading used up the 30 requests a minute; a key press on the call took 20 seconds | Trying the running app by hand, after all tests were green | Background work may use 12 of 28 requests; a caller waits 8 seconds at most |
 | We expected the AI to read better than our word rules, and asked it about every message | 80 new chats, played with and without it: 73 right without, 72 with | The AI is asked only when the rules find nothing or the message is long |
 | Later we saw that this result came from chats much like the ones the rules grew up with | 480 messages written the way people really type: rules alone 371 right, with Gemma 4 428 | The AI reads about three messages in five. It leads in long messages and fills gaps in short ones |
+| We blamed the largest model we tried (Sarvam 105B) for reading worse than our word rules | Asking why a strong model should fail, and going through its mistakes one by one | It was our question and the code that joins the two readings. With a better question it reads 175 of 200 new messages right, Gemma 4 183. Gemma stays, and the repaired joining code is live |
 | The contest hooks would have been silent at night and for parcels in the control group | Going through the brief line by line | The hooks always talk, and a test holds that |
 | "Not before 8 AM" and "within 30 minutes" cannot both be true: 45% of failures are logged at night | Counting the hours in the data | The target is now "30 minutes, or by 8:30 AM" |
 | After a customer had switched to online payment, the recap still said "keep cash ready". All tests were green | Playing the Tamil payment example in the browser | The conversation knows about the switch, no text asks for cash after it, and a test holds that |
@@ -38,4 +39,4 @@ The 140 chats we had kept closed were opened once, on 26 December: 114 right wit
 The fix and the tests for it came after the count, and the first number stays in the table.
 
 ## What was not checked by a person yet
-The Hindi and Tamil texts have not been read by a native speaker. No real phone has been called.
+The Hindi and Tamil texts have not been read by a native speaker. One real phone has been called: my own, on 26 December, over a trial line.

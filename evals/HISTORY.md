@@ -304,9 +304,7 @@ them first, and then read them once with each reader. The AI was asked for every
 | Rules and DeepSeek v4.1 Flash | 132 | 286 | 418 (87%) | 5 |
 | Rules and Sarvam 105B | 82 | 274 | 356 (74%) | 8 |
 
-Sarvam 105B is a model that thinks before it answers, and our strict form makes it answer at once, in 0.3 seconds. That is where it fails: it was given a calendar and still took the wrong date.
-On 30 of the long messages (26 December) it had the right day in 15. Without the form it thinks for about 14 seconds: then 31 of its 33 usable answers had the right day, but 27 of 60 calls gave no
-usable answer within 4,000 tokens. Gemma 4 had 29 of the 30 right in half a second. So the table compares quick answers, which is what a chat needs, and not how clever the models are.
+Why did Sarvam's own 105B model, by far the largest, come last? At first we blamed the model. It was mostly our question; the section "Why did the strong model fail?" below has the answer.
 
 Gemini 3.5 Flash-Lite read 140 of the 160 long ones; we did not run it on the short ones, because its free plan allows 15 calls a minute. Here the AI earns its place, so the live link now
 asks Gemma 4 first and Gemini if Gemma fails. Gemma took about half a second in the middle and 4.5 at worst in 1,820 calls, and costs about ₹0.05 for each message.
@@ -320,6 +318,28 @@ On all 1,880 written chats the rules alone reach 1,872 and rules with Gemma, bef
 **The AI may take a yes back, but never give one.** "Who said yes?", "should I write yes?" and "haan ya na, kya likhu?" (yes or no, what do I write?) all contain a yes. We wrote 308 such messages and
 406 real agreements. Before, 20 of the 308 booked the visit; now 3 do ("accha" alone in two scripts, and "ok, how much is it?" in Tamil, which we take as agreement on purpose). All 406 real ones still count.
 Part of that is new word rules. The rest is a second look: when a yes to a booking or a return has unread words around it, the AI is asked, and it can only take the yes back. Tests: `tests/test_second_look.py`, `tests/test_approvals.py`.
+
+## Why did the strong model fail? (26 December)
+A model of 105 billion parameters should not lose against our word rules. We read its mistakes one by one and found five causes. Four of them are ours, not the model's.
+
+1. **No room to think.** Our form allowed only labels, so the model had to decide with its first word. One short note before the labels costs about 0.1 seconds.
+2. **We gave it our work.** It had to look up dates in a calendar that shows two Saturdays. Now a model may say "Saturday, the next one", and code finds the date.
+3. **A rule of ours was hidden in the question.** "Yes" meant "yes, and nothing else is open". That is a decision. The model should only say what was written ("yes, but ..."), and code decides what counts.
+4. **Labels without a way out.** Two labels could fit one message, and there was none for "I am not sure", so it guessed.
+5. **Our own joining code.** Where the rules had already read the right day, a weaker reading of the AI could replace it. This fix helps every model, and it is live.
+
+Then we had 200 new messages written (120 long, 80 short, four languages), labelled them first, and read them once with each reader, through the same code that runs live:
+
+| Reader | 120 long | 80 short | All 200 |
+|---|---|---|---|
+| Rules alone | 74 | 72 | 146 (73%) |
+| **Rules and Gemma 4, as the live link asks it** | **107** | **76** | **183 (91.5%)** |
+| Rules and Gemma 4, with the new question | 105 | 76 | 181 (90.5%) |
+| Rules and Sarvam 105B, with the new question | 100 | 75 | 175 (87.5%) |
+
+So the strong model went from worst to close behind, and it is fast (0.3 seconds in the middle, 0.5 for 95 of 100). We had set the rule before we looked: change the model only if the other one is at least as good. It is not, so Gemma 4 stays.
+Sarvam's model still said yes to "first tell me what is in the parcel", for example. Most of Gemma's 17 mistakes came from our rules and the joining code. The worst: "not on 4th and 5th please" was read as "come on the 5th",
+"4th" as an answer was read as four o'clock, and "fourth of January" was not a date. They are fixed and in `tests/phrases/dates.txt`. After that Gemma has 188 of the 200, which are no longer unseen.
 
 ## The sealed chats (26 December)
 140 blind chats stayed closed for the whole contest. We opened them once, on 26 December, on code that was finished and already live (commit c8220ef).

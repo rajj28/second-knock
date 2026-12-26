@@ -1,7 +1,8 @@
 """The real phone: place a call with Twilio's REST API, answer its webhooks with TwiML, check they are from Twilio.
 
-A free trial account cannot use this: its Create Call API only takes Twilio's own template URLs
-(docs/usage/trials/try-out-voice) and only rings 5 verified numbers. An upgraded account is needed.
+A free trial account is enough to try it (tested on 26 December 2026): Twilio plays its own notice first and rings
+only verified numbers, so TWILIO_ONLY_TO lists them. Calling customers needs an upgraded account, and in India a
+registered company, an approved number and consent.
 """
 import base64
 import hashlib

@@ -1,8 +1,10 @@
 """The word rules against the phrases in tests/phrases. We wrote the phrases; none are from the client's samples."""
+from datetime import datetime
 from pathlib import Path
 
 import pytest
 
+from app import clock
 from app.agent import rules
 from app.agent.address import read_address
 from app.agent.text import Words
@@ -23,6 +25,17 @@ def test_dates(row, fake_clock):
     got = f"{found.day.day if found.day else '-'} {found.slot or '-'}"
     got += "".join(f" x{day.day}" for day in sorted(found.not_days)) + "".join(f" !{slot}" for slot in sorted(found.not_slots))
     assert got == wanted
+
+
+@pytest.mark.parametrize("message, day, days_out", [
+    ("not on 4, 5", None, [4, 5]), ("4, 5 ko bahar hu", None, [4, 5]), ("4 aur 5 ko nahi, 6 ko aana", 6, [4, 5]),
+    ("not on 4, 5 please", None, [4, 5]), ("send it on 3", 3, []), ("4th", 4, []), ("come by 5", None, [])])
+def test_early_dates_in_the_last_days_of_a_month(message, day, days_out, fake_clock):
+    """On 30 December "on 4, 5" are days. On the 21st they are two weeks away, and "5" is an hour."""
+    fake_clock.time = datetime(2026, 12, 30, 10, 0, tzinfo=clock.IST)
+    found = read_when(Words(message), "when")
+    assert (found.day.day if found.day else None) == day
+    assert sorted(one.day for one in found.not_days) == days_out
 
 
 @pytest.mark.parametrize("row", rows("addresses.txt"))

@@ -1405,3 +1405,24 @@ when|will the watchman call me tomorrow morning?|desk !call_first
 when|cash ellam thara mudiyadhu, online la katren|prepaid
 confirm|venam vidunga, cashe tharen, naalaikku saayandhiram|tue evening cod
 confirm|வேணாம், கேஷே கொடுக்கிறேன், நாளைக்கு காலைல|tue morning cod
+# the pincode, with words in between, and "why not"
+when|आपने जो पिनकोड लिखा है वह गलत है|address pincode
+when|the pincode you have written there is wrong|address pincode
+when|pincode jo aapne likha hai galat hai|address pincode
+when|pincode sahi hai par ghar number galat hai|address !pincode
+confirm|arre kyun nahi, bhej do|yes
+when|kyun nahi aaya kal|!yes
+confirm|kya aadha abhi cash aur aadha baad me de sakta hu, pehle ye confirm karo|!yes
+# too late is too late
+when|send it before friday|soonest
+when|friday se pehle bhejo|soonest
+when|vellikizhamai ku munnadi kondu vaanga|soonest
+when|monday se pehle nahi|!soonest
+when|ghar number galat hai|address !no
+when|not on 4, 5|!address
+when|the day before christmas, morning|thu morning !soonest
+when|the evening before friday|!soonest
+when|christmas se ek din pehle|!soonest
+when|friday ke ek din pehle aana|!soonest
+when|any day before friday|soonest
+when|kabhi bhi friday se pehle|soonest

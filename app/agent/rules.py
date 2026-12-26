@@ -16,7 +16,7 @@ from app.agent.address import BID, CITIES, MONEY, PLACE, has_house, is_all_of_it
 from app.agent.paying import pay_question
 from app.agent.text import EVERYDAY, Words, phrases
 from app.agent.types import COURIER_NOTES, Reading
-from app.agent.when import AWAY, names_only_a_time, odd_hour, read_when
+from app.agent.when import AWAY, names_only_a_time, odd_hour, read_when, wants_it_before
 
 HINGLISH = phrases("""/number (?:do|dena|dedo|de do)(?= (?:[|]|$))/, se, hua, hui, hue, galti, gaye, gayi, ne, bhi, tak, fir, bolo, batao, lelo, dedo, diya, kiya, hum, humko, paas, rakho, rakhna, isko, usko, yeh, ye, woh, wo, hai, hain, nahi, nahin, nhi, kal, parso, subah, subha, sham, shaam, dopahar, raat, bhejo, bhej, bhejna, karo, kar, kardo, krdo, karna, ka, ki, ke, ko, mein, mujhe, mera, meri, chahiye, chaiye, ghar, pe, haan, han, ji, bhai, bhaiya, yaar, aap,
     kya, kab, kyun, kyu, kaise, kaun, kahan, kitna, kitne, paisa, paise, wapas, mat, aana, aao, ana, dena, dijiye, lena, tha, thi, hu, hoon, raha, rahi, rahunga, gaya, theek, thik, sahi, abhi, baad, pehle, tum, tumhara, maine, bekaar, bekar, pagal, bilkul, achha, accha, acha, aaj, aj, baje, tarikh, galat,
@@ -169,7 +169,8 @@ _OTHERWISE = re.compile(r"(?<=[^ ] )(?:nahi toh?|nahin toh?|nhi toh?|warna|varna
 # "When he came I was out": no question.
 _WHEN_THEY_CAME = re.compile(r"(?<= )when(?= (?:he|she|they|someone|somebody|(?:the |ur |your |delivery |courier )*(?:rider|boy|guy|man|person|agent|driver|courier|parcel)) (?:had |has |have |was )?(?:came|come|called|reached|arrived|rang|visited|tried|knocked)(?= ))")
 _THEY_TOOK_IT_BACK = re.compile(r"(?<= )(?:wapas|vapas|wapis|return|वापस) (?:le gaye|le gaya|le gya|le gye|le ja chuke|lekar gaye|kyu|kyon|ले गए|ले गये|ले गया|क्यों)(?= )")
-_WHY_NOT = re.compile(r"(?<= )why not(?= (?:\||$))")          # "Why not" says yes, "why not today?" asks
+_PINCODE_THERE_IS_WRONG = re.compile(r" (?:pin ?code|pin|zip ?code|पिनकोड|पिन कोड|पिन|பின்கோடு|பின்கோட்|பின் கோடு|பின்கோடே) (?:(?!sahi|right|correct|ok|thik|theek|seri|sari|same|सही|ठीक|சரி)[^ |]+ ){0,6}?(?:wrong|incorrect|galat|गलत|thap+[au]|thavar[au]|தப்ப[^ ]*|தவற[^ ]*) ")
+_WHY_NOT = re.compile(r"(?<= )(?:why not|ky[ou]+n? nahi+n?|kyo nahi|क्यों नहीं|क्यूं नहीं|क्यों नही)(?= (?:\||$))")          # "Why not" says yes, "why not today?" asks
 _WEB_LINK = re.compile(r"(?:https?://|www\.|maps\.app|goo\.gl/)\S+", re.IGNORECASE)
 _QUESTIONS = (("trust", w.NO_TRUST), ("call_time", w.ASK_CALL_TIME), ("saved", w.IS_IT_SAVED), ("how_got", w.ASK_HOW_GOT), ("open_box", w.ASK_OPEN_BOX), ("rider", w.ASK_RIDER), ("which_address", w.ASK_WHICH_ADDRESS), ("hour", w.ASK_HOUR), ("when", w.ASK_WHEN), ("why", w.ASK_WHY), ("amount", w.ASK_AMOUNT), ("item", w.ASK_ITEM), ("who", w.ASK_WHO), ("where", w.ASK_WHERE), ("explain", w.NOT_CLEAR), ("nothing_more", w.ASK_NOTHING_MORE))
 
@@ -584,7 +585,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         out.question = out.question or "leave_out"
     words.take(w.NEVER_MIND)
     never = words.has(w.NEVER)
-    if words.has(w.PINCODE_WRONG) or _other_city(words):
+    if words.has(w.PINCODE_WRONG) or _PINCODE_THERE_IS_WRONG.search(words.text) or _other_city(words):
         asks |= {"address", "pincode"}
     if words.has(w.ADDRESS_OK) and "?" in message and not out.question and len(message.split()) < 6:
         out.question = "which_address"                # "same address?" asks, it does not say so
@@ -619,6 +620,9 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         when = read_when(rest, expecting)
         when.places |= places
     out.day, out.slot, out.not_days, out.not_slots, out.earliest = when.day, when.slot, when.not_days, when.not_slots, when.earliest
+    if out.day and not (out.earliest or out.not_days) and "?" not in message and wants_it_before(words):
+        out.day, out.slot = None, ""                  # "send it before Friday": the first day we have
+        asks |= {"soonest", "anytime"}
     out.not_days = out.not_days | never_days - {out.day}
     out.not_slots = out.not_slots | never_slots - {out.slot}
     if "no_visit" in never_said:                           # "who asked you to send it?"
@@ -646,6 +650,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     words.text = _HERE_IT_IS.sub(lambda m: re.sub(r"[^ |]+", "~", m.group()), words.text)
     words.text = _ALL_ELSE_FINE.sub(lambda m: re.sub(r"[^ ]+", "~", m.group()), words.text)       # "everything is ok but my flat is 14"
     out.address, used = read_address(words, when, expecting)
+    if out.address.line1.isdigit() and int(out.address.line1) in {day.day for day in when.not_days}:       # "not on 4, 5"
+        out.address, used = replace(out.address, line1=""), set()
     out.whole = is_all_of_it(words_said, out.address, out.take_out)
     if out.whole:                                     # "only 42 MG Road, remove that other line" is about the address
         asks.discard("drop_notes")
@@ -811,7 +817,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.discard("return")
         asks.add("later")
     words.take(w.IF_POSSIBLE)
-    condition = words.has(w.CONDITION)
+    condition = out.condition = words.has(w.CONDITION)
     if returning and condition and (out.earliest or not (out.day or out.not_days)) and _IF_YOU_CANT.search(words_said.text):
         condition = False                             # "if you can't keep it till then, send it back": asked once more anyway
         asks.discard("keep")
@@ -1045,7 +1051,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     if agrees and ("no_visit" in asks or "later" in asks and ("that_address" in asks or _A_VISIT.search(words_said.text))):       # "yes, change the address, delivery later"
         asks.add("no_visit")
         asks -= {"later", "deliver"}
-    out.doubt = bool(depends or away or waiting or never or when.several or words_said.has(w.UNSURE) or out.question in ("who", "trust", "wrong_amount", "explain") or asks & {"later", "discount"}
+    out.doubt = bool(depends or away or waiting or never or when.several or words_said.has(w.UNSURE) or out.question in ("who", "trust", "wrong_amount", "explain", "split") or asks & {"later", "discount"}
                      or held_back or words_said.has(w.ASKED_BEFORE))
     if all_fine and not (asks - {"address_ok"} or out.question or out.reply or out.day or out.slot):
         out.reply = "yes"

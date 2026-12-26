@@ -28,7 +28,7 @@ Where each demand is met and what proves it. "Test" names are functions in `test
 | "STOP" opts the customer out | `agent/turn.py`, table `opt_out` | `test_stop_is_confirmed_once_and_then_silence`, `test_stop_during_a_slow_turn_silences_that_turn`, `test_opted_out_people_are_skipped`, `test_no_reminder_and_no_call_after_someone_else_settled_it` |
 | **G1** test runner on the 300 samples, cost per rescue | `evals/run.py` | `python -m evals.run`, desk → Results |
 | **G2** tone, allowed actions, languages per brand | table `brand`, `Brands.tsx` | `test_brands`, `test_save_updates_the_same_row_and_logs_once` |
-| **Bonus** voice call when nobody replies | `voice/` | `test_keys_on_the_call`, `test_answer_reads_the_menu_in_the_customers_language`. The call rings in the browser |
+| **Bonus** voice call when nobody replies | `voice/` | `test_keys_on_the_call`, `test_answer_reads_the_menu_in_the_customers_language`. The call rings in the browser. A trial line rings our own test phone |
 | pincode serviceability check | `tms/client.py`, `agent/turn.py` | `test_get_ndr_and_pincode_cache`, `test_a_refused_address_is_asked_again_and_nothing_is_booked_to_it` |
 | replies in Tamil or Hindi script | `agent/texts.py` | `test_every_line_exists_in_all_languages_and_says_no_money_or_hours` |
 | **Client** never write after STOP, no phone numbers to the AI | see M6 | see M6 |

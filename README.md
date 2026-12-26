@@ -53,8 +53,8 @@ The hooks exist only with `EVAL_HOOKS=1`. They work with the tester's own TMS ke
 | G2 Settings per brand | done | desk → Brands | `test_desk.py` |
 | Bonus: pincode check | done | `app/agent/turn.py`, `app/tms/client.py` | `test_turn.py` |
 | Bonus: replies in Hindi and Tamil script | done | `app/agent/texts.py` | `test_texts.py`; **not yet read by a native speaker** |
-| Bonus: voice call when nobody answers | done as a **simulated call**: it rings in the browser, and an Indian voice (Sarvam) speaks English, Hindi and Tamil. Without a `SARVAM_API_KEY` the browser's own voice reads | `app/voice/` | `test_voice.py` |
-| Real phone calls (Twilio) | code only, never rung a real phone | `app/voice/twilio.py` | signature example from Twilio's docs |
+| Bonus: voice call when nobody answers | done: the call rings in the browser, and an Indian voice (Sarvam) speaks English, Hindi and Tamil. Without a `SARVAM_API_KEY` the browser's own voice reads | `app/voice/` | `test_voice.py` |
+| Real phone calls (Twilio) | works on a trial line that rings only our own test phone. Tried on 26 December: 41 seconds, key 1 pressed, slot booked once. Not used for customers: in India that needs a registered company, an approved number and consent | `app/voice/twilio.py` | `test_voice.py` and that one call |
 | Real WhatsApp | not built | | the chat page stands in for it |
 | Pilot: share, control group, stop rules | done | `app/pilot.py`, desk → Results | `test_desk.py` |
 
@@ -91,7 +91,7 @@ A chat counts only if the TMS holds the right thing at the end, and nothing else
 | **The same 140 the way the live link reads, with Gemma 4, at first sight** | **119 (85%)** | 3 | 0 |
 | All 2,020 written chats after we fixed what they showed | 2,005 | 2 | 0 |
 
-These are the word rules alone, unless the row says otherwise. On the live link Gemma 4 (hosted by Sarvam, with Gemini 3.5 Flash-Lite as the backup) also reads about three messages in five, and every write still needs the customer's yes. On 480 messages nobody had tuned anything on, the rules alone read 371 right (77%) and rules with Gemma 428 (89%). The samples were used to write the rules, so 300 of 300 says little; the first-sight rows say more. About the 35 labels: the writer had marked chats where nothing should be written as "close politely", which our judge keeps for insults. We saw that only after the run, so both numbers stand here. The sealed chats showed our most serious gap: ways to say STOP that the word rules did not know. It is fixed, and written up with the rest. Addresses buried in a lot of talk remain the weakest point: 47% exactly right at first sight, which is why each one is read back before it is saved. All results, also the bad ones: [evals/HISTORY.md](evals/HISTORY.md).
+These are the word rules alone, unless the row says otherwise. On the live link Gemma 4 (hosted by Sarvam, with Gemini 3.5 Flash-Lite as the backup) also reads about three messages in five, and every write still needs the customer's yes. On 480 messages nobody had tuned anything on, the rules alone read 371 right (77%) and rules with Gemma 428 (89%). On 200 more on 26 December: 146 (73%) and 183 (91.5%); with Sarvam's own 105B model in Gemma's place 175 (87.5%), so Gemma stays. The samples were used to write the rules, so 300 of 300 says little; the first-sight rows say more. About the 35 labels: the writer had marked chats where nothing should be written as "close politely", which our judge keeps for insults. We saw that only after the run, so both numbers stand here. The sealed chats showed our most serious gap: ways to say STOP that the word rules did not know. It is fixed, and written up with the rest. Addresses buried in a lot of talk remain the weakest point: 47% exactly right at first sight, which is why each one is read back before it is saved. All results, also the bad ones: [evals/HISTORY.md](evals/HISTORY.md).
 
 **A real outage.** On 26 December the contest's sandbox refused every change from about 8 AM to 5 PM. Customers who wrote were told that it was noted but not confirmed yet.
 Six changes waited, and we tried them again all day with the same keys. When the sandbox came back, all six went through, none twice, and the customers got their confirmation.
@@ -122,7 +122,7 @@ set -a && . ./.env && set +a
 python -m app.main                                # http://localhost:8000
 ```
 ```bash
-python -m pytest                                  # about 4,700 tests, no network needed
+python -m pytest                                  # about 4,800 tests, no network needed
 (cd console && npm test)                          # the public page: its examples and suggested replies
 python -m evals.run --show 10                     # the scores above, and ten misses
 python -m evals.live https://second-knock.fly.dev  # ten customers over the live test hooks, then a look into the TMS (needs TMS_API_KEY)

@@ -20,6 +20,7 @@ from app.agent import everyday
 from app.agent.address import has_house
 from app.agent.calendar import delivery_days
 from app.agent.types import COURIER_NOTES, SLOTS, Parcel, Reading, State
+from app.agent.when import can_mean, names, names_a_festival, tells_when_they_are_back
 from app.config import provider, settings
 from app.safety import HIDDEN
 
@@ -220,7 +221,7 @@ def _try(name: str, check, conversation_id: str | None, seconds: float, *questio
     return answer
 
 
-def combine(rules: Reading, form: dict) -> Reading:
+def combine(rules: Reading, form: dict, message: str = "", state: State | None = None) -> Reading:
     """What counts when both have read the message. The AI knows more ways to say things; the rules guard what must not go wrong.
 
     Addresses, the language and a clear STOP always come from the rules. A yes needs both: one says yes, the other sees nothing against it."""
@@ -228,10 +229,20 @@ def combine(rules: Reading, form: dict) -> Reading:
     said = replace(rules, source="model", asks=set(form["asks"]) | kept, day=_day(form["day"]), slot=_word(form["slot"]),
                    not_days={day for day in map(_day, form["not_days"]) if day}, not_slots=set(form["not_slots"]),
                    question=_word(form["question"]) or (rules.question if rules.question in EVERYDAY else ""), abusive=form["abusive"], off_topic=form["off_topic"], reply=_word(form["reply"]))
-    if rules.earliest:                                # "I am back on 2 January": the form has no field for "not before"
+    if rules.earliest and rules.day and said.day and said.day > rules.day and names(message, said.day):
+        said.earliest = False                         # "Monday morning please, we are only back on Sunday night"
+    elif rules.earliest:                              # "I am back on 2 January": the form has no field for "not before"
         said.day = rules.day
-    elif rules.day and rules.day not in delivery_days() and said.day not in delivery_days():
+    elif rules.day and rules.day not in delivery_days() and said.day not in delivery_days() and not (said.question == "split" and "deliver" not in said.asks):
         said.day = rules.day                          # "can he come Sunday 3rd?": the AI leaves out a day we do not offer, and we have to say so
+    if not (state and state.asked == "confirm" and said.day and said.day.isoformat() == state.day):
+        said.day = _named_day(message, said, rules)
+    if said.day and not said.slot and rules.slot not in said.not_slots and not tells_when_they_are_back(message):
+        said.slot = rules.slot                         # "Monday sometime after five": the AI took the day and left out the time
+    if (said.day or said.slot) and "not_ordered" not in said.asks and "return" not in rules.asks:
+        said.asks.discard("return")                    # "bring it by Monday or cancel it": they want it on Monday
+    if {"not_ordered", "wrong_number"} <= said.asks and not rules.asks & {"not_ordered", "return"}:
+        said.asks -= {"not_ordered", "return"}         # "wrong person, I don't know who ordered that": a stranger sends nothing back
     if "not_ordered" in said.asks:                     # the rules read it the same way: they do not want the parcel
         said.asks.add("return")
         if "wrong_number" not in rules.asks:           # "I ordered nothing, you caught the wrong person" is about the order
@@ -248,20 +259,49 @@ def combine(rules: Reading, form: dict) -> Reading:
         said.reply = "" if said.reply == "no" else said.reply
     wishes = said.day or said.slot or said.not_days or said.not_slots or said.asks - {"thanks", "deliver", "address_ok"}
     if said.reply == "yes" and rules.reply != "yes":
-        against = rules.doubt or rules.reply == "no" or rules.question or rules.asks & {"return", "not_ordered", "desk", "wrong_number"}
+        beside = state and _takes_the_card(said, state) and rules.question in BESIDE_A_YES           # "Saturday morning is fine, what is in it?"
+        against = rules.doubt or rules.reply == "no" or rules.question and not beside or rules.asks & {"return", "not_ordered", "desk", "wrong_number"}
         said.reply = "" if against else "yes"
-    elif not said.reply and rules.reply == "yes" and not (against_a_yes(said) or said.question not in ("", rules.question) or said.abusive or said.off_topic):
+    elif not said.reply and rules.reply == "yes" and not (against_a_yes(said) or said.question not in BESIDE_A_YES | {rules.question} or said.abusive or said.off_topic):
         said.reply = "yes"                             # "yes, send it, my flatmate takes it": another day or time is seen by decide.py
+    elif not said.reply and state and "deliver" in said.asks and _takes_the_card(said, state) and not (rules.doubt or rules.condition or rules.reply or said.abusive):
+        said.reply = "yes"                             # "fine, send it in the morning, but he must bring change"
     said.stop = rules.stop or (form["stop"] and not (wishes or said.asks or form["abusive"]))       # "chup raho yaar" is no opt-out
     return said
+
+
+# Questions that go together with a yes: we book the visit and answer them
+BESIDE_A_YES = {"", "item", "amount", "how_pay", "cash", "paid", "change", "open_box", "courier", "rider", "other_rider", "tracking", "reminder", "nothing_more", "next_time"}
+
+
+def _takes_the_card(said: Reading, state: State) -> bool:
+    """They ask for exactly the visit we showed, and for nothing that speaks against it."""
+    return (state.asked == "confirm" and bool(said.day) and (said.day.isoformat(), said.slot) == (state.day, state.slot)
+            and said.question in BESIDE_A_YES and not (said.not_days or said.not_slots or said.asks - AGREES))
+
+
+def _named_day(message: str, ai: Reading, rules: Reading) -> date | None:
+    """The AI finds the right words, our own reader knows the dates: "Monday the 18th" is not the Monday before it, and "on Pongal" is not tomorrow."""
+    if not ai.day or ai.day == rules.day:
+        return ai.day
+    if rules.day and ai.day.weekday() == rules.day.weekday():
+        return max(ai.day, rules.day)
+    if rules.day and names_a_festival(message) and not names(message, ai.day):
+        return rules.day                               # Pongal is on the 15th in 2027, and on the 14th in most years
+    ahead = (ai.day - clock.today()).days
+    if message and ahead < 3 and not can_mean(message, ai.day):
+        return rules.day
+    if ahead == 1 and "deliver" not in ai.asks and {"missed_it", "nobody_came"} & ai.asks:
+        return rules.day                               # "kal koi nahi aaya": kal is yesterday here
+    return ai.day
 
 
 AGREES = {"deliver", "keep", "prepaid", "cod", "address", "thanks", *COURIER_NOTES}         # these go together with a yes
 
 
-def fill_gaps(rules: Reading, form: dict, state: State) -> Reading:
+def fill_gaps(rules: Reading, form: dict, state: State, message: str = "") -> Reading:
     """A short message that the rules understood: what they found stands, and the AI only adds what they left empty."""
-    ai = combine(rules, form)
+    ai = combine(rules, form, message)
     said = replace(rules, source="both", asks=set(rules.asks))
     if "return" in said.asks and "discount" in ai.asks and "return" not in form["asks"]:
         said.asks = said.asks - {"return"} | {"discount"}                      # "give some money back for the delay"
@@ -274,7 +314,7 @@ def fill_gaps(rules: Reading, form: dict, state: State) -> Reading:
                 said.day = ai.day
             if ai.slot and not rules.slot and ai.slot != card[1]:
                 said.slot = ai.slot
-    if ai.question not in ("", "other", "nothing_more") and not said.question and said.reply != "yes" and not rules.asks - LEAVES_ROOM:
+    if ai.question not in ("", "other", "nothing_more") and said.question in ("", "other") and said.reply != "yes" and not rules.asks - LEAVES_ROOM:
         said.question, said.asks = ai.question, said.asks - {"later", "go_ahead"}
     if state.asked == "confirm" and ai.reply == "yes" and not said.reply:
         said.reply = "yes"
