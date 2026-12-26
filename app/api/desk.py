@@ -134,14 +134,20 @@ def _found(filters: Filters) -> tuple[list[tuple[str, dict]], list[str]]:
     return found, sorted({p.ndr.brand for p in everything})
 
 
+def _in_view(found: list[tuple[str, dict]], view: str) -> list[dict]:
+    """The rows of one view, in the order the desk works through them. The page and the sheet both use it."""
+    rows = [row for name, row in found if view in ("all", name)]
+    if view == "needs_person":
+        rows.sort(key=_who_first)
+    if view == "not_messaged":                       # nothing is left to do for those the courier has closed
+        rows.sort(key=lambda row: row["status"] == "closed_elsewhere")
+    return rows
+
+
 @router.get("/parcels")
 def parcels(filters: Filters = Depends(), page: int = Query(1, ge=1)):
     found, brand_names = _found(filters)
-    rows = [row for view, row in found if filters.view in ("all", view)]
-    if filters.view == "needs_person":
-        rows.sort(key=_who_first)
-    if filters.view == "not_messaged":                       # nothing is left to do for those the courier has closed
-        rows.sort(key=lambda row: row["status"] == "closed_elsewhere")
+    rows = _in_view(found, filters.view)
     counts = {"all": len(found), **{name: sum(v == name for v, _ in found) for name in VIEWS}}
     return clean({"rows": rows[(page - 1) * PAGE_SIZE:page * PAGE_SIZE], "total": len(rows), "page": page,
                   "pages": max(1, math.ceil(len(rows) / PAGE_SIZE)), "counts": counts,
@@ -158,12 +164,11 @@ def parcels_csv(filters: Filters = Depends()):
     out = io.StringIO()
     sheet = csv.DictWriter(out, COLUMNS, extrasaction="ignore")
     sheet.writeheader()
-    for view, row in _found(filters)[0]:
-        if filters.view in ("all", view):
-            booked = row["booked"] or {}
-            cells = {**row, "booked_date": booked.get("date"), "booked_slot": booked.get("slot")}
-            # A cell that starts like a formula would run in Excel.
-            sheet.writerow({key: "'" + value if isinstance(value, str) and value[:1] in "=+-@" and value else value for key, value in cells.items()})
+    for row in _in_view(_found(filters)[0], filters.view):
+        booked = row["booked"] or {}
+        cells = {**row, "booked_date": booked.get("date"), "booked_slot": booked.get("slot")}
+        # A cell that starts like a formula would run in Excel.
+        sheet.writerow({key: "'" + value if isinstance(value, str) and value[:1] in "=+-@" and value else value for key, value in cells.items()})
     name = f"second-knock-{filters.view}-{clock.today()}.csv"
     return Response("\ufeff" + out.getvalue(), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
