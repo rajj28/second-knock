@@ -271,6 +271,14 @@ def test_a_call_that_still_rings_says_nothing_after_a_stop(fake_clock):
         flow.answer(call_id)
 
 
+def all_recorded():
+    """Several lines are recorded at once, so wait for each one that has been started."""
+    with sarvam._lock:
+        jobs = list(sarvam._making.values())
+    for job in jobs:
+        job.result(timeout=10)
+
+
 @pytest.fixture
 def sarvam_on(monkeypatch, tmp_path):
     monkeypatch.setattr(sarvam, "settings", dataclasses.replace(settings, sarvam_api_key="sk-test", db_path=str(tmp_path / "x.db")))
@@ -301,7 +309,7 @@ def test_each_line_is_recorded_once_and_what_may_follow_is_ready(fake_clock, pre
         assert sound.content == b"mp3 " + line["lang"].encode() and sound.headers["content-type"] == "audio/mpeg"
     last = press(call_id, "1")["lines"][0]
     assert client.get(last["audio"]).status_code == 200
-    sarvam._pool.submit(int).result()
+    all_recorded()
     before = len(sarvam_on.asked)
     assert last["text"] in sarvam_on.asked and before == len(set(sarvam_on.asked))
     again = client.post(f"/api/voice/{ringing_call(make_chat('web', 'A2', '9000000002'))}/answer").json()
@@ -343,7 +351,7 @@ def test_what_sarvam_gets_is_our_own_line(monkeypatch):
 def test_the_opening_is_recorded_while_the_phone_rings(fake_clock, sarvam_on, channel, recorded):
     chat = make_chat(channel)
     followup._ring(chat)
-    sarvam._pool.submit(int).result()
+    all_recorded()
     assert bool(sarvam_on.asked) is recorded
     if recorded:
         with store.session() as db:

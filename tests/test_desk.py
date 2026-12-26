@@ -1,5 +1,7 @@
 """The desk's side: sign-in, the parcel list, takeover, masking, the numbers, stop rules and replay."""
+import csv
 import dataclasses
+import io
 import json
 import sys
 import types
@@ -271,6 +273,27 @@ def test_the_list_as_a_sheet_names_no_customer(client):
     assert names and not any(name in answer.text for name in names) and "phone" not in lines[0]
     assert "'=cmd()" in answer.text
     assert len(client.get("/api/desk/parcels.csv?brand=nothing").text.splitlines()) == 1
+
+
+def test_the_sheet_has_the_order_of_the_page(client):
+    now = clock.now()
+    with store.session() as db:
+        for n, waits in ((11, 50), (12, 40), (13, 45)):         # who waits longest comes first
+            add_parcel(db, n, status="desk")
+            db.flush()
+            db.query(Message).filter(Message.conversation_id == f"c{n}").update({"at": now - timedelta(minutes=waits)})
+        add_parcel(db, 14)
+        closed = add_parcel(db, 15)                             # failed last, but the courier has closed it
+        closed.attempted_at, closed.closed_at = now - timedelta(minutes=30), now
+    first = {}
+    for view in ("all", "needs_person", "waiting", "resolved", "closed", "not_messaged"):
+        page = [row["awb"] for row in client.get(f"/api/desk/parcels?view={view}").json()["rows"]]
+        sheet = list(csv.DictReader(io.StringIO(client.get(f"/api/desk/parcels.csv?view={view}").text.lstrip("\ufeff"))))
+        assert [row["awb"] for row in sheet] == page, view
+        first[view] = page
+    desk = [awb for awb in first["needs_person"] if awb[-2:] in ("11", "12", "13")]
+    assert [awb[-2:] for awb in desk] == ["11", "13", "12"]
+    assert first["not_messaged"][-1].endswith("15")
 
 
 def test_no_message_after_stop(client, monkeypatch):
