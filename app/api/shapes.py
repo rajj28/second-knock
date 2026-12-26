@@ -72,6 +72,21 @@ def entry(at: str, kind: str, detail, source: str) -> dict:
     return {"at": at, "kind": kind, "title": title, "detail": _in_words(kind, detail), "source": source}
 
 
+def our_entries(events) -> list[dict]:
+    """Our own steps. While the TMS is down we ask again and again; the page shows that once for each change."""
+    rows, shown = [], set()
+    for event in events:
+        row = entry(iso(event.at), event.kind, event.detail, "ours")
+        if event.kind == "WRITE_PLANNED":
+            shown.clear()
+        if event.kind in ("WRITE_UNCLEAR", "WRITE_CHECKED"):
+            if (row["title"], row["detail"]) in shown:
+                continue
+            shown.add((row["title"], row["detail"]))
+        rows.append(row)
+    return rows
+
+
 def _in_words(kind: str, detail) -> str:
     """One short line under the title. An event without its own wording is shown as "name: value"."""
     if not isinstance(detail, dict):

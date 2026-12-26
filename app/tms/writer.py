@@ -161,7 +161,7 @@ def _look_first(client, write: TmsWrite, budget: float) -> bool:
         booked = db.scalars(of_ndr.where(TmsWrite.kind == "reattempt",
                                          TmsWrite.status.in_(("unclear", "confirmed", "superseded")))).all()
         clash = _clash(write, shipment, [row.payload for row in booked])
-        if lost or found or clash:
+        if found or clash or (lost and write.attempts < 2):     # the first look is enough while the TMS stays down
             _log(db, write, "WRITE_CHECKED", found=found)
     if found:
         _settle(write, "confirmed", reply=shipment)
@@ -207,8 +207,9 @@ def _post(client, write: TmsWrite, timeout: float) -> None:
         raise
     except tms.TmsUnclear as error:
         _mark(write.id, error=str(error))
-        with store.session() as db:
-            _log(db, write, "WRITE_UNCLEAR", error=str(error))
+        if not write.attempts:      # an outage can last for hours, and one line says it
+            with store.session() as db:
+                _log(db, write, "WRITE_UNCLEAR", error=str(error))
         raise
     except tms.TmsRejected as no:
         # Opting out twice is refused, and it also means the job is done.

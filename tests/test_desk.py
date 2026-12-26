@@ -285,6 +285,18 @@ def test_no_message_after_stop(client, monkeypatch):
     assert client.post("/api/desk/conversations/c5/reply", json={"text": "Hi"}).status_code == 409
 
 
+def test_a_lost_answer_counts_once_and_only_when_the_write_went_through(client):
+    with store.session() as db:
+        for _ in range(50):         # rows from an outage, also for a parcel where nothing went through
+            for n in (1, 4):
+                db.add(Event(tenant_id="t1", awb=f"DLV900000000{n}", conversation_id=f"c{n}", kind="WRITE_UNCLEAR", detail={"kind": "reattempt"}))
+                db.add(Event(tenant_id="t1", awb=f"DLV900000000{n}", conversation_id=f"c{n}", kind="WRITE_CHECKED", detail={"kind": "reattempt", "found": False}))
+    with store.session() as db:
+        assert metrics(db)["writes"]["answers_lost"] == 1
+    kinds = [row["kind"] for row in client.get("/api/desk/conversations/c4").json()["timeline"]]
+    assert kinds.count("WRITE_UNCLEAR") == 1 and kinds.count("WRITE_CHECKED") == 1
+
+
 def test_metrics_by_hand(seeded):
     with store.session() as db:
         m = metrics(db)

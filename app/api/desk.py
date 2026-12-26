@@ -16,7 +16,7 @@ from app import casefile, clock, demo, followup, pilot, safety, store
 from app.agent import turn
 from app.agent.texts import DESK_REPLIES
 from app.agent.types import LANGUAGES
-from app.api.shapes import clean, entry, iso, write_json
+from app.api.shapes import clean, entry, iso, our_entries, write_json
 from app.auth import require_desk
 from app.config import settings
 from app.limits import Limit
@@ -212,7 +212,7 @@ def conversation_view(conversation_id: str):
     address = {"line1": ndr.line1, "city": ndr.city, "pincode": ndr.pincode}
     if parcel.confirmed("address"):
         address = parcel.confirmed("address")[-1].payload
-    ours = [entry(iso(e.at), e.kind, e.detail, "ours") for e in parcel.events]
+    ours = our_entries(parcel.events)
     return clean({
         "parcel": {**_row(parcel), "phone_masked": "******" + ndr.phone[-4:] if ndr.phone else "", "address": address,
                    "remark": ndr.remark, "attempt_no": ndr.attempt_no, "payment_mode": ndr.payment_mode},

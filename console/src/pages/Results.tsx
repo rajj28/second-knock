@@ -141,6 +141,7 @@ export default function Results() {
           )}
           {idle.length > 0 && <p className="muted">No parcels yet: {idle.map((b) => `${b.brand} (${b.rollout_percent}%)`).join(', ')}.</p>}
           <h2>Stop rules</h2>
+          <p className="muted">Counted without chats from the test page.</p>
           <ul className="rules">
             {pilot.data.stop_rules.map((rule) => (
               <li key={rule.name}>

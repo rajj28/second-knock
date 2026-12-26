@@ -8,7 +8,7 @@ from sqlalchemy import func, or_, select
 
 from app import followup, intake, store
 from app.agent import turn
-from app.api.shapes import clean, entry, iso, write_json
+from app.api.shapes import clean, iso, our_entries, write_json
 from app.limits import Limit
 from app.store import Call, Conversation, Event, Message, Ndr, TmsWrite
 from app.tms import client as tms
@@ -118,6 +118,6 @@ def trace(conversation_id: str) -> dict:
         events = db.scalars(select(Event).where(Event.tenant_id == ndr.tenant_id, Event.awb == ndr.awb, about_us).order_by(Event.id))
         writes = db.scalars(select(TmsWrite).where(TmsWrite.conversation_id == chat.id).order_by(TmsWrite.id))
         heard = [m for m in messages_after(db, chat.id) if m.sender == "customer" and "read" in m.why]
-        return clean({"timeline": [entry(iso(e.at), e.kind, e.detail, "ours") for e in events],
+        return clean({"timeline": our_entries(events),
                       "writes": [write_json(w) for w in writes],
                       "reading": [{"text": m.text, "read": m.why["read"], "decided": m.why["decided"], "reader": m.why["reader"]} for m in heard]})

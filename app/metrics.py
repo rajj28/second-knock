@@ -17,7 +17,7 @@ A parcel is one failed delivery. Parcels received in the last `days` days are co
   double_bookings parcels with more than one confirmed re-attempt that was not superseded, or with more
                   bookings in the TMS than we made (must be 0)
   compared        our bookings read back from the TMS: the same, moved by somebody there, or booked twice
-  answers_lost    WRITE_UNCLEAR events
+  answers_lost    confirmed writes whose first answer got lost (a WRITE_UNCLEAR event for the same change)
   cost per rescue (model cost + messages sent x 0.115 + call minutes x 4.6) / rescued, in rupees
 simulated       parcels from simulated customers, so demo data is labelled
 A number with nothing to divide by is null, not 0.
@@ -130,6 +130,13 @@ def load_parcels(db, since=None, ndr_id=None) -> list[Parcel]:
     return [p for ndr_id, p in parcels.items() if ndr_id not in only_eval]
 
 
+def _answer_was_lost(parcel: Parcel, write: TmsWrite) -> bool:
+    """The write went through although we heard nothing at first."""
+    return write.status == "confirmed" and any(
+        e.kind == "WRITE_UNCLEAR" and e.conversation_id == write.conversation_id and e.detail.get("kind") == write.kind
+        for e in parcel.events)
+
+
 def costs(db, parcels: list[Parcel]) -> tuple[float, float, float]:
     """Model, message and call cost in rupees."""
     ids = [c.id for p in parcels for c in p.conversations]
@@ -238,7 +245,7 @@ def metrics(db, days: int = 7) -> dict:
         "double_bookings": sum(p.booked_twice for p in parcels),
         "compared": {k: found[k] for k in ("same", "moved", "double")},
         "writes": {**{k: statuses[k] for k in ("confirmed", "unclear", "rejected")},
-                   "answers_lost": sum(e.kind == "WRITE_UNCLEAR" for p in parcels for e in p.events)},
+                   "answers_lost": sum(_answer_was_lost(p, w) for p in parcels for w in p.writes)},
         "groups": groups(parcels),
         "simulated": sum(any(c.channel == "simulated" for c in p.conversations) for p in contacted),
     }

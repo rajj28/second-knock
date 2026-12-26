@@ -131,6 +131,21 @@ def test_stops_at_the_time_budget_and_finishes_later(world, fake_clock):
     assert write_of(write_id).status == "confirmed" and len(world.bookings(conversation.awb)) == 1
 
 
+def test_a_long_outage_is_logged_once(world, fake_clock):
+    """The sandbox refused every write for a day, and each parcel got a line for every try."""
+    conversation = conversation_for(world)
+    write_id = plan(conversation, "reattempt")
+    for _ in range(60):
+        world.fail("server_error", on="POST")
+    writer.send(write_id, budget=20)
+    for _ in range(3):
+        fake_clock.sleep(60)
+        writer.finish_unsettled()
+    tried = write_of(write_id).attempts
+    assert tried > 3 and write_of(write_id).status == "unclear"
+    assert events(conversation) == ["WRITE_PLANNED", "WRITE_UNCLEAR", "WRITE_CHECKED"]
+
+
 def test_fresh_rows_are_left_to_their_caller(world):
     plan(conversation_for(world), "reattempt")
     assert writer.finish_unsettled() == 0 and posts(world) == 0
