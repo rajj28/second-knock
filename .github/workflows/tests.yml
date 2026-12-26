@@ -1,5 +1,5 @@
 # All tests, and the console is type-checked, tested and built. No key is needed, the courier system is our test double.
-# Started by hand (Actions, tests, Run workflow). While the repo was private, tests ran on our own computer before each push.
+# Started by hand (Actions, tests, Run workflow). Before each push, the same tests run on our own computer.
 name: tests
 on: [workflow_dispatch, pull_request]
 permissions:
