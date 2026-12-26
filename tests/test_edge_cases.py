@@ -461,3 +461,32 @@ def test_a_refund_question_keeps_the_return_question_open(world, message):
     assert told(chat) == ""
     chat.says("yes")
     assert told(chat) == "return"
+
+
+@pytest.mark.parametrize("pieces, parts", [
+    (["house number fourteen street number three", "shivaji nagar", "behind hanuman mandir", "pin four double zero zero one four"], ("fourteen", "shivaji nagar", "hanuman mandir")),
+    (["मकान नंबर चौदह गली नंबर तीन", "सिवाजी नगर", "हनुमान मंदिर के पीछे वाला", "पिन कोड चार शून्य शून्य शून्य एक चार"], ("चौदह", "सिवाजी नगर", "हनुमान मंदिर")),
+])
+def test_an_address_in_pieces_with_the_numbers_in_words(world, pieces, parts):
+    chat = Chat(world, ADDRESS)
+    answer = chat.says(*pieces)
+    assert all(part in answer for part in parts) and "400014" in answer
+    chat.says("yes")
+    assert told(chat) == "address 400014"
+
+
+def test_what_they_ask_about_the_payment_is_answered(world):
+    chat = Chat(world, "COD_NOT_READY")
+    assert "right after your YES" in chat.says("can i pay online", "when will the link come?")
+    assert "Not yet" in chat.says("did payment change or not")
+    chat.says("yes")
+    assert "changed to online payment" in chat.says("i didnt ask for any delivery. did payment change or not")
+    assert "changed to online payment" in chat.says("is it online now or not")
+    assert "Here is your payment link" in chat.says("send me the link again")
+    assert told(chat) == "prepaid"
+
+
+def test_dropping_the_note_keeps_the_visit(world):
+    chat = Chat(world, "CUSTOMER_NOT_REACHABLE")
+    chat.says("tomorrow evening, my wife will take it", "nobody else, i will take it. remove that note", "yes")
+    assert told(chat) == "book Tue evening" and "omeone else" not in str(chat.fake.bookings(chat.awb))

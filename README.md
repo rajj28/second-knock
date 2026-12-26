@@ -87,6 +87,7 @@ A chat counts only if the TMS holds the right thing at the end, and nothing else
 | 60 more, played live after the next fixes, **at first sight** | 55 (92%) | 3 | 0 |
 | 60 more, now with the AI reading too, **at first sight** | 56 (93%) | 1 | 0 |
 | 60 more, played live after the last fixes, AI reading too, **at first sight** | 56 (93%) | 0 | 0 |
+| 40 more on 26 December, played live, AI reading too, **at first sight** | 40 (100%) | 0 | 0 |
 | **140 sealed chats, opened once on 26 December on finished code, at first sight** | **114 (81%)** | 3 | 0 |
 | **The same 140 the way the live link reads, with Gemma 4, at first sight** | **119 (85%)** | 3 | 0 |
 | All 2,020 written chats after we fixed what they showed | 2,005 | 2 | 0 |

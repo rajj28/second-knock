@@ -172,7 +172,7 @@ _THEY_TOOK_IT_BACK = re.compile(r"(?<= )(?:wapas|vapas|wapis|return|वापस
 _PINCODE_THERE_IS_WRONG = re.compile(r" (?:pin ?code|pin|zip ?code|पिनकोड|पिन कोड|पिन|பின்கோடு|பின்கோட்|பின் கோடு|பின்கோடே) (?:(?!sahi|right|correct|ok|thik|theek|seri|sari|same|सही|ठीक|சரி)[^ |]+ ){0,6}?(?:wrong|incorrect|galat|गलत|thap+[au]|thavar[au]|தப்ப[^ ]*|தவற[^ ]*) ")
 _WHY_NOT = re.compile(r"(?<= )(?:why not|ky[ou]+n? nahi+n?|kyo nahi|क्यों नहीं|क्यूं नहीं|क्यों नही)(?= (?:\||$))")          # "Why not" says yes, "why not today?" asks
 _WEB_LINK = re.compile(r"(?:https?://|www\.|maps\.app|goo\.gl/)\S+", re.IGNORECASE)
-_QUESTIONS = (("trust", w.NO_TRUST), ("call_time", w.ASK_CALL_TIME), ("saved", w.IS_IT_SAVED), ("how_got", w.ASK_HOW_GOT), ("open_box", w.ASK_OPEN_BOX), ("rider", w.ASK_RIDER), ("which_address", w.ASK_WHICH_ADDRESS), ("hour", w.ASK_HOUR), ("when", w.ASK_WHEN), ("why", w.ASK_WHY), ("amount", w.ASK_AMOUNT), ("item", w.ASK_ITEM), ("who", w.ASK_WHO), ("where", w.ASK_WHERE), ("explain", w.NOT_CLEAR), ("nothing_more", w.ASK_NOTHING_MORE))
+_QUESTIONS = (("trust", w.NO_TRUST), ("call_time", w.ASK_CALL_TIME), ("payment_changed", w.IS_PAYMENT_CHANGED), ("saved", w.IS_IT_SAVED), ("how_got", w.ASK_HOW_GOT), ("open_box", w.ASK_OPEN_BOX), ("rider", w.ASK_RIDER), ("which_address", w.ASK_WHICH_ADDRESS), ("hour", w.ASK_HOUR), ("when", w.ASK_WHEN), ("why", w.ASK_WHY), ("amount", w.ASK_AMOUNT), ("item", w.ASK_ITEM), ("who", w.ASK_WHO), ("where", w.ASK_WHERE), ("explain", w.NOT_CLEAR), ("nothing_more", w.ASK_NOTHING_MORE))
 
 
 _STOP_MISTYPED = re.compile(r"\W*(?:stpo|sotp|stopp+|sto+op|sttop|tsop|st0p|stp|sstop|stop[a-z])\W*", re.IGNORECASE)      # the word alone

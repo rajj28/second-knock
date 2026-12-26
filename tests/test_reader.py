@@ -123,3 +123,28 @@ def test_money_off_is_no_address_and_no_yes(message, discount):
 
 def test_thinking_about_it_is_no_answer_yet():
     assert rules.read("I will think about it", "confirm").asks == {"later"}
+
+
+@pytest.mark.parametrize("message", [
+    "this is his son, papa doesnt use phone much", "morning no, papa sleeps. evening", "main unka beta bol raha hu", "mummy keh rahi hai shaam ko",
+    "मम्मी का फोन है मै उनकी बेटी बोल रही हू", "रुकिए मम्मी कह रही है 24 को शाम", "அப்பா பார்சல் தான் இது நான் அவர் பையன்", "அம்மா சொல்றாங்க நாளைக்கு வாங்க"])
+def test_a_relative_who_is_only_mentioned_does_not_take_the_parcel(message):
+    assert "someone_else" not in rules.read(message, "when").asks
+
+
+@pytest.mark.parametrize("message", [
+    "papa le lenge kal", "papa ka parcel papa le lenge", "give it to my mother, tomorrow morning", "mummy ghar pe hai, unko de dena",
+    "அப்பா பார்சல் வாங்கிப்பாங்க", "appa parcel vaangipanga", "என் பையன் வாங்குவான்", "मम्मी कह रही है पार्सल मम्मी ले लेंगी"])
+def test_a_relative_who_takes_the_parcel_is_noted(message):
+    assert "someone_else" in rules.read(message, "when").asks
+
+
+@pytest.mark.parametrize("message, slot", [("1 to 3 kulla", "afternoon"), ("9 to 11 kulla vanga", "morning"), ("5 to 7 kulla", "evening"), ("12 kulla", "morning")])
+def test_within_two_hours_is_not_before_them(message, slot):
+    assert rules.read(message, "confirm").slot == slot
+
+
+@pytest.mark.parametrize("message", [
+    "did payment change or not", "has the payment been changed to online", "payment change hua ya nahi", "पेमेंट बदल गया क्या", "பேமெண்ட் மாறிடுச்சா"])
+def test_asking_whether_the_payment_changed(message):
+    assert rules.read(message, "when").question == "payment_changed"

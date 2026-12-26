@@ -281,6 +281,11 @@ TEXTS = {
         "Aapka order ab online payment par hai. Yahan pay karein: {link}",
         "आपका ऑर्डर अब ऑनलाइन भुगतान पर है। यहाँ भुगतान कीजिए: {link}",
         "உங்கள் ஆர்டர் ஆன்லைன் கட்டணத்திற்கு மாற்றப்பட்டது. இங்கே செலுத்துங்கள்: {link}"),
+    "link_after_yes": (
+        "The payment link comes here in this chat, right after your YES.",
+        "Payment link isi chat mein aayega, aapke YES likhte hi.",
+        "पेमेंट लिंक इसी चैट में आएगा, आपके हाँ लिखते ही।",
+        "நீங்கள் ஆம் என்று பதில் அனுப்பியதும், கட்டண இணைப்பு இந்த சாட்டிலேயே வரும்."),
     "prepaid_noted": (
         "Your order is changed to online payment.",
         "Aapka order ab online payment par hai.",

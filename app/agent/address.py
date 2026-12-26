@@ -623,7 +623,7 @@ def _is_more_of_it(line1: str, part: str) -> bool:
     kinds = _kinds(part)
     if _NUMBERED_STREET.match(plain(part)) and re.search(r"\d", line1) and not (0 in _kinds(line1) or _NUMBERED_STREET.search(plain(line1))):
         return True                                       # "3rd cross road" after "14/2, Shanti Kunj"
-    if re.search(r"\d", part) or not re.search(r"\d", line1) or not kinds:
+    if re.search(r"\d", part) or not has_house(line1) or not kinds:
         return False
     return kinds == {2} or not kinds & _kinds(line1)
 

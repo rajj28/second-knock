@@ -259,6 +259,17 @@ with the "khali". In rounds five to seven, as before, an address counts as right
 and 80 corrections of an address we had shown. Rules written from the first set took the second, which we had not read, from 81 to 113 right (34% to 47%), and the corrections from 22 to 49 of 80. That is a strict count, where one extra word
 is a miss. After we had read those misses too it is 147 and 75, which is no first-sight number. This is why every address is shown and saved only on a yes, and why one that stays unclear goes to a person.
 
+**Eighth round (26 December, 40 new customers, four new players, dated 29 December, with a quarter of the TMS requests failing).** All 40 ended with exactly
+the entry the customer wanted (10 of 10 in each language), none booked twice. The players would order again in 37 cases and were unsure in 3. The chats were
+right but not smooth, so we fixed what we saw:
+
+- A relative was only mentioned ("papa is asleep, call me"), and the booking got the note "someone else will receive the parcel". Nobody had asked for that note.
+- "1 to 3 kulla" (between 1 and 3) did not count as the afternoon.
+- An address sent in pieces was not joined when the house number was written in words.
+- "Is it online now or not?" and "when will the link come?" got the summary again instead of an answer.
+
+Forty is a small number: with 40 of 40, the true rate could still be about 91%.
+
 ## Does the AI help? (24 and 25 December)
 The third round was played twice before any fix: with the word rules alone, and with Gemini 3.5 Flash-Lite reading every message as well.
 

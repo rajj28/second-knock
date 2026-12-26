@@ -413,10 +413,19 @@ BEREAVED = phrases("""passed away*, /(?<!phone )(?<!mobile )(?<!battery )(?<!bat
 देहांत*, देहान्त*, गुज़र ग*, गुजर ग*, चल बसे*, चल बसी*, मृत्यु*, मौत हो*, अंतिम संस्कार*, இறந்துட்ட*, இறந்துட்டா*, இறந்து போ*, இறந்துபோ*, காலமாகிட்ட*, காலமானா*, காலமாயிட்ட*, தவறிட்டா*, தவறிட்டார்*, irandhut*, iranthut*, erandhut*, irandhu po*, iranthu po*, kaalamana*, kalamana*, thavaritt*""")
 _KIN = r"(?:papa|mummy|mumma|mom|mother|dad|daddy|father|wife|husband|son|daughter|brother|sister|bhai|behen|didi|biwi|pati|patni|beta|beti|dadi|nani|nana|dada|grandmother|grandfather|amma|appa|akka|anna|thambi|paati|thatha|पापा|मम्मी|मां|मा|पत्नी|पति|बीवी|भाई|बहन|दीदी|बेटा|बेटी|बेटे|दादी|नानी|अम्मा|அம்மா|அப்பா|அக்கா|அண்ணா|தம்பி|பாட்டி|தாத்தா|மனைவி)"
 _ILL = r"(?:surgery|operation|dialysis|checkup|check up|chemo|exam|exams|interview|appointment|hospital|fever|accident|function|wedding|shaadi|shadi|marriage|ऑपरेशन|सर्जरी|डायलिसिस|चेकअप|एग्जाम|परीक्षा|बुखार|इंटरव्यू|शादी|ஆபரேஷன்|டயாலிசிஸ்|பரீட்சை|எக்ஸாம்|கல்யாணம்|காய்ச்சல்)"
-# "papa has dialysis monday morning": why another day suits them, and nobody who takes the parcel
+# "papa has dialysis monday morning", "papa sleeps", "mummy says", "I am his son": why, or who is writing, and nobody who takes the parcel
 KIN_IS_BUSY = phrases(rf"""
 /(?:(?:my|meri|mere|mera|en|enga|मेरी|मेरे|मेरा|என்|எங்க) )?{_KIN}(?: (?:ji|जी))? (?:has|have|had|is having|having|ka|ki|ke|ko|ku|का|की|के|को|க்கு|வுக்கு) (?:(?:a|an|her|his|the|eye|heart|knee) )*{_ILL}/, /(?:(?:my|our) )?{_KIN} (?:is|was|are) (?:(?:very|not|in|admitted|at|the) )*(?:sick|ill|unwell|well|admitted|hospital|hospitalised|hospitalized)/,
-/(?:{_KIN}(?:வுக்கு|க்கு|ku|vuku|vukku)) {_ILL}/, /(?:(?:my|our) )?{_KIN}s {_ILL}/""")
+/(?:{_KIN}(?:வுக்கு|க்கு|ku|vuku|vukku)) {_ILL}/, /(?:(?:my|our) )?{_KIN}s {_ILL}/,
+/{_KIN}(?: (?:ji|जी))? (?:(?:is|was) )?(?:sleep|sleeps|sleeping|asleep|slept|resting|rests|says|said|saying|told|tells|asked|asks|asking|telling)(?= )/,
+/{_KIN}(?: (?:ji|जी))? (?:doesnt|does not|dont|do not|cant|cannot|can not) (?:(?:really|even) )?(?:use|have|know|read|type|write|see|speak|talk|hear|understand)(?= )/,
+/{_KIN}(?: (?:ji|जी))? (?:kah|keh|bol|so) (?:rahe|rahi|raha|rhe|rhi|rha|gaye|gayi|gaya)(?: (?:hai|hain|h|the|thi|tha))?/, /{_KIN}(?: (?:ji|जी))? ne (?:kaha|bola|kha|bataya)(?: (?:hai|h|tha))?/,
+/{_KIN}(?: जी)? (?:कह|बोल|सो) (?:रहे|रही|रहा|गए|गये|गई|गया)(?: (?:है|हैं|थे|थी|था))?/, /{_KIN}(?: जी)? ने (?:कहा|बोला|बताया)(?: (?:है|था))?/,
+/{_KIN} (?:solra|solla|sonna|sonn|thoong|thung|tungu)[^ |]*/, /{_KIN} (?:சொல்ற|சொல்லுற|சொன்ன|தூங்க|தூங்கு)[^ |]*/,
+/(?:this is|its|it s|i am|i m|im|am) (?:his|her|their|the) {_KIN}(?= )/, /(?:main|me|mai|mein|mein to) (?:unka|unki|inka|inki|uska|uski|iska|iski) {_KIN}(?: (?:bol|baat))?/, /(?:मैं|मै|में) (?:उनका|उनकी|इनका|इनकी|उसका|उसकी|इसका|इसकी) {_KIN}/,
+/(?:naan|nan|na) (?:avar|avaru|avanga|avaroda|avangaloda|avangoda) (?:{_KIN}|paiyan|payyan|ponnu|magan|magal)/, /(?:நான்|நா) (?:அவர்|அவரு|அவங்க|அவரோட|அவங்களோட|அவருடைய) (?:{_KIN}|பையன்|பொண்ணு|மகன்|மகள்)/,
+/{_KIN}(?: ?(?:s|ji|जी))? (?:(?:ka|ki|ke|का|की|के) )?(?:phone|fone|mobile|order|parcel|number|फोन|फ़ोन|मोबाइल|ऑर्डर|आर्डर|पार्सल|नंबर)(?! (?:ko|को|(?:le|rakh|ले|रख|vaang|vang|edu|collect|receive|recieve|accept)[^ |]*)(?= ))(?= )/,
+/{_KIN}(?:voda|oda|vudaya|வோட|ோட|வுடைய)? ?(?:phone|parcel|order|number|போன்|ஃபோன்|பார்சல்|ஆர்டர்|நம்பர்)(?! [^ |]*(?:vaang|vang|வாங்|edu|எடு|collect|கலெக்ட்|receive|ரிசீவ்))(?= )/""")
 NOT_NOW = phrases("not now, now, abhi, abi, ab, ippo, ipo, ippa, अभी, अब, இப்போ, இப்ப, இப்போது, இப்போதைக்கு, later, baad me, baad mein, bad me, बाद में, apram, appuram, அப்புறம், பிறகு")
 # Why nobody opened: it is neither a no nor a return.
 # Taken before the day is read: "waiting since morning" names no time for the next visit
@@ -598,6 +607,7 @@ SOMEONE_ELSE = phrases(rf"""
 /{_TAKER} {_CAN_TAKE}{_THE_BOX}{_IF_AWAY}(?! (?:back|to|from|me|return|the return|its return)(?= ))/, /(?:is it (?:ok|okay|fine|possible|alright)|fine|ok|okay|possible|what|how about|and)(?: (?:if|for|that))? {_TAKER} (?:to )?{_TAKEN}{_THE_BOX}{_IF_AWAY}(?! (?:back|to|from|me|return|the return|its return)(?= ))/,
 /(?:can|could|will|may|should|shall) {_TAKER} (?:(?:also|please|pls) )*{_TAKEN}{_THE_BOX}{_IF_AWAY}(?! (?:back|to|from|me|return|the return|its return)(?= ))/,
 /{_KOI} {_LE}/, /{_YAAR} {_VANGU}/,
+/(?:என்|எங்க|en|enga|ennoda|என்னோட) (?:பையன்|மகன்|பொண்ணு|மகள்|paiyan|payyan|magan|ponnu|magal) (?:வாங்|vaang|vang)[^ |]*/,
 le lega*, le legi*, ले लेगा*, ले लेगी*, will take it for me*, will collect it*, will receive it*, வாங்கிப்பாங்க*, வாங்கிப்பார்*, வாங்கிப்பா*, வாங்கிக்குவாங்க*, வாங்கிக்குவார்*, வாங்கிக்குவா*, வாங்கிடுவாங்க*, vangipanga*, vangipar*, vangikuvanga*, vangikuvar*, vangiduvanga*,
 bhai le lega*, behen le legi*, padosi le lega*, wo le lengi*, wo le lenge*, wo le lega*, wo le legi*, वो ले लेंगे*, वो ले लेंगी*, वो ले लेगा*, वो ले लेगी*,
 /pakkath?(?:u|a) (?:veetla|vetla|veettla|veetula|veetil|veedu|veetu|vitla|veetuku|veetukaran|veetukaaranga)(?: kitta)?/, security*, guard, watchman*, neighbour*, neighbor*, padosi*, reception*, front desk, my wife*, my husband*, my mother*, my mom*, my father*, my dad*, my brother*, my sister*, my son*, my daughter*, my roommate*, my maid*, someone will be*, somebody will be*, someone at home*, family will*, wife*, mummy*, papa*, mata ji*, pati, pati ji*, patni*, biwi*, bhai lega*, gharwale*, ghar wale*, koi hoga*, koi rahega*, koi na koi*, kaamwali*, office reception,
@@ -817,7 +827,7 @@ ADDRESS_ONLY = phrases("""
 NOBODY_ELSE = phrases("""
 /(?:koi aur|aur koi|koi dusra|dusra koi) (?:bhi )?nahi(?: (?:lega|legi|lenge|le|chahiye|hai|h|ayega|aayega|hoga)[^ |]*)*/, /(?:कोई और|और कोई|कोई दूसरा|दूसरा कोई) (?:भी )?नहीं(?: (?:लेगा|लेगी|लेंगे|ले|है|होगा|आएगा)[^ |]*)*/,
 /(?:no one|nobody|no body|noone) else(?: (?:will|is|should|can|there|here|to|going|gonna|take|taking|collect|receive|it))*/, /not (?:someone|somebody|anyone|anybody) else/,
-/(?:vera|vere|veru|vera oru) (?:yarum|yaarum|yarume|yaru)(?: (?:illa|illai|vanga|venam|vendam|kidayathu|matanga|mattanga|matta)[^ |]*)*/, /(?:வேற|வேறு) (?:யாரும்|யாருமே|ஆளு|ஆள்)(?: (?:இல்ல|வாங்க|வேணாம்|வேண்டாம்|கிடையாது|மாட்ட)[^ |]*)*/""")
+/(?:vera|vere|veru|vera oru) (?:yarum|yaarum|yarume|yaru)(?: (?:illa|illai|vanga|venam|vendam|kidayathu|matanga|mattanga|matta)[^ |]*)*/, /(?:வேற|வேறு|வேறொருத்தர்|வேற ஒருத்தர்|வேறு ஒருவர்|வேறொருவர்) (?:இல்ல|இல்லை|இல்லங்க|வேணாம்|வேண்டாம்)(?= )/, /(?:vera|vere|veru) (?:oruthar|oruththar|oruvar|aalu|aal) (?:illa|illai|venam|vendam)(?= )/, /(?:வேற|வேறு) (?:யாரும்|யாருமே|ஆளு|ஆள்)(?: (?:இல்ல|வாங்க|வேணாம்|வேண்டாம்|கிடையாது|மாட்ட)[^ |]*)*/""")
 _CASH_WORD = r"(?:cod|c o d|cash|cash on delivery|pay cash|paying cash|सीओडी|कैश|नकद|கேஷ்|கேஷ|சிஓடி)"
 _FINE_WORD = r"(?:ok|okay|k|fine|allowed|possible|available|there|valid|same|theek|thik|chalega|chalegi|chalta|milega|ho jayega|hoga|ठीक|चलेगा|चलेगी|हो जाएगा|ஓகே|சரி|பரவாயில்ல|okva|okya|okaya|ok va|ok ya|ok thane|irukka|iruka|mudiyuma|முடியுமா|இருக்கா)"
 _PAY = r"(?:pay|paying|payment|pese|paise|paisa|cash|money|amount|pement|पे|पेमेंट|पेमेन्ट|भुगतान|पैसे|पैसा|பே|பேமெண்ட்|பேமென்ட்|பணம்|panam|kasu|காசு)"
@@ -920,6 +930,11 @@ CHANGE_NOTHING = phrases("""
 /(?:dont|do not) (?:change|touch|do|update) (?:anything|any thing|nothing)(?: (?:now|yet|please))*/, /(?:nothing|no) (?:to |need to )?change(?: anything)?(?: (?:now|yet|please))*/, leave it as it is*, leave it as is*, keep it as it is*, let it be*,
 /(?:kuch|kuchh|kuch bhi) (?:change |badlo |bhi )*(?:mat|nahi|na) (?:karo|kar|karna|badlo|badalna|badal|change|chedo)(?: (?:karo|do|karna))?/, jaisa hai waisa*, jaise hai waise*, rehne dijiye jaisa*, /(?:कुछ|कुछ भी) (?:चेंज |बदलाव )?(?:मत|नहीं|ना) (?:करो|करना|बदलो|बदलना|बदल|चेंज)(?: (?:करो|करना))?/, जैसा है वैसा*,
 /(?:edhuvum|ethuvum|onnum) (?:change |maatha |matha )?(?:panna |panna )?(?:vendam|venam|pannathinga|pannadhinga|maathathinga)/, apdiye irukkattum*, apdiye vidunga*, /(?:எதுவும்|ஒன்னும்) (?:மாத்த |சேஞ்ச் )?(?:பண்ண )?(?:வேண்டாம்|வேணாம்|மாத்தாதீங்க|பண்ணாதீங்க)/, அப்படியே இருக்கட்டும்*, அப்படியே விடுங்க*""")
+# "did payment change or not": answered with how the order is paid now
+IS_PAYMENT_CHANGED = phrases("""
+/(?:did|has|have|is|was) (?:the |my |your |u |you )*payment (?:mode |method |type )?(?:been |get |got )?(?:changed|change|switched|switch|updated|converted)(?: (?:now|yet|already|or|not|no|to|online))*/,
+/payment (?:mode |method )?(?:change|changed|badal|badla) (?:hua|hui|ho gaya|ho gya|hogaya|hogya|gaya|gya|kar diya|kar di)(?: (?:hai|h|kya|ya|nahi|nhi|na))*/, /payment (?:maari|maathi|mathi|maarid)[^ |]*/,
+/(?:पेमेंट|पेमेन्ट|भुगतान) (?:चेंज|बदल|बदला) ?(?:हो गया|हुआ|गया|कर दिया)?(?: (?:है|क्या|या|नहीं|ना))*/, /(?:பேமெண்ட்|பேமென்ட்|பேமண்ட்|கட்டணம்) (?:மாறி|மாத்தி|மாற்றி)[^ |]*/""")
 IS_IT_SAVED = phrases("""
 /(?:address|adress|pata|அட்ரஸ்|அட்ரஸ|முகவரி|முகவரிய) (?:(?:ippo|ippa|இப்போ|இப்ப) )?(?:maath|math|மாத்த|மாற்ற|save|சேவ்|update|அப்டேட்)[^ |]*(?:acha|achu|aacha|யாச்சா|யாச்சு|டுச்சா|ட்டாங்களா|தாச்சா)(?: (?:illaya|illaiya|illa|இல்லையா|இல்லயா|இல்ல))?/,
 /(?:address|adress|pata|पता|एड्रेस) (?:save |update |change |सेव |अपडेट |चेंज |बदल )(?:ho |हो )?(?:gaya|gya|hua|गया|हुआ)(?: (?:hai|h|है))? (?:ya|kya|या|क्या)(?: (?:nahi|nhi|नहीं))?/, /(?:is|was) (?:my |the |new )*(?:address|adress) (?:changed|updated|saved|corrected)(?: (?:now|or (?:not|no)))*/,

@@ -61,7 +61,7 @@ DAYTIME = re.compile(r"(?<= )(?<!\d )(?<!kuch )(?<!kitne )(?<!ek )(?<!do )(?<!te
 NUMBERS = {word: number for number, words in enumerate((
     "zero shunya sifar शून्य ஜீரோ பூஜ்ஜியம் பூஜ்யம்", "one ek एक ஒன்று ஒன்னு ஒண்ணு onnu ondru", "two do दो இரண்டு ரெண்டு rendu irandu",
     "three teen tin तीन மூன்று மூணு munu moonu mundru", "four char चार நான்கு நாலு nalu nangu", "five panch paanch पांच ஐந்து அஞ்சு anju ainthu",
-    "six chhe che chah cheh छह छः छे ஆறு aru aaru", "seven sat saat सात ஏழு elu ezhu", "eight ath aath आठ எட்டு ettu", "nine nau no9 नौ ஒன்பது ஒம்பது onbathu ombathu",
+    "six chhe che chah cheh छह छः छे छै छ ஆறு aru aaru", "seven sat saat सात ஏழு elu ezhu", "eight ath aath आठ எட்டு ettu", "nine nau no9 नौ ஒன்பது ஒம்பது onbathu ombathu",
     "ten das दस பத்து pathu", "eleven gyarah gyara ग्यारह பதினொன்று பதினோரு பதினொன்னு pathinoru", "twelve barah bara बारह பன்னிரண்டு பன்னெண்டு pannendu")) for word in words.split()}
 
 PAST = phrases("""was, were, came, had, did, didnt, couldnt, wasnt, missed, visited, yesterday, tha, thi, thay, aya, ayi, aye the, aye, hui, hua, gaya tha, gaye the, kiya, diya, nahi mila, mila nahi,
@@ -941,8 +941,8 @@ def _judge(mention: Mention, before: str, after: str, spoken: str = "") -> None:
         mention.day, mention.earliest = _next_open_day(mention.day), True
         return
     before_it = _COMES_BEFORE.match(after)
-    if mention.slot in SLOTS and before_it and re.search(r"\d(?: ?(?:baje|bje|बजे|mani[^ ]*|மணி[^ ]*|o ?clock|pm|am|ku|kku|க்கு))* $", f"{spoken.strip()} "):
-        return                                       # "5 baje se pehle": the hour was already read as "before 5"
+    if mention.slot in SLOTS and (before_it or not mention.day and BEFORE.match(after, 1)) and re.search(r"\d(?: ?(?:baje|bje|बजे|mani[^ ]*|மணி[^ ]*|o ?clock|pm|am|ku|kku|க்கு))* $", f"{spoken.strip()} "):
+        return                                       # "5 baje se pehle", "1 to 3 kulla": the hours were already read as "before 5" and "1 to 3"
     if mention.slot in SLOTS and before_it and not (before_it["meal"] and mention.slot != "afternoon"):
         if not any(answer == "no" for _, answer in _signals(same_clause[before_it.end() - 1:])[:1]):     # "lunch se pehle mat aana"
             mention.slot = SLOTS[max(SLOTS.index(mention.slot) - 1, 0)]
