@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --test test/examples.test.ts test/order.test.ts",
+    "test": "node --test test/examples.test.ts test/order.test.ts test/reach.test.ts",
     "mock": "node mock/server.mjs"
   },
   "dependencies": {

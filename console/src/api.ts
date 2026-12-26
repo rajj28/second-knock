@@ -1,5 +1,6 @@
 // Talking to the server, and the shapes it sends back.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { mayRepeat, reach } from './reach'
 
 export type Message = { id: number; sender: 'customer' | 'agent' | 'desk'; text: string; at: string; english?: string; why?: Record<string, unknown> }
 export type Chat = {
@@ -53,11 +54,11 @@ export class ApiError extends Error {
 export async function api<T>(path: string, body?: unknown, method = body === undefined ? 'GET' : 'POST'): Promise<T> {
   let response: Response
   try {
-    response = await fetch(path, {
+    response = await reach(() => fetch(path, {
       method,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
-    })
+    }), mayRepeat(path, method))
   } catch {
     throw new ApiError('Could not reach the server. Check your connection and try again.', 0)
   }
