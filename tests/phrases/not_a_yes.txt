@@ -315,3 +315,12 @@ confirm|book panniteengala
 confirm|புக் பண்ணிட்டீங்களா
 confirm|which courier will bring it
 confirm|what if i am not at home
+confirm|the lane is wrong, everything else is right
+confirm|gali galat hai, baaki sab sahi hai
+confirm|गली गलत है, बाकी ठीक है
+confirm|தெரு தப்பு, மத்ததெல்லாம் சரி
+confirm|theru thappa irukku, mathapadi ok
+confirm|wrong house number, all else is ok
+confirm|i was only asking, not confirming
+confirm|bas pooch rahi thi, confirm nahi kar rahi
+confirm|there is a Metro Bazaar now, yahan Metro Bazaar hai wahi likh do

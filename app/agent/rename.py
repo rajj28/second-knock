@@ -15,10 +15,14 @@ _KIND = {"street": r"road|rd|street|st|lane|marg|gali|galli|theru|salai|veedhi|v
          "area": r"area|colony|nagar|locality|mohalla|vihar|layout|इलाका|कॉलोनी|नगर|मोहल्ला|ஏரியா|நகர்|காலனி",
          "landmark": r"landmark|लैंडमार्क|லேண்ட்மார்க்|அடையாளம்"}
 _ROAD = re.compile(r"(?i)(?:road|rd|street|st|lane|marg|theru|salai|रोड|गली|मार्ग|தெரு|சாலை|ரோடு)$")
+_NUMBERED = re.compile(r"(?:lane|gali|galli|cross|street|main|लेन|गली|தெரு|லேன்|குறுக்கு)[^|]*\d|\d[^|]*(?:lane|gali|galli|cross|street|main|लेन|गली|தெரு|லேன்|குறுக்கு)")
+_SIGHT = re.compile(r"(?<![^ ])(?:atm|bank|temple|mandir|masjid|church|school|college|hospital|park|station|mall|shop|store|hotel|post office|एटीएम|बैंक|मंदिर|मस्जिद|स्कूल|कॉलेज|अस्पताल|पार्क|स्टेशन|दुकान|டெம்பிள்|ஏடிஎம்|பேங்க்|வங்கி|கோவில்|கோயில்|ஸ்கூல்|பள்ளி|பார்க்|ஸ்டேஷன்|கடை|ஆபீஸ்|ஆஃபீஸ்)(?![^ ])")
+_BY_IT = re.compile(r"(?i) (?:(?:ke|k|के) (?:paas|pas|pass|samne|saamne|peeche|piche|bagal me|bagal mein|पास|सामने|पीछे|बगल में)|பக்கம்|பக்கத்துல|பக்கத்தில்|கிட்ட|எதிர்ல|எதிரில்|pakkam|pakkathula|kitta|ethirla)$")
 _NAME = r"(?: (?:name|names|naam|ka naam|ka name|peru|per|pera|का नाम|का नेम|பேரு|பெயர்|பேர்|பெயரு))?"
 _BAD = (r"(?: (?:is|was|hai|h|to|bhi|है|तो|भी))*(?: (?:wrong|incorrect|not correct|not right|galat|galat hai|galat h|galat likha hai|galat likha|galat likh diya|thappu|thappa irukku|thappa iruku|thappa pottuten|thappa potten|"
         r"गलत|गलत है|गलत लिखा है|गलत लिखा|गलत लिख दिया|தப்பு|தவறு|தப்பா இருக்கு|தப்பா போட்டுட்டேன்|தப்பா இருக்குங்க)|(?: should be| should read| must be| shd be| hona chahiye| होना चाहिए))")
-_TALK = phrases("""but, par, magar, lekin, पर, लेकिन, मगर, ana, aanaa, anaal, ஆனா, ஆனால், its, it is, it should be, should be, it must be, that is, thats, is, are, the, a, but, no, yes, yeah, ya, ok, okay, sorry, actually, please, pls, plz, correct, correct one, right one, name, right, real, change, change it to, change to, make it, put, write, add, with, to, and, use, only, instead, here,
+_TALK = phrases("""landmark, landmark is, landmark hai, लैंडमार्क, लैंडमार्क है, லேண்ட்மார்க், balki, बल्कि, namma, namma veedu, enga veedu, nga, நம்ம, நம்ம வீடு, எங்க வீடு, ங்க, hamara ghar, hamara ghar to, mera ghar, mera ghar to, हमारा घर, हमारा घर तो, मेरा घर, मेरा घर तो,
+    but, par, magar, lekin, पर, लेकिन, मगर, ana, aanaa, anaal, ஆனா, ஆனால், its, it is, it should be, should be, it must be, that is, thats, is, are, the, a, but, no, yes, yeah, ya, ok, okay, sorry, actually, please, pls, plz, correct, correct one, right one, name, right, real, change, change it to, change to, make it, put, write, add, with, to, and, use, only, instead, here,
     rest is same, rest same, rest all same, rest is ok, rest is fine, rest is correct, everything else is same, everything else is ok, everything else is right, everything else is fine, others same, other things are right, all else is right, also, now, new, my, our,
     hai, h, he, ye, yeh, wo, woh, vo, to, toh, bhi, sahi, sahi hai, sahi naam, asli, likho, likh do, likhna, likh dijiye, likhiye, kar do, karo, kar dijiye, kardo, chahiye, hona chahiye, hoga, haan, han, ha, ji, bhai, bhaiya, baaki sab same, baaki sab sahi hai, baaki sab sahi, baaki sahi hai, baki sab same, baki sab sahi hai, baki sab sahi, baki sahi hai, baki same, baki same hai, baki sab thik hai, baaki sab thik hai, baki thik hai, naam, ka, ki, nahi,
     है, यह, ये, वो, तो, भी, सही, सही है, सही नाम, असली, लिखो, लिख दो, लिखना, लिख दीजिए, लिखिए, कर दो, कर दीजिए, चाहिए, होना चाहिए, होगा, हां, जी, भैया, नाम, का, की, बाकी सब सही है, बाकी सही है, बाकी सब ठीक है, बाकी ठीक है, बाकी सब वही, बाकी वही,
@@ -112,7 +116,11 @@ def _with(parts: list[str], landmark: str, number: int, wrong: str, right: str) 
     """The address with the right name in the place of the wrong one."""
     old = ([*parts, landmark])[number]
     tail = _ROAD.search(plain(wrong))
-    if tail and not _ROAD.search(plain(right)):            # "not MG Road, Brigade" is still a road
+    if number == len(parts):
+        right = _BY_IT.sub("", right)                      # "ATM nahi, Kali mandir ke paas"
+        if _SIGHT.fullmatch(wrong) and _SIGHT.search(plain(right)):
+            return Address(", ".join(parts), right)        # and not "SBI Kali mandir"
+    if tail and not _ROAD.search(plain(right)) and not _NUMBERED.search(plain(right)):            # "not MG Road, Brigade" is still a road
         right = f"{right} {old.split()[-1]}"
     there, gone = Words(old), wrong.split() if wrong else []
     tokens = there.text.split()

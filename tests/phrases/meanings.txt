@@ -1388,3 +1388,7 @@ when|exam monday, so tuesday morning is good|tue morning not-mon
 when|interview monday morning so come after 2|mon afternoon
 when|this is a wedding gift, come monday|mon
 when|monday is good, papa ka operation ho gaya|mon
+confirm|yes this is right now, i will tell the day later|yes no_visit
+confirm|haan ab sahi hai, din baad me bataungi|yes no_visit
+confirm|ஆமா இப்ப சரி, நாள் அப்புறம் சொல்றேன்|yes no_visit
+confirm|the lane is wrong, everything else is right|not_quite !yes

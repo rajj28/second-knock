@@ -18,7 +18,10 @@ CARD = Address("Flat 508, Lotus Court, Station Road", "Canara Bank", "Pune", "41
     ("508 is right but it's Temple Road, not Station Road", "Flat 508, Lotus Court, Temple Road", "Canara Bank"),
     ("building ka naam Orchid Court hai", "Flat 508, Orchid Court, Station Road", "Canara Bank"),
     ("the building name is Orchid Court", "Flat 508, Orchid Court, Station Road", "Canara Bank"),
-    ("Canara Bank is closed now, write Indian Bank", "Flat 508, Lotus Court, Station Road", "Indian Bank")])
+    ("Canara Bank is closed now, write Indian Bank", "Flat 508, Lotus Court, Station Road", "Indian Bank"),
+    ("608", "Flat 608, Lotus Court, Station Road", "Canara Bank"),
+    ("lane 7 not Station Road", "Flat 508, Lotus Court, lane 7", "Canara Bank"),
+    ("why Station Road, our house is on Temple Road", "Flat 508, Lotus Court, Temple Road", "Canara Bank")])
 def test_one_part_changes_and_the_rest_stays(message, line1, landmark):
     assert amended(message, CARD) == Address(line1, landmark, "Pune", "411021")
 

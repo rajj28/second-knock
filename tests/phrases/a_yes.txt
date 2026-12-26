@@ -178,3 +178,10 @@ confirm|that works
 confirm|fine by me
 confirm|yes thats me
 confirm|yes correct address
+confirm|nothing is wrong, all good
+confirm|kuch galat nahi hai, sab sahi
+confirm|कुछ गलत नहीं है, सब सही है
+confirm|it was wrong before, now it is right
+confirm|theek hai wahi rakho
+confirm|ठीक है वही रखो
+confirm|ஆமா மத்ததெல்லாம் சரி

@@ -66,6 +66,29 @@ _PAYS_ONLINE = {"prepaid", "send_link", "no_cash", "no_visit", "later", "deliver
 _A_VISIT = re.compile(r"(?<= )(?:delivery|delivry|visit|day|date|din|tarikh|tareekh|nal|naal|डिलीवरी|दिन|तारीख|டெலிவரி|நாள்|நாளு|தேதி|டேட்)(?= )")
 _ONLY_THAT = re.compile(r"(?<= )(?:only|just|bas|sirf|keval|mattum|matum|बस|सिर्फ|केवल|மட்டும்|மட்டும|(?:address|adress|pata|पता|एड्रेस) (?:hi|ही))(?= )")
 _HOWEVER = re.compile(r"(?<= )(?:(?:but|however|par|lekin|magar|पर|लेकिन|मगर|aana|ana|ஆனா|ஆனால்) (?!(?:only|just|sirf|bas|सिर्फ|बस) )|(?:wrong|incorrect|galat|गलत|thappu|tappu|தப்பு|தவறு)(?= ))")
+# "Yes, correct now. I will tell you the day later": a yes to the address, and no visit yet
+_DAY_LATER = re.compile(r"^ (?:[|] )?(?=(?:[^ ]+ ){0,3}?(?:yes|yeah|yep|correct|right|perfect|haan|han|sahi|हां|हा|सही|ஆமா[^ ]*|ஆம்|aama|ama|amam|save|கரெக்ட்|சேவ்) )(?:[^ ]+ )*?(?:day|date|din|tarikh|tareekh|nal|naal|दिन|तारीख|நாள்|நாளு|நாளை|தேதி|டேட்|delivery|visit|डिलीवरी|டெலிவரி|kab ana|kab ayega|kab bhejna|कब आना|कब भेजना|eppo varanum|எப்போ வரணும்[^ ]*) ")
+_WRONG_THING = re.compile(r"(?<= )(?<!nothing )(?<!nothing is )(?<!not )(?<!no )(?<!never )(?<!koi )(?<!isnt )(?:wrong(?:ly)?|incorrect|not (?:right|correct|ok|okay)|mistake|different|changed?|galat|ghalat|galti|alag|badal[^ ]*|badl[^ ]*|(?:sahi|theek|thik|teek|right|correct|ठीक|सही) (?:nahi|nahin|nhi|nai|नहीं|नही)|(?:seri|sari|correct|crct) (?:ila|illa|illai)|(?:சரி|கரெக்ட்) (?:இல்ல|இல்லை)|சரியில்[^ ]*|சரியா (?:இல்ல|இல்லை)|seriyilla|sariyilla|seriya illa|sariya illa|thappa|tappa|thappu[^ ]*|tappu[^ ]*|thapu|thapa|thavaru|vera|veru|mathanum|mathunga|mathu"
+                          r"|गलत|ग़लत|गलती|अलग|बदल[^ ]*|தப்பு[^ ]*|தப்பா[^ ]*|தவறு[^ ]*|தவறா[^ ]*|வேற|வேறு|மாத்த[^ ]*|மாத்து[^ ]*|மாற்ற[^ ]*)"
+                          r"(?! (?:nahi|nahin|nhi|nai|illa|illai|ila|tha|thi|irundhuchu|irundhadhu|irundhathu|before|earlier|last time|नहीं|नही|था|थी|இல்ல[^ ]*|இருந்த[^ ]*))(?= )")
+_REST_IS_RIGHT = re.compile(r"(?<= )(?:rest|remaining|balance|everything else|all else|others|other things|other details|otherwise|baki|baqi|bakki|baaki|matha[^ ]*|matta[^ ]*|matra[^ ]*|matradhu|michadhu|micham|बाकी|बाक़ी|बाक़ी|மத்த[^ ]*|மற்ற[^ ]*|மிச்ச[^ ]*|மீதி[^ ]*)"
+                            r"(?: [^ |]+){0,5}? (?:ok|okay|fine|right|correct|good|perfect|same|sahi|thik|theek|teek|barabar|sari|seri|saringa|ठीक|सही|बराबर|ओके|சரி[^ ]*|ஓகே|கரெக்ட்|கரெக்டா|கரெக்ட்டா)(?= )")
+# not "theek hai, wahi rakho", which is a yes
+_WRITE_THAT = re.compile(r"(?<= )(?<! theek )(?<! thik )(?<! tik )(?<! teek )(?<! thk )(?<! tk )(?<! sahi )(?<! ok )(?<! okay )(?<! acha )(?<! accha )(?<! achha )(?<! badhiya )(?<! right )(?<! ठीक )(?<! सही )(?<! ओके )(?<! अच्छा )(?<! बढ़िया )(?<! बढिया )(?<! haan )(?<! yes )(?<! sari )(?<! seri )(?<! சரி )(?<! ஓகே )(?:hai|h|he|है|irukku|iruku|இருக்கு) (?:to |तो )?(?:wahi|vahi|wohi|vohi|usi ko|वही|उसी को|adhaye|athaye|adhaiye|அதையே|அதயே) (?:likh|dal|daal|kar|rakh|लिख|डाल|कर|रख|pod|போட|எழுத)[^ ]*(?= )")
+
+
+def _names_what_is_wrong(text: str) -> bool:
+    """"The road is wrong, the rest is right", "there is a Jio Store now, write that": both sound like a yes and are none."""
+    if _REST_IS_RIGHT.search(text) and _WRONG_THING.search(text):
+        return True
+    return any(_WRITE_THAT.search(f" {part} ") and not re.search(r" (?:jo|jaisa|जो|जैसा) ", f" {part} ") for part in text.split("|"))
+
+
+def _part_is_wrong(words: Words) -> bool:
+    words.take(w.NOTHING_WRONG)
+    return words.has(w.NOT_QUITE) or _names_what_is_wrong(words.text)
+
+
 # "Yes, just change the address", when we have read out the new address
 _AN_ADDRESS = r"(?:address|adress|addres|adres|pata|location|पता|पते|एड्रेस|अड्रेस|ऐड्रेस|அட்ரஸ்|அட்ரஸ|முகவரி|முகவரிய|முகவரியை)"
 _CHANGE_THE_ADDRESS = re.compile(rf"(?<= )(?:(?:change|update|correct|fix|save|edit|modify) (?:(?:only|just|the|my|this|that|new|to) )*{_AN_ADDRESS}"
@@ -937,7 +960,8 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks -= {"prepaid", "send_link", "no_cash", "keep", "deliver"}
         asks.add("cod")
         out.reply = ""
-    elif expecting == "confirm" and not (out.day or out.slot or "address" in asks or out.address and any(vars(out.address).values()) or "?" in message) and words_said.has(w.NOT_QUITE):
+    elif expecting == "confirm" and not (out.day or out.slot or "address" in asks or out.address and any(vars(out.address).values()) or "?" in message or asks & {"prepaid", "cod"}) \
+            and _part_is_wrong(words_said):
         asks.add("not_quite")
     words.text = _YA_BETWEEN.sub("~", words.text)     # last, as other readings need the "ya": "insaan ho ya bot"
     if out.reply != "no":
@@ -1010,7 +1034,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     if money_first and out.reply == "yes":
         out.reply = ""
     agrees = expecting == "confirm" and "?" not in message and not (out.day or out.slot) and bool(_OPENS_WITH_YES.match(words_said.text)) \
-        and ("that_address" in asks or "prepaid" in asks and asks <= _PAYS_ONLINE and not _HOWEVER.search(words_said.text) and not trails_off)
+        and ("that_address" in asks or "later" in asks and _DAY_LATER.search(words_said.text) and not condition or "prepaid" in asks and asks <= _PAYS_ONLINE and not _HOWEVER.search(words_said.text) and not trails_off)
     if agrees and ("no_visit" in asks or "later" in asks and ("that_address" in asks or _A_VISIT.search(words_said.text))):       # "yes, change the address, delivery later"
         asks.add("no_visit")
         asks -= {"later", "deliver"}
@@ -1153,6 +1177,8 @@ def _yes_or_no(words: Words, details: set, understood: bool = False, surely: set
     """understood: a day, a time or "call me first" was read, so "yes, but after 6" is a yes with a detail."""
     fine = words.places(w.NOT_WORRIED)
     words.take(w.NOT_WORRIED)
+    fine |= {place for place in words.places(w.NOTHING_WRONG) if not _is_question(words, place)}
+    words.take(w.NOTHING_WRONG)
     words.take(_WONT_YOU)
     no = {place for place in words.places(w.NO) if not _is_question(words, place) or len(words.left()) < 2}   # "there is no extra charge, right?"
     words.take(w.NO)
