@@ -304,6 +304,10 @@ them first, and then read them once with each reader. The AI was asked for every
 | Rules and DeepSeek v4.1 Flash | 132 | 286 | 418 (87%) | 5 |
 | Rules and Sarvam 105B | 82 | 274 | 356 (74%) | 8 |
 
+Sarvam 105B is a model that thinks before it answers, and our strict form makes it answer at once, in 0.3 seconds. That is where it fails: it was given a calendar and still took the wrong date.
+On 30 of the long messages (26 December) it had the right day in 15. Without the form it thinks for about 14 seconds: then 31 of its 33 usable answers had the right day, but 27 of 60 calls gave no
+usable answer within 4,000 tokens. Gemma 4 had 29 of the 30 right in half a second. So the table compares quick answers, which is what a chat needs, and not how clever the models are.
+
 Gemini 3.5 Flash-Lite read 140 of the 160 long ones; we did not run it on the short ones, because its free plan allows 15 calls a minute. Here the AI earns its place, so the live link now
 asks Gemma 4 first and Gemini if Gemma fails. Gemma took about half a second in the middle and 4.5 at worst in 1,820 calls, and costs about ₹0.05 for each message.
 
