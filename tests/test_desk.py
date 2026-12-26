@@ -275,6 +275,25 @@ def test_the_list_as_a_sheet_names_no_customer(client):
     assert len(client.get("/api/desk/parcels.csv?brand=nothing").text.splitlines()) == 1
 
 
+def test_a_chat_that_a_colleague_takes_over_stands_where_its_wait_puts_it(client):
+    now = clock.now()
+    with store.session() as db:
+        for n, status, waits in ((21, "desk", 40), (22, "waiting", 50)):
+            add_parcel(db, n, status=status)
+            db.flush()
+            db.query(Message).filter(Message.conversation_id == f"c{n}").update({"at": now - timedelta(minutes=waits)})
+
+    def both():
+        page = [row["awb"][-2:] for row in client.get("/api/desk/parcels?view=needs_person").json()["rows"]]
+        sheet = csv.DictReader(io.StringIO(client.get("/api/desk/parcels.csv?view=needs_person").text.lstrip("\ufeff")))
+        assert [row["awb"][-2:] for row in sheet] == page
+        return [n for n in page if n in ("21", "22")]
+
+    assert both() == ["21"]
+    assert client.post("/api/desk/conversations/c22/takeover", json={"on": True}).status_code == 200    # without a message
+    assert both() == ["22", "21"]
+
+
 def test_the_sheet_has_the_order_of_the_page(client):
     now = clock.now()
     with store.session() as db:

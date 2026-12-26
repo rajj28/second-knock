@@ -2,19 +2,25 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, Parcels, Row, usePoll } from '../api'
+import { keepPlaces } from '../order'
 import { Problem } from '../ui'
 import { age, day, LANGS, plain, reasonName, REASONS, rupees, STATUSES } from '../words'
 
 const VIEWS = [['needs_person', 'Needs a person'], ['waiting', 'Waiting'], ['resolved', 'Resolved'], ['closed', 'Closed'], ['not_messaged', 'Not messaged'], ['all', 'All']]
 
-/** Rows already on screen keep their place when the list refreshes, so nothing moves under the pointer. */
-function useSteadyRows(rows: Row[], key: string) {
-  const order = useRef<{ key: string; ids: string[] }>({ key: '', ids: [] })
-  const known = order.current.key === key ? order.current.ids : []
-  const place = (row: Row) => (known.includes(row.ndr_id) ? known.indexOf(row.ndr_id) : known.length)
-  const sorted = [...rows].sort((a, b) => place(a) - place(b))
-  if (rows.length) order.current = { key, ids: sorted.map((r) => r.ndr_id) }
-  return sorted
+/** The server's order, the same as in the sheet. Only while the pointer or the keyboard is on the list do rows keep their
+ *  place, so that nobody opens the wrong customer. `catchUp` takes the server's order at once. */
+function useSteadyRows(rows: Row[], key: string, reload: () => void) {
+  const list = useRef<HTMLDivElement>(null)
+  const shown = useRef<{ key: string; ids: string[] }>({ key: '', ids: [] })
+  const inUse = shown.current.key === key && list.current?.matches(':hover, :focus-within')
+  const sorted = keepPlaces(rows, inUse ? shown.current.ids : [])
+  if (rows.length) shown.current = { key, ids: sorted.map((r) => r.ndr_id) }
+  const catchUp = () => {
+    shown.current = { key: '', ids: [] }
+    reload()
+  }
+  return { list, rows: sorted, catchUp }
 }
 
 export default function List() {
@@ -33,7 +39,7 @@ export default function List() {
     opened.current = true
     if (!params.get('view') && !data.counts.needs_person) set('view', 'all', true)
   }, [data])
-  const rows = useSteadyRows(data?.rows ?? [], query.toString())
+  const { list, rows, catchUp } = useSteadyRows(data?.rows ?? [], query.toString(), reload)
 
   function set(key: string, value: string, replace = key === 'q') {
     const next = new URLSearchParams(params)
@@ -66,7 +72,7 @@ export default function List() {
         {select('reason', 'Reason', Object.entries(REASONS))}
         {select('brand', 'Brand', (last.current?.brands ?? []).map((b) => [b, b]))}
         {select('language', 'Language', Object.entries(LANGS))}
-        {!!data?.total && <a href={`/api/desk/parcels.csv?${query}`} download title="Without names, phone numbers and addresses">Download as CSV</a>}
+        {!!data?.total && <a href={`/api/desk/parcels.csv?${query}`} download onClick={catchUp} title="Without names, phone numbers and addresses">Download as CSV</a>}
       </div>
       {error && <Problem error={error} retry={reload} />}
       {!data && !error && <p role="status">Loading parcels</p>}
@@ -83,14 +89,14 @@ export default function List() {
       {view === 'not_messaged' && rows.length > 0 && (
         <p className="muted order">Nobody has messaged these customers. The agent starts by itself only when a failure is under 14 hours old, so with older ones you decide. The newest is on top, those the courier has closed come last.</p>
       )}
-      {rows.length > 0 && (
-        <ul className="rows">
+      <div ref={list} onPointerLeave={reload} onBlur={reload}>
+        {rows.length > 0 && <ul className="rows">
           <li className="row head" aria-hidden="true">
             <span>Customer</span><span>Parcel</span><span>Why it failed</span><span>Where it stands</span><span>Last message</span><span className="num">Open for</span>
           </li>
           {rows.map((row) => <ParcelRow key={row.ndr_id} row={row} />)}
-        </ul>
-      )}
+        </ul>}
+      </div>
       {data && data.pages > 1 && (
         <div className="pager">
           <button disabled={data.page <= 1} onClick={() => set('page', String(data.page - 1))}>Previous</button>
