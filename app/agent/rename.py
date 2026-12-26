@@ -55,8 +55,11 @@ def renamed(message: str, shown: Address) -> Address | None:
 
 
 _ANY_KIND = re.compile("|".join(_KIND.values()))
-_WHICH_ONE = re.compile(r"the|a|this|that|these|those|my|your|our|his|her|same|other|another|next|wrong|right|correct|first|second|last|previous|any|some|different|ye|yeh|wo|woh|dusra|dusri|"
+WHICH_ONE = re.compile(r"the|a|this|that|these|those|my|your|our|his|her|same|other|another|next|wrong|right|correct|first|second|last|previous|any|some|different|ye|yeh|wo|woh|dusra|dusri|"
                         r"agla|agli|pehla|pehli|mera|meri|यह|ये|वो|दूसरा|दूसरी|अगला|अगली|मेरा|मेरी|andha|indha|adutha|vera|en|அந்த|இந்த|அடுத்த|வேற|என்")
+
+
+_UNIT_WORD = re.compile(r"flat|house|plot|door|shop|room|makan|ghar|no|number|फ्लैट|मकान|घर|प्लॉट|नंबर|வீடு|நம்பர்|எண்")
 
 
 def _names(part: str) -> list[str]:
@@ -64,7 +67,7 @@ def _names(part: str) -> list[str]:
     tokens = [token for token in Words(part).text.split() if token != "|"]
     kinds = re.compile("|".join(_KIND.values()))
     runs = [tokens[start:end] for start in range(len(tokens)) for end in range(start + 1, len(tokens) + 1)]
-    runs = [run for run in runs if not any(re.search(r"\d", token) for token in run) and any(len(token) > 1 and not kinds.fullmatch(token) for token in run)]
+    runs = [run for run in runs if not all(_UNIT_WORD.fullmatch(token) for token in run) and not any(re.search(r"\d", token) for token in run) and any(len(token) > 1 and not kinds.fullmatch(token) for token in run)]
     return [" ".join(run) for run in sorted(runs, key=len, reverse=True)]
 
 
@@ -102,7 +105,7 @@ def _right_name(words: Words, match: re.Match, wrong: str) -> str:
 
 def _a_place(said: list[str]) -> bool:
     """"Temple Road" and "Market Street" are everyday words, and still a name. "The other road" is not."""
-    return len(said) > 1 and bool(_ANY_KIND.fullmatch(said[-1])) and not any(_WHICH_ONE.fullmatch(token) for token in said)
+    return len(said) > 1 and bool(_ANY_KIND.fullmatch(said[-1])) and not any(WHICH_ONE.fullmatch(token) for token in said)
 
 
 def _with(parts: list[str], landmark: str, number: int, wrong: str, right: str) -> Address:

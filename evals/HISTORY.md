@@ -238,6 +238,30 @@ earned its place: 262 right with it, 264 without. We keep it for wordings nobody
 writes the desk's English view. It can misread a message, as this chat shows, but it cannot book alone: every change still needs the customer's yes to what we show.
 Only a STOP needs no yes. Switching it off costs nothing: remove the key.
 
+**The other question: messages nobody tuned anything on (25 December).** The chats above are written much like the ones the rules grew up with. So we had 480
+more messages written, by a language model, the way people really type them: 160 long ones (a story, two wishes, a wish inside a complaint) and 320 short ones in slang and half sentences. We labelled
+them first, and then read them once with each reader. The AI was asked for every long message and for the short ones the rules did not understand.
+
+| Reader | 160 long | 320 short | All 480 | Dangerous readings (a wish they did not have) |
+|---|---|---|---|---|
+| Rules alone | 110 | 261 | 371 (77%) | 5 |
+| **Rules and Gemma 4 (31B, hosted by Sarvam)** | **139** | **289** | **428 (89%)** | **4** |
+| Rules and DeepSeek v4.1 Flash | 132 | 286 | 418 (87%) | 5 |
+| Rules and Sarvam 105B | 82 | 274 | 356 (74%) | 8 |
+
+Gemini 3.5 Flash-Lite read 140 of the 160 long ones; we did not run it on the short ones, because its free plan allows 15 calls a minute. Here the AI earns its place, so the live link now
+asks Gemma 4 first and Gemini if Gemma fails. Gemma took about half a second in the middle and 4.5 at worst in 1,820 calls, and costs about ₹0.05 for each message.
+
+The mistakes showed who should lead. In long messages, where the two disagreed about a day or a time, the AI was right 20 times and the rules twice. In short answers it is the other way round:
+at the moment where we ask "is this right?", a day that only the AI saw was wrong 62 times out of 64. So now the AI leads in long messages and only fills gaps in short ones.
+That gives 449 of the 480 (94%), but the rule was chosen on these same messages, so it is no first-sight number. The live rounds above are.
+
+On all 1,880 written chats the rules alone reach 1,872 and rules with Gemma, before that last change, 1,862: on chats the rules already know, the AI breaks a few and repairs none.
+
+**The AI may take a yes back, but never give one.** "Who said yes?", "should I write yes?" and "haan ya na, kya likhu?" (yes or no, what do I write?) all contain a yes. We wrote 308 such messages and
+406 real agreements. Before, 20 of the 308 booked the visit; now 3 do ("accha" alone in two scripts, and "ok, how much is it?" in Tamil, which we take as agreement on purpose). All 406 real ones still count.
+Part of that is new word rules. The rest is a second look: when a yes to a booking or a return has unread words around it, the AI is asked, and it can only take the yes back. Tests: `tests/test_second_look.py`, `tests/test_approvals.py`.
+
 ## What does each protection against double booking do? (24 December)
 
 The 300 sample chats, while three in ten TMS requests fail, each time with one protection taken away (`python -m evals.ablation`).

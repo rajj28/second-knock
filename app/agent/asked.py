@@ -45,6 +45,7 @@ AMOUNT = phrases(rf"""
 /(?:(?:do|will|should|would|must|am) (?:i|we) (?:(?:have to|need to|also|be|going to|supposed to) )*|(?:have|need|got|required) to )(?:pay|paying|give|charged)(?: (?:any|some|for|you|me))* (?:extra|more|additional|again|delivery charges?|a fee|fee|shipping)(?: (?:charges?|money|amount|for this|for delivery|for it|now|cash|for redelivery|for the second time|this time))*{_END}/""")
 
 HOW_PAY = phrases(rf"""
+/(?:upi|card|gpay|g pay|phonepe|phone pe|paytm|google pay|qr|scan)(?: (?:payment|pay))? (?:at|on) (?:the |my )?(?:door|doorstep|delivery)(?: time)? (?:works|work|ok|okay|possible|allowed|accepted|available|fine|is fine|is ok|is possible)(?: or (?:no|not))?(?! for me)/,
 /(?:card|phonepe|phone pe|gpay|google pay|paytm|upi|qr|scan|online)(?: (?:se|payment|pay|bhi|wala))* (?:chalega|chlega|chalta hai|ho jayega|ho jaega) (?:na|kya|ya nahi|kya na)(?: (?:delivery|courier|rider|ladke|uske|unke|driver|wale|wala|boy|ke|pas|ko|se))*/,
 /(?:card|credit card|debit card|कार्ड|कार्ड से|क्रेडिट कार्ड|डेबिट कार्ड|கார்டு|கார்ட்) (?:(?:se|ya upi|payment|pe|la|ல|से|பேமெண்ட்) )*(?:chalega|chalta|chlega|accept|lete|loge|lenge|milega|ho jayega|hoga|okva|ok|okay|pannalama|kudukalama|edupingala|irukka|चलेगा|चलता|लेते|लोगे|लेंगे|हो जाएगा|होगा|எடுப்பீங்களா|பண்ணலாமா|கொடுக்கலாமா|ஓகேவா|இருக்கா)(?: (?:hai|ho|kya|na|ah|hain|है|हो|हैं|क्या|ना|va|a))*/""")
 
@@ -84,6 +85,7 @@ NO_REPLY = phrases(rf"""
 /(?:(?:agar|agr|अगर|if|main|mai|मैं|suppose) )*(?:(?:main|mai|मैं|koi|कोई|maine|मैंने) )?(?:reply|jawab|jawaab|javab|answer|response|message|msg|जवाब|रिप्लाई|मैसेज|उत्तर) (?:(?:hi|bhi|ही|भी) )?(?:nahi|na|nhi|नहीं|न|ना) (?:(?:kiya|diya|karu|karun|du|dun|doon|kar paya|de paya|kare|aaya|किया|दिया|करूं|दूं|कर पाया|दे पाया|आया) )*(?:to|toh|तो|then)(?: (?:kya|kya hoga|kya karoge|kya ho jayega|phir|क्या|क्या होगा|क्या करोगे|फिर))*/""")
 
 ITEM = phrases(rf"""
+/(?:(?:parcel|order|ye|yeh|isko|ise|पार्सल|ऑर्डर|ये|यह|इसको|इसे) )*(?:bheja|bheji|bhejwaya|bhijwaya|भेजा|भेजी|भिजवाया) (?:kisne|kis ne|kaun|किसने|किस ने)(?: (?:hai|h|tha|he|है|था))*/,
 /(?:who|which company|which brand|which shop|which seller|which site) (?:is |has |have |are )?(?:sending|sent|send|shipping|shipped|selling|sold)(?: (?:me|this|it|us|the parcel|this parcel|this to me|parcel|order))*/, /(?:kisne|kis ne|किसने|yaar|yaru|yaaru|யார்|யாரு) (?:bheja|bhej|bhejaa|भेजा|anuppinadhu|anupinadhu|anuppina|anuppinanga|anupichadhu|அனுப்பினது|அனுப்பினாங்க|அனுப்பியது)(?: (?:hai|ye|yeh|है|ये))*/""")
 
 TRUST = phrases(rf"""

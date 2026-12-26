@@ -1370,3 +1370,21 @@ confirm|right, thats correct|yes
 confirm|theek hai bhejo|yes
 confirm|சரியா இருக்கு|yes
 confirm|service achhi hai, haan bhej do|yes
+confirm|rider ko bolo 5 baje aaye|evening !yes
+when|abhi ladka mat bhejna, sirf pata badlo|no_visit !return
+when|ippo vendam|no_visit !return
+when|ippo venam, return pannidunga|return !no_visit
+when|aama return dhaan|return !yes
+when|haan return mat karna|!return
+confirm|english is fine|language !yes
+when|parcel kisne bheja hai|item
+when|can i pay by upi at the door|door_upi
+when|delivery edhuvum podala dhane|fixed
+when|papa has dialysis on monday|not-mon !someone_else
+when|my mother's operation is on monday|not-mon !someone_else
+when|tuesday ko beti ka exam hai|not-tue
+when|திங்கள் அம்மாவுக்கு ஆபரேஷன்|not-mon
+when|exam monday, so tuesday morning is good|tue morning not-mon
+when|interview monday morning so come after 2|mon afternoon
+when|this is a wedding gift, come monday|mon
+when|monday is good, papa ka operation ho gaya|mon

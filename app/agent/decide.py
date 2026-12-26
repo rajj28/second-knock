@@ -401,7 +401,7 @@ def _return(out: Decision, said: Reading, parcel: Parcel) -> bool:
     """A return cannot be undone, so it is asked once. Yes, or saying it again, confirms it."""
     state = out.state
     agreed = state.asked == "return" and said.reply == "yes" and not _new_details(said)
-    if "later" in said.asks or not ("return" in said.asks or agreed):
+    if "later" in said.asks or "no_visit" in said.asks and not (agreed or said.names_return) or not ("return" in said.asks or agreed):
         return False
     if state.booked and "cancel_visit" in said.asks:
         _to_desk(out, "change_booked", "The customer wants to cancel a delivery that is already booked", state.booked)

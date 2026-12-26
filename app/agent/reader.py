@@ -1,10 +1,13 @@
 """Reads one customer message. Our rules (rules.py) read every message, then the AI (model.py) does. If the message is long or the rules
-found nothing in it, the AI's reading leads. In a short message that the rules understood, the AI only fills gaps. (Numbers: evals/HISTORY.md)"""
+found nothing in it, the AI's reading leads. In a short message that the rules understood, the AI only fills gaps. A yes with words we could not read gets a second look
+by the AI, which can take the yes back but never give one. Corrections of the address on the card ("608 not 508") are read here too,
+by rename.py and amend.py. (Numbers: evals/HISTORY.md)"""
 import re
 from dataclasses import replace
 
 from app import safety
 from app.agent import model, rules, topics
+from app.agent.amend import amended, leaves_a_part_open, slashed
 from app.agent.rename import renamed
 from app.agent.types import Address, Parcel, Reading, State
 
@@ -22,8 +25,17 @@ def read(message: str, state: State, language: str, parcel: Parcel, private: str
         said.asks.add("other_parcel")
     shown = Address(state.line1 or parcel.address.line1, state.landmark or ("" if state.line1 else parcel.address.landmark))
     corrected = not (said.stop or state.booked or said.address.pincode) and (state.line1 or parcel.reason == "ADDRESS_ISSUE") and renamed(text, shown)
+    if not corrected and state.line1 and state.asked == "confirm" and not (said.stop or state.booked):
+        corrected = amended(text, replace(shown, pincode=state.pincode))
+    if not corrected and (state.line1 or state.address_saved) and not (said.stop or state.booked):
+        corrected = slashed(text, replace(shown, pincode=state.pincode or parcel.address.pincode))
+        if corrected:                               # "17 nahi, 17/B" is about the house, not about the 17th
+            number = int(re.search(r"(\d+)/", corrected.line1).group(1))
+            said = replace(said, day=None if said.day and said.day.day == number else said.day, not_days={day for day in said.not_days if day.day != number})
     if corrected:                                   # "not Green Park, it's Hauz Khas"
         return replace(said, address=corrected, whole=True, asks=said.asks - {"no_landmark"} | {"address"}, reply="", question="", swap=(), take_out=(), doubt=False), ""
+    if state.asked == "confirm" and said.reply == "yes" and state.line1 and not (said.asks - {"thanks"} or said.address.line1 or said.address.landmark or said.address.pincode) and leaves_a_part_open(text):
+        said = replace(said, reply="", doubt=True)
     guessed = topics.add_guess(text, said, state.asked)
     clear = _clear(text, guessed)
     if said.stop or clear and _complete(guessed, state.asked) or not model.available(channel):

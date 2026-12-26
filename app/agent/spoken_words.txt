@@ -1,0 +1,152 @@
+# Words people use when they talk, and never as a part of an address. app/agent/spoken.py cuts addresses out of a message with them.
+# Most were counted: words of our own written chats that never stood in one of their 753 addresses. The rest was added by hand.
+# A word that may be a part of a name ("rose", "market", "central") does not belong here.
+
+# English, Hinglish and Tanglish
+abhi abi about accept accepted accha acha achha achu actually add adhan adhanala adhe adhoora adhu adhura adhuthan admi admitted advance afraid
+afternoon again agar agaya age agent agi agle ah aiha aisa aise aisi aiye ajaiye ajana ajao ajkal al all allow allowed allows alone already alright
+also although always am ama ammaku amount ana anal andaz andha ane angry annae annan anney another answer anupa anupidunga anupparen anuppidunga
+anuppunga anuppuren anupren anupu anupunga anupureenga anupuren any anybody anymore anyone anything anyway ao ap apka apke apki apko apna apne apni
+app appa appadi appaku appo appreciate apram apuram are arent arey arrange arranged arre asan asap ask asked asking asks asli ata ate athan athe athu
+ati aunga aungi aunt aunty aur available avan avanga avar avaru avaruku avlo awake away ay aya aye ayega ayegi ayenge ayi ayyo ba babuji baby baccha
+bacche bacchon bacha bachcha bachche bachha bad badal badalna badla badlo bahot bahut baitha bajaye baje bajey baki bakwas band banda bande bandh bani
+bar bark barks bas basically bat bata batadu bataiye batana batao batata batate batati batau bataya bataye battery bcoz bcz be because beech beemar
+been behan behen being bekar believe beti better bhabhi bhai bhail bhaiya bhaiyya bhar bhej bheja bhejdena bhejdo bheje bheji bhejiye bhejiyega bhejna
+bhejne bhejo bhejoge bhejta bhejte bheju bhejun bhejwa bhejwao bhi bhijwa bhijwado bhijwao bhj bhool bhot bhul bilkul bimar bina birthday bite bites
+biwi biyah boarding bohot bol bola bole boli boliye bolna bolo bolta bolte booking boss bot both bought boy breakfast bring brings bro broken brother
+brought bss btw buddy budhan budhvar budhwar bukhar busy but buy buzurg buzurgo bye call called calling calls came can cancel canceled cancelled cant
+care careful carefully cashback cause certainly chacha chachi chadh chadhke chadhna chahie chahiye chaiye chakkar chala chale chalega chalo
+chalta chalti chance change changed changes charge charged chat cheap cheaper check checked checking chhath chhodo chhutti children chor christmas
+chutta chutte chutti clearly climb close closed closes closing cod collect collected come comes coming complain complaint complaints complete
+completely confirm confirmed confirming confused confusion connect contain contains cook correct correcta could couldnt courier course cousin cousins
+crushed customer da dad dada dadi dai daily damaged darna darwaja darwaza date daughter de deal dear dec december decide decided dedena dedo
+definitely dei dekh dekha dekhiye dekhke dekhna dekho dekhta dekhte deliver delivered delivering delivery dena denge dentist der desk deta detail
+details dete deti dhan dhanyavad dhanyawad dhyan di did didi didnt different dihi dihin dijiye dijiyega dikha dikkat dimag din dinner discount diwali
+diya diye do dobara does doesnt dog doge dogs done dono dont dopahar dopehar driver driving du dubara dude dunga dungi dusra duty each earlier
+edhavadhu edhu edhuku edhum edhuvum edukala edunga eduthu eduthutu eh eid either ekar ekdum ellam ellarum else elsewhere eluthikonga eluthunga enakku
+enaku enga engaloda engaluku enge english enna ennoda enough entry epdi eppa eppadi eppo error errors ethana ethuvum evalavu eve even ever
+every everybody everyday everyone everything evlo evng exact exactly exam exams exchange expensive extra ezhudhunga ezhuthunga faltu family fast
+faster father fed fellow fellows festival fever finally find finds fine fir firse flatmate flying follow following forenoon forget forgot found
+fragile fraud friday friend friendly friends full fully function ga gadi gail galat galti gave gaya gayab gaye gayi genuine get gets getting ghanta
+ghante ghanti ghatiya gifts give given gives giving go goes going gone got gpay grandma grandpa griha guard guess guest guests guruvar guruwar
+guy guys gya gyi ha had hafta hafte haha hai hain ham hamar hamara hamare hamari hamaro hame hamko hamni hamra hamro han handed handover hands hang
+hanji has hasnt hata hatao hath have havent having he heavy hello her here hers herself hes hey hi him himself hindi his hmm hn hnji ho hoga hogi
+hokar hoke hold holi holidays hona honestly honge hoon hope hopefully hoping hospitalized hota hote hoti hour hours how however hu hua hue hui hum
+human humara humare humari hume humka humko humne humra humre hun husband hv id idhar idhu idhuthan idiots if ill illa illai illainga illana illaya im
+immediately incomplete incorrect indha info information inga inime inimel inko inna innaikku innaiku inniku innoru innum instead interested intha ipo
+ippa ippadi ippo irukanga irukaru iruken irukka irukken irukkom irukku irukom iruku irukum irundha irundhen irundhom irunthen irunthom irunthuchu
+irupar irupen irupom iruppar iruppen iruppom is iska iske iski isko isliye isme isnt issue issues it item ithu itna itne itni its itself ivanga ivar
+ivlo jagah jaha jahan jaisa jaise jaiye jaldi jana jane january jao jaroor jarur jaruri jata jate jati jaunga jaungi jawab jaye jayega jayegi jayenge
+jeeta jhanjhat jhooth jo just jyada kab kabhi kadaila kafi kaha kahan kahe kaisa kaise kaisi kaka kakka kalai kalaila kalyanam kam kammi kanavar
+kandippa kannu kar kardena kardo kare karega karegi karenge kariye karke karna karne karni karo karoge karta karte karti karu karunga karungi karwa
+karwana karwao kasu kat katega katenge katidren kattalama kattanuma kaun kaunsa kavanama keep keeps kekanum kelu kelunga kept ketta kettu khao kharab
+khayal khol kholna kholo khula khuli khulla khulle khulta kid kidhar kids kijiye kindly kiraya kiraye kirayedar kis kisi kiska kisne kitna kitne kitni
+kiya kiye kizhama kizhamai kl knew knock know known knows kodunga koi kon kondu konjam konjum konsa kr krdo krna kro ku kuch kuchh kuduka kudukaren
+kudukatheenga kudukka kudukkadheenga kudukren kudunga kudutha kuduthen kuduthudunga kurta kutta kutte kuzhandhai kya kyo kyon kyu kyuki kyun kyunki
+label ladka ladke ladki lagana lagao lagbhag lagega landed landlord language late later lauta lautunga laye least leave leaves leaving leavu lega
+lekin lelena lelo lena lenge lengi less let leta lete lets lift lijiye like liked likes likh likha likhe likhi likhiye likhke likhlo likhna likho
+likhta list literally lived lives living liya liye lo location locked log logo logon lol long look looking looks loosu lost loud loudly luckily lunch
+lunga lungi lying macha machan machi machine madam madhiri madhiyam maf magar mahina mahine mai maid maine make mammi mana manaivi mangalwar mangaya
+mangoge mangwa manikku maniku mannikavum many map maps mariduchu marine mariten maritom marked marriage marubadi marunal masam mat mataji maten
+mathanum mathiyam mathiyanam mathunga matlab matt matter mattered matters mattum mausi may maybe mean means meant meeting mehman mera mere meri
+message messages might mil mila mile milega milegi milenge milkar milna milta milte milunga minute minutes miss missed missing mistake mistakes mobile
+mon monday money month more morons most moved moving mrng msg msgs much mudinju mudiyadhu mudiyum mudiyuma muje mujhe mujhko mummy
+munna munnadi munnadiye mushkil must myself na nah nahi nai naina nalai nalaikku nalaiku nalannaiku nalanniki nalanniku nalla nam namaskar namaste
+namma nan nandri nanga nani narrow native naukri navratri nee need needed needs neenga neighbour neighbours neither nethu network never nga ni night
+nikal nikalna nikamme nimisham niruthunga nite nobody noon nope nor not note noted nothing now nu obviously oclock off offer officeku officela officer
+oh ohh ok okar okay okk omg onam once online only onnum ooh oops oorla ooruku opened opens operation order ordered ordering oru other others otp ours
+ourselves out over own owner pa package pada pade padega padegi padosi padta pagal pahle pahucha paid paiyan pakalam pakka panam panna pannadheenga
+pannadhinga pannala pannanum panni pannidren pannidunga pannitu pannunga pannuren pannuvara panren papa paravala parcel pareshan parsal parso parson
+parunga pasand pass password pata pathen pati patla patli patni paunga pay paya paye payega paying payment pays pehle people perfect perhaps
+permission permit person peru pesanum pesunga peyar phir phirse phone phonepe phones photo pick picture piragu pitaji placed please pls plz plzz pm
+podaren podren podunga poi poirukanga poirukaru pola ponen ponga pongal ponnu ponom pooch poochna poocho poora poren possible potrunga potta pottu
+pranam pravesh pregnant present price probably problem problems proceed promise promised proof proper properly pta puch pucha puchiye puchke puchlo
+puchna pucho pudhu puja puriyala puriyudha purpose put puts question quick quickly rahat rahe rahega rahenge rahi rahihen rahiye rahna rahta rahte
+rahti rahunga rahungi rakh rakha rakhi rakhiye rakhna rakho rakhta rakhte rakhungi rang rat rate rathiri raur rauwa reach reachable reached reaches
+reaching read reads ready real really reason reasons receive received receiving recommend record reduce reference refund refuse refused regards reh
+rehna rehne rehta rehte rehti relative relatives remember remind reminded remove rendum rent rented replies reply respected rest retired returned
+returning rha rhi rider ring rings rok roke rokte romba roommate roommates roster roz rozana rubbish rude ruk ruko running rupay rupaye rupees sabhi
+sabko sabse sach sahi said sakta sakte sakti sal salary saman same samjha samjhao samjhe samjho sankri sariya saru sas sasur sath saturday save saved
+sawal say sayandharam sayandhiram sayangalam saying says scam scared score scratch se search searching see seedhi seedhiyan seekiram seen self seller
+send sending sends sent seri seriously shadi shall sham shanivar share shared sharing sharp shayad she shift shifted shifting should shouldnt show
+showing shown shows shukriya shut shuts sick sidhi sign signed signs sikiram silent simply since sir sirf sirji skti sleep sleeping sleeps slot slowly
+sochunga sollanum sollanuma solli sollren sollunga solluren solren solunga some somebody someone something somvar son sonnanga sonnen soon sorry speak
+speaking speaks sry stairs standing status stay staying stays still stuck stupid subah such summa suna sunai suniye sunlo sunno suno
+suppose sure surely surprise switch switched system tab tabhi tabiat tabiyat tailor tak take taken takes taking takleef talk tamil tang tareekh tarikh
+teacher team tell telling tells tenant tera tere teri text texting texts tha thadava than thane thangachi thank thanks thankyou thappa thappu that
+thats thayavu thee theek their theirs them themselves then there theriyadhu theriyala theriyum theriyuma these thethi they thi thik thikhai thing
+things think thinks thirumba thirupi this thk thoda thode thodi those though thought thrice thurs thursday till times timing tired tk tmr tmrw today
+toh tohar told tomorrow tonight too took totally travel traveling travelling trouble trust try tue tuesday tuition tum tumhara tumhare tumhari tumhe
+tumko tumne turant twice typed typing typo udambu udane udhar ugh uh ulta um umm unavailable uncle understand understood unfortunately unga ungaloda
+ungaluku unka unki unko unless unsubscribe until unwell update updated updating ur urgent urgently use useless usi uska uske uski usko usne usse utar
+utarke utarte utha uthao uthata uthaunga uthaya uthayega utna vadagai vaise vanakkam vandha vandhanga vandhom vandhu vanga vangala vangikiren vangiten
+vantha vanthom vanthu vapas vara varadhuku varala varalam varam varanga varanum varna varum varumbodhu varunga varusham varuvanga varuvangala varuven
+vatti vayasu veedla veetla veettula veetuku velai velaiku veliya veliye veliyoor venam venave vendam vendum venum vera verified verify very vidunga
+vilasam visesham visited visiting visitor visitors voice wagera wah waha wahan wahi wahin waisa waise wait waited waiting waits walking want wanted
+wants wapas warden warna was wasnt waste wasting watchman we wearing website wed wedding wednesday week weekdays weekend welcome went were what
+whatever whats whatsapp when whenever where wherever whether which whichever while who whoever whole whom whose why wife will wish wishes wo woh wont
+words work worked working works worries worry worst would write writing written wrong wrote ya yad yaha yahan yahi yahin yar yaravadhu yaru yarum ye
+yeah year yeh yehi yemba yen yep yes yess yesterday yet you your yours yourself yov yup zaroor zarurat zaruri zyada
+
+# Hindi
+अंग्रेजी अगर अगले अच्छा अधूरा अपना अपनी अपने अब अभी अरे आइए आइएगा आई आऊंगा आए आएंगे आएगा आएगी आओ आओगे आकर आजकल आजे आता आती आते आदमियों आदमी
+आना आने आप आपका आपकी आपके आपको आपने आया आये आयेगी आर्डर आसपास आसान इंतजार इतना इतनी इतने इतवार इतै इधर इनका इनको इस इसका इसकी इसके इसको इसलिए इसी इसे
+उठा उठाऊंगा उठाता उठाया उतर उतरना उतै उधर उनका उनकी उनके उनको उस उसका उसकी उसके उसको उसने उससे उसी उसे एकदम एक्स्ट्रा ऐसा ऐसे ऑनलाइन ऑपरेशन ऑर्डर ओके
+ओह और कटेगा कन्नड कन्फर्म कब कभी कम कर करके करता करती करते करना करनी करने करवा करवाइए करवाओ करवाना करा कराओ करिए करूं करूंगा करूंगी करे करेंगे करेगा
+करो करोगे कल कस्टमर कह कहा कहां कहीं काट काटेगा काम कार्ड काहे कि कितना कितनी कितने किधर किया किराए किराया किराये किरायेदार किस किसका किसकी किसको
+किसने किसी कीजिए कुछ कुत्ता कुत्ते कृपया कैंसल कैंसिल कैश कैसा कैसी कैसे कॉल कोई कोन कौन कौनसा क्या क्यू क्यूं क्यो क्यों क्योंकि क्रपा क्रिसमस खत्म
+खराब खरीद खाओ खातिर खाली खुलता खुला खुली खुल्ले खेत खैर ख्याल गइल गई गए गया गयी गलत गलती गुरुवार घंटा घंटी घंटे घटिया चढ चढना चलता चलती चलते चला चलेगा
+चलो चाचा चाची चार्ज चाहिए चाहिये चुका चैट चौकीदार छुट्टी छुट्टे छूट छोड छोडना छोडो जनवरी जब जरूर जरूरत जरूरी जल्दी जवाब जहां जाइए जाऊंगा जाऊंगी जाएंगे
+जाएगा जाएगी जाओ जाओगे जाकर जाता जाती जाते जाना जिसका जीता जैसा जैसे जो जोड ज्यादा झंझट झूठ टाइम ठीक डरना डरो डाल डाला डिलीवरी डिस्काउंट ड्यूटी ढूंढ तक
+तकलीफ तनख्वाह तनी तब तबियत तबीयत तभी तय तारीख तुम तुम्हारा तुम्हारी तुम्हारे तुम्हें तुरंत तो था थी थे थोडा थोडी दरवाजा दऽ दादा दादी दिए दिक्कत दिन
+दिमाग दिया दिवाली दी दीं दीजिए दीजिएगा दीजिये दीदी दीवाली दुपहर दुपहरिया दुबारा दूं दूंगा दूंगी दे देंगे देख देखता देखते देखना देखा देखिए देखो देगा
+देता देती देते देना देने देर दोगे दोनो दोनों दोपहर दोबारा धन्यवाद ध्यान नकद नमस्कार नमस्ते नहा नहीं ना नानी निकम्मे निकल निकाल निकालने नेटवर्क नोट
+नौकरी पक्का पडता पडे पडेगा पडोस पडोसी पति पते पत्नी परसो परसों परेशान पहले पहुंचाना पाई पाए पाएगा पाओगे पाछो पाता पाती पाते पापा पाया पायेगा पार्सल
+पिछली पिताजी पूछ पूछकर पूछते पूछना पूछा पूछिए पूछो पेमेंट पैसा पैसे प्रणाम प्लीज फटा फलेट फायदा फिर फोन फ्रॉड फ्रोड बंद बंदा बंदे बंधा बकवास बच्चा
+बच्चे बजाए बजे बढिया बता बताइए बताई बताउंगा बताऊंगा बताऊंगी बताए बताओ बताता बताती बताना बताया बदल बदलकर बदलना बदलो बहन बहुत बहू बा बाकी बात बाद बानी
+बाबू बाबूजी बार बिखरा बिना बियाह बिलकुल बिल्कुल बीच बीमार बीवी बुक बुकिंग बुखार बुजुर्ग बुधवार बुलाना बेकार बेटा बेटी बेटे बेवकूफ बॉट बॉय बोल बोलता
+बोलना बोला बोली बोले बोलो भइया भइल भई भर भरे भर्ती भाई भाड भिजवा भिजवाइए भिजवाओ भी भुगतान भूल भेज भेजते भेजना भेजने भेजा भेजिए भेजिएगा भेजी भेजे भेजो
+भेजोगे भैया भौजी मंगलवार मंगवाया मंगाया मकानमालिक मगर मत मतलब मना मम्मी महीना महीने मां मांगोगे माताजी माफ मायके मालिक मिनट मिल मिलता मिलते मिलना मिला
+मिली मिलेगा मिलेगी मीटिंग मुझको मुझे मुबारक मुश्किल मेने मेरा मेरी मेरे मेसेज मेहमान मै मैं मैंने मैच मैडम मैने मैसेज मौसम यस यह यहा यहां यही यहीं या
+याद यार यूपीआई ये रउआ रख रखना रखा रखिए रखो रद्द रविवार रह रहता रहती रहते रहना रहने रहल रहा रहिए रहिएगा रहिले रही रहूंगा रहूंगी रहे रहेंगे रहेगा रहेगी
+रिटर्न रिफंड रुकिए रुको रुपये रॉन्ग रोंग रोकता रोके रोकेगा लग लगता लगती लगाओ लगाना लगेगा लडका लडकी लडके ला लाना लाने लिंक लिए लिख लिखता लिखना
+लिखवा लिखऽ लिखा लिखिए लिखी लिखे लिखेंगे लिखो लिया लिये लियो लीजिए लूं लूंगा लूंगी ले लेंगी लेंगे लेकर लेकिन लेगा लेट लेता लेती लेते लेना लेने लो लोग
+लोगों लौट लौटा लौटूंगा वरना वर्ना वह वहा वहां वही वहीं वापस वापसी वाह विजिट वैसे वो शनिवार शब्द शादी शाम शायद शिकायत शिफ्ट शुक्रवार शुक्रिया संडे
+संदेश सकता सकती सकते सके सच सन्डे सफाई सब सबको सबेरे सभी समझा समझे समझो समय सर सवाल ससुर सही साइज साइलेंट सामान सास साहब सिर्फ सीढियां सीढी सुनता
+सुनना सुना सुनिए सुनो सुबह सेलर सैलरी सॉरी सोच सोचूंगा सोमवार स्टेटस हओ हटा हटाओ हफ्ता हफ्ते हम हमको हमनी हमने हमरा हमरी हमरे हमाई हमाओ हमार हमारा
+हमारी हमारे हमे हमें हम्म हा हां हांजी हिंदी हिन्दी हिस्से ही हुआ हुई हुए हू हूं है हैं हो होंगे होई होकर होगा होगी होता होती होते होना
+
+# Tamil
+ஃப்ரீ அங்கேயே அட அடிக்க அட்ரசு அட்ரஸ்க்கு அட்ரஸ்க்கே அட்ரஸ்ல அண்ணன் அண்ணே அத அதனால அதான் அதிகம் அது அதுக்கு அதுதான் அதே அனுப்ப அனுப்பறது அனுப்பறேன்
+அனுப்பாதீங்க அனுப்பிடுங்க அனுப்பினா அனுப்பினேன் அனுப்பு அனுப்புங்க அனுப்புங்கள் அனுப்புறேன் அன்னிக்கு அன்னைக்கு அப்டியே அப்ப அப்படி அப்படியா அப்படியே
+அப்பறம் அப்பாக்கு அப்பாவோட அப்புறம் அப்போ அமௌன்ட் அம்மாக்கு அய்யோ அவ அவங்க அவன் அவரு அவருக்கு அவரோட அவர் அவ்ளோ அவ்ளோதான் அவ்வளவு ஆஃபர் ஆகட்டும் ஆகி
+ஆச்சு ஆனா ஆனால் ஆன் ஆன்லைனில் ஆன்லைன் ஆன்லைன்ல ஆன்லைன்லயே ஆபரேஷன் ஆபீஸ்க்கு ஆபீஸ்ல ஆமா ஆமாங்க ஆமாப்பா ஆமாம் ஆம் ஆயிடுச்சு ஆர்டர் ஆளு ஆள் ஆஸ்பத்திரில
+இத இது இதுதான் இதே இதை இனி இனிமே இன்னா இன்னிக்கு இன்னும் இன்னைக்கு இன்னைக்கே இன்னொரு இன்று இப்ப இப்படி இப்பவே இப்போ இருக்க இருக்காங்க இருக்காரு
+இருக்கிற இருக்கு இருக்குனு இருக்கும் இருக்கேன் இருக்கோம் இருங்க இருந்தாங்க இருந்து இருந்துச்சு இருந்தேன் இருந்தோம் இருப்பாங்க இருப்பாரு இருப்பேன் இல்ல
+இல்லங்க இல்லனா இல்லன்னா இல்லப்பா இல்லாம இல்லை இல்லைங்க இல்லையா இல்லையே இவங்க இவர் இவ்வளவு ஈவினிங் உங்க உங்களுக்கு உங்களோட உங்கிட்ட உடனே உடம்பு உண்மையா
+உன் உறுதி உறுதியா ஊருக்கு ஊர்ல எங்க எங்களுக்கு எங்களோட எங்கிட்ட எங்கே எடுக்க எடுக்கல எடுக்கவில்லை எடுங்க எடுத்து எடுத்துட்டு எது எதுக்கு எதுவுமே
+எதுவும் எத்தன எத்தனை எத்தினி எனக்கு என் என்கிட்ட என்ன என்னங்க என்னது என்னோட எப்ப எப்படி எப்போ எல்லாம் எல்லாரும் எழுதி எழுதிக்கோங்க எழுதுங்க எவ்ளோ
+எவ்வளவு ஏங்க ஏதாவது ஏனுங் ஏனுங்க ஏன் ஏமாத்துற ஏம்பா ஏம்ப்பா ஏற்கனவே ஏலே ஏலேய் ஐந்நூத்தி ஐயோ ஒன்னும் ஓகே ஓகேங்க ஓனர் கடைல கட்ட கட்டணும் கட்டலாமா
+கட்டிடறேன் கட்டிடுறேன் கட்டினா கட்டுறேன் கணவர் கண்டிப்பா கண்ணு கன்ஃபார்ம் கம்மி கரெக்ட் கல்யாணம் கவனமா காசு காய்ச்சல் காலையில காலைல கிழிஞ்சு குடுக்க
+குடுக்கணுமா குடுக்கணும் குடுக்காதீங்க குடுக்குறேன் குடுங்க குடுத்தா குடுத்திருக்காங்க குடுத்து குடுத்துடுங்க குடுத்துடுறேன் குடுத்துருங்க குடுத்தேன்
+குடுப்பேன் குறைக்க குறைச்சா குழந்தை குழந்தைங்க கூட்டமா கூரியர் கேக்கணும் கேக்காம கேட்டதுக்கு கேட்டா கேட்டு கேட்டுட்டு கேட்டேன் கேன்சல் கேப்ப கேளு
+கேளுங்க கேஷ் கையில கைல கொஞ்சம் கொடுங்க கொடுங்கள் கொடுத்தால் கொடுத்தேன் கொண்டு கொரியர் கொறச்சா க்கு ங்க சத்தியமா சனிக்கிழமை சம்பளம் சரி சரிங்க சரிதான்
+சரியா சரியானது சரியில்ல சாயங்காலமா சாயங்காலம் சாயந்தரம் சாயந்திரம் சாரி சாரு சார் சார்ஜ் சில்லறை சீக்கிரம் சுத்த சும்மா செய்ய செய்யல செய்யவில்லை
+செய்யாதீர்கள் செய்யுங்கள் செலுத்தலாமா செவ்வாய்க்கிழமை சொன்னது சொன்னாங்க சொன்னேன் சொன்னேன்ல சொல்றாங்க சொல்றான் சொல்றேன் சொல்றேன்ல சொல்ல சொல்லணும்
+சொல்லல சொல்லவே சொல்லி சொல்லுங்க சொல்லுதேன் ஜாஸ்தி ஜிபே ஜெயித்தார் ஞாயித்துக்கிழமை ஞாயிற்றுக்கிழமை டீச்சர் டெலிவரி டைம் தங்கச்சி தடவ தடவை தப்பா தப்பு
+தயவு தயவுசெய்து தரேன் தள்ளுபடி தவறு தானே தான் திங்ககிழமை திங்கக்கிழமை திருப்பி திரும்ப திரும்பவும் தீபாவளி தெரியல தெரியாது தெரியாம தெரியுமா தெரியும்
+தேதி தொல்லை நடக்குது நன்றி நம்பருக்கு நம்ம நல்லா நாங்க நானு நானே நான் நாம நாளன்னைக்கு நாளை நாளைக்கு நாளைக்கும் நாளைக்கே நாள் நிமிஷம் நிறுத்துங்க நீ
+நீங்க நீங்கள் நேத்து நைனா னு பணம் பண்ண பண்ணது பண்ணல பண்ணலாமா பண்ணவே பண்ணா பண்ணாதீங்க பண்ணி பண்ணிடறேன் பண்ணிடவா பண்ணிடுங்க பண்ணிட்டு பண்ணிட்டேன்
+பண்ணுங்க பண்ணுவாரா பண்ணுவீங்களா பண்ணேன் பண்றேன் பதிலா பத்திரமா பயனற்றவர்கள் பரவால்ல பா பாக்கல பாக்கலாம் பாக்குறேன் பாட் பாத்து பாத்துட்டு பாத்தேன்
+பாருங்க பார்சல் பார்சல்ல பார்த்து பிரச்சனை பிரியாணி பிறகு புகார் புக் புதன்கிழமை புரியல புரியுதா பூட்டி பூட்டு பென்ஷன் பேச பேசணும் பேசறேன் பேசுறேன்
+பேமெண்ட் பேமெண்ட்டா பேரு பையன் பொங்கலுக்கு பொங்கல் பொண்ணு பொய் பொருள் பொழுது போகணும் போகும் போங்க போச்சு போடல போடலையே போடாதீங்க போடுங்க போட்டா
+போட்டிருக்கீங்க போட்டு போட்டுட்டேன் போட்டுருக்காங்க போட்டுருக்கான் போனேன் போனோம் போன் போயிருக்காரு போயிருந்தேன் போயிருந்தேம்ல போய் போறேன் போறோம் போல
+ப்ளீஸ் மட்டும் மணிக்கு மணிக்குள்ள மதுரைக்கு மத்தியானத்துக்கு மத்தியானம் மனைவி மன்னிக்கவும் மறுநாள் மறுபடி மாசம் மாட்டாங்க மாட்டீங்களா மாட்டேன் மாதம்
+மாதிரி மாத்த மாத்தணும் மாத்தணும்ங்க மாத்தி மாத்திட்டோம் மாத்தியாச்சா மாத்துங்க மாறிடுச்சு மாறிட்டோம் மீட்டிங்ல முடிஞ்சு முடியல முடியாதா முடியாது
+முடியாதுங்க முடியுமா முடியும் முட்டாள் முன்ன முன்னாடியே முழு மெசேஜும் மெசேஜ் மேடம் ம் ம்ம் யாராவது யாரு யாருங்க யாருமே யாரும் யாரையாவது யாரோ யார்
+யோசிக்கிறேன் யோசிச்சு ரத்து ராங் ராத்திரி ரிட்டர்ன் ரீஃபண்ட் ரூபா ரெடி ரெடியா ரெண்டுமே ரெண்டும் ரொம்ப லிங்க் லீவு லேட் லேண்ட்மார்க் வணக்கம் வந்ததும்
+வந்தா வந்தாங்க வந்து வந்துடுங்க வந்துடுச்சு வந்தேன் வந்தோம் வயசு வர வரச் வரச்சொல்லுப்பா வரணும் வரதுக்கு வரல வரலாம் வரவே வராங்க வராதா வருமா வரும்
+வரும்போது வருவாங்க வருவாரா வருவேன் வருஷம் வரைக்கும் வர்றதுக்கு வாங்க வாங்கல வாங்கிக்கறேன் வாங்கிக்கிறேன் வாங்கிட்டேன் வாங்கிப்பாங்க வாங்குகிறேன்
+வாங்குவேன் வாங்கோ வாடகை வாட்ச்மேன் வாட்டி வாரம் வாருங்கள் விசேஷம் விடுங்க வியாழக்கிழமை வியாழக்கெழம வியாழன் விலாசம் விலை வீட்டில் வீட்டுக்காரர்
+வீட்டுக்கு வீட்டுல வீட்ல வெச்சிருக்கேன் வெச்சுக்கலாம் வெறும் வெளிய வெளியூர் வெளியே வேணாம் வேணாம்னு வேணும் வேண்டாங்க வேண்டாம் வேண்டாம்னு வேண்டும் வேற
+வேலை வேலைக்கு வேலையா வேலைல வேஸ்ட் வைஃப் வைங்க ஸாரி ஸ்ட்ரீட் ஸ்லாட் ஹலோ

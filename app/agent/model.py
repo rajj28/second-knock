@@ -17,6 +17,7 @@ from sqlalchemy import func, select
 
 from app import clock, store
 from app.agent import everyday
+from app.agent.address import has_house
 from app.agent.calendar import delivery_days
 from app.agent.types import COURIER_NOTES, SLOTS, Parcel, Reading, State
 from app.config import provider, settings
@@ -240,6 +241,11 @@ def combine(rules: Reading, form: dict) -> Reading:
         said.asks -= pay - rules.asks
     said.not_days.discard(said.day)
     said.not_slots.discard(said.slot)
+    if rules.address.line1 and rules.address.pincode and has_house(rules.address.line1):
+        said.asks -= {"desk", "return", "not_ordered", "no_visit"} - rules.asks       # they tell us where to go: the rules saw no wish against it
+    if "no_visit" in rules.asks and "return" not in rules.asks:
+        said.asks -= {"return", "not_ordered"}         # "I asked for no delivery, book nothing": no visit now, and nothing goes back
+        said.reply = "" if said.reply == "no" else said.reply
     wishes = said.day or said.slot or said.not_days or said.not_slots or said.asks - {"thanks", "deliver", "address_ok"}
     if said.reply == "yes" and rules.reply != "yes":
         against = rules.doubt or rules.reply == "no" or rules.question or rules.asks & {"return", "not_ordered", "desk", "wrong_number"}

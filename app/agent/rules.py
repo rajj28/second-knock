@@ -12,7 +12,7 @@ from app import clock
 from app.agent import asked, everyday
 from app.agent import words as w
 from app.agent.denied import kin_agrees, nobody_comes, take_denied
-from app.agent.address import BID, CITIES, MONEY, PLACE, is_all_of_it, number_swap, read_address, taken_out
+from app.agent.address import BID, CITIES, MONEY, PLACE, has_house, is_all_of_it, number_swap, read_address, taken_out
 from app.agent.paying import pay_question
 from app.agent.text import EVERYDAY, Words, phrases
 from app.agent.types import COURIER_NOTES, Reading
@@ -531,7 +531,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.add("repeat")
     call_only = words.take(w.CALL_NOT_VISIT)          # "I said call, not delivery"
     not_yet = words.take(w.NOT_YET)                   # "don't send it yet": for later, and no return
-    no_booking = not _refuses_a_day(words) and (words.take(w.NO_BOOKING_NOW) or words.take(w.NOBODY_NOW)) or call_only or not_yet         # "no delivery booking now": neither a day nor a return
+    no_booking = not _refuses_a_day(words) and (words.take(w.NO_BOOKING_NOW) or words.take(w.NOBODY_NOW)) or call_only or not_yet and not (words.has(w.RETURN) and "?" not in message)         # "no delivery booking now": neither a day nor a return
     if words.take(w.NOBODY_ELSE):                     # "nobody else, only mummy takes it": the "no" is not to us
         asks.add("nobody_else")
     if words.take(w.DROP_NOTES):
@@ -759,6 +759,10 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     if expecting == "return" and not (out.day or out.slot) and _OPENS_WITH_YES.match(words_said.text) and words_said.has(_CANCEL) and not _NOT_BACK.search(words_said.text) and "?" not in message:
         returning, alone = returning | words_said.places(_CANCEL), True         # "haan kal cancel kar do" to "shall we send it back?"
     cancelling = words.places(_CANCEL) & returning
+    if _is_an_address(out.address) and asks & {"not_ordered", "return"} and not words.places(w.RETURN) - words.places(w.NOT_ORDERED):
+        asks -= {"not_ordered", "return"}             # "I did not order, I think my son did. Anyway, flat 4B ..."
+    if _is_an_address(out.address) and "return" in asks and words.has(_WHY_TAKEN_BACK):
+        asks.discard("return")
     out.names_return = bool(words.places(w.RETURN) - words.places(w.NOT_ORDERED))
     unwanted = {place for place in words.places(w.DONT_WANT) if _clause_at(words, place) not in dated}
     if (no_booking or words.has(w.ADDRESS_ONLY) or words.has(w.ONLY_PAY)) and unwanted <= words.places(_VENDAM_ALONE):
@@ -869,6 +873,10 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
     words.take(_NO_CALL_CAME)                         # "the boy did not even call me"
     if (out.day or out.slot) and words.take(w.COMPLAINT):     # "come on Thursday, and note a complaint about that boy"
         asks.add("complaint")
+    if _is_an_address(out.address) and not words.has(_WITH_A_PERSON):
+        if words.has(_PHONE_ME):                      # "14 Bharathi Street 641012, phone me when you come" is for the rider
+            asks.add("call_first")
+        words.take(w.PERSON)
     called = _clauses_of(words, words.places(w.PERSON))
     if words.take(w.PERSON):
         asks.add("desk")
@@ -878,6 +886,7 @@ def read(message: str, expecting: str = "", language: str = "en", cod_amount: in
         asks.add("later")
     if words.take(w.THEY_ORDERED) and expecting != "return" and not (asks or out.question or words.left()):
         asks.add("deliver")
+    words.take(w.KIN_IS_BUSY)
     taker = _clauses_of(words, words.places(w.SOMEONE_ELSE))
     if words.take(w.SOMEONE_ELSE):
         asks.add("someone_else")
@@ -1068,7 +1077,10 @@ _VERBS = ("(?:(?:bolo|boliy|bolna|bol|likh|batao|bataiy|baat|bat|kar|kij|do|pesu
           "|hi|only|please|pls|plz|sir|ही)")
 _WANTS_LANGUAGE = _language_words(
     "(?:can you |could you |do you |pls |please )?(?:speak|talk|know|write|type|use|reply|answer|chat|message|text|tell|say|explain|send)(?: to me| with me| me| it| this)?(?: in)? NAME(?: only| please| pls| plz)*"
-    f"|in NAME(?: only| please| pls| plz)*|NAME (?:me|mein|mai|main|la|le|lo|il|madhe|में|मे|ல|ல்)(?: {_VERBS})*|NAME(?: {_VERBS})+(?! (?:nahi|nhi|नहीं))")
+    f"|in NAME(?: only| please| pls| plz)*|NAME (?:me|mein|mai|main|la|le|lo|il|madhe|में|मे|ல|ல்)(?: {_VERBS})*|NAME(?: {_VERBS})+(?! (?:nahi|nhi|नहीं))"
+    "|(?:(?:i|we) )?(?:would )?(?:prefer|like|want|need) NAME(?= (?:[|]|$|please|only))|(?:(?:i|we|im|am|are|main|mai|naan) )*(?:fine|ok|okay|good|comfortable|better) (?:with|in) NAME"
+    "|NAME (?:(?:is|hi|will be|would be|will|la|ல்|ல|ही) )?(?:fine|ok|okay|oke|good|better|best|easier|easy|enough|theek|thik|sahi|chalegi|chalega|chalta|podhum|pothum|parava(?:a)?lla|ठीक|सही|चलेगी|चलेगा|ओके|ஓகே|ஓக்கே|போதும்|பரவால்ல)"
+    "(?: (?:hai|h|rahega|rahegi|है|रहेगा|रहेगी|for me|with me|for us|then|only|boss|bro|sir|ji|va|ah|a|pa|than|dhan|தான்|பா))*(?= (?:[|]|$|yes|haan|ha|and|aur|but|please|हां|ஆமா))")
 _SOUNDS = {"hinglish": re.compile(r"\b(?:nahi|nhi|nahin|nai)\b"), "hi": re.compile("नहीं"), "ta": re.compile("theri|teri|puri|vara|தெரி|புரி|வரா")}
 _NO_LANGUAGE = _language_words(
     "(?:why |yen |yenga |enga |ஏன் )?NAME (?:la |ல் |me |mein |में )?(?:venam|vendam|illa|illai|mat|nahi chahiye|no|not|vena|வேணாம்|வேண்டாம்|இல்ல|मत|नहीं चाहिए)(?: (?:nu|nnu|னு|bolo|likho|bhejo|बोलो|लिखो|भेजो))?(?: (?:sonnen|sollren|soldren|சொன்னேன்))?|not (?:in )?NAME|no NAME|(?:why |yen |yenga |enga )NAME(?: la| le| me| mein)?(?: (?:anup|bhej|bhj|likh|sollu|solr|pesu|send|writ|pesr)[^ ]*)?|"
@@ -1106,6 +1118,17 @@ _NOT_THAT_DAY = phrases("""/(?<!order )(?:cancel|कैंसिल|कैंस
 /(?:delivery|डिलीवरी|டெலிவரி) (?:vendam|venam|venda|வேண்டாம்|வேணாம்|வேண்டா)/""")
 _SINCE_THEN = re.compile(r" (?:since|by|till|until|within|tak|tk|se|told|said|saying|asked|bola|boli|bol|kaha|keh|तक|से|बोला|कहा|बोल|kulla|kullae|குள்ள|varai|வரை|sonnen|solren|சொன்னேன்|சொல்றேன்) ")
 _DONT_BRING = phrases("dont deliver*, do not deliver*, dont bring*, do not bring*, dont send*, do not send*")
+_WHY_TAKEN_BACK = phrases("""/(?:why|kyu|kyun|kyon|yen|en|ஏன்|क्यों|क्यूं) (?:[^ |]+ ){0,5}(?:back|wapas|vapas|return|thiruppi|thirumba|திருப்பி|திரும்ப|वापस)/""")
+_WITH_A_PERSON = phrases("""human*, a person, real person, some person, manager*, supervisor, senior, executive, representative, customer care*, customer support, customer service, live agent, insan*, kisi se bat*, bande se bat*, admi se*,
+    bat karni*, bat karna*, bat kara*, bat karwa*, speak to*, talk to*, speak with*, talk with*, connect me*, desk, इंसान*, किसी से बात*, बात करनी*, बात करना*, बात करवा*, बात कराओ*, बात कराइए*, मैनेजर*, कस्टमर केयर*, आदमी से*,
+    pesanum*, pesa mudiyuma*, pesa vendum*, பேச*, மேனேஜர்*, மனிதர்*, மனுஷ*, கஸ்டமர் கேர்*, ஆள் கிட்ட*""")
+
+
+def _is_an_address(address) -> bool:
+    """A house number with a street, a landmark or a pincode: the customer is telling us where to go, whatever else they say."""
+    return bool(has_house(address.line1) and (address.pincode or address.landmark or len(address.line1.split()) > 3))
+
+
 _PHONE_ME = phrases("call me*, phone me*, ring me*, please call, pls call, call please, call pls, call karo*, phone karo*, call kar do, call kar dijiye, call kijiye*, phone kijiye*, mujhe call*, mujhe phone*, कॉल करो*, कॉल कीजिए*, कॉल करें*, कॉल कर दीजिए*, फोन करो*, फोन कीजिए*, फोन करें*, मुझे कॉल*, मुझे फोन*, போன் பண்ணு*, போன் செய்யு*, கால் பண்ணு*, கால் செய்யு*, கூப்பிடு*, phone pannunga*, phone panunga*, call pannunga*, call panunga*, koopidu*, kupdu*")
 # "OTP to nahi mangoge na": a question, though it has a no in it.
 _WONT_YOU = phrases("""/(?:nahi|nahin|nhi|नहीं|नही) (?:[^ |]+ )?[^ |]+(?:oge|enge|ega|egi|ogi|ोगे|ेंगे|ेगा|ेगी) (?:na|ना|न)(?= [|]|[ ]*$)/""")

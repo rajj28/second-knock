@@ -14,7 +14,7 @@ flowchart LR
     DESK[api/desk.py<br/>console] --> TURN
     LADDER[followup.py<br/>reminder, call, desk] --> TURN
     TURN[agent/turn.py<br/>one turn] --> READ[agent/reader.py<br/>what did they say?]
-    READ --> RULES[rules.py] & MODEL[model.py<br/>Claude or Gemini]
+    READ --> RULES[rules.py] & MODEL[model.py<br/>Gemma 4, Gemini as backup]
     TURN --> DECIDE[agent/decide.py<br/>what do we do?]
     TURN --> WRITER[tms/writer.py<br/>exactly once]
     WRITER --> CLIENT[tms/client.py<br/>limit, retries]
@@ -26,7 +26,7 @@ flowchart LR
 
 ## One customer message
 1. **Save** it, with OTPs, passwords and card numbers already hidden. A STOP counts from this moment, even if the rest is slow.
-2. **Read** it (`reader.py`). Word rules read every message. If they find nothing in it, or if it has more than 12 words, the AI reads it too (when a key is set), in a fixed form: wishes, day, slot, question, stop, abuse. It never sees who the customer is, and it never writes to anyone.
+2. **Read** it (`reader.py`). Word rules read every message. Then the AI reads it too (when a key is set), in a fixed form: wishes, day, slot, question, stop, abuse. It is not asked about a STOP, an address, or a message in which the rules used every word. In a message of more than 12 words, or when the rules found nothing, the AI's reading leads. In a short message that the rules understood, it only fills gaps. When a customer says yes to a booking or a return with other words around the yes, the AI gets a second look, and it can only take the yes back ("who said yes?"). Addresses come from the rules, because the AI sees the text with addresses, names and numbers hidden. It never writes to anyone.
 3. **Decide** (`decide.py`). A plain function: state + reading → new state, texts to send, writes to make. No network, no database, no clock of its own, so every rule can be tested in a millisecond.
 4. **Write** (`writer.py`). The writes are saved first, then sent.
 5. **Answer.** The text says what the TMS really did: booked, refused, or still being checked. We never say "booked" before the TMS has confirmed it.
@@ -90,14 +90,14 @@ Kept-open connections; reads are retried with growing, random waits and obey `Re
 - What the agent says is fixed templates in four languages. The AI never answers a customer, so it cannot promise anything. A person's reply on the console passes a word filter for money promises before it goes out. The filter can miss unusual wording.
 - The desk can use the AI to translate: the customer's messages into English, and its own reply into the customer's language. Customer messages are masked first. A reply that holds a name, a phone number or an address is refused, not masked. A translation in which a number changed is thrown away, and a person reads every translated reply before sending it.
 - The CSV download holds no names, phones or addresses.
-- STOP is found by rules alone, never left to the AI. It stops the messages and nothing else: "I want nothing, stop" sends no parcel back, "send it back and stop" does both. After it: one confirmation, then silence, for that phone number on all its parcels. If they write again, even START, a person sees it; the TMS has no way to undo an opt-out.
+- STOP is found by rules alone, never left to the AI. It stops the messages and nothing else: "I want nothing, stop" sends no parcel back, "send it back and stop" does both, except from somebody who says it is not their parcel: they are only opted out. After it: one confirmation, then silence, for that phone number on all its parcels. If they write again, even START, a person sees it; the TMS has no way to undo an opt-out.
 
 ## Why it is built this way
 | Choice | Instead of | Because |
 |---|---|---|
 | Plain Python for the steps | LangChain, LangGraph | They offer saved state, steps, retries and human takeover. We have these in a table, a function and the writer, and exactly-once writes would still be our job. The AI has one task here: read a message |
 | Fixed texts | AI-written replies | Brands are billed for loose promises. The price: we sound less free |
-| Rules first; the AI only when they find nothing or the message is long | AI on every message | Measured on 80 new chats: every message took 152 calls and 76 were right; this way it takes 20 calls and 77 are right, the same as the rules alone. We keep the AI for wordings nobody here thought of. Most answers need no 2-second wait, and less text leaves the house. The price: a short message that the rules misread gets no second look |
+| Rules and AI both read; who leads depends on the message | Rules alone, or the AI alone | Measured on 480 messages that neither had seen: rules alone 371 right, with Gemma 4 428. On chats the rules were tuned on, the AI adds nothing. Dates in short answers ("4 no 5 yes") are read better by the rules: when only the AI saw a day there, it was wrong 62 times of 64. So the rules lead in short messages, the AI in long ones. About three messages in five go to the AI, half a second each, about ₹0.05. More in `evals/HISTORY.md` |
 | SQLite, one process | Postgres, workers, a queue | 2,000 parcels and 30 requests a minute. The price: one machine, and a few seconds' break on each deploy |
 | Threads and plain functions | async everywhere | One turn reads from top to bottom |
 | Polling in the console (every few seconds) | WebSockets | One thing less that can break |
@@ -108,7 +108,7 @@ Kept-open connections; reads are retried with growing, random waits and obey `Re
 | TMS slow or down | The turn waits up to 20 s, then says that we are still confirming; the job finishes it and tells the customer |
 | TMS answer lost | Read the parcel, then decide |
 | Webhook dropped | The poll finds the failure within five minutes |
-| AI slow, wrong form, no budget | The rules read alone; after two failures the AI rests for 20 seconds |
+| AI slow, wrong form, no budget | The second provider is asked (Gemini after Gemma), then the rules read alone. After two failures a provider rests for 20 seconds |
 | The voice service is slow, refuses or has used up its day | The browser reads the call with its own voice; the call goes on |
 | Our process restarts | Saved writes go on where they stopped; the ladder reads its times from the database |
 | Two messages at once | One turn at a time per conversation |

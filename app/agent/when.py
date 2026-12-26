@@ -12,7 +12,7 @@ from app.agent.text import Words, phrases
 from app.agent.types import SLOTS
 
 DAYS = {
-    0: phrases("""/this(?= (?:evening|evng|eve|afternoon)(?: |$))/, today, टुडे, டுடே, tdy, 2day, tonight, aj, आज, இன்று*, இன்னைக்*, இன்னிக்*, இன்றைக்*, innaik*, innik*, inniku*, innaki*, iniki*, inike*, inaiku*, inaik*, innek*, indru*"""),
+    0: phrases("""/this(?= (?:evening|evng|eve|afternoon)(?: |$))/, today, टुडे, டுடே, tdy, 2day, tonight, aj, aje, aju, आज, आजे, आजु, இன்று*, இன்னைக்*, இன்னிக்*, இன்றைக்*, innaik*, innik*, inniku*, innaki*, iniki*, inike*, inaiku*, inaik*, innek*, indru*"""),
     1: phrases("""tomorrow*, टुमॉरो*, टुमारो*, टुमोरो*, टुमौरो*, டுமாரோ*, டுமாரா*, tmrw*, tmrow, tomo, tmr, tmw, tomm, 2moro, 2mrw, 2morrow, next day, kal, kl, कल, நாளை, நாளைக்கு*, நாளைக்கி*, நாளக்கி*, நாளக்கு*, நாளைக்கே, நாளைய,
         nalai*, nalak*, nalek*, nalik*, nale, naley"""),
     2: phrases("""day after tomorrow*, day after tmrw*, day after tmr, /(?<! any )day after(?! (?:that|it) )/, dayafter*, overmorrow, parso*, parson, parsu, prso*, kal ke bad, kal ke agle din,
@@ -105,7 +105,7 @@ UNTIL = phrases("until, till, til, upto, up to, by, tak, तक, வரை*, var
 # "Salary comes on Wednesday, after that" at the end of the message. Not "Wednesday, after that no more messages".
 AFTER_THAT = re.compile(r" (?:so |then |only |please )*(?:after (?:that|it|this)|uske (?:bad|baad)|us ke bad|उसके बाद|(?:அதுக்கு|அதற்கு) (?:அப்புறம்?|பிறகு|மேல)[^ |]*|அதுக்கப்புறம்[^ |]*|அதன் பிறகு|a[dt]h?uk+u ?(?:ap+[aou]*r[aou]?m|piragu)|a[dt]h?u?k+a?p+[aou]*r[aou]?m)"
                         r"(?: (?:only|hi|ही|so|please|pls|deliver|send|come|it|bhejna|bhejo|bhej do|ana|aana|a jana|lana|भेजना|भेजो|भेज दो|आना|लाना|தான்|வாங்க|அனுப்புங்க|than|dhan|vanga|anup+unga))*(?: \|)* $")
-AFTER = phrases("after, /post(?! (?:office|ofis|box|graduate))/, ke bad*, k bad*, bad mein, के बाद*, அப்புறம்*, பிறகு*, கழித்து*, /மேல[^ ]*(?! (?:[^ |]+ )?(?:வீதி|தெரு|சாலை|ரோடு|நகர்|வெளி|மாட))/, apram*, appuram*, piragu*, aprom*, mela*, mudinj*, முடிஞ்சு*")
+AFTER = phrases("after, /post(?! (?:office|ofis|box|graduate))/, ke bad*, k bad*, bad mein, के बाद*, அப்புறம்*, பிறகு*, கழித்து*, /மேல(?!மாசி|வீதி|த்தெரு|தெரு|ராஜ|மாட|வெளி)[^ ]*(?! (?:[^ |]+ )?(?:வீதி|தெரு|சாலை|ரோடு|நகர்|வெளி|மாட))/, apram*, appuram*, piragu*, aprom*, mela*, mudinj*, முடிஞ்சு*")
 BEFORE = phrases("before, ke pehle, se pehle*, se pahle*, pehle, से पहले*, के पहले*, முன்*, முன்னாடி*, முன்னால*, munnadi*, munnad*, munna*, kulla*, உள்ள*, குள்ள*")
 IN_DAYS = re.compile(r"(?<= )(?!do days? after )(?:in |after )?(\d{1,2}|[^ \d]+) (?:days?|din|dino|दिन|दिनों|நாள்[^ ]*|நாட்[^ ]*|nal|nall?ai|naal[^ ]*|nal[^ ]*)(?: (?:later|after|ke bad|bad|में|के बाद|बाद|கழித்து|கழிச்சு|அப்புறம்|பிறகு|la|kalichu|kazhichu|kalithu|kazhithu|apram|appuram))?(?= )")
 IN_DAYS_CUE = re.compile(r" (?:in|after|later|bad|बाद|में|கழித்து|கழிச்சு|அப்புறம்|பிறகு|kalichu|kazhichu|kalithu|kazhithu|apram|appuram) ")
@@ -130,7 +130,7 @@ DATES = [
     re.compile(rf"(?<= )(\d{{1,2}})(?: ?(?:st|nd|rd|th))?(?: of)? ({_MONTH})(?: \d{{4}})?(?= )"),                       # 24 dec, 24th of december
     re.compile(rf"(?<= )(?P<month>{_MONTH}) (?P<day>\d{{1,2}})(?: ?(?:st|nd|rd|th))?(?= )"),                            # dec 24
     re.compile(r"(?<= )(\d{1,2})[/.\-](\d{1,2})(?:[/.\-]\d{2,4})?(?= )"),                                                    # 24/12
-    re.compile(r"(?<= )(\d{1,2}) ?(?:st|nd|rd|th)(?= )(?! (?:floor|flor|flr|cross|crs|street|st|str|strt|rd|ln|main|block|phase|stage|lane|avenue|road|sector|standard|class|mile|wing|a|b|c)\b)"),  # 24th
+    re.compile(r"(?<= )(\d{1,2}) ?(?:st|nd|rd|th)(?= )(?! (?!(?:ko|ku|to|i|we|at|near|tak|se|ke|please|la|par|pe|on|the|my|our|and|or|is|will|by|only|for|in|send|come|deliver|not|please|pls) )[^ |\d]+ (?:lane|street|road|rd|cross|gali|avenue)\b)(?! (?:floor|flor|flr|cross|crs|street|st|str|strt|rd|ln|main|block|phase|stage|lane|avenue|road|sector|standard|class|mile|wing|a|b|c)\b)"),  # 24th
     re.compile(r"(?<= )(\d{1,2}) (?:tarikh|tareekh|tarik|taarikh|date|ko|तारीख|को|ஆம் தேதி[^ ]*|ம் தேதி[^ ]*|ந் தேதி[^ ]*|தேதி[^ ]*|அன்னைக்கு|அன்று|ந்தேதி[^ ]*|ம்தேதி[^ ]*|ஆம்தேதி[^ ]*|annaiku|annaikku|(?:(?:am|m|aam|aavadhu|th|n) )?(?:theethi|thethi|thedhi|thaethi|tethi|thethy|dhethi)(?:la|ku|kku|ke)?)(?= )"),        # 24 tarikh
     re.compile(r"(?<= )(\d{1,2})-?(?:ஆம்|ம்|ந்) (?:தேதி[^ ]*)(?= )"),
     re.compile(r"(?<= )(1[3-9]|2\d|3[01]) ?(?:ku|kku|க்கு)(?= )"),                                                               # "23 ku", but "6 ku" is a time
@@ -165,7 +165,16 @@ BETWEEN_HOURS = re.compile(r"(?<= )(?:after 1[12] (?:and|but|aur|\|) (?:before|b
 _HOURS_AFTER = re.compile(r" (?:vanga|varunga|varavum|வாங்க|வாருங்க|வரவும்|ana|ao|aiye|aiyega|आना|आओ|आइए|anupunga|anuppunga|அனுப்புங்க|bhejna|bhejo|bhej do|भेजना|भेजो|भेज दो|nu|னு|bol|bata|time|baje|slot|ke beech|ish|is best|is good|is fine|is ideal|is ok|would|will|works?|suits|latest|slot|window|tak|only|k?e? ?b[ie]+ch|ke as pas|k as pas|ke around|in the|at night|के बीच|के आसपास|तक|kulla|kku|ku|க்குள்ள?|மணிக்குள்ள?) ")
 _HOURS_BEFORE = re.compile(r" (?:come|deliver|visit|between|around|about|anytime|any time|time|timing|slot|from|after|before|by|only|say|maybe|roughly|approx) $")
 _NOT_HOURS = re.compile(r" (?:flat|house|door|plot|shop|room|no|number|hno|dno|gali|sector|block|floor|ward|lane|street|cross|main|nagar|road|address|फ्लैट|मकान|गली|सेक्टर|எண்|have|need|ordered|bought|got|last|past|since|for|rs) $")
-WORK_HOURS = re.compile(r"(?<= )(?:office|duty|shift|work|job|college|school|ऑफिस|ड्यूटी|ஆபீஸ்|டியூட்டி)(?: (?:time|timing|timings|hours|is|hai|ka|ki|का|की|டைம்))* \d{1,2} (?:to|se|से) \d{1,2}(?= )")
+WORK_HOURS = re.compile(r"(?<= )(?:office|duty|shift|work|job|college|school|ऑफिस|ड्यूटी|ஆபீஸ்|டியூட்டி)(?: (?:time|timing|timings|hours|from|is|hai|ka|ki|का|की|டைம்))* \d{1,2} (?:to|se|से) \d{1,2}(?= )"
+                        r"|(?<= )\d{1,2} (?:to|se|से) \d{1,2} (?:office|duty|shift|job|college|school|ऑफिस|ड्यूटी|ஆபீஸ்|டியூட்டி)(?= )")
+_FROM_TO = re.compile(r"(?:-| to | se | से | till | முதல் | mudhal )")
+# The words around the hours in "ok tell the courier 8 to 11". "Kids sleep 1 to 3" and "4-8 Green Street" are no hours for us.
+_TELLING = re.compile(r"(?: |ok|okay|okey|k|theek|thik|thek|tik|actually|sorry|change|possible|send|need|thanks|thank|you|thx|works?|rahega|rahegi|rhega|bich|beech|bech|vaanga|vanga|vandha|vantha|hoga|nandri|भैया|धन्यवाद|शुक्रिया|रहेगा|चलेगा|बीच|आना|भेजो|வாங்க|வரலாம்|நன்றி|yes|ya|yep|yeah|yup|ha|han|haan|ji|hmm|fine|good|sure|done|right|then|so|to|toh|and|but|no|nahi|na|bas|just|only|pls|plz|please|kindly|sir|mam|madam|bhai|bhaiya|bro|ask|tell|inform|let|make|him|her|it|them|the|your|ur|that|courier|driver|rider|boy|guy|man|delivery|delivry|person|agent|wala|wale|walo|"
+                      r"ko|se|bol|bolo|bolna|boliye|boldo|do|dena|dijiye|keh|kehna|kaho|bata|batao|batana|i|me|mujhe|want|need|prefer|better|best|suits?|is|be|hi|same|day|today|tomorrow|morning|afternoon|evening|night|subah|dopahar|sham|raat|kal|aj|"
+                      r"aama|ama|amam|seri|sari|sariya|solunga|sollunga|sollu|kitta|avar|avarkitta|avaru|than|dhan|la|ku|kku|~|हां|हाँ|जी|ठीक|है|तो|बस|कल|आज|को|से|बोल|बोलो|बोलना|बता|बताना|दो|देना|दीजिए|कह|कहना|उनको|उसको|राइडर|कूरियर|कुरियर|वाले|डिलीवरी|बॉय|सुबह|दोपहर|शाम|"
+                      r"ஆமா|ஆமாம்|சரி|ஓகே|சொல்லுங்க|சொல்லு|கிட்ட|அவர்|அவர்கிட்ட|கூரியர்|ரைடர்|டெலிவரி|பாய்|நாளைக்கு|இன்னைக்கு|காலைல|மதியம்|சாயங்காலம்|தான்|மட்டும்|"
+                      r"not|nahin|mat|dont|chalega|chalegi|chalta|par|lekin|magar|ana|ao|aiye|come|coming|busy|out|away|am|will|hu|hun|hoon|rehta|rehti|rahunga|rahungi|bahar|in|at|office|home|ghar|pe|there|here|available|free|illa|illai|venam|vendam|varadhinga|iruppen|veetla|नहीं|मत|हूं|हूँ|बाहर|बिजी|फ्री|घर|पर|வேண்டாம்|இல்ல|இல்லை|இருப்பேன்|வீட்ல|வெளிய)*")
+_NO_THEN = re.compile(r"(?:^|\|)(?: no)+ $")               # "no, 4 to 8": not the house number 4
 _NEXT_BEFORE = re.compile(r" (?:next|agle|agla|agli|अगले|अगला|அடுத்த|adutha) $")
 BARE_DATE = re.compile(r"(?<= )(1[3-9]|2\d|3[01])(?= )")
 _VISIT_NEXT = re.compile(r" (?:please |pls )?(?:dont|do not|no need to|never) (?:come|send|deliver|bring|let)[^ |]* ")
@@ -271,6 +280,7 @@ def _is_echo(mention: Mention, later: list, text: str, words: Words) -> bool:
 
 # "24 chalega", "yes 5", "6 evening please": a number with only words like these around it is the day or the hour they want.
 _BESIDE_NUMBER = set("""
+    ask tell him them driver rider boy guy bolo boliye bol kaho kahiye keh kehna aaye aye
     yes yeah yep ok okay okey k fine good great perfect better best right correct confirm confirmed done final sure works work suits suit possible please pls plz sir ji bhai bhaiya bro madam anna
     it is its be will would that this then so instead only also too for me us my to do make i am we are with on by can you come deliver send bring book schedule no not sorry actually date time the th fixed
     haan han ha haa ji nahi nahin nhi hi bhi ko ka ke ki kya na par pe wala vala wale ana ao aiye aiyega ajao ajana a jao jana jaiye bhej bhejo bhejna bhejiye bhejdo de dena dijiye lao lana le kar kardo karo karna krdo
@@ -445,8 +455,34 @@ def _date_beside(text: str) -> str:
     return text
 
 
+# "aaye" is "came" and "should come". After "tell the rider", "yes" or a rider it is what they want: "haan, rider ko bolo 5 baje aaye"
+_SHOULD_COME = re.compile(r"(?:(?<= )(?:bol|bolo|bolna|boliye|boldo|bol do|bol dena|keh do|keh dena|kehna|kahna|kaho|kahiye|kahiyega|batana|bata do|बोल|बोलो|बोलना|बोलिए|बोल दो|कह दो|कहना|कहो|कहिए|बता दो|बताना)"
+                          r"|(?<=^ )(?:han|ha|haan|ok|okay|ji|ji han|thik hai|theek hai|हां|हा|जी|ठीक है|ओके)|(?<= )(?:rider|driver|ladka|banda|delivery boy|राइडर|ड्राइवर|लडका|बंदा|डिलीवरी बॉय))"
+                          r" (?:(?!(?:koi|kisi|kab|kyu|kyun|kyon|nahi|nahin|nhi|mat|jab|कोई|किसी|कब|क्यों|नहीं|मत|जब) )[^ |]+ ){0,7}?(aye|ajaye|आए|आये|आएं)(?= )(?! (?:the|thay|hi|nahi|nahin|nhi|थे|ही|नहीं|नही|kyu|kyun|kab|क्यों|कब) )")
+
+
+_SHOULD_COME_TOO = re.compile(r"(?:^ (?:(?!(?:koi|kisi|kab|kyu|kyun|kyon|nahi|nahin|nhi|mat|jab|कोई|किसी|कब|क्यों|नहीं|मत|जब) )[^ |]+ ){1,4}(aye|आए|आये|आएं)(?= (?:[|]|$))|(?<= )(aye|आए|आये|आएं)(?= (?:to|तो) (?:thik|theek|sahi|accha|acha|badhiya|behtar|chalega|ठीक|सही|अच्छा|अछा|बढिया|बेहतर|चलेगा) ))")
+
+
+def _should_come(text: str) -> str:
+    text = _SHOULD_COME_TOO.sub(lambda m: re.sub(r"(?:aye|आए|आये|आएं)$", lambda aye: "aana" if aye.group().isascii() else "आना", m.group()), text)
+    return _SHOULD_COME.sub(lambda m: m.group()[:-len(m.group(1))] + ("aana" if m.group(1).isascii() else "आना"), text)
+
+
+# "papa has dialysis on Monday", "my wedding is on Monday", "Monday ko beti ka exam hai": nobody can open the door then
+_BUSY_WITH = re.compile(
+    r"(?<!book)(?<!take)(?<!make)(?<!after)(?<!fix)(?<!schedule)(?<! the)(?<! for)"
+    r"(?: (?:my|our|the|his|her|a|an|meri|mera|mere|hamari|humari|en|enga|मेरी|मेरा|मेरे|हमारी|என்|எங்க))?"
+    r"(?: (?:papa|mummy|mumma|mom|moms|mother|mothers|dad|dads|father|fathers|wife|wifes|husband|husbands|son|sons|daughter|daughters|brother|brothers|sister|sisters|bhai|behen|didi|biwi|pati|patni|beta|beti|bete|dadi|nani|nana|dada|"
+    r"amma|appa|akka|anna|thambi|paati|thatha|पापा|मम्मी|मां|मा|पत्नी|पति|भाई|बहन|दीदी|बेटा|बेटी|बेटे|दादी|नानी|அம்மா|அப்பா|அக்கா|அண்ணா|தம்பி|பாட்டி|தாத்தா|மனைவி)[^ |]{0,4}"
+    r"(?: (?:ji|जी))?(?: (?:has|have|is having|ka|ki|ke|ko|ku|का|की|के|को|க்கு))?(?: (?:a|an|her|his|the|eye|heart|knee))*)?"
+    r" (?:surgery|operation|dialysis|chemo|chemotherapy|checkup|exam|exams|interview|wedding|shadi|marriage|engagement|funeral|nikah|"
+    r"ऑपरेशन|सर्जरी|डायलिसिस|चेकअप|एग्जाम|परीक्षा|इंटरव्यू|शादी|सगाई|ஆபரேஷன்|ஆப்ரேஷன்|டயாலிசிஸ்|பரீட்சை|எக்ஸாம்|இண்டர்வியூ|கல்யாணம்|நிச்சயதார்த்தம்)"
+    r"(?! (?:hall|halls|hal|palace|lawn|lawns|garden|gardens|center|centre|house|point|bazar|mandap|gift|gifts|dress|card|cards|over|done|se|ke|ka|ki|हॉल|हाल|गार्डन|का|के|की|से|மண்டபம்|மஹால்|ஹால்))(?= )")
+
+
 def read_when(words: Words, expecting: str = "") -> When:
-    text, plain = _tamil_ku(words.text), ""
+    text, plain = _should_come(_tamil_ku(words.text)), ""
     if expecting in ("when", "confirm"):
         text, plain = _number_said_plainly(text, _tamil_ku(Words(words.raw).text))
     text = _date_beside(_TA.sub(lambda m: f"{m.group(1)} {'तारीख' if m.group(2) == 'ता' else 'tarikh'}{' ~' if m.group(3) else ''}", text))
@@ -455,6 +491,7 @@ def read_when(words: Words, expecting: str = "") -> When:
     text = _ANY_BUT.sub(r"\1 not ", text)
     text = _without_since(_SAYING_SINCE.sub(_tildes, text))
     text = _TIME_IN_NAME.sub("~ ~", text)
+    text = _BUSY_WITH.sub(lambda match: " busy" + " ~" * (match.group().count(" ") - 1), text)
     for match in OTHERWISE.finditer(text):           # "Friday, if not then Saturday": two choices, the first one counts
         if _find(text[:match.start()]) and _find(" " + text[match.end():].lstrip()):
             text = text[:match.start()] + "~ or" + text[match.end():]
@@ -989,9 +1026,10 @@ def _find(text: str, asked_when: bool = False) -> list[Mention]:
         before, after = text[:match.start()], text[match.end():]
         alone = asked_when and re.fullmatch(r"[ |]*", before.rpartition("|")[2] + after.partition("|")[0])
         beside = re.search(r"~ (?:(?:at|in|the|around|between|say) )?$", before) or re.match(r" ~", after)
-        if not (1 <= first <= 12 and 1 <= last <= 12) or _NOT_HOURS.search(before) or first == last:
+        if not (1 <= first <= 12 and 1 <= last <= 12) or _NOT_HOURS.search(before) and not (asked_when and (_NO_THEN.search(before) or before.endswith(" need "))) or first == last:
             continue
-        if alone or beside or _HOURS_BEFORE.search(before) or _HOURS_AFTER.match(after):
+        spoken = asked_when and _FROM_TO.search(match.group()) and _TELLING.fullmatch(before.rpartition("|")[2].strip() + " " + after.partition("|")[0].strip())          # "ok tell him 8 to 11"
+        if alone or beside or spoken or _HOURS_BEFORE.search(before) or _HOURS_AFTER.match(after):
             add(match, None, SLOTS[0] if 9 <= first <= 11 or first == 8 and last > 8 else SLOTS[1] if first in (12, 1, 2, 3) else SLOTS[2])
     for match in BETWEEN_HOURS.finditer(text):
         add(match, None, "afternoon")
